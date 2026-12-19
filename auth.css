@@ -1169,29 +1169,34 @@ input.invalid { border-color: #d62839 !important; background: #fff5f5; }
     grid-template-columns: repeat(3, 1fr);
   }
 }
-/* Delete button on profile rows: matches Edit, red outline, fills red on hover */
 .small-round-button {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-height: 42px;
   padding: 8px 16px;
   border-radius: 999px;
+  border: 1px solid rgba(81, 65, 104, 0.22);
+  background-color: #FFFFFF;
   font-size: 14px;
   font-weight: 700;
+  color: #514168;
   cursor: pointer;
-  transition: transform 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+  transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
-.small-red-button {
-  background-color: #FFFFFF;
-  border: 1px solid #DC2626;
-  color: #DC2626;
-}
-.small-red-button:hover {
-  background-color: #DC2626;
-  color: #FFFFFF;
+
+.small-round-button:hover {
   transform: translateY(-1px);
 }
-.small-red-button svg {
-  stroke: currentColor;
+
+.small-red-button {
+  background-color: #FFF5F5;
+  border-color: rgba(214, 40, 57, 0.35);
+  color: #D62839;
+}
+
+.small-red-button:hover {
+  background-color: #FDE2E4;
+  border-color: #D62839;
+  color: #B51F2E;
 }
