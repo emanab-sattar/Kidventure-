@@ -16,7 +16,7 @@
     />
     <link rel="stylesheet" href="./styles.css" />
     <link rel="stylesheet" href="./adventures.css" />
-  <script src="/_aistudio-iframe.js?v=29045eb3"></script></head>
+ </head>
   <body>
     <!-- Main page wrapper with shared header, Career Quest area, and footer -->
     <div class="page-wrapper">
@@ -31,10 +31,12 @@
       <footer id="site-footer"></footer>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+    <script src="./supabase-client.js"></script>
     <script src="./shared.js"></script>
     <script src="./adventures.js"></script>
     <script>
-      var user = requireSignedInUser('career-explorer');
+      var user = null;
       var root = document.getElementById('career-quest-root');
 
       // Checks that a note is short, has real words, and has no web links or email addresses
@@ -453,22 +455,33 @@
 
           var completeButton = document.getElementById('complete-mission-btn');
           if (completeButton) {
-            completeButton.onclick = function () {
+            completeButton.onclick = async function () {
               if (!questState.profession || questState.saved) return;
-              saveNewAdventure({
-                id: 'career-explorer-' + Date.now(),
+              completeButton.disabled = true;
+              completeButton.textContent = 'Saving...';
+              var saveRes = await saveNewAdventure({
                 feature: 'career-explorer',
-                activityName: 'AI Career Quest',
                 title: questState.profession + ' Career Quest',
-                domain: 'Think',
-                completedAt: getCurrentTimeText(),
                 details: {
                   profession: questState.profession,
                   choicesHistory: questState.choicesHistory,
-                  outcomeMessage: questState.scenario ? questState.scenario.outcomeMessage : '',
-                  notes: questState.notes.trim()
+                  outcomeMessage: questState.scenario ? questState.scenario.outcomeMessage : ''
                 }
               });
+              if (!saveRes.ok) {
+                completeButton.disabled = false;
+                completeButton.innerHTML = drawSmallIcon('star', 'small-icon') + '<span>Try Saving Again</span>';
+                var existingErr = root.querySelector('.save-error-banner');
+                if (!existingErr) {
+                  var errDiv = document.createElement('div');
+                  errDiv.className = 'error-box save-error-banner';
+                  errDiv.setAttribute('role', 'alert');
+                  errDiv.innerHTML = drawSmallIcon('circle-alert', 'medium-icon') + '<span>' + makeTextSafe(saveRes.error) + '</span>';
+                  var panel = root.querySelector('.panel-card');
+                  if (panel) panel.insertBefore(errDiv, panel.firstChild);
+                }
+                return;
+              }
               questState.saved = true;
               drawCareerPage();
             };
@@ -476,10 +489,17 @@
         }
       }
 
-      if (user) {
+      (async function initCareerQuest() {
         loadHeaderAndFooter('adventures');
-        drawCareerPage();
-      }
+        if (root) {
+          root.innerHTML = '<div class="panel-card"><p class="panel-subtitle">Loading your career quest...</p></div>';
+        }
+        user = await requireSignedInUser('career-explorer');
+        if (user) {
+          drawHeader();
+          drawCareerPage();
+        }
+      })();
     </script>
   </body>
 </html>

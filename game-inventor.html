@@ -17,8 +17,7 @@
     .field-error { color: #d62839; font-size: 0.9rem; font-weight: 700; margin: 6px 0 0; }
     textarea.invalid { border-color: #d62839 !important; background: #fff5f5 !important; }
   </style>
-  
-<script src="/_aistudio-iframe.js?v=29045eb3"></script></head>
+  </head>
 
 <body>
   <!-- Main page wrapper with shared header, Game Inventor area, and footer -->
@@ -34,10 +33,12 @@
     <footer id="site-footer"></footer>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+  <script src="./supabase-client.js"></script>
   <script src="./shared.js"></script>
   <script src="./adventures.js"></script>
   <script>
-    var user = requireSignedInUser('game-inventor');
+    var user = null;
     var root = document.getElementById('game-inventor-root');
     var quickRuleIdeas = ['Make it harder.', 'Can two people play?', 'Change the rules!'];
     var activeRequestId = 0;
@@ -669,24 +670,36 @@
         };
         var completeButton = document.getElementById('complete-game-btn');
         if (completeButton) {
-          completeButton.onclick = function () {
+          completeButton.onclick = async function () {
             if (!gameState.gamePlan || gameState.saved) return;
-            saveNewAdventure({
-              id: 'game-inventor-' + Date.now(),
+            completeButton.disabled = true;
+            completeButton.textContent = 'Saving...';
+            var saveRes = await saveNewAdventure({
               feature: 'game-inventor',
-              activityName: 'AI Game Inventor',
               title: gameState.gamePlan.title,
-              domain: 'Move',
-              completedAt: getCurrentTimeText(),
               details: {
                 objective: gameState.gamePlan.objective || '',
                 difficulty: gameState.gamePlan.difficulty || '',
                 materials: gameState.gamePlan.materials || [],
                 instructions: gameState.gamePlan.instructions || [],
-                userNotes: gameState.notes.trim(),
                 appliedModification: gameState.gamePlan.appliedModification || ''
               }
             });
+            if (!saveRes.ok) {
+              completeButton.disabled = false;
+              completeButton.innerHTML = drawSmallIcon('star', 'small-icon') + '<span>Try Saving Again</span>';
+              gameState.loadingError = saveRes.error;
+              var existingErr = root.querySelector('.save-error-banner');
+              if (!existingErr) {
+                var errDiv = document.createElement('div');
+                errDiv.className = 'error-box save-error-banner';
+                errDiv.setAttribute('role', 'alert');
+                errDiv.innerHTML = drawSmallIcon('circle-alert', 'medium-icon') + '<span>' + makeTextSafe(saveRes.error) + '</span>';
+                var panel = root.querySelector('.panel-card');
+                if (panel) panel.insertBefore(errDiv, panel.firstChild);
+              }
+              return;
+            }
             gameState.saved = true;
             drawGamePage();
           };
@@ -767,10 +780,17 @@
       }
     }
 
-    if (user) {
+    (async function initGameInventor() {
       loadHeaderAndFooter('adventures');
-      drawGamePage();
-    }
+      if (root) {
+        root.innerHTML = '<div class="panel-card"><p class="panel-subtitle">Loading your adventure...</p></div>';
+      }
+      user = await requireSignedInUser('game-inventor');
+      if (user) {
+        drawHeader();
+        drawGamePage();
+      }
+    })();
   </script>
 </body>
 

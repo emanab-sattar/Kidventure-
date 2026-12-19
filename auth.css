@@ -1018,3 +1018,155 @@ input.invalid { border-color: #d62839 !important; background: #fff5f5; }
   border: 1px solid rgba(81, 65, 104, 0.14);
   background-color: #FFFFFF;
 }
+
+/* Profile picker ("Who's playing?") on login and profile list on profile page */
+.profile-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.profile-picker-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 18px 12px;
+  border-radius: 22px;
+  border: 2px solid rgba(81, 65, 104, 0.16);
+  background-color: #FFFCF7;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.profile-picker-card:hover {
+  border-color: #514168;
+  background-color: #FFF4DF;
+  transform: translateY(-2px);
+}
+
+.profile-picker-card.active-card {
+  border-color: #514168;
+  background-color: #EFE4FC;
+}
+
+.profile-picker-name {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: #514168;
+}
+
+.profile-picker-age {
+  font-size: 12px;
+  font-weight: 700;
+  color: #625F70;
+}
+
+.profile-list-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.profile-row-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  border: 2px solid rgba(81, 65, 104, 0.14);
+  background-color: #FFFCF7;
+}
+
+.profile-row-card.active-row {
+  border-color: #514168;
+  background-color: #FFF9EF;
+}
+
+.profile-row-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-row-title {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #514168;
+}
+
+.profile-row-meta {
+  font-size: 13px;
+  font-weight: 700;
+  color: #625F70;
+}
+
+.profile-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.active-profile-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: #A7E8C6;
+  font-size: 12px;
+  font-weight: 800;
+  color: #514168;
+}
+
+.load-more-row {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.loading-notice {
+  padding: 28px 16px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: #625F70;
+}
+
+.profile-classroom-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background-color: #E3F3FE;
+  border: 1px solid rgba(81, 65, 104, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.summary-avatar-switch {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #514168;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.field-group-spaced {
+  margin-top: 12px;
+}
+
+@media (min-width: 640px) {
+  .profile-picker-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+

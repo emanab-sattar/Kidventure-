@@ -1307,17 +1307,30 @@ async function askKidventureAI(prompt, userText, imageBase64, mimeType) {
     }
   }
 
+  var accessToken = '';
+  if (typeof getAccessToken === 'function') {
+    accessToken = await getAccessToken();
+  }
+  if (!accessToken) {
+    return { ok: false, error: 'Please log in again to use Kidventure AI.' };
+  }
+
   for (var attempt = 1; attempt <= 2; attempt++) {
     try {
       var response = await fetch(KIDVENTURE_API_URL, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + accessToken
         },
         body: JSON.stringify(requestData)
       });
 
       var data = await response.json();
+
+      if (response.status === 401) {
+        return { ok: false, error: data.error || 'Your session expired. Please log in again!' };
+      }
 
       if (response.ok && data.ok) {
         var parsed = parseAiJson(data.text);

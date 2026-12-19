@@ -16,7 +16,7 @@
     />
     <link rel="stylesheet" href="./styles.css" />
     <link rel="stylesheet" href="./auth.css" />
-  <script src="/_aistudio-iframe.js?v=29045eb3"></script></head>
+ </head>
   <body>
     <div class="page-wrapper">
       <div id="skip-link"></div>
@@ -26,36 +26,42 @@
 
       <main id="main-content" class="page-content">
         <!-- Progress summary, skill counters, activity cards, and completed mission trail -->
-        <section id="progress-root" class="wide-page"></section>
+        <section id="progress-root" class="wide-page">
+          <div class="loading-notice">Loading your explorer trail...</div>
+        </section>
         <!-- Popup window showing saved details when an activity is clicked -->
         <div id="adventure-modal-root"></div>
+        <!-- Popup window used for confirmation and adult password check before clearing the trail -->
+        <div id="clear-trail-modal-root"></div>
       </main>
 
       <!-- Bottom footer -->
       <footer id="site-footer"></footer>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+    <script src="./supabase-client.js"></script>
     <script src="./shared.js"></script>
     <script src="./auth.js"></script>
     <script>
       loadHeaderAndFooter('progress');
 
-      // Counts how many saved missions belong to a given skill group
-      function countBySkill(adventures, skillName) {
-        var total = 0;
-        for (var i = 0; i < adventures.length; i++) {
-          if (adventures[i].domain === skillName) {
-            total += 1;
-          }
-        }
-        return total;
-      }
+      var PAGE_SIZE = 20;
+      var loadedAdventures = [];
+      var hasMoreAdventures = false;
+      var loadingMore = false;
+      var historyErrorMessage = '';
+      var skillTotals = { total: 0, Think: 0, Create: 0, Move: 0, 'Team Up': 0, 'Feel & Grow': 0 };
 
-      // Turns a list of text lines into simple bullet items for the history popup
+      // Can be '', 'confirm', or 'password'
+      var clearModalMode = '';
+      var clearPopupPassword = '';
+      var clearPopupShowPassword = false;
+      var clearPopupError = '';
+      var clearPopupBusy = false;
+
       function makeHistoryBulletList(items) {
-        if (!items || items.length === 0) {
-          return '';
-        }
+        if (!items || items.length === 0) return '';
         var html = '<ul class="history-list">';
         for (var i = 0; i < items.length; i++) {
           html += '<li>&bull; ' + makeTextSafe(items[i]) + '</li>';
@@ -64,11 +70,8 @@
         return html;
       }
 
-      // Turns a list of steps into numbered items for the history popup
       function makeHistoryStepList(items) {
-        if (!items || items.length === 0) {
-          return '';
-        }
+        if (!items || items.length === 0) return '';
         var html = '<ol class="history-step-list">';
         for (var i = 0; i < items.length; i++) {
           html += '<li>' + makeTextSafe(items[i]) + '</li>';
@@ -77,15 +80,13 @@
         return html;
       }
 
-      // Builds the inside content of the popup showing what was done in one finished activity
+      // Builds popup details (strictly excludes child private free text per NFR-14)
       function buildAdventureHistoryHtml(item) {
         if (!item || !item.details) {
           return (
             '<div class="history-section history-section-soft">' +
               '<h3 class="history-section-title">Completed Activity</h3>' +
-              '<p class="history-section-text">' +
-                'This mission was saved before full activity notes were turned on. Any new activities you finish will show everything you did right here!' +
-              '</p>' +
+              '<p class="history-section-text">This mission was saved as a completed activity summary.</p>' +
             '</div>'
           );
         }
@@ -93,7 +94,7 @@
         var d = item.details;
         var html = '';
 
-        // History layout for AI Game Inventor
+        // AI Game Inventor
         if (item.feature === 'game-inventor') {
           if (d.difficulty) {
             html +=
@@ -126,21 +127,14 @@
           if (d.appliedModification) {
             html +=
               '<div class="history-section">' +
-                '<h3 class="history-section-title">Rule Change You Asked For</h3>' +
+                '<h3 class="history-section-title">Rule Change Applied</h3>' +
                 '<p class="history-section-text">' + makeTextSafe(d.appliedModification) + '</p>' +
-              '</div>';
-          }
-          if (d.userNotes) {
-            html +=
-              '<div class="history-section">' +
-                '<h3 class="history-section-title">What You Typed</h3>' +
-                '<p class="history-section-text">' + makeTextSafe(d.userNotes) + '</p>' +
               '</div>';
           }
           return html;
         }
 
-        // History layout for AI Young Inventors Lab
+        // AI Young Inventors Lab (private explanation and userReply intentionally omitted)
         if (item.feature === 'creative-mission') {
           if (d.story) {
             html +=
@@ -170,13 +164,6 @@
                 '<p class="history-section-text">' + makeTextSafe(d.safetyReminder) + '</p>' +
               '</div>';
           }
-          if (d.explanation) {
-            html +=
-              '<div class="history-section">' +
-                '<h3 class="history-section-title">How You Explained Your Invention</h3>' +
-                '<p class="history-section-text">' + makeTextSafe(d.explanation) + '</p>' +
-              '</div>';
-          }
           if (d.feedback) {
             html +=
               '<div class="history-section history-section-soft">' +
@@ -195,23 +182,23 @@
           if (d.replies && d.replies.length > 0) {
             html +=
               '<div class="history-section">' +
-                '<h3 class="history-section-title">Follow-Up Test Replies</h3>';
+                '<h3 class="history-section-title">Hoot\'s Follow-Up Feedback</h3>';
             for (var r = 0; r < d.replies.length; r++) {
               var replyItem = d.replies[r];
-              html +=
-                '<div class="history-reply-card">' +
-                  '<p class="history-section-text"><strong>You wrote:</strong> ' + makeTextSafe(replyItem.userReply) + '</p>';
-              if (replyItem.feedback && replyItem.feedback.improvementSuggestions) {
-                html += '<p class="history-meta-line history-meta-spaced">Hoot replied:</p>' + makeHistoryBulletList(replyItem.feedback.improvementSuggestions);
+              if (replyItem && replyItem.feedback && replyItem.feedback.improvementSuggestions) {
+                html +=
+                  '<div class="history-reply-card">' +
+                    '<p class="history-meta-line">Hoot replied:</p>' +
+                    makeHistoryBulletList(replyItem.feedback.improvementSuggestions) +
+                  '</div>';
               }
-              html += '</div>';
             }
             html += '</div>';
           }
           return html;
         }
 
-        // History layout for AI Career Quest
+        // AI Career Quest (private mission notes intentionally omitted)
         if (d.profession) {
           html +=
             '<div class="history-section">' +
@@ -240,30 +227,19 @@
               '<p class="history-section-text">' + makeTextSafe(d.outcomeMessage) + '</p>' +
             '</div>';
         }
-        if (d.notes) {
-          html +=
-            '<div class="history-section history-section-soft">' +
-              '<h3 class="history-section-title">Your Mission Notes</h3>' +
-              '<p class="history-section-text">' + makeTextSafe(d.notes) + '</p>' +
-            '</div>';
-        }
         return html;
       }
 
-      // Closes the activity history popup window
       function closeAdventureModal() {
         var modalRoot = document.getElementById('adventure-modal-root');
-        if (modalRoot) {
-          modalRoot.innerHTML = '';
-        }
+        if (modalRoot) modalRoot.innerHTML = '';
       }
 
-      // Opens a popup showing everything done in the clicked activity
-      function openAdventureModal(adventureItem) {
+      function renderModalFrame(summaryItem, bodyContentHtml) {
         var modalRoot = document.getElementById('adventure-modal-root');
-        if (!modalRoot || !adventureItem) return;
+        if (!modalRoot || !summaryItem) return;
 
-        var typeLabel = adventureItem.activityName || ACTIVITY_TITLES[adventureItem.feature] || 'Completed Activity';
+        var typeLabel = summaryItem.activityName || getActivityName(summaryItem.feature);
         modalRoot.innerHTML =
           '<div id="history-popup-backdrop" class="popup-background"></div>' +
           '<div class="popup-wrapper">' +
@@ -271,16 +247,14 @@
               '<div class="popup-header">' +
                 '<div>' +
                   '<p class="small-label">' + makeTextSafe(typeLabel) + '</p>' +
-                  '<h2 id="history-modal-title" class="popup-title">' + makeTextSafe(adventureItem.title) + '</h2>' +
-                  '<p class="history-meta-line">' + makeTextSafe(adventureItem.domain) + ' - Completed ' + makeTextSafe(adventureItem.completedAt) + '</p>' +
+                  '<h2 id="history-modal-title" class="popup-title">' + makeTextSafe(summaryItem.title) + '</h2>' +
+                  '<p class="history-meta-line">' + makeTextSafe(summaryItem.domain) + ' - Completed ' + makeTextSafe(summaryItem.completedAt) + '</p>' +
                 '</div>' +
                 '<button type="button" id="close-history-x-btn" class="close-circle-button" aria-label="Close">' +
                   drawSmallIcon('x', 'medium-icon') +
                 '</button>' +
               '</div>' +
-              '<div class="popup-body">' +
-                buildAdventureHistoryHtml(adventureItem) +
-              '</div>' +
+              '<div class="popup-body">' + bodyContentHtml + '</div>' +
               '<div class="popup-buttons">' +
                 '<button type="button" id="close-history-done-btn" class="button button-yellow button-wide">Close</button>' +
               '</div>' +
@@ -292,24 +266,202 @@
         document.getElementById('close-history-done-btn').onclick = closeAdventureModal;
       }
 
-      // Draws the whole progress page based on the current user and saved missions
+      // Fetches full details from Supabase ONLY when a user clicks an adventure row
+      async function openAdventureModal(summaryItem) {
+        renderModalFrame(summaryItem, '<div class="loading-notice">Loading adventure details...</div>');
+        var res = await getAdventureDetails(summaryItem.id);
+        if (res.error || !res.item) {
+          renderModalFrame(
+            summaryItem,
+            '<div class="error-box">' + drawSmallIcon('circle-alert', 'medium-icon') + '<span>' + makeTextSafe(res.error || 'Could not load details.') + '</span></div>'
+          );
+          return;
+        }
+        renderModalFrame(res.item, buildAdventureHistoryHtml(res.item));
+      }
+
+      function closeClearTrailModal() {
+        if (clearPopupBusy) return;
+        clearModalMode = '';
+        clearPopupPassword = '';
+        clearPopupShowPassword = false;
+        clearPopupError = '';
+        drawClearTrailModal();
+      }
+
+      function drawClearTrailModal() {
+        var modalMount = document.getElementById('clear-trail-modal-root');
+        if (!modalMount) return;
+        if (!clearModalMode) {
+          modalMount.innerHTML = '';
+          return;
+        }
+
+        var isConfirmStep = clearModalMode === 'confirm';
+        var popupTitle = isConfirmStep ? 'Clear Explorer Trail?' : 'Confirm Clearing Trail';
+        var popupSubtitle = isConfirmStep
+          ? 'Are you sure? This deletes all saved history for this profile'
+          : 'Enter your adult account password to permanently delete all saved history for this profile.';
+
+        var bodyHtml = '';
+        if (isConfirmStep) {
+          bodyHtml =
+            '<div class="popup-buttons">' +
+              '<button type="button" id="clear-modal-cancel-btn" class="button button-white">Cancel</button>' +
+              '<button type="button" id="clear-modal-yes-btn" class="delete-button">Yes, Clear Trail</button>' +
+            '</div>';
+        } else {
+          var popupErrorHtml = '';
+          if (clearPopupError) {
+            popupErrorHtml =
+              '<div class="error-box">' +
+                drawSmallIcon('circle-alert', 'medium-icon') +
+                '<span>' + makeTextSafe(clearPopupError) + '</span>' +
+              '</div>';
+          }
+
+          var inputType = clearPopupShowPassword ? 'text' : 'password';
+          var eyeIconName = clearPopupShowPassword ? 'eye-off' : 'eye';
+          var disabledAttr = clearPopupBusy ? 'disabled' : '';
+
+          bodyHtml =
+            '<form id="clear-modal-password-form" class="form-fields popup-form" novalidate>' +
+              popupErrorHtml +
+              '<div class="field-group">' +
+                '<label for="clear-modal-password-input" class="field-label">Adult Account Password</label>' +
+                '<div class="password-box">' +
+                  '<input id="clear-modal-password-input" type="' + inputType + '" value="' + makeTextSafe(clearPopupPassword) + '" placeholder="Enter your password" class="text-input" required />' +
+                  '<button type="button" id="clear-modal-password-eye" class="eye-button" aria-label="Show password">' +
+                    drawSmallIcon(eyeIconName, 'small-icon') +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="popup-buttons">' +
+                '<button type="button" id="clear-modal-cancel-btn" class="button button-white" ' + disabledAttr + '>Cancel</button>' +
+                '<button type="submit" class="delete-button" ' + disabledAttr + '>' + makeTextSafe(clearPopupBusy ? 'Verifying...' : 'Confirm & Clear Trail') + '</button>' +
+              '</div>' +
+            '</form>';
+        }
+
+        modalMount.innerHTML =
+          '<div id="clear-modal-backdrop" class="popup-background"></div>' +
+          '<div class="popup-wrapper">' +
+            '<div class="popup-card" role="dialog" aria-modal="true">' +
+              '<div class="popup-header">' +
+                '<h2 class="popup-title">' + makeTextSafe(popupTitle) + '</h2>' +
+                '<button type="button" id="clear-modal-close-btn" class="close-circle-button" aria-label="Close">' +
+                  drawSmallIcon('x', 'small-icon') +
+                '</button>' +
+              '</div>' +
+              '<p class="panel-subtext">' + makeTextSafe(popupSubtitle) + '</p>' +
+              bodyHtml +
+            '</div>' +
+          '</div>';
+
+        document.getElementById('clear-modal-backdrop').onclick = closeClearTrailModal;
+        document.getElementById('clear-modal-close-btn').onclick = closeClearTrailModal;
+        var cancelButton = document.getElementById('clear-modal-cancel-btn');
+        if (cancelButton) cancelButton.onclick = closeClearTrailModal;
+
+        var yesButton = document.getElementById('clear-modal-yes-btn');
+        if (yesButton) {
+          yesButton.onclick = function () {
+            clearModalMode = 'password';
+            clearPopupPassword = '';
+            clearPopupShowPassword = false;
+            clearPopupError = '';
+            drawClearTrailModal();
+          };
+        }
+
+        var passwordInput = document.getElementById('clear-modal-password-input');
+        if (passwordInput) {
+          passwordInput.focus();
+          passwordInput.oninput = function () {
+            clearPopupPassword = this.value;
+            clearPopupError = '';
+          };
+        }
+
+        var eyeButton = document.getElementById('clear-modal-password-eye');
+        if (eyeButton) {
+          eyeButton.onclick = function () {
+            clearPopupShowPassword = !clearPopupShowPassword;
+            drawClearTrailModal();
+          };
+        }
+
+        var passwordForm = document.getElementById('clear-modal-password-form');
+        if (passwordForm) {
+          passwordForm.onsubmit = async function (event) {
+            event.preventDefault();
+            var session = getAuthSession();
+            if (clearPopupBusy || !session || !session.user) return;
+            if (!clearPopupPassword) {
+              clearPopupError = 'Please enter your adult account password.';
+              drawClearTrailModal();
+              return;
+            }
+
+            clearPopupBusy = true;
+            clearPopupError = '';
+            drawClearTrailModal();
+
+            var verified = await verifyAdultPassword(session.user.email, clearPopupPassword);
+            if (!verified) {
+              clearPopupBusy = false;
+              clearPopupError = 'Incorrect password. Nothing was deleted.';
+              drawClearTrailModal();
+              return;
+            }
+
+            try {
+              var clearRes = await clearAdventures();
+              if (!clearRes.ok) {
+                clearPopupBusy = false;
+                clearPopupError = clearRes.error || 'Could not clear your explorer trail right now. Please try again.';
+                drawClearTrailModal();
+                return;
+              }
+
+              historyErrorMessage = '';
+              loadedAdventures = [];
+              hasMoreAdventures = false;
+              skillTotals = { total: 0, Think: 0, Create: 0, Move: 0, 'Team Up': 0, 'Feel & Grow': 0 };
+              clearPopupBusy = false;
+              closeClearTrailModal();
+              closeAdventureModal();
+              drawProgressPage();
+            } catch (err) {
+              clearPopupBusy = false;
+              clearPopupError = 'Could not reach the server. Please check your internet and try again.';
+              drawClearTrailModal();
+            }
+          };
+        }
+      }
+
       function drawProgressPage() {
         var user = getCurrentUser();
-        var adventures = getSavedAdventures();
+        var session = getAuthSession();
+        var profiles = getCachedProfiles();
 
         var rightPictureHtml = '<div id="progress-owl-box"></div>';
-        if (user && user.accountType === 'parent') {
+        if (user && user.profileType === 'child') {
           rightPictureHtml =
             '<a href="./profile.html" class="summary-avatar-card">' +
               '<div id="summary-avatar-box"></div>' +
               '<span class="summary-avatar-name">' + makeTextSafe(user.nickname) + '</span>' +
               '<span class="summary-avatar-age">Ages ' + makeTextSafe(user.ageGroup) + '</span>' +
+              (profiles.length > 1 ? '<span class="summary-avatar-switch">Switch Profile</span>' : '') +
             '</a>';
         }
 
         var actionButtonHtml = '<a href="./register.html" class="button button-purple action-top-gap">Save Progress with Adult Account</a>';
         if (user) {
-          actionButtonHtml = '<a href="./profile.html" class="back-button action-top-gap">View &amp; Manage Profile</a>';
+          actionButtonHtml = '<a href="./profile.html" class="back-button action-top-gap">View &amp; Manage Profiles</a>';
+        } else if (session) {
+          actionButtonHtml = '<a href="./login.html" class="button button-yellow action-top-gap">Choose Who\'s Playing</a>';
         }
 
         var skillCards = [
@@ -328,26 +480,40 @@
               getSkillIconSvg(card.icon) +
               '<h2 class="skill-count-name">' + makeTextSafe(card.key) + '</h2>' +
               '<p class="small-badge-text">' + makeTextSafe(card.label) + '</p>' +
-              '<p class="skill-count-number">' + countBySkill(adventures, card.key) + '</p>' +
+              '<p class="skill-count-number">' + (skillTotals[card.key] || 0) + '</p>' +
             '</div>';
         }
 
         var historyHtml = '';
-        if (!user) {
-          historyHtml =
+        if (historyErrorMessage) {
+          historyHtml += '<div class="error-box">' + drawSmallIcon('circle-alert', 'medium-icon') + '<span>' + makeTextSafe(historyErrorMessage) + '</span></div>';
+        }
+
+        if (!user && !session) {
+          historyHtml +=
             '<div class="empty-trail-box">' +
               '<div id="empty-trail-owl" class="empty-trail-owl"></div>' +
               '<h3 class="empty-trail-title">Log in to see your saved activities!</h3>' +
               '<p class="empty-trail-text">' +
-                'Your finished games, inventions, and career missions stay saved privately under your own account.' +
+                'Your finished games, inventions, and career missions stay saved privately under your adult account.' +
               '</p>' +
               '<div class="empty-trail-actions">' +
                 '<a href="./login.html" class="button button-yellow">Log in</a>' +
                 '<a href="./register.html" class="button button-white">Create Adult Account</a>' +
               '</div>' +
             '</div>';
-        } else if (adventures.length === 0) {
-          historyHtml =
+        } else if (!user && session) {
+          historyHtml +=
+            '<div class="empty-trail-box">' +
+              '<div id="empty-trail-owl" class="empty-trail-owl"></div>' +
+              '<h3 class="empty-trail-title">Who\'s playing today?</h3>' +
+              '<p class="empty-trail-text">Pick a child or classroom profile to view its adventure trail.</p>' +
+              '<div class="empty-trail-actions">' +
+                '<a href="./login.html" class="button button-yellow">Choose Profile</a>' +
+              '</div>' +
+            '</div>';
+        } else if (loadedAdventures.length === 0) {
+          historyHtml +=
             '<div class="empty-trail-box">' +
               '<div id="empty-trail-owl" class="empty-trail-owl"></div>' +
               '<h3 class="empty-trail-title">No stars on your trail yet!</h3>' +
@@ -356,9 +522,9 @@
               '</p>' +
             '</div>';
         } else {
-          historyHtml = '<ol class="mission-list">';
-          for (var j = 0; j < adventures.length; j++) {
-            var item = adventures[j];
+          historyHtml += '<ol class="mission-list">';
+          for (var j = 0; j < loadedAdventures.length; j++) {
+            var item = loadedAdventures[j];
             historyHtml +=
               '<li>' +
                 '<button type="button" class="mission-item mission-item-button" data-adventure-index="' + j + '">' +
@@ -377,20 +543,23 @@
               '</li>';
           }
           historyHtml += '</ol>';
+
+          if (hasMoreAdventures) {
+            historyHtml +=
+              '<div class="load-more-row">' +
+                '<button type="button" id="load-more-btn" class="button button-white" ' + (loadingMore ? 'disabled' : '') + '>' +
+                  (loadingMore ? 'Loading more...' : 'Load More Adventures') +
+                '</button>' +
+              '</div>';
+          }
         }
 
-        var welcomeHeading = 'Your Explorer Trail';
-        if (user) {
-          welcomeHeading = 'Welcome, ' + makeTextSafe(user.nickname) + '!';
-        }
-
-        var clearButtonHtml = '';
-        if (user && adventures.length > 0) {
-          clearButtonHtml = '<button type="button" id="clear-trail-btn" class="back-button">Clear Trail</button>';
-        }
+        var welcomeHeading = user ? 'Welcome, ' + makeTextSafe(user.nickname) + '!' : 'Your Explorer Trail';
+        var clearButtonHtml = (user && loadedAdventures.length > 0)
+          ? '<button type="button" id="clear-trail-btn" class="back-button">Clear Trail</button>'
+          : '';
 
         document.getElementById('progress-root').innerHTML =
-          '<!-- Top welcome box with user name and avatar or Hoot owl -->' +
           '<div class="top-banner-sky">' +
             '<div class="banner-text-limit">' +
               '<p class="small-label">My Adventure Journey</p>' +
@@ -403,17 +572,14 @@
             rightPictureHtml +
           '</div>' +
 
-          '<!-- Five skill counter boxes -->' +
           '<div class="skill-count-grid">' + skillGridHtml + '</div>' +
 
-          '<!-- Shortcuts to start one of the three activities -->' +
           '<div class="progress-activities-section">' +
             '<p class="small-label">Three Real-World Ways to Play</p>' +
             '<h2 class="progress-activities-title">Pick Your Next Adventure!</h2>' +
             '<div id="progress-activities-box"></div>' +
           '</div>' +
 
-          '<!-- List of completed real-world missions -->' +
           '<div class="panel-card panel-card-spaced">' +
             '<div class="panel-header">' +
               '<div class="panel-heading-row">' +
@@ -425,16 +591,16 @@
             historyHtml +
           '</div>';
 
-        if (user && user.accountType === 'parent') {
+        if (user && user.profileType === 'child') {
           showAvatar(document.getElementById('summary-avatar-box'), user.avatar || 'owl', 130, true);
         } else {
           var owlMessage = 'Your trail is ready! Try an adventure and tap "I Did This Offline!"';
           if (user && user.accountType === 'educator') {
             owlMessage = 'Ready for your classroom (Ages ' + user.ageGroup + ')! Pick any of the 3 adventures below.';
-          } else if (adventures.length === 1) {
+          } else if (skillTotals.total === 1) {
             owlMessage = 'Hoot! You explored 1 real-world adventure!';
-          } else if (adventures.length > 1) {
-            owlMessage = 'Hoot! You explored ' + adventures.length + ' real-world adventures!';
+          } else if (skillTotals.total > 1) {
+            owlMessage = 'Hoot! You explored ' + skillTotals.total + ' real-world adventures!';
           }
 
           showOwl(document.getElementById('progress-owl-box'), {
@@ -445,7 +611,7 @@
           });
         }
 
-        if (adventures.length === 0) {
+        if (loadedAdventures.length === 0) {
           showOwl(document.getElementById('empty-trail-owl'), { variant: 'small', interactive: false });
         }
 
@@ -455,25 +621,76 @@
         for (var m = 0; m < missionButtons.length; m++) {
           missionButtons[m].onclick = function () {
             var idx = parseInt(this.getAttribute('data-adventure-index'), 10);
-            openAdventureModal(adventures[idx]);
+            openAdventureModal(loadedAdventures[idx]);
+          };
+        }
+
+        var loadMoreButton = document.getElementById('load-more-btn');
+        if (loadMoreButton) {
+          loadMoreButton.onclick = async function () {
+            if (loadingMore) return;
+            loadingMore = true;
+            drawProgressPage();
+            var nextPage = await getSavedAdventures(PAGE_SIZE, loadedAdventures.length);
+            loadingMore = false;
+            if (nextPage.error) {
+              historyErrorMessage = nextPage.error;
+            } else {
+              loadedAdventures = loadedAdventures.concat(nextPage.items);
+              hasMoreAdventures = nextPage.hasMore;
+            }
+            drawProgressPage();
           };
         }
 
         var clearTrailButton = document.getElementById('clear-trail-btn');
         if (clearTrailButton) {
           clearTrailButton.onclick = function () {
-            clearAdventures();
-            closeAdventureModal();
-            drawProgressPage();
+            clearModalMode = 'confirm';
+            clearPopupPassword = '';
+            clearPopupShowPassword = false;
+            clearPopupError = '';
+            clearPopupBusy = false;
+            drawClearTrailModal();
           };
         }
       }
 
+      async function initProgressPage() {
+        await loadAuthContext(false);
+        drawHeader();
+
+        if (getCurrentUser()) {
+          var results = await Promise.all([
+            getSavedAdventures(PAGE_SIZE, 0),
+            getAdventureCounts()
+          ]);
+          loadedAdventures = results[0].items || [];
+          hasMoreAdventures = Boolean(results[0].hasMore);
+          historyErrorMessage = results[0].error || '';
+          skillTotals = results[1];
+        } else {
+          loadedAdventures = [];
+          hasMoreAdventures = false;
+          historyErrorMessage = '';
+          skillTotals = { total: 0, Think: 0, Create: 0, Move: 0, 'Team Up': 0, 'Feel & Grow': 0 };
+        }
+
+        drawProgressPage();
+      }
+
       window.onUserLoggedOut = function () {
         closeAdventureModal();
+        clearPopupBusy = false;
+        closeClearTrailModal();
+        loadedAdventures = [];
+        hasMoreAdventures = false;
+        historyErrorMessage = '';
+        skillTotals = { total: 0, Think: 0, Create: 0, Move: 0, 'Team Up': 0, 'Feel & Grow': 0 };
         drawProgressPage();
       };
-      drawProgressPage();
+
+      initProgressPage();
     </script>
   </body>
 </html>

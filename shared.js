@@ -1,15 +1,20 @@
-// Names used to save account info and adventure history on this browser
-var USER_STORAGE_KEY = 'kv_user';
-var ADVENTURES_STORAGE_KEY = 'kv_adventures';
+// Session key storing ONLY the active profile id (no user details, passwords, or tokens in localStorage)
+var ACTIVE_PROFILE_KEY = 'kv_active_profile_id';
 var SAVED_ACTIVITY_KEY = 'kv_pending_feature';
 
-// List of the 3 activity pages and their file names
+// List of the 3 activity pages and their fixed labels, domains, and file names
 var ACTIVITY_NAMES = ['game-inventor', 'creative-mission', 'career-explorer'];
 
 var ACTIVITY_TITLES = {
   'game-inventor': 'AI Game Inventor',
   'creative-mission': 'AI Young Inventors Lab',
   'career-explorer': 'AI Career Quest'
+};
+
+var ACTIVITY_DOMAINS = {
+  'game-inventor': 'Move',
+  'creative-mission': 'Create',
+  'career-explorer': 'Think'
 };
 
 var ACTIVITY_FILES = {
@@ -36,6 +41,16 @@ var SMALL_ICON_NAMES = [
   'sparkles', 'square', 'star', 'trash-2', 'twitter', 'upload',
   'user', 'user-check', 'x'
 ];
+
+// In-memory cache so pages do not redundantly re-read session, role, or profiles
+var authStateCache = {
+  loaded: false,
+  promise: null,
+  session: null,
+  role: null,
+  profiles: [],
+  activeProfile: null
+};
 
 // Makes text safe to put inside HTML so special symbols do not break the page
 function makeTextSafe(text) {
@@ -73,105 +88,445 @@ function getFeatureFromAddress() {
   return '';
 }
 
-// Gets the signed-in user saved on this browser
-function getCurrentUser() {
+// Derives the fixed display title for an activity feature code
+function getActivityName(feature) {
+  return ACTIVITY_TITLES[feature] || 'Completed Activity';
+}
+
+// Derives the fixed skill domain for an activity feature code
+function getActivityDomain(feature) {
+  return ACTIVITY_DOMAINS[feature] || 'Think';
+}
+
+// Reads the active profile id from sessionStorage
+function getActiveProfileId() {
   try {
-    var savedText = localStorage.getItem(USER_STORAGE_KEY);
-    return savedText ? JSON.parse(savedText) : null;
+    return sessionStorage.getItem(ACTIVE_PROFILE_KEY) || '';
   } catch (error) {
-    return null;
-  }
-}
-
-// Saves the signed-in user on this browser
-function saveUser(user) {
-  try {
-    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
-  } catch (error) {}
-}
-
-// Logs out the user by removing their saved login info
-function clearCurrentUser() {
-  try {
-    localStorage.removeItem(USER_STORAGE_KEY);
-  } catch (error) {}
-}
-
-// Builds the storage key name for the signed-in user's adventures
-function getUserAdventuresKey() {
-  var user = getCurrentUser();
-  if (!user || !user.username) {
     return '';
   }
-  return ADVENTURES_STORAGE_KEY + '_' + String(user.username).trim().toLowerCase();
 }
 
-// Gets the list of finished adventures saved for the signed-in user
-function getSavedAdventures() {
-  var storageKey = getUserAdventuresKey();
-  if (!storageKey) {
-    return [];
-  }
+// Stores ONLY the active profile id in sessionStorage
+function setActiveProfileId(profileId) {
   try {
-    var savedText = localStorage.getItem(storageKey);
-    var list = savedText ? JSON.parse(savedText) : [];
-    if (!list || list.length === undefined) {
-      return [];
+    if (profileId) {
+      sessionStorage.setItem(ACTIVE_PROFILE_KEY, String(profileId));
+    } else {
+      sessionStorage.removeItem(ACTIVE_PROFILE_KEY);
     }
-    return list;
-  } catch (error) {
-    return [];
-  }
-}
-
-// Adds a newly finished adventure to the top of the signed-in user's list
-function saveNewAdventure(adventureItem) {
-  var storageKey = getUserAdventuresKey();
-  if (!storageKey) {
-    return [];
-  }
-  var list = getSavedAdventures();
-  list.unshift(adventureItem);
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(list));
   } catch (error) {}
-  return list;
+
+  if (authStateCache.profiles && authStateCache.profiles.length > 0) {
+    var match = null;
+    for (var i = 0; i < authStateCache.profiles.length; i++) {
+      if (authStateCache.profiles[i].id === profileId) {
+        match = authStateCache.profiles[i];
+        break;
+      }
+    }
+    authStateCache.activeProfile = match;
+  } else {
+    authStateCache.activeProfile = null;
+  }
 }
 
-// Clears all saved adventures for the signed-in user
-function clearAdventures() {
-  var storageKey = getUserAdventuresKey();
-  if (!storageKey) {
-    return;
-  }
+// Clears the in-memory auth cache and active profile id
+function clearAuthCache() {
+  authStateCache.loaded = false;
+  authStateCache.promise = null;
+  authStateCache.session = null;
+  authStateCache.role = null;
+  authStateCache.profiles = [];
+  authStateCache.activeProfile = null;
   try {
-    localStorage.setItem(storageKey, JSON.stringify([]));
+    sessionStorage.removeItem(ACTIVE_PROFILE_KEY);
   } catch (error) {}
 }
 
-// Formats the current date and time in simple words for activity history
-function getCurrentTimeText() {
-  var now = new Date();
+// Builds the normalized user object used across Kidventure pages from cached auth + active profile
+function buildCurrentUserObject() {
+  if (!authStateCache.session || !authStateCache.session.user || !authStateCache.activeProfile) {
+    return null;
+  }
+  var authUser = authStateCache.session.user;
+  var profile = authStateCache.activeProfile;
+  var role = authStateCache.role || (profile.profile_type === 'classroom' ? 'educator' : 'parent');
+  return {
+    id: authUser.id,
+    email: authUser.email || '',
+    role: role,
+    accountType: role,
+    profileId: profile.id,
+    profileType: profile.profile_type,
+    nickname: profile.name,
+    ageGroup: profile.age_group,
+    avatar: profile.profile_type === 'child' ? (profile.avatar || 'owl') : null
+  };
+}
+
+// Returns the cached signed-in user + active profile (call loadAuthContext first for fresh state)
+function getCurrentUser() {
+  return buildCurrentUserObject();
+}
+
+// Returns the cached Supabase auth session user even if no active profile is picked yet
+function getAuthSession() {
+  return authStateCache.session;
+}
+
+// Returns the cached adult account role ('parent' or 'educator')
+function getAccountRole() {
+  return authStateCache.role;
+}
+
+// Returns all cached profiles belonging to the logged-in adult account
+function getCachedProfiles() {
+  return authStateCache.profiles || [];
+}
+
+// Returns a fresh Supabase access token for protected Vercel API calls
+async function getAccessToken() {
+  if (!supabaseClient) {
+    return '';
+  }
+  try {
+    var result = await supabaseClient.auth.getSession();
+    if (result && result.data && result.data.session && result.data.session.access_token) {
+      authStateCache.session = result.data.session;
+      return result.data.session.access_token;
+    }
+  } catch (error) {}
+  return '';
+}
+
+// Loads Supabase session, account role, and profiles once per page (or refreshes when forced)
+async function loadAuthContext(forceRefresh) {
+  if (!supabaseClient) {
+    authStateCache.loaded = true;
+    return null;
+  }
+  if (authStateCache.loaded && !forceRefresh) {
+    return buildCurrentUserObject();
+  }
+  if (authStateCache.promise && !forceRefresh) {
+    return authStateCache.promise;
+  }
+
+  authStateCache.promise = (async function () {
+    try {
+      var sessionRes = await supabaseClient.auth.getSession();
+      var session = sessionRes && sessionRes.data ? sessionRes.data.session : null;
+      authStateCache.session = session;
+
+      if (!session || !session.user) {
+        authStateCache.role = null;
+        authStateCache.profiles = [];
+        authStateCache.activeProfile = null;
+        authStateCache.loaded = true;
+        authStateCache.promise = null;
+        try {
+          sessionStorage.removeItem(ACTIVE_PROFILE_KEY);
+        } catch (e) {}
+        return null;
+      }
+
+      var roleRes = await supabaseClient
+        .from('account_settings')
+        .select('role')
+        .eq('user_id', session.user.id)
+        .maybeSingle();
+
+      authStateCache.role = roleRes && roleRes.data ? roleRes.data.role : null;
+
+      var profilesRes = await supabaseClient
+        .from('profiles')
+        .select('id, created_at, profile_type, name, age_group, avatar')
+        .order('created_at', { ascending: true });
+
+      var profiles = profilesRes && profilesRes.data ? profilesRes.data : [];
+      authStateCache.profiles = profiles;
+
+      var savedId = getActiveProfileId();
+      var active = null;
+      if (savedId) {
+        for (var i = 0; i < profiles.length; i++) {
+          if (profiles[i].id === savedId) {
+            active = profiles[i];
+            break;
+          }
+        }
+      }
+      if (!active && profiles.length === 1) {
+        active = profiles[0];
+        setActiveProfileId(active.id);
+      } else if (!active && profiles.length > 0 && savedId) {
+        try {
+          sessionStorage.removeItem(ACTIVE_PROFILE_KEY);
+        } catch (e) {}
+      }
+
+      authStateCache.activeProfile = active;
+      authStateCache.loaded = true;
+      authStateCache.promise = null;
+      return buildCurrentUserObject();
+    } catch (error) {
+      authStateCache.loaded = true;
+      authStateCache.promise = null;
+      return buildCurrentUserObject();
+    }
+  })();
+
+  return authStateCache.promise;
+}
+
+// Signs out cleanly from Supabase and clears sessionStorage active profile id
+async function signOutCurrentUser() {
+  if (supabaseClient) {
+    try {
+      await supabaseClient.auth.signOut();
+    } catch (error) {}
+  }
+  clearAuthCache();
+  clearActivityChoice();
+}
+
+// Strips any child-typed private free text from activity details before saving (NFR-14)
+function sanitizeActivityDetails(feature, rawDetails) {
+  if (!rawDetails || typeof rawDetails !== 'object') {
+    return null;
+  }
+
+  if (feature === 'game-inventor') {
+    return {
+      objective: rawDetails.objective || '',
+      difficulty: rawDetails.difficulty || '',
+      materials: Array.isArray(rawDetails.materials) ? rawDetails.materials : [],
+      instructions: Array.isArray(rawDetails.instructions) ? rawDetails.instructions : [],
+      appliedModification: rawDetails.appliedModification || ''
+    };
+  }
+
+  if (feature === 'creative-mission') {
+    var safeReplies = [];
+    if (Array.isArray(rawDetails.replies)) {
+      for (var i = 0; i < rawDetails.replies.length; i++) {
+        var r = rawDetails.replies[i];
+        if (r && r.feedback) {
+          safeReplies.push({ feedback: r.feedback });
+        }
+      }
+    }
+    return {
+      story: rawDetails.story || '',
+      goal: rawDetails.goal || '',
+      suggestedMaterials: Array.isArray(rawDetails.suggestedMaterials) ? rawDetails.suggestedMaterials : [],
+      safetyReminder: rawDetails.safetyReminder || '',
+      feedback: rawDetails.feedback || null,
+      replies: safeReplies
+    };
+  }
+
+  if (feature === 'career-explorer') {
+    return {
+      profession: rawDetails.profession || '',
+      choicesHistory: Array.isArray(rawDetails.choicesHistory) ? rawDetails.choicesHistory : [],
+      outcomeMessage: rawDetails.outcomeMessage || ''
+    };
+  }
+
+  return null;
+}
+
+// Formats an ISO timestamp from Postgres into readable local date and time text
+function formatTimestamp(isoString) {
+  var date = isoString ? new Date(isoString) : new Date();
+  if (isNaN(date.getTime())) {
+    date = new Date();
+  }
   var monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  var month = monthNames[now.getMonth()];
-  var day = now.getDate();
-  var year = now.getFullYear();
-  var hours = now.getHours();
-  var minutes = now.getMinutes();
-  var amOrPm = 'AM';
-  if (hours >= 12) {
-    amOrPm = 'PM';
-  }
+  var month = monthNames[date.getMonth()];
+  var day = date.getDate();
+  var year = date.getFullYear();
+  var hours = date.getHours();
+  var minutes = date.getMinutes();
+  var amOrPm = hours >= 12 ? 'PM' : 'AM';
   if (hours === 0) {
     hours = 12;
   } else if (hours > 12) {
     hours = hours - 12;
   }
-  var minuteText = String(minutes);
-  if (minutes < 10) {
-    minuteText = '0' + minuteText;
-  }
+  var minuteText = minutes < 10 ? '0' + String(minutes) : String(minutes);
   return month + ' ' + day + ', ' + year + ' at ' + hours + ':' + minuteText + ' ' + amOrPm;
+}
+
+// Formats the current date and time in simple words
+function getCurrentTimeText() {
+  return formatTimestamp(new Date().toISOString());
+}
+
+// Maps a lightweight Supabase history row into the display shape used by progress.html
+function mapHistoryRow(row) {
+  return {
+    id: row.id,
+    feature: row.feature,
+    activityName: getActivityName(row.feature),
+    title: row.title,
+    domain: getActivityDomain(row.feature),
+    createdAt: row.created_at,
+    completedAt: formatTimestamp(row.created_at),
+    details: row.details !== undefined ? row.details : undefined
+  };
+}
+
+// Loads a paged list of finished adventures (ONLY id, created_at, feature, title)
+async function getSavedAdventures(limit, offset) {
+  var user = getCurrentUser();
+  if (!supabaseClient || !user || !user.profileId) {
+    return { items: [], hasMore: false, error: '' };
+  }
+
+  var pageSize = limit || 20;
+  var start = offset || 0;
+  var end = start + pageSize; // fetch 1 extra row to know if there are more pages
+
+  try {
+    var result = await supabaseClient
+      .from('activity_history')
+      .select('id, created_at, feature, title')
+      .eq('profile_id', user.profileId)
+      .order('created_at', { ascending: false })
+      .range(start, end);
+
+    if (result.error) {
+      return { items: [], hasMore: false, error: 'Could not load your adventure trail right now.' };
+    }
+
+    var rows = result.data || [];
+    var hasMore = rows.length > pageSize;
+    if (hasMore) {
+      rows = rows.slice(0, pageSize);
+    }
+
+    var mapped = [];
+    for (var i = 0; i < rows.length; i++) {
+      mapped.push(mapHistoryRow(rows[i]));
+    }
+    return { items: mapped, hasMore: hasMore, error: '' };
+  } catch (error) {
+    return { items: [], hasMore: false, error: 'Could not reach the server. Please try again.' };
+  }
+}
+
+// Loads full details for one clicked history entry on demand
+async function getAdventureDetails(entryId) {
+  var user = getCurrentUser();
+  if (!supabaseClient || !user || !user.profileId || !entryId) {
+    return { item: null, error: 'Could not open this adventure.' };
+  }
+
+  try {
+    var result = await supabaseClient
+      .from('activity_history')
+      .select('id, created_at, feature, title, details')
+      .eq('id', entryId)
+      .eq('profile_id', user.profileId)
+      .single();
+
+    if (result.error || !result.data) {
+      return { item: null, error: 'Could not load adventure details right now.' };
+    }
+
+    return { item: mapHistoryRow(result.data), error: '' };
+  } catch (error) {
+    return { item: null, error: 'Could not reach the server. Please try again.' };
+  }
+}
+
+// Loads lightweight skill totals across all completed adventures for the active profile
+async function getAdventureCounts() {
+  var counts = { total: 0, Think: 0, Create: 0, Move: 0, 'Team Up': 0, 'Feel & Grow': 0 };
+  var user = getCurrentUser();
+  if (!supabaseClient || !user || !user.profileId) {
+    return counts;
+  }
+
+  try {
+    var result = await supabaseClient
+      .from('activity_history')
+      .select('feature')
+      .eq('profile_id', user.profileId);
+
+    if (result.error || !result.data) {
+      return counts;
+    }
+
+    var rows = result.data;
+    counts.total = rows.length;
+    for (var i = 0; i < rows.length; i++) {
+      var domain = getActivityDomain(rows[i].feature);
+      if (counts[domain] !== undefined) {
+        counts[domain] += 1;
+      }
+    }
+    return counts;
+  } catch (error) {
+    return counts;
+  }
+}
+
+// Saves a newly finished adventure to Supabase (lets DB fill id, created_at, and owner_id)
+async function saveNewAdventure(adventureItem) {
+  var user = getCurrentUser();
+  if (!supabaseClient || !user || !user.profileId || !adventureItem) {
+    return { ok: false, error: 'Please log in before saving your adventure.' };
+  }
+
+  var safeDetails = sanitizeActivityDetails(adventureItem.feature, adventureItem.details);
+
+  try {
+    var result = await supabaseClient
+      .from('activity_history')
+      .insert({
+        profile_id: user.profileId,
+        feature: adventureItem.feature,
+        title: String(adventureItem.title || 'Completed Adventure').trim(),
+        details: safeDetails
+      })
+      .select('id')
+      .single();
+
+    if (result.error) {
+      return { ok: false, error: 'Could not save your adventure right now. Please try again.' };
+    }
+
+    return { ok: true, id: result.data ? result.data.id : '' };
+  } catch (error) {
+    return { ok: false, error: 'Could not reach the server to save your adventure. Please try again.' };
+  }
+}
+
+// Clears all saved adventures for the active profile only
+async function clearAdventures() {
+  var user = getCurrentUser();
+  if (!supabaseClient || !user || !user.profileId) {
+    return { ok: false, error: 'No active profile selected.' };
+  }
+
+  try {
+    var result = await supabaseClient
+      .from('activity_history')
+      .delete()
+      .eq('profile_id', user.profileId);
+
+    if (result.error) {
+      return { ok: false, error: 'Could not clear your trail right now. Please try again.' };
+    }
+
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: 'Could not reach the server. Please try again.' };
+  }
 }
 
 // Checks if the visitor already picked an activity before signing in
@@ -209,24 +564,32 @@ function clearActivityChoice() {
   } catch (error) {}
 }
 
-// Opens an activity page if signed in, or sends visitors to create an account first
-function openActivity(activityName) {
+// Opens an activity page if signed in with an active profile, or sends visitors to sign in / sign up
+async function openActivity(activityName) {
   if (ACTIVITY_NAMES.indexOf(activityName) === -1) return;
-  var user = getCurrentUser();
+  var user = await loadAuthContext(false);
   if (!user) {
     saveActivityChoice(activityName);
-    window.location.href = './register.html?feature=' + encodeURIComponent(activityName);
+    if (authStateCache.session) {
+      window.location.href = './login.html';
+    } else {
+      window.location.href = './register.html?feature=' + encodeURIComponent(activityName);
+    }
     return;
   }
   window.location.href = ACTIVITY_FILES[activityName];
 }
 
-// Sends visitors to sign up if they open an activity page without signing in
-function requireSignedInUser(activityName) {
-  var user = getCurrentUser();
+// Sends visitors to sign up or pick a profile if they open an activity page without signing in
+async function requireSignedInUser(activityName) {
+  var user = await loadAuthContext(false);
   if (!user) {
     if (activityName) {
       saveActivityChoice(activityName);
+    }
+    if (authStateCache.session) {
+      window.location.href = './login.html';
+    } else if (activityName) {
       window.location.href = './register.html?feature=' + encodeURIComponent(activityName);
     } else {
       window.location.href = './register.html';
@@ -423,6 +786,7 @@ function drawHeader() {
   if (!headerElement) return;
 
   var user = getCurrentUser();
+  var session = getAuthSession();
   var homeClass = 'top-link' + (activePageName === 'home' ? ' active' : '');
   var activitiesClass = 'top-link' + (activePageName === 'adventures' ? ' active' : '');
   var progressClass = 'top-link' + (activePageName === 'progress' ? ' active' : '');
@@ -430,7 +794,7 @@ function drawHeader() {
 
   var accountButtonsHtml = '';
   if (user) {
-    var badgeIcon = (user.accountType === 'parent' && window.buildAvatarSvg)
+    var badgeIcon = (user.profileType === 'child' && window.buildAvatarSvg)
       ? window.buildAvatarSvg(user.avatar || 'owl', 24, false)
       : drawSmallIcon('user-check', 'small-icon');
 
@@ -439,6 +803,13 @@ function drawHeader() {
         badgeIcon +
         '<span>' + makeTextSafe(user.nickname) + '</span>' +
       '</a>' +
+      '<button type="button" id="header-logout-btn" class="logout-button">' +
+        drawSmallIcon('log-out', 'small-icon') +
+        '<span>Log out</span>' +
+      '</button>';
+  } else if (session) {
+    accountButtonsHtml =
+      '<a href="./login.html" class="top-link">' + drawSmallIcon('user', 'small-icon') + '<span>Switch Profile</span></a>' +
       '<button type="button" id="header-logout-btn" class="logout-button">' +
         drawSmallIcon('log-out', 'small-icon') +
         '<span>Log out</span>' +
@@ -452,8 +823,11 @@ function drawHeader() {
   var mobileAuthHtml = user
     ? '<a href="./profile.html" class="button button-white button-wide">My Profile (' + makeTextSafe(user.nickname) + ')</a>' +
       '<button type="button" id="mobile-logout-btn" class="button button-white button-wide">Log out</button>'
-    : '<a href="./login.html" class="button button-white">Log in</a>' +
-      '<a href="./register.html" class="button button-yellow">Sign up</a>';
+    : (session
+      ? '<a href="./login.html" class="button button-white button-wide">Choose Profile</a>' +
+        '<button type="button" id="mobile-logout-btn" class="button button-white button-wide">Log out</button>'
+      : '<a href="./login.html" class="button button-white">Log in</a>' +
+        '<a href="./register.html" class="button button-yellow">Sign up</a>');
 
   var mobilePanelHtml = mobileMenuOpen
     ? '<div class="mobile-menu-panel">' +
@@ -495,9 +869,8 @@ function drawHeader() {
     };
   }
 
-  function signOutUser() {
-    clearCurrentUser();
-    clearActivityChoice();
+  async function signOutUser() {
+    await signOutCurrentUser();
     mobileMenuOpen = false;
     if (activePageName === 'adventures' || activePageName === 'profile') {
       window.location.href = './index.html';
@@ -623,9 +996,9 @@ function drawPrivacyPanel() {
           '<p>Hoot\'s promise: What happens in your home stays in your home.</p>' +
         '</div>' +
         '<div class="privacy-info-card"><h3>No Photos Saved</h3><p>When you show objects to invent a game, photos are never stored or shared.</p></div>' +
-        '<div class="privacy-info-card"><h3>No Voice Recordings Stored</h3><p>Voice prompts are never recorded, saved, or used to build ad profiles.</p></div>' +
-        '<div class="privacy-info-card"><h3>Minimal Account Info</h3><p>Only a playful nickname, age group (6 to 8, 9 to 10, or 11 to 12), and completed adventure log are kept.</p></div>' +
-        '<div class="privacy-info-card"><h3>Adult Control Anytime</h3><p>Parents or educators manage the account and can delete all data at any time.</p></div>' +
+        '<div class="privacy-info-card"><h3>No Voice Recordings or Child Notes Saved</h3><p>Voice prompts are never recorded, and personal notes typed by kids are never saved in activity history.</p></div>' +
+        '<div class="privacy-info-card"><h3>Minimal Account Info</h3><p>Only an adult email (for sign-in and password reset), a playful nickname or class name, an age group, and completed adventure summaries are kept.</p></div>' +
+        '<div class="privacy-info-card"><h3>Adult Control Anytime</h3><p>Parents or educators manage all profiles and can delete history or the full account at any time.</p></div>' +
       '</div>' +
       '<div class="privacy-panel-footer">' +
         '<button type="button" id="close-privacy-done-btn" class="button button-yellow button-wide">Got It!</button>' +
@@ -649,4 +1022,11 @@ function loadHeaderAndFooter(pageName) {
   drawHeader();
   drawFooter();
   drawPrivacyPanel();
+
+  // Refresh the header automatically once the Supabase session & active profile finish loading
+  if (supabaseClient) {
+    loadAuthContext(false).then(function () {
+      drawHeader();
+    });
+  }
 }

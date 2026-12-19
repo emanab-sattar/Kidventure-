@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="./styles.css" />
   <link rel="stylesheet" href="./adventures.css" />
   
-<script src="/_aistudio-iframe.js?v=29045eb3"></script></head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 
 <body>
   <!-- Main page wrapper with shared header, Young Inventors Lab area, and footer -->
@@ -30,10 +30,12 @@
     <footer id="site-footer"></footer>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+  <script src="./supabase-client.js"></script>
   <script src="./shared.js"></script>
   <script src="./adventures.js"></script>
   <script>
-    var user = requireSignedInUser('creative-mission');
+    var user = null;
     var root = document.getElementById('young-inventors-root');
     var activeRequestId = 0;
     var usedChallengeTitles = [];
@@ -763,26 +765,43 @@
 
         var completeButton = document.getElementById('complete-invention-btn');
         if (completeButton) {
-          completeButton.onclick = function () {
+          completeButton.onclick = async function () {
             if (!inventorState.challenge || inventorState.saved) return;
+            completeButton.disabled = true;
+            completeButton.textContent = 'Saving...';
             var mainFeedback = inventorState.initialFeedback || inventorState.feedback;
-            saveNewAdventure({
-              id: 'creative-mission-' + Date.now(),
+            var safeReplies = [];
+            for (var ri = 0; ri < inventorState.replies.length; ri++) {
+              if (inventorState.replies[ri] && inventorState.replies[ri].feedback) {
+                safeReplies.push({ feedback: inventorState.replies[ri].feedback });
+              }
+            }
+            var saveRes = await saveNewAdventure({
               feature: 'creative-mission',
-              activityName: 'AI Young Inventors Lab',
               title: inventorState.challenge.title,
-              domain: 'Create',
-              completedAt: getCurrentTimeText(),
               details: {
                 story: inventorState.challenge.story || '',
                 goal: inventorState.challenge.goal || '',
                 suggestedMaterials: inventorState.challenge.suggestedMaterials || [],
                 safetyReminder: inventorState.challenge.safetyReminder || '',
-                explanation: inventorState.explanation.trim(),
                 feedback: mainFeedback,
-                replies: inventorState.replies
+                replies: safeReplies
               }
             });
+            if (!saveRes.ok) {
+              completeButton.disabled = false;
+              completeButton.innerHTML = drawSmallIcon('star', 'small-icon') + '<span>Try Saving Again</span>';
+              var existingErr = root.querySelector('.save-error-banner');
+              if (!existingErr) {
+                var errDiv = document.createElement('div');
+                errDiv.className = 'error-box save-error-banner';
+                errDiv.setAttribute('role', 'alert');
+                errDiv.innerHTML = drawSmallIcon('circle-alert', 'medium-icon') + '<span>' + makeTextSafe(saveRes.error) + '</span>';
+                var panel = root.querySelector('.panel-card');
+                if (panel) panel.insertBefore(errDiv, panel.firstChild);
+              }
+              return;
+            }
             inventorState.saved = true;
             drawInventorsPage();
           };
@@ -790,11 +809,18 @@
       }
     }
 
-    if (user) {
+    (async function initYoungInventors() {
       loadHeaderAndFooter('adventures');
-      drawInventorsPage();
-      runInventorAI();
-    }
+      if (root) {
+        root.innerHTML = '<div class="panel-card"><p class="panel-subtitle">Loading your inventor lab...</p></div>';
+      }
+      user = await requireSignedInUser('creative-mission');
+      if (user) {
+        drawHeader();
+        drawInventorsPage();
+        runInventorAI();
+      }
+    })();
   </script>
 </body>
 

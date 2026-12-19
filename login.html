@@ -16,7 +16,7 @@
     />
     <link rel="stylesheet" href="./styles.css" />
     <link rel="stylesheet" href="./auth.css" />
-  <script src="/_aistudio-iframe.js?v=29045eb3"></script></head>
+</head>
   <body>
     <div class="page-wrapper">
       <div id="skip-link"></div>
@@ -32,11 +32,11 @@
             <button type="button" id="open-privacy-btn" class="back-button privacy-top-button">Privacy Promise</button>
           </div>
 
-          <!-- White login card with username, password, rules toggle, and forgot password link -->
-          <div class="form-card">
+          <!-- Login form card -->
+          <div id="login-card" class="form-card">
             <h1 class="form-heading">Welcome Back!</h1>
             <p class="form-subtitle form-subtitle-spaced">
-              Log in to view your child's progress and start an adventure.
+              Log in with your adult email address to view progress and start an adventure.
             </p>
 
             <!-- Error message box shown when login checks fail -->
@@ -47,13 +47,13 @@
 
             <form id="login-form" class="form-fields" novalidate>
               <div class="field-group">
-                <label for="username-input" class="field-label">Username</label>
+                <label for="email-input" class="field-label">Email Address</label>
                 <input
-                  id="username-input"
-                  type="text"
-                  name="username"
-                  autocomplete="username"
-                  placeholder="Enter your username"
+                  id="email-input"
+                  type="email"
+                  name="email"
+                  autocomplete="email"
+                  placeholder="Enter your email address"
                   class="text-input"
                   required
                 />
@@ -87,20 +87,38 @@
                 <div id="password-rules-box" class="password-rules-box hidden">
                   <p>Password rules:</p>
                   <ul class="password-rules-list">
-                    <li>- At least 5 characters long</li>
+                    <li>- At least 8 characters long</li>
+                    <li>- At least 1 lowercase letter (a to z)</li>
+                    <li>- At least 1 uppercase letter (A to Z)</li>
                     <li>- At least 1 number (0 to 9)</li>
                     <li>- At least 1 special character (like ! @ # $ % &amp; *)</li>
                   </ul>
                 </div>
               </div>
 
-              <button type="submit" class="button button-yellow button-wide">Log in</button>
+              <button type="submit" id="login-submit-btn" class="button button-yellow button-wide">Log in</button>
 
               <p class="form-footer-note">
                 Need an adult account?
                 <a href="./register.html" class="text-link">Create account</a>
               </p>
             </form>
+          </div>
+
+          <!-- Multi-profile picker shown when an account has more than one child or classroom -->
+          <div id="profile-picker-card" class="form-card form-card-wide hidden">
+            <h1 class="form-heading">Who's playing?</h1>
+            <p class="form-subtitle form-subtitle-spaced">
+              Choose an explorer or classroom profile to continue.
+            </p>
+            <div id="picker-error-box" class="error-box hidden">
+              <span id="picker-error-message"></span>
+            </div>
+            <div id="profile-picker-grid" class="profile-picker-grid"></div>
+            <div class="panel-footer">
+              <a href="./profile.html" class="button button-white">Manage Profiles</a>
+              <button type="button" id="picker-logout-btn" class="button button-white">Log out</button>
+            </div>
           </div>
         </section>
       </main>
@@ -109,10 +127,11 @@
       <footer id="site-footer"></footer>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+    <script src="./supabase-client.js"></script>
     <script src="./shared.js"></script>
     <script src="./auth.js"></script>
     <script>
-      // Sets up the header, footer, and small icons on the login page
       loadHeaderAndFooter('login');
       document.getElementById('error-icon').innerHTML = drawSmallIcon('circle-alert', 'medium-icon');
       document.getElementById('question-icon').innerHTML = drawSmallIcon('circle-question-mark', 'small-icon');
@@ -121,7 +140,6 @@
         openPrivacyPanel();
       };
 
-      // Handles the eye button that shows or hides the typed password
       var passwordInput = document.getElementById('password-input');
       var showPasswordButton = document.getElementById('show-password-btn');
       var passwordVisible = false;
@@ -137,65 +155,171 @@
         updatePasswordEye();
       };
 
-      // Opens or closes the password rules box when the question button is clicked
       document.getElementById('password-rules-btn').onclick = function () {
-        var rulesBox = document.getElementById('password-rules-box');
-        if (rulesBox.classList.contains('hidden')) {
-          rulesBox.classList.remove('hidden');
-        } else {
-          rulesBox.classList.add('hidden');
-        }
+        document.getElementById('password-rules-box').classList.toggle('hidden');
       };
 
-      // Checks username and password when the login form is submitted
-      document.getElementById('login-form').onsubmit = function (event) {
-        event.preventDefault();
+      function showLoginError(message) {
         var errorBox = document.getElementById('error-box');
         var errorMessage = document.getElementById('error-message');
-        var username = document.getElementById('username-input').value.trim();
-        var password = passwordInput.value;
-
-        var usernameProblem = checkUsernameError(username);
-        if (usernameProblem) {
-          errorMessage.textContent = usernameProblem;
+        if (!message) {
+          errorBox.classList.add('hidden');
+          errorMessage.textContent = '';
+        } else {
+          errorMessage.textContent = message;
           errorBox.classList.remove('hidden');
-          return;
         }
+      }
 
-        var passwordProblem = checkPasswordError(password);
-        if (passwordProblem) {
-          errorMessage.textContent = passwordProblem;
-          errorBox.classList.remove('hidden');
-          return;
-        }
+      function formatAgeLabel(ageCode) {
+        if (ageCode === '6-12') return 'Mixed ages (6 to 12)';
+        return 'Ages ' + String(ageCode || '').replace('-', ' to ');
+      }
 
-        var savedAccount = findProfileByUsername(username);
-        if (savedAccount && savedAccount.password && savedAccount.password !== password) {
-          errorMessage.textContent = 'Incorrect password. Please check your password and try again.';
-          errorBox.classList.remove('hidden');
-          return;
-        }
-
-        errorBox.classList.add('hidden');
-
-        var accountToSave = savedAccount || {
-          username: username,
-          password: password,
-          accountType: 'parent',
-          nickname: username,
-          ageGroup: '6-8',
-          avatar: 'owl'
-        };
-
-        saveFullAccount(accountToSave);
-
-        // Sends the user straight to an activity if they picked one before logging in
+      function redirectAfterProfileSelected() {
         var savedActivity = getSavedActivityChoice();
         if (savedActivity && ACTIVITY_FILES[savedActivity]) {
           clearActivityChoice();
           window.location.href = ACTIVITY_FILES[savedActivity];
         } else {
           window.location.href = './progress.html';
+        }
+      }
+
+      function showProfilePicker(profiles) {
+        document.getElementById('login-card').classList.add('hidden');
+        var pickerCard = document.getElementById('profile-picker-card');
+        pickerCard.classList.remove('hidden');
+
+        var activeId = getActiveProfileId();
+        var grid = document.getElementById('profile-picker-grid');
+        var html = '';
+
+        for (var i = 0; i < profiles.length; i++) {
+          var p = profiles[i];
+          var isChild = p.profile_type === 'child';
+          var iconHtml = isChild
+            ? buildAvatarSvg(p.avatar || 'owl', 58, false)
+            : '<div class="profile-classroom-icon">' + drawSmallIcon('user-check', 'large-icon') + '</div>';
+          var activeClass = p.id === activeId ? ' active-card' : '';
+
+          html +=
+            '<button type="button" class="profile-picker-card' + activeClass + '" data-profile-id="' + makeTextSafe(p.id) + '">' +
+              iconHtml +
+              '<span class="profile-picker-name">' + makeTextSafe(p.name) + '</span>' +
+              '<span class="profile-picker-age">' + makeTextSafe(formatAgeLabel(p.age_group)) + '</span>' +
+            '</button>';
+        }
+
+        grid.innerHTML = html;
+
+        var cards = grid.querySelectorAll('[data-profile-id]');
+        for (var j = 0; j < cards.length; j++) {
+          cards[j].onclick = function () {
+            var chosenId = this.getAttribute('data-profile-id');
+            setActiveProfileId(chosenId);
+            redirectAfterProfileSelected();
+          };
+        }
+
+        document.getElementById('picker-logout-btn').onclick = async function () {
+          await signOutCurrentUser();
+          pickerCard.classList.add('hidden');
+          document.getElementById('login-card').classList.remove('hidden');
+          drawHeader();
+        };
+      }
+
+      async function completeLoginFlow(sessionUser) {
+        var setupRes = await ensureFirstLoginSetup(sessionUser);
+        if (!setupRes.ok) {
+          showLoginError(setupRes.error);
+          return false;
+        }
+
+        await loadAuthContext(true);
+        drawHeader();
+
+        var profiles = getCachedProfiles();
+        if (profiles.length === 0) {
+          window.location.href = './profile.html';
+          return true;
+        }
+        if (profiles.length === 1) {
+          setActiveProfileId(profiles[0].id);
+          redirectAfterProfileSelected();
+          return true;
+        }
+
+        showProfilePicker(profiles);
+        return true;
+      }
+
+      // If already signed in (for example returning from email confirmation or clicking Switch Profile)
+      (async function checkExistingSession() {
+        if (!supabaseClient) return;
+        try {
+          var res = await supabaseClient.auth.getSession();
+          var session = res && res.data ? res.data.session : null;
+          if (session && session.user) {
+            await completeLoginFlow(session.user);
+          }
+        } catch (err) {}
+      })();
+
+      document.getElementById('login-form').onsubmit = async function (event) {
+        event.preventDefault();
+        showLoginError('');
+
+        if (!supabaseClient) {
+          showLoginError('Connection service failed to load. Please refresh and try again.');
+          return;
+        }
+
+        var email = document.getElementById('email-input').value.trim();
+        var password = passwordInput.value;
+
+        var emailProblem = checkEmailError(email);
+        if (emailProblem) {
+          showLoginError(emailProblem);
+          return;
+        }
+        if (!password) {
+          showLoginError('Please enter your password.');
+          return;
+        }
+
+        var loginBtn = document.getElementById('login-submit-btn');
+        loginBtn.disabled = true;
+        loginBtn.textContent = 'Logging in...';
+
+        try {
+          var signInRes = await supabaseClient.auth.signInWithPassword({
+            email: email,
+            password: password
+          });
+
+          if (signInRes.error || !signInRes.data || !signInRes.data.user) {
+            showLoginError(
+              getFriendlyAuthError(
+                signInRes.error,
+                'Incorrect email or password. Please check your details and try again.'
+              )
+            );
+            loginBtn.disabled = false;
+            loginBtn.textContent = 'Log in';
+            return;
+          }
+
+          var ok = await completeLoginFlow(signInRes.data.user);
+          if (!ok) {
+            loginBtn.disabled = false;
+            loginBtn.textContent = 'Log in';
+          }
+        } catch (err) {
+          showLoginError('Could not reach the server. Please check your internet and try again.');
+          loginBtn.disabled = false;
+          loginBtn.textContent = 'Log in';
         }
       };
     </script>

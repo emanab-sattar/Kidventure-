@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="./styles.css" />
     <link rel="stylesheet" href="./auth.css" />
     <style>select.invalid { border-color: #d62839 !important; background: #fff5f5; } .consent-box.invalid { border-color: #d62839 !important; background: #fff5f5; }</style>
-  <script src="/_aistudio-iframe.js?v=29045eb3"></script></head>
+ </head>
   <body>
     <div class="page-wrapper">
       <div id="skip-link"></div>
@@ -49,12 +49,12 @@
               <span id="error-message"></span>
             </div>
 
-            <!-- Step 1: Role choice, username, password, security question, and privacy agreement -->
+            <!-- Step 1: Role choice, adult email, password, and privacy agreement -->
             <form id="step-one-form" class="form-fields" novalidate>
               <div>
                 <h1 class="form-heading">Adult Account Setup</h1>
                 <p class="form-subtitle">
-                  Grown-ups create the account first. No emails, real names, or photos are ever required.
+                  Grown-ups create the account using their email. No child email, real names, or photos are ever required.
                 </p>
               </div>
 
@@ -74,18 +74,19 @@
               </div>
 
               <div class="field-group">
-                <label for="username-input" class="field-label">Username <span class="required">*</span></label>
+                <label for="email-input" class="field-label">Adult Email Address <span class="required">*</span></label>
                 <input
-                  id="username-input"
-                  type="text"
-                  name="username"
-                  autocomplete="username"
-                  placeholder="Create a username (at least 4 characters)"
+                  id="email-input"
+                  type="email"
+                  name="email"
+                  autocomplete="email"
+                  placeholder="Enter your email address"
                   class="text-input"
-                  aria-describedby="username-error"
+                  aria-describedby="email-error"
                   required
                 />
-                <p class="field-error" id="username-error" hidden></p>
+                <p class="field-hint">Used only to sign in, confirm your account, and reset your password.</p>
+                <p class="field-error" id="email-error" hidden></p>
               </div>
 
               <div class="field-group">
@@ -96,7 +97,7 @@
                     type="password"
                     name="password"
                     autocomplete="new-password"
-                    placeholder="Create a password"
+                    placeholder="Create a strong password"
                     class="text-input"
                     aria-describedby="password-error"
                     required
@@ -116,6 +117,8 @@
                   <p>Password rules:</p>
                   <ul class="password-rules-list">
                     <li>- At least 8 characters long</li>
+                    <li>- At least 1 lowercase letter (a to z)</li>
+                    <li>- At least 1 uppercase letter (A to Z)</li>
                     <li>- At least 1 number (0 to 9)</li>
                     <li>- At least 1 special character (like ! @ # $ % &amp; *)</li>
                     <li>- Confirm password must match your password</li>
@@ -141,32 +144,6 @@
                 <p class="field-error" id="confirm-error" hidden></p>
               </div>
 
-              <!-- Security question and answer in case the user forgets their password -->
-              <div class="field-group">
-                <label for="security-question-select" class="field-label">Adult Security Question (for password recovery) <span class="required">*</span></label>
-                <select id="security-question-select" name="security_question" class="select-input" required>
-                  <option value="" disabled selected>Choose one security question</option>
-                  <option value="What city were you born in?">What city were you born in?</option>
-                  <option value="What was your first pet's name?">What was your first pet's name?</option>
-                  <option value="What's your mother's name?">What's your mother's name?</option>
-                </select>
-                <p class="field-error" id="security-question-error" hidden></p>
-              </div>
-
-              <div class="field-group">
-                <label for="security-answer-input" class="field-label">Security Answer <span class="required">*</span></label>
-                <input
-                  id="security-answer-input"
-                  type="text"
-                  name="security_answer"
-                  placeholder="Enter a secret answer only you know"
-                  class="text-input"
-                  aria-describedby="security-answer-error"
-                  required
-                />
-                <p class="field-error" id="security-answer-error" hidden></p>
-              </div>
-
               <label class="consent-box" id="consent-box">
                 <input id="privacy-consent-checkbox" type="checkbox" required />
                 <span>
@@ -185,7 +162,7 @@
               </p>
             </form>
 
-            <!-- Step 2: Profile details (Parent picks child nickname/age/avatar, Educator picks classroom age) -->
+            <!-- Step 2: Profile details (Parent picks child nickname/age/avatar, Educator picks class name & age) -->
             <form id="step-two-form" class="form-fields hidden" novalidate>
               <div class="top-bar-row top-bar-compact">
                 <button type="button" id="back-to-step1-btn" class="back-button">Back to Account Details</button>
@@ -197,7 +174,7 @@
                 <div>
                   <h1 class="form-heading">Explorer Profile Setup</h1>
                   <p class="form-subtitle">
-                    Add a playful nickname and age group (no real names needed).
+                    Add a playful nickname and age group (no real names needed). You can add more children later!
                   </p>
                 </div>
 
@@ -228,7 +205,7 @@
                 </div>
 
                 <div class="field-group">
-                  <span class="field-label">Pick an Animal Avatar (optional)</span>
+                  <span class="field-label">Pick an Animal Avatar</span>
                   <div id="avatar-picker-grid" class="avatar-grid"></div>
                 </div>
 
@@ -241,7 +218,7 @@
                   </div>
                 </div>
 
-                <button type="submit" class="button button-yellow button-wide">Create Account</button>
+                <button type="submit" id="create-parent-btn" class="button button-yellow button-wide">Create Account</button>
               </div>
 
               <!-- Educator classroom setup inputs -->
@@ -249,8 +226,24 @@
                 <div>
                   <h1 class="form-heading">Classroom Profile Setup</h1>
                   <p class="form-subtitle">
-                    Tell us which age group your classroom learns with so activities fit your students.
+                    Name your classroom and pick an age group so activities fit your students. You can add more classrooms later!
                   </p>
+                </div>
+
+                <div class="field-group">
+                  <label for="class-name-input" class="field-label">Class Name <span class="required">*</span></label>
+                  <input
+                    id="class-name-input"
+                    type="text"
+                    name="class_name"
+                    maxlength="20"
+                    placeholder="e.g., Grade 3 Stars"
+                    class="text-input"
+                    aria-describedby="class-name-error"
+                    required
+                  />
+                  <p class="field-hint">2 to 20 characters (letters, numbers, spaces, hyphens, or underscores).</p>
+                  <p class="field-error" id="class-name-error" hidden></p>
                 </div>
 
                 <div class="field-group">
@@ -266,10 +259,10 @@
                 </div>
 
                 <div class="info-box">
-                  Educator accounts only store your username, classroom age range, and completed classroom activity history.
+                  Educator accounts only store your adult email, classroom names, classroom age ranges, and completed activity summaries.
                 </div>
 
-                <button type="submit" class="button button-yellow button-wide">Create Educator Account</button>
+                <button type="submit" id="create-educator-btn" class="button button-yellow button-wide">Create Educator Account</button>
               </div>
 
               <p class="form-footer-note">
@@ -277,6 +270,17 @@
                 <a href="./login.html" class="text-link">Log in</a>
               </p>
             </form>
+
+            <!-- Email confirmation step shown after signUp succeeds -->
+            <div id="confirm-email-box" class="form-fields center-done-box hidden">
+              <div id="confirm-done-icon" class="center-done-icon"></div>
+              <h1 class="center-done-title">Check your email to confirm your account.</h1>
+              <p class="center-done-text">
+                We sent a confirmation link to <strong id="confirm-email-address"></strong>.
+                Click that link first, then come back to log in and finish setting up your explorer profile.
+              </p>
+              <a href="./login.html" class="button button-yellow button-wide">Go to Log In</a>
+            </div>
           </div>
         </section>
       </main>
@@ -285,13 +289,15 @@
       <footer id="site-footer"></footer>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+    <script src="./supabase-client.js"></script>
     <script src="./shared.js"></script>
     <script src="./auth.js"></script>
     <script>
-      // Sets up the header, footer, and small icons
       loadHeaderAndFooter('register');
       document.getElementById('error-icon').innerHTML = drawSmallIcon('circle-alert', 'medium-icon');
       document.getElementById('question-icon').innerHTML = drawSmallIcon('circle-question-mark', 'small-icon');
+      document.getElementById('confirm-done-icon').innerHTML = drawSmallIcon('mail', 'large-icon');
 
       document.getElementById('open-privacy-btn').onclick = function () {
         openPrivacyPanel();
@@ -304,7 +310,6 @@
       var accountType = 'parent';
       var chosenAvatar = 'owl';
 
-      // Shows or hides the error banner at the top
       function showErrorMessage(message) {
         var errorBox = document.getElementById('error-box');
         var errorText = document.getElementById('error-message');
@@ -318,8 +323,6 @@
         }
       }
 
-      // Shows a red border and a red message under one field (or clears them if message is empty)
-      // Returns true when the field is fine
       function showFieldFeedback(inputId, errorId, message) {
         var input = document.getElementById(inputId);
         var errorText = document.getElementById(errorId);
@@ -331,7 +334,6 @@
         return !hasProblem;
       }
 
-      // Checks the confirm password box against the password box
       function checkConfirmError() {
         var password = document.getElementById('password-input').value;
         var confirmPassword = document.getElementById('confirm-password-input').value;
@@ -341,10 +343,9 @@
         return '';
       }
 
-      // Checks fields live while the adult types, and clears the top banner
-      document.getElementById('username-input').addEventListener('input', function () {
+      document.getElementById('email-input').addEventListener('input', function () {
         showErrorMessage('');
-        showFieldFeedback('username-input', 'username-error', checkUsernameError(this.value));
+        showFieldFeedback('email-input', 'email-error', checkEmailError(this.value));
       });
       document.getElementById('password-input').addEventListener('input', function () {
         showErrorMessage('');
@@ -357,35 +358,19 @@
         showErrorMessage('');
         showFieldFeedback('confirm-password-input', 'confirm-error', checkConfirmError());
       });
-
-      document.getElementById('security-question-select').addEventListener('change', function () {
-        showErrorMessage('');
-        showFieldFeedback('security-question-select', 'security-question-error', '');
-      });
-      document.getElementById('security-answer-input').addEventListener('input', function () {
-        showErrorMessage('');
-        var message = this.value.trim().length < 2 ? 'Please enter an answer (at least 2 characters).' : '';
-        showFieldFeedback('security-answer-input', 'security-answer-error', message);
-      });
       document.getElementById('privacy-consent-checkbox').addEventListener('change', function () {
         showErrorMessage('');
         showFieldFeedback('consent-box', 'consent-error', this.checked ? '' : 'Please agree to the privacy policy to continue.');
       });
 
-      // Connects an eye button to toggle password text visibility
       function setupPasswordEye(inputId, buttonId) {
         var passwordField = document.getElementById(inputId);
         var eyeButton = document.getElementById(buttonId);
         var isVisible = false;
 
         function refreshEyeIcon() {
-          if (isVisible) {
-            passwordField.type = 'text';
-            eyeButton.innerHTML = drawSmallIcon('eye-off', 'small-icon');
-          } else {
-            passwordField.type = 'password';
-            eyeButton.innerHTML = drawSmallIcon('eye', 'small-icon');
-          }
+          passwordField.type = isVisible ? 'text' : 'password';
+          eyeButton.innerHTML = drawSmallIcon(isVisible ? 'eye-off' : 'eye', 'small-icon');
         }
 
         refreshEyeIcon();
@@ -398,17 +383,10 @@
       setupPasswordEye('password-input', 'show-password-btn');
       setupPasswordEye('confirm-password-input', 'show-confirm-btn');
 
-      // Opens or closes the password rules box when clicked
       document.getElementById('password-rules-btn').onclick = function () {
-        var rulesBox = document.getElementById('password-rules-box');
-        if (rulesBox.classList.contains('hidden')) {
-          rulesBox.classList.remove('hidden');
-        } else {
-          rulesBox.classList.add('hidden');
-        }
+        document.getElementById('password-rules-box').classList.toggle('hidden');
       };
 
-      // Updates the Parent vs Educator button styling when clicked
       var roleRadios = document.querySelectorAll('input[name="account_type"]');
       for (var radioIndex = 0; radioIndex < roleRadios.length; radioIndex++) {
         roleRadios[radioIndex].onchange = function () {
@@ -426,27 +404,29 @@
         };
       }
 
-      // Switches between Step 1 and Step 2 of registration
       function goToStep(stepNumber) {
         showErrorMessage('');
         var stepOneForm = document.getElementById('step-one-form');
         var stepTwoForm = document.getElementById('step-two-form');
+        var confirmBox = document.getElementById('confirm-email-box');
         var stepLabel = document.getElementById('step-label');
         var stepBarTwo = document.getElementById('step-bar-2');
         var roleBadge = document.getElementById('role-badge-text');
         var parentFields = document.getElementById('parent-setup-fields');
         var educatorFields = document.getElementById('educator-setup-fields');
 
+        stepOneForm.classList.add('hidden');
+        stepTwoForm.classList.add('hidden');
+        confirmBox.classList.add('hidden');
+
         if (stepNumber === 1) {
           stepOneForm.classList.remove('hidden');
-          stepTwoForm.classList.add('hidden');
           stepLabel.textContent = 'Step 1 of 2 - Account Details';
           stepBarTwo.className = 'step-bar';
-        } else {
-          stepOneForm.classList.add('hidden');
+        } else if (stepNumber === 2) {
           stepTwoForm.classList.remove('hidden');
           stepLabel.textContent = 'Step 2 of 2 - Profile Setup';
-          stepBarTwo.className = 'step-bar finished';
+          stepBarTwo.className = 'step-bar current';
 
           if (accountType === 'parent') {
             roleBadge.textContent = 'Parent / Guardian Setup';
@@ -457,28 +437,26 @@
             parentFields.classList.add('hidden');
             educatorFields.classList.remove('hidden');
           }
+        } else {
+          confirmBox.classList.remove('hidden');
+          stepLabel.textContent = 'Almost Done - Confirm Email';
+          stepBarTwo.className = 'step-bar finished';
         }
       }
 
-      // Validates Step 1 inputs when user presses Continue to Profile Setup
       document.getElementById('step-one-form').onsubmit = function (event) {
         event.preventDefault();
-        var username = document.getElementById('username-input').value.trim();
+        var email = document.getElementById('email-input').value.trim();
         var password = document.getElementById('password-input').value;
         var confirmPassword = document.getElementById('confirm-password-input').value;
-        var securityQuestion = document.getElementById('security-question-select').value;
-        var securityAnswer = document.getElementById('security-answer-input').value.trim();
         var consentChecked = document.getElementById('privacy-consent-checkbox').checked;
 
-        // Check every field at once and mark each wrong one in red
-        var usernameOk = showFieldFeedback('username-input', 'username-error', checkUsernameError(username));
+        var emailOk = showFieldFeedback('email-input', 'email-error', checkEmailError(email));
         var passwordOk = showFieldFeedback('password-input', 'password-error', checkPasswordError(password));
         var confirmOk = showFieldFeedback('confirm-password-input', 'confirm-error', password !== confirmPassword ? 'Passwords do not match.' : '');
-        var questionOk = showFieldFeedback('security-question-select', 'security-question-error', securityQuestion ? '' : 'Please choose a security question.');
-        var answerOk = showFieldFeedback('security-answer-input', 'security-answer-error', securityAnswer.length >= 2 ? '' : 'Please enter an answer (at least 2 characters).');
         var consentOk = showFieldFeedback('consent-box', 'consent-error', consentChecked ? '' : 'Please agree to the privacy policy to continue.');
 
-        if (!usernameOk || !passwordOk || !confirmOk || !questionOk || !answerOk || !consentOk) {
+        if (!emailOk || !passwordOk || !confirmOk || !consentOk) {
           showErrorMessage('Please fix the fields marked in red.');
           return;
         }
@@ -490,7 +468,6 @@
         goToStep(1);
       };
 
-      // Draws the 6 clickable animal avatars and updates the preview card
       function drawAvatarGrid() {
         var grid = document.getElementById('avatar-picker-grid');
         var html = '';
@@ -526,17 +503,11 @@
         }
       }
 
-      // Updates the Explorer Preview box whenever nickname, age, or avatar changes
       function updateExplorerPreview() {
         var nickname = document.getElementById('child-nickname-input').value.trim();
-        if (!nickname) {
-          nickname = 'SunnyExplorer';
-        }
+        if (!nickname) nickname = 'SunnyExplorer';
         var ageGroup = document.getElementById('child-age-select').value;
-        var ageLabel = 'Ages 6 to 12';
-        if (ageGroup) {
-          ageLabel = 'Ages ' + ageGroup;
-        }
+        var ageLabel = ageGroup ? 'Ages ' + ageGroup : 'Ages 6 to 12';
         document.getElementById('preview-name-text').textContent = 'Welcome, ' + nickname + '!';
         document.getElementById('preview-age-text').textContent = ageLabel + ' - Private family profile';
         showAvatar(document.getElementById('preview-avatar-box'), chosenAvatar, 54, true);
@@ -552,66 +523,93 @@
         showErrorMessage('');
         showFieldFeedback('child-age-select', 'age-error', '');
       };
+      document.getElementById('class-name-input').oninput = function () {
+        showErrorMessage('');
+        showFieldFeedback('class-name-input', 'class-name-error', checkNicknameError(this.value));
+      };
       document.getElementById('classroom-age-select').onchange = function () {
         showErrorMessage('');
         showFieldFeedback('classroom-age-select', 'classroom-error', '');
       };
+
       drawAvatarGrid();
       updateExplorerPreview();
 
-      // Saves the new account when Step 2 is submitted
-      document.getElementById('step-two-form').onsubmit = function (event) {
+      document.getElementById('step-two-form').onsubmit = async function (event) {
         event.preventDefault();
-        var username = document.getElementById('username-input').value.trim();
+        if (!supabaseClient) {
+          showErrorMessage('Connection service failed to load. Please refresh and try again.');
+          return;
+        }
+
+        var email = document.getElementById('email-input').value.trim();
         var password = document.getElementById('password-input').value;
-        var securityQuestion = document.getElementById('security-question-select').value;
-        var securityAnswer = document.getElementById('security-answer-input').value.trim().toLowerCase();
+        var profileType = accountType === 'educator' ? 'classroom' : 'child';
+        var profileName = '';
+        var ageGroup = '';
+        var avatar = null;
 
         if (accountType === 'parent') {
-          var nickname = document.getElementById('child-nickname-input').value;
-          var ageGroup = document.getElementById('child-age-select').value;
-          var nicknameOk = showFieldFeedback('child-nickname-input', 'nickname-error', checkNicknameError(nickname));
+          profileName = document.getElementById('child-nickname-input').value.trim();
+          ageGroup = document.getElementById('child-age-select').value;
+          avatar = chosenAvatar;
+
+          var nicknameOk = showFieldFeedback('child-nickname-input', 'nickname-error', checkNicknameError(profileName));
           var ageOk = showFieldFeedback('child-age-select', 'age-error', ageGroup ? '' : "Please select your child's age group.");
           if (!nicknameOk || !ageOk) {
             showErrorMessage('Please fix the fields marked in red.');
             return;
           }
-          showErrorMessage('');
-          saveFullAccount({
-            username: username,
-            password: password,
-            securityQuestion: securityQuestion,
-            securityAnswer: securityAnswer,
-            accountType: 'parent',
-            nickname: nickname.trim(),
-            ageGroup: ageGroup,
-            avatar: chosenAvatar
-          });
         } else {
-          var classroomAge = document.getElementById('classroom-age-select').value;
-          var classroomOk = showFieldFeedback('classroom-age-select', 'classroom-error', classroomAge ? '' : 'Please select the age group of the classroom you are teaching.');
-          if (!classroomOk) {
+          profileName = document.getElementById('class-name-input').value.trim();
+          ageGroup = document.getElementById('classroom-age-select').value;
+          avatar = null;
+
+          var classNameOk = showFieldFeedback('class-name-input', 'class-name-error', checkNicknameError(profileName));
+          var classroomOk = showFieldFeedback('classroom-age-select', 'classroom-error', ageGroup ? '' : 'Please select the age group of the classroom you are teaching.');
+          if (!classNameOk || !classroomOk) {
             showErrorMessage('Please fix the fields marked in red.');
             return;
           }
-          showErrorMessage('');
-          saveFullAccount({
-            username: username,
-            password: password,
-            securityQuestion: securityQuestion,
-            securityAnswer: securityAnswer,
-            accountType: 'educator',
-            nickname: username + ' (Classroom)',
-            ageGroup: classroomAge
-          });
         }
 
-        var savedActivity = getSavedActivityChoice();
-        if (savedActivity && ACTIVITY_FILES[savedActivity]) {
-          clearActivityChoice();
-          window.location.href = ACTIVITY_FILES[savedActivity];
-        } else {
-          window.location.href = './progress.html';
+        showErrorMessage('');
+        var submitBtn = accountType === 'parent'
+          ? document.getElementById('create-parent-btn')
+          : document.getElementById('create-educator-btn');
+        var originalLabel = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Creating Account...';
+
+        try {
+          var signUpRes = await supabaseClient.auth.signUp({
+            email: email,
+            password: password,
+            options: {
+              emailRedirectTo: getKidventureRedirectUrl('login.html'),
+              data: {
+                role: accountType,
+                profile_type: profileType,
+                profile_name: profileName,
+                age_group: ageGroup,
+                avatar: avatar
+              }
+            }
+          });
+
+          if (signUpRes.error) {
+            showErrorMessage(getFriendlyAuthError(signUpRes.error, 'Could not create your account. Please try again.'));
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalLabel;
+            return;
+          }
+
+          document.getElementById('confirm-email-address').textContent = email;
+          goToStep(3);
+        } catch (err) {
+          showErrorMessage('Could not reach the server. Please check your internet and try again.');
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalLabel;
         }
       };
     </script>
