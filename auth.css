@@ -1169,23 +1169,29 @@ input.invalid { border-color: #d62839 !important; background: #fff5f5; }
     grid-template-columns: repeat(3, 1fr);
   }
 }
-/* Red delete button on profile rows */
+/* Delete button on profile rows: matches Edit, red outline, fills red on hover */
 .small-round-button {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-height: 42px;
   padding: 8px 16px;
   border-radius: 999px;
-  border: none;
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
+  transition: transform 0.16s ease, background-color 0.16s ease, color 0.16s ease;
 }
 .small-red-button {
-  background-color: #DC2626;
-  color: #FFFFFF;
+  background-color: #FFFFFF;
+  border: 1px solid #DC2626;
+  color: #DC2626;
 }
 .small-red-button:hover {
-  background-color: #B91C1C;
+  background-color: #DC2626;
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+.small-red-button svg {
+  stroke: currentColor;
 }
