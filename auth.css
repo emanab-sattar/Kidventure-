@@ -1169,4 +1169,23 @@ input.invalid { border-color: #d62839 !important; background: #fff5f5; }
     grid-template-columns: repeat(3, 1fr);
   }
 }
-
+/* Red delete button on profile rows */
+.small-round-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: none;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.small-red-button {
+  background-color: #DC2626;
+  color: #FFFFFF;
+}
+.small-red-button:hover {
+  background-color: #B91C1C;
+}
