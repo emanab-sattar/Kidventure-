@@ -433,15 +433,12 @@ function startLoadingAdventure(panel, worldName, opts) {
   var hasSwing = worldName === 'garden';
   panel.innerHTML =
     (function () {
-      var pickedScene = panel.dataset && panel.dataset.advScene;
-      var worldList = pickedScene && LOADING_WORLDS[pickedScene] ? ['town', pickedScene] : ['town'];
-      return '<div class="adv-worlds" role="radiogroup" aria-label="Pick a world">' +
-        worldList.map(function (name) {
-          var on = name === (inTown ? 'town' : worldName);
-          return '<button type="button" class="adv-world-chip' + (on ? ' is-selected' : '') + '" role="radio" aria-checked="' + on + '" data-adv-world="' + name + '">' +
-            LOADING_WORLDS[name].name + '</button>';
-        }).join('') +
-        '</div>';
+      if (inTown && worldName !== 'town') {
+        return '<div class="adv-worlds">' +
+          '<button type="button" class="adv-world-chip" data-adv-world="town">&larr; Back to Town</button>' +
+          '</div>';
+      }
+      return '';
     })() +
     '<div class="adv-play-row">' +
     '<div class="adv-stage adv-' + worldName + '" aria-label="' + world.title + '">' +
