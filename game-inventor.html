@@ -1795,15 +1795,34 @@
     // Draws whichever step of AI Game Inventor is currently open
     // Music on the welcome page and while loading (the show has its own songs).
     // It starts after the first tap, because browsers only play sound after a tap.
+    var GI_DEFAULT_MUSIC = 'music-bossa'; // swap to 'music-menu' or 'music-town' if you prefer
     var giMusicStarted = false;
+    var giMusicPreloaded = false;
+    function preloadGiMusic() {
+      if (giMusicPreloaded || typeof loadHootSoundFile !== 'function') return;
+      giMusicPreloaded = true;
+      ['music-bossa', 'music-town', 'music-menu', 'music-lullaby'].forEach(function (name) {
+        loadHootSoundFile(name);
+      });
+    }
+    preloadGiMusic();
+
     function giMusic() {
       if (!giMusicStarted || !hootMusicOn) return;
-      var track = gameState.step === 'input' ? 'lab-lobby' : gameState.step === 'loading' ? loadingMusicTrack() : '';
+      var track =
+        gameState.step === 'input'
+          ? GI_DEFAULT_MUSIC
+          : gameState.step === 'loading'
+            ? loadingMusicTrack()
+            : gameState.step === 'players'
+              ? (gameState.scenePicked ? (ANIMATION_SCENE_MUSIC[gameState.scene] || GI_DEFAULT_MUSIC) : GI_DEFAULT_MUSIC)
+              : '';
       if (!track) return;
       if (HOOT_MUSIC_TRACK !== track) setHootMusicTrack(track);
       startHootMusic();
     }
     document.addEventListener('pointerdown', function () {
+      preloadGiMusic();
       if (giMusicStarted) return;
       giMusicStarted = true;
       giMusic();
@@ -2393,7 +2412,9 @@
           sceneButtons[sb].onclick = function () {
             gameState.scene = this.getAttribute('data-scene');
             gameState.scenePicked = true; // from now on the loading screen matches this background
+            giMusicStarted = true;
             drawGamePage();
+            giMusic();
             var again = root.querySelector('[data-scene="' + gameState.scene + '"]');
             if (again) again.focus();
           };
