@@ -361,6 +361,7 @@ function addLoadingAdventures(box, scene) {
   // (still used on the other pages) is taken off the page, which also stops it and its arrow keys.
   var panel = document.createElement('div');
   panel.className = 'room-play-area adv-panel'; // the same white panel as the bricks game
+  panel.dataset.advScene = scene && LOADING_WORLDS[scene] ? scene : '';
   var topBadge = document.createElement('div');
   topBadge.className = 'room-count-badge adv-top-badge';
   topBadge.innerHTML = drawSmallIcon('star', 'small-icon') + '<span id="adv-top-text">Top: 0</span>';
@@ -431,13 +432,17 @@ function startLoadingAdventure(panel, worldName, opts) {
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var hasSwing = worldName === 'garden';
   panel.innerHTML =
-    '<div class="adv-worlds" role="radiogroup" aria-label="Pick a world">' +
-    ['town', 'garden', 'playroom', 'night'].map(function (name) {
-      var on = name === (inTown ? 'town' : worldName);
-      return '<button type="button" class="adv-world-chip' + (on ? ' is-selected' : '') + '" role="radio" aria-checked="' + on + '" data-adv-world="' + name + '">' +
-        LOADING_WORLDS[name].name + '</button>';
-    }).join('') +
-    '</div>' +
+    (function () {
+      var pickedScene = panel.dataset && panel.dataset.advScene;
+      var worldList = pickedScene && LOADING_WORLDS[pickedScene] ? ['town', pickedScene] : ['town'];
+      return '<div class="adv-worlds" role="radiogroup" aria-label="Pick a world">' +
+        worldList.map(function (name) {
+          var on = name === (inTown ? 'town' : worldName);
+          return '<button type="button" class="adv-world-chip' + (on ? ' is-selected' : '') + '" role="radio" aria-checked="' + on + '" data-adv-world="' + name + '">' +
+            LOADING_WORLDS[name].name + '</button>';
+        }).join('') +
+        '</div>';
+    })() +
     '<div class="adv-play-row">' +
     '<div class="adv-stage adv-' + worldName + '" aria-label="' + world.title + '">' +
     '<svg class="adv-art" viewBox="0 0 640 260" preserveAspectRatio="none" aria-hidden="true">' + LOADING_WORLD_ART[worldName]() + '</svg>' +
