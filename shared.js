@@ -32,14 +32,14 @@ var OWL_MESSAGES = [
 ];
 
 // List of small button and menu icon file names
-var SMALL_ICON_NAMES = [
+var SMALL_ICON_NAMES = ['chevron-down', 
   'arrow-left', 'arrow-right', 'camera', 'check', 'chevron-left',
   'circle-alert', 'circle-check', 'circle-question-mark', 'compass',
   'eye-off', 'eye', 'facebook', 'instagram', 'lightbulb', 'lock',
   'log-in', 'log-out', 'mail', 'menu', 'mic', 'pencil', 'phone',
   'refresh-cw', 'rotate-ccw', 'shield-alert', 'shield-check',
   'sparkles', 'square', 'star', 'trash-2', 'twitter', 'upload',
-  'user', 'user-check', 'x'
+  'user', 'user-check', 'volume-2', 'x'
 ];
 
 // In-memory cache so pages do not redundantly re-read session, role, or profiles
@@ -995,7 +995,7 @@ function drawPrivacyPanel() {
           '<div id="privacy-owl-box"></div>' +
           '<p>Hoot\'s promise: What happens in your home stays in your home.</p>' +
         '</div>' +
-        '<div class="privacy-info-card"><h3>No Photos Saved</h3><p>When you show objects to invent a game, photos are never stored or shared.</p></div>' +
+        '<div class="privacy-info-card"><h3>No Photos Saved</h3><p>When you show objects to invent a game, photos are never stored or shared. Sketches in the Inventors Lab are only used once to draw a model, then forgotten.</p></div>' +
         '<div class="privacy-info-card"><h3>No Voice Recordings or Child Notes Saved</h3><p>Voice prompts are never recorded, and personal notes typed by kids are never saved in activity history.</p></div>' +
         '<div class="privacy-info-card"><h3>Minimal Account Info</h3><p>Only an adult email (for sign-in and password reset), a playful nickname or class name, an age group, and completed adventure summaries are kept.</p></div>' +
         '<div class="privacy-info-card"><h3>Adult Control Anytime</h3><p>Parents or educators manage all profiles and can delete history or the full account at any time.</p></div>' +

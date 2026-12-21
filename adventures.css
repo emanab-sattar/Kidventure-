@@ -222,6 +222,42 @@
   color: #514168;
 }
 
+/* The happy note in the photo picker: "Hoot is hiding any people..." and "We hid the people" */
+.photo-notice-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(81, 65, 104, 0.22);
+  background-color: #EEE6FB;
+  font-size: 14px;
+  font-weight: 700;
+  color: #514168;
+}
+
+.photo-notice-box.is-busy span::after {
+  content: "";
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-left: 8px;
+  vertical-align: -2px;
+  border: 3px solid #C9B6EA;
+  border-top-color: #514168;
+  border-radius: 50%;
+  animation: photo-check-spin 0.8s linear infinite;
+}
+
+@keyframes photo-check-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-notice-box.is-busy span::after { animation: none; }
+}
+
 /* Colored inner detail boxes for goals, materials, and mentor tips */
 .two-col-grid {
   display: grid;
@@ -358,6 +394,45 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
+}
+
+/* Hoot's voice: speaker buttons and the step Hoot is reading right now */
+.voice-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.voice-note {
+  font-size: 13px;
+  color: #625F70;
+}
+
+.step-number-list li.is-speaking {
+  background-color: #EFE4FC;
+  border-radius: 12px;
+  outline: 2px solid #C5AAE8;
+  outline-offset: 2px;
+}
+
+.step-say-button {
+  margin-left: auto;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 2px solid #514168;
+  background-color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.step-say-button:hover,
+.step-say-button:focus-visible {
+  background-color: #EFE4FC;
 }
 
 .step-badge {
@@ -1021,3 +1096,4405 @@
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+/* Game cartoon: the stage where the AI-directed animation plays */
+.anim-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.anim-caption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.anim-caption-owl {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+}
+
+.anim-bubble {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 76px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background-color: #FFFFFF;
+  border: 3px solid #514168;
+  border-radius: 18px;
+  padding: 10px 16px;
+}
+
+.anim-bubble::before {
+  content: "";
+  position: absolute;
+  left: -13px;
+  top: 50%;
+  margin-top: -10px;
+  border: 10px solid transparent;
+  border-left: 0;
+  border-right-color: #514168;
+}
+
+.anim-step-chip {
+  font-size: 13px;
+  font-weight: 800;
+  color: #7b4fd6;
+}
+
+.anim-line {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #514168;
+}
+
+.anim-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 3px solid #514168;
+  container-type: inline-size;
+  /* Wall: sky blue to cream like the tree panel, with soft polka dots */
+  background:
+    radial-gradient(circle, rgba(123, 79, 214, 0.10) 1.6px, transparent 2px) 0 0 / 26px 26px,
+    linear-gradient(180deg, #E3F3FE 0%, #FFF9EF 58%);
+}
+
+/* Sandy wooden floor, the same as the ground under the trees */
+.anim-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 58%;
+  bottom: 0;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 11%, rgba(81, 65, 104, 0.08) 11% 11.4%),
+    #EBDCCB;
+  border-top: 3px solid #D8C3A8;
+}
+
+/* Skirting board along the wall */
+.anim-floor::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -3px;
+  height: 4%;
+  min-height: 6px;
+  background-color: #FFFFFF;
+  border-top: 3px solid #514168;
+  border-bottom: 3px solid #514168;
+}
+
+
+.anim-flags {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: 0;
+  height: 13%;
+  display: flex;
+  justify-content: space-between;
+  border-top: 3px solid #514168;
+}
+
+.anim-flags i {
+  width: 7%;
+  height: 100%;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.anim-flags i:nth-child(4n+1) { background-color: #F8B9D5; }
+.anim-flags i:nth-child(4n+2) { background-color: #A9D9FA; }
+.anim-flags i:nth-child(4n+3) { background-color: #FFE58F; }
+.anim-flags i:nth-child(4n) { background-color: #A7E8C6; }
+
+
+.anim-rug {
+  position: absolute;
+  left: 30%;
+  width: 66%;
+  top: 76%;
+  height: 22%;
+}
+
+.anim-rug svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.anim-actor {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+
+.anim-sprite {
+  transform-origin: 50% 100%;
+}
+
+.anim-sprite svg,
+.anim-sprite img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+
+.anim-pop {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  z-index: 400;
+  white-space: nowrap;
+  pointer-events: none;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: clamp(13px, 2.3cqw, 20px);
+  color: #514168;
+  background-color: #FFE58F;
+  border: 3px solid #514168;
+  border-radius: 999px;
+  padding: 2px 12px;
+}
+
+.anim-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Phones: keep the cartoon buttons on one row (Back and Next become arrows) */
+@media (max-width: 520px) {
+  .anim-controls {
+    flex-wrap: nowrap;
+  }
+
+  #anim-back-btn span,
+  #anim-next-btn span {
+    display: none;
+  }
+
+  .anim-line {
+    font-size: 17px;
+  }
+
+  .anim-caption-owl {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+/* ===== Hoot's show: start box, word of the day, who's playing, turns and scores ===== */
+.show-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 20px;
+  background-color: #EFE4FC;
+  border: 3px solid #C5AAE8;
+}
+
+.show-start-owl {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+}
+
+.show-start-text {
+  flex: 1;
+  min-width: 200px;
+}
+
+.warmup-chip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  padding: 10px 18px;
+  border-radius: 18px;
+  background-color: #FFF4C9;
+  border: 2px solid #FFE58F;
+  width: fit-content;
+  max-width: 100%;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.warmup-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: #7b4fd6;
+}
+
+.how-group-title {
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #7b4fd6;
+}
+
+.how-harder {
+  margin-top: 14px;
+  font-size: 15px;
+}
+
+.who-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.who-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 520px) {
+  .who-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.who-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 18px 12px;
+  border-radius: 22px;
+  border: 3px solid #EBDCCB;
+  background-color: #FFFFFF;
+  cursor: pointer;
+  font: inherit;
+  color: #514168;
+}
+
+.who-option strong {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 22px;
+}
+
+.who-option span:last-child {
+  font-size: 14px;
+  color: #625F70;
+}
+
+.who-option.is-selected {
+  border-color: #7b4fd6;
+  background-color: #EFE4FC;
+}
+
+.who-option:focus-visible,
+.friend-choice:focus-visible {
+  outline: 3px solid #7b4fd6;
+  outline-offset: 3px;
+}
+
+.who-avatars {
+  display: flex;
+  gap: 4px;
+}
+
+.who-avatars img {
+  width: 64px;
+  height: 64px;
+}
+
+.friend-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.friend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.friend-choice {
+  width: 64px;
+  height: 64px;
+  padding: 4px;
+  border-radius: 18px;
+  border: 3px solid #EBDCCB;
+  background-color: #FFFFFF;
+  cursor: pointer;
+}
+
+.friend-choice img {
+  width: 100%;
+  height: 100%;
+}
+
+.friend-choice.is-selected {
+  border-color: #7b4fd6;
+  background-color: #EFE4FC;
+}
+
+/* How many players: 2 to 8 */
+.count-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.count-chip {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  border: 3px solid #EBDCCB;
+  background-color: #FFFFFF;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #514168;
+  cursor: pointer;
+}
+
+.count-chip.is-selected {
+  border-color: #7b4fd6;
+  background-color: #7b4fd6;
+  color: #FFFFFF;
+}
+
+/* Every player and their animal, picked from a dropdown list */
+.player-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.player-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px 12px;
+  border-radius: 20px;
+  border: 3px solid #EBDCCB;
+  background-color: #FFF9EF;
+}
+
+.player-card.is-open {
+  z-index: 5;
+  border-color: #7b4fd6;
+}
+
+.player-card-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: #7b4fd6;
+}
+
+.animal-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 12px 6px 6px;
+  border-radius: 16px;
+  border: 2px solid #514168;
+  background-color: #FFFFFF;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #514168;
+  cursor: pointer;
+  text-align: left;
+}
+
+.animal-pick img:first-child {
+  width: 46px;
+  height: 46px;
+}
+
+.animal-pick span {
+  flex: 1;
+}
+
+.animal-pick-arrow {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.2s;
+}
+
+.player-card.is-open .animal-pick-arrow {
+  transform: rotate(180deg);
+}
+
+/* The open list of animals */
+.animal-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  width: max(100%, 340px);
+  max-width: calc(100vw - 40px);
+  padding: 10px;
+  border-radius: 20px;
+  border: 3px solid #514168;
+  background-color: #FFFFFF;
+  box-shadow: 0 6px 0 #514168;
+  animation: animal-menu-in 0.18s ease-out;
+}
+
+.animal-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  background-color: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  color: #514168;
+  cursor: pointer;
+}
+
+.animal-option img {
+  width: 52px;
+  height: 52px;
+}
+
+.animal-option small {
+  padding: 0 6px;
+  border-radius: 999px;
+  background-color: #EFE4FC;
+  color: #7b4fd6;
+  font-size: 10px;
+}
+
+.animal-option:hover {
+  background-color: #FFF9EF;
+  border-color: #EBDCCB;
+}
+
+.animal-option.is-selected {
+  background-color: #EFE4FC;
+  border-color: #7b4fd6;
+}
+
+@keyframes animal-menu-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 520px) {
+  .animal-menu {
+    grid-template-columns: repeat(3, 1fr);
+    width: calc(100vw - 72px);
+  }
+}
+
+.animal-pick:focus-visible,
+.animal-option:focus-visible,
+.count-chip:focus-visible {
+  outline: 3px solid #7b4fd6;
+  outline-offset: 3px;
+}
+
+.show-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ----- Show layout: the cartoon on the left, the Trophy Tower on the right ----- */
+.show-arena {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.show-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Hoot's Tree: each player's avatar climbs a tree to the trophy in the nest at the top.
+   Colours come from the rest of Kidventure: cream, mint, sand, yellow and the purple ink. */
+.score-tower {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 12px 0;
+  border-radius: 24px;
+  border: 3px solid #514168;
+  overflow: hidden;
+  background: linear-gradient(180deg, #E3F3FE 0%, #FFF9EF 55%);
+}
+
+/* Sandy ground along the bottom */
+.score-tower::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 46px;
+  background: #EBDCCB;
+  border-top: 3px solid #D8C3A8;
+}
+
+.tower-sign {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 16px;
+  border: 2px solid #514168;
+  background-color: #EFE4FC;
+  color: #514168;
+  text-align: center;
+}
+
+.tower-sign span {
+  font-size: 12px;
+  font-weight: 800;
+  color: #7b4fd6;
+}
+
+.tower-sign strong {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 19px;
+  line-height: 1.1;
+}
+
+.tower-lanes {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+  flex: 1;
+  width: 100%;
+}
+
+.climb-lane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 84px;
+}
+
+/* Leafy treetop behind the nest and trophy */
+.climb-lane::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 92px;
+  height: 64px;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 46% 46%;
+  background: #A7E8C6;
+  border: 3px solid #514168;
+  box-shadow: inset -8px -6px 0 #8FD9B3;
+}
+
+.climb-trophy {
+  position: relative;
+  z-index: 1;
+  margin-top: 6px;
+  font-size: 34px;
+  line-height: 1;
+}
+
+.climb-cup {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  filter: grayscale(0.6);
+  opacity: 0.8;
+  transition: filter 0.3s, opacity 0.3s;
+}
+
+/* The nest the trophy sits in */
+.climb-trophy::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -12px;
+  width: 50px;
+  height: 14px;
+  transform: translateX(-50%);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  background: repeating-linear-gradient(110deg, #B07A4F 0 4px, #8E5E3B 4px 7px);
+  border: 2px solid #514168;
+  z-index: -1;
+}
+
+.climb-trophy.is-won .climb-cup {
+  filter: drop-shadow(0 0 10px #FFE066);
+  opacity: 1;
+  animation: lane-win 1s ease-out 0.6s;
+}
+
+/* The ginger cat sitting on the treetop next to the trophy */
+.tree-cat {
+  position: absolute;
+  top: -14px;
+  right: calc(50% - 60px);
+  z-index: 2;
+  width: 46px;
+  height: 43px;
+  transform-origin: 50% 100%;
+}
+
+.tree-cat .cat-worried {
+  display: none;
+}
+
+/* A miss: the cat gets a worried face and trembles */
+.climb-lane.is-worried .tree-cat .cat-happy {
+  display: none;
+}
+
+.climb-lane.is-worried .tree-cat .cat-worried {
+  display: inline;
+}
+
+.climb-lane.is-worried .tree-cat {
+  animation: cat-tremble 0.25s linear 6;
+}
+
+/* ...and the player's animal shivers with a sweat drop */
+.climb-sweat {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  width: 12px;
+  height: 16px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  border: 2px solid #514168;
+  background-color: #8FD0FF;
+  opacity: 0;
+  transform: scale(0);
+  pointer-events: none;
+}
+
+.climb-lane.is-worried .climb-sweat {
+  animation: sweat-drop 1.6s ease-out forwards;
+}
+
+.climb-lane.is-worried .climb-avatar {
+  animation: avatar-shiver 0.12s linear 10;
+}
+
+@keyframes cat-tremble {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-7deg); }
+  75% { transform: rotate(7deg); }
+}
+
+@keyframes avatar-shiver {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+
+@keyframes sweat-drop {
+  0% { opacity: 0; transform: scale(0); }
+  20% { opacity: 1; transform: scale(1); }
+  80% { opacity: 1; transform: translateY(8px) scale(1); }
+  100% { opacity: 0; transform: translateY(14px) scale(0.8); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .climb-lane.is-worried .tree-cat,
+  .climb-lane.is-worried .climb-avatar {
+    animation: none;
+  }
+}
+
+/* The trunk, with a leaf at every step */
+.climb-pole {
+  position: relative;
+  width: 22px;
+  height: 200px;
+  margin: 30px 0 30px;
+  border-radius: 10px 10px 0 0;
+  border: 3px solid #514168;
+  border-bottom: 0;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 18px, rgba(81, 65, 104, 0.18) 18px 21px),
+    #C99A6E;
+}
+
+/* A thin rose vine winding up each trunk */
+.climb-pole::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 34px;
+  transform: translateX(-50%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='56'%3E%3Cpath d='M17 0C29 9 29 19 17 28S5 47 17 56' fill='none' stroke='%233BAA6E' stroke-width='2.5' stroke-linecap='round'/%3E%3Cellipse cx='23' cy='24' rx='4' ry='2' fill='%237FD3A6' stroke='%23514168' stroke-width='1' transform='rotate(-30 23 24)'/%3E%3Cellipse cx='11' cy='34' rx='4' ry='2' fill='%237FD3A6' stroke='%23514168' stroke-width='1' transform='rotate(30 11 34)'/%3E%3Ccircle cx='26' cy='13' r='4.5' fill='%23FF8CB8' stroke='%23514168' stroke-width='1.2'/%3E%3Ccircle cx='26' cy='13' r='1.8' fill='%23E0558F'/%3E%3Ccircle cx='8' cy='43' r='3.8' fill='%23FFC2DA' stroke='%23514168' stroke-width='1.2'/%3E%3Ccircle cx='8' cy='43' r='1.5' fill='%23FF8CB8'/%3E%3C/svg%3E") center top / 34px 56px repeat-y;
+  pointer-events: none;
+}
+
+.climb-spot {
+  position: absolute;
+  left: 50%;
+  width: 34px;
+  height: 20px;
+  border-radius: 0 100% 0 100%;
+  background-color: #7FD3A6;
+  border: 2px solid #514168;
+  transition: background-color 0.3s, transform 0.3s;
+}
+
+/* Leaves take turns: one side, then the other */
+.climb-spot:nth-child(odd) {
+  transform: translate(-125%, 50%) rotate(-15deg);
+}
+
+.climb-spot:nth-child(even) {
+  transform: translate(25%, 50%) scaleX(-1) rotate(-15deg);
+}
+
+.climb-spot.is-done {
+  background-color: #FFE066;
+  box-shadow: 0 0 8px #FFD43B;
+}
+
+.climb-runner {
+  position: absolute;
+  left: 50%;
+  width: 54px;
+  height: 54px;
+  transform: translate(-50%, 50%);
+  transition: bottom 0.9s cubic-bezier(0.34, 1.4, 0.64, 1);
+  z-index: 2;
+}
+
+.climb-runner.is-hopping .climb-avatar {
+  animation: lane-hop 0.9s ease-out;
+}
+
+.climb-avatar {
+  display: block;
+  width: 54px;
+  height: 54px;
+  filter: drop-shadow(0 3px 0 rgba(81, 65, 104, 0.3));
+}
+
+.climb-name {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: #FFFFFF;
+  border: 2px solid #514168;
+  font-weight: 800;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.climb-lane.is-current .climb-name {
+  background-color: #7b4fd6;
+  border-color: #7b4fd6;
+  color: #FFFFFF;
+}
+
+.score-turn-tag {
+  padding: 0 6px;
+  border-radius: 999px;
+  background-color: #FFE58F;
+  color: #514168;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.score-plus {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background-color: #3BB273;
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  animation: score-plus-rise 1.4s ease-out forwards;
+}
+
+/* Turn timer: a ring that empties as time runs out */
+.tower-timer[hidden] {
+  display: none;
+}
+
+.tower-timer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px;
+  border-radius: 18px;
+  margin-bottom: 12px;
+  background: #FFFFFF;
+  border: 2px solid #514168;
+}
+
+.timer-ring {
+  --left: 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: conic-gradient(#3BB273 calc(var(--left) * 360deg), #E2F8EC 0);
+  transition: background 0.3s;
+}
+
+.timer-ring::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+
+.timer-ring span,
+.timer-ring small {
+  position: relative;
+}
+
+.timer-ring span {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 34px;
+  line-height: 1;
+  margin-top: 14px;
+}
+
+.timer-ring small {
+  margin-top: -20px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.timer-ring.is-low {
+  background: conic-gradient(#F0533B calc(var(--left) * 360deg), #FBE1DC 0);
+  animation: timer-pulse 1s ease-in-out infinite;
+}
+
+.timer-ring.is-done {
+  animation: none;
+}
+
+.timer-buttons {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.timer-btn {
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+@keyframes timer-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+@keyframes lane-hop {
+  0% { transform: translateY(0); }
+  35% { transform: translateY(-40%) rotate(-8deg); }
+  70% { transform: translateY(0) rotate(4deg); }
+  85% { transform: translateY(-10%); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes lane-win {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.6) rotate(-10deg); }
+  100% { transform: scale(1); }
+}
+
+@keyframes score-plus-rise {
+  0% { opacity: 0; transform: translate(-50%, 10px); }
+  20% { opacity: 1; transform: translate(-50%, 0); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -14px); }
+}
+
+/* Phones and narrow screens: the tower sits above the cartoon, shorter */
+/* 3 players: the tree gets a little wider */
+.show-arena.is-trio {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+
+.show-arena.is-trio .tower-lanes {
+  gap: 12px;
+}
+
+.show-arena.is-trio .climb-lane {
+  min-width: 80px;
+}
+
+/* 4 to 8 players: the trees stay beside the cartoon, in up to two rows */
+.show-arena.is-crowd {
+  grid-template-columns: minmax(0, 1fr) 360px;
+}
+
+/* --per-row is set by the page: all trees in one row for 4, two even rows for 5 to 8 */
+.show-arena.is-crowd .tower-lanes {
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 2px 6px;
+  max-width: calc(var(--per-row, 4) * 82px);
+  margin: 0 auto;
+}
+
+.show-arena.is-crowd .climb-lane {
+  min-width: 76px;
+}
+
+.show-arena.is-crowd .climb-lane::before {
+  width: 68px;
+  height: 46px;
+}
+
+.show-arena.is-crowd .climb-pole {
+  height: 64px;
+  margin: 18px 0 16px;
+}
+
+/* A little patch of ground under every tree, so each row stands on something */
+.show-arena.is-crowd .climb-pole::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  width: 70px;
+  height: 12px;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 8px 8px / 100% 100% 8px 8px;
+  background-color: #EBDCCB;
+  border: 2px solid #D8C3A8;
+}
+
+.show-arena.is-crowd .climb-runner,
+.show-arena.is-crowd .climb-avatar {
+  width: 36px;
+  height: 36px;
+}
+
+.show-arena.is-crowd .climb-runner {
+  z-index: 3;
+}
+
+.show-arena.is-crowd .climb-trophy {
+  font-size: 24px;
+}
+
+.show-arena.is-crowd .climb-spot {
+  width: 26px;
+  height: 15px;
+}
+
+.show-arena.is-crowd .tower-sign {
+  padding: 4px 12px;
+}
+
+.show-arena.is-crowd .tower-sign strong {
+  font-size: 16px;
+}
+
+.show-arena.is-crowd .tree-cat {
+  top: -8px;
+  right: calc(50% - 44px);
+  width: 32px;
+  height: 30px;
+}
+
+.show-arena.is-crowd .climb-name {
+  font-size: 12px;
+  padding: 2px 8px;
+  margin-bottom: 6px;
+}
+
+/* With lots of players, the purple name already shows whose turn it is */
+.show-arena.is-crowd .score-turn-tag {
+  display: none;
+}
+
+.show-arena.is-crowd .score-tower::after {
+  height: 30px;
+}
+
+/* A smaller timer that sits sideways under the trees */
+.show-arena.is-crowd .tower-timer {
+  flex-direction: row;
+  justify-content: center;
+  padding: 8px;
+}
+
+.show-arena.is-crowd .timer-ring {
+  width: 72px;
+  height: 72px;
+}
+
+.show-arena.is-crowd .timer-ring::before {
+  inset: 8px;
+}
+
+.show-arena.is-crowd .timer-ring span {
+  font-size: 26px;
+  margin-top: 10px;
+}
+
+.show-arena.is-crowd .timer-ring small {
+  margin-top: -16px;
+  font-size: 10px;
+}
+
+.show-arena.is-crowd .timer-buttons {
+  flex-direction: column;
+}
+
+/* Medium screens: the side panel gets a little narrower */
+@media (max-width: 1000px) {
+  .show-arena.is-crowd {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+  .show-arena.is-crowd .tower-lanes {
+    max-width: calc(min(var(--per-row, 4), 3) * 82px);
+  }
+}
+
+@media (max-width: 760px) {
+  .show-arena.is-crowd {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .show-arena.is-crowd .tower-lanes {
+    max-width: calc(var(--per-row, 4) * 82px);
+  }
+}
+
+@media (max-width: 760px) {
+  .show-arena,
+  .show-arena.is-trio {
+    grid-template-columns: 1fr;
+  }
+  .score-tower {
+    order: -1;
+    gap: 8px;
+    padding: 12px 10px;
+  }
+  .climb-pole {
+    height: 120px;
+    margin: 22px 0 24px;
+  }
+  .climb-runner,
+  .climb-avatar {
+    width: 44px;
+    height: 44px;
+  }
+  .climb-trophy {
+    font-size: 28px;
+  }
+  .climb-lane::before {
+    width: 78px;
+    height: 54px;
+  }
+  .tower-lanes {
+    flex: 0 1 auto;
+  }
+  .tower-timer {
+    flex-direction: row;
+    justify-content: center;
+    padding: 8px;
+  }
+  .timer-ring {
+    width: 72px;
+    height: 72px;
+  }
+  .timer-ring::before {
+    inset: 8px;
+  }
+  .timer-ring span {
+    font-size: 26px;
+    margin-top: 10px;
+  }
+  .timer-ring small {
+    margin-top: -16px;
+    font-size: 10px;
+  }
+  .timer-buttons {
+    flex-direction: column;
+  }
+}
+
+/* During play time the cartoon shrinks and loops quietly under the play card */
+.anim-stage.is-mini {
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+/* Real turns happen off screen: this card replaces the cartoon */
+.play-card {
+  padding: 22px 24px;
+  border-radius: 24px;
+  border: 3px dashed #F5C84C;
+  background-color: #FFF9E3;
+  text-align: center;
+}
+
+.play-card-title {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: #4b3a6b;
+}
+
+.play-card-sub {
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.play-card-steps {
+  margin: 14px auto 0;
+  max-width: 520px;
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+@media (max-width: 520px) {
+  .play-card-title {
+    font-size: 22px;
+  }
+}
+
+.goal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background-color: #FFF4C9;
+  font-weight: 800;
+}
+
+.turn-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: clamp(26px, 5vw, 38px);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.turn-banner img {
+  width: 56px;
+  height: 56px;
+}
+
+.show-listening {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #7b4fd6;
+}
+
+.show-listening i {
+  font-style: normal;
+  animation: hoot-dot 1.2s infinite;
+}
+
+.show-listening i:nth-child(2) { animation-delay: 0.2s; }
+.show-listening i:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes hoot-dot {
+  0%, 60%, 100% { opacity: 0.2; }
+  30% { opacity: 1; }
+}
+
+.anim-caption-owl.is-listening {
+  animation: hoot-listen 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes hoot-listen {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(6deg); }
+}
+
+/* The player whose turn it is gets a glow under their feet; the other one waits */
+.anim-player::after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -4%;
+  height: 10%;
+  border-radius: 50%;
+  background-color: #FFE58F;
+  opacity: 0;
+  z-index: -1;
+}
+
+.anim-player.is-active::after {
+  opacity: 1;
+}
+
+/* The player who is waiting stays in full colour, just a little smaller */
+.anim-player.is-waiting img {
+  transform: scale(0.92);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .show-listening i,
+  .anim-caption-owl.is-listening,
+  .climb-runner.is-hopping .climb-avatar,
+  .climb-trophy.is-won .climb-cup,
+  .timer-ring.is-low {
+    animation: none;
+  }
+  .climb-runner {
+    transition: none;
+  }
+}
+
+/* Phones: Got It and Missed It share a row, Show Me How goes underneath */
+@media (max-width: 520px) {
+  .anim-controls:has(#show-got-btn) {
+    flex-wrap: wrap;
+  }
+  #show-got-btn,
+  #show-miss-btn {
+    flex: 1 1 40%;
+    white-space: nowrap;
+  }
+  #show-demo-btn {
+    flex: 1 1 100%;
+  }
+}
+
+
+/* ----- Winner banner under the cartoon ----- */
+.win-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 12px 18px;
+  border-radius: 20px;
+  border: 3px solid #514168;
+  background: linear-gradient(90deg, #FFE066, #FFF3B0 50%, #FFE066);
+  box-shadow: 0 5px 0 #514168;
+  animation: win-banner-in 0.5s cubic-bezier(0.3, 1.5, 0.6, 1);
+}
+
+.win-banner[hidden] {
+  display: none;
+}
+
+.win-banner-cup {
+  font-size: 34px;
+  line-height: 1;
+  animation: win-banner-bob 0.9s ease-in-out infinite alternate;
+}
+
+.win-banner-cup:last-child {
+  animation-delay: 0.45s;
+}
+
+.win-banner-avatar {
+  width: 52px;
+  height: 52px;
+}
+
+.win-banner-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.win-banner-text strong {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 26px;
+  color: #514168;
+}
+
+.win-banner-text span {
+  font-size: 14px;
+  font-weight: 800;
+  color: #7b4fd6;
+}
+
+@keyframes win-banner-in {
+  from { transform: translateY(16px) scale(0.92); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes win-banner-bob {
+  from { transform: translateY(0) rotate(-6deg); }
+  to { transform: translateY(-5px) rotate(6deg); }
+}
+
+@media (max-width: 520px) {
+  .win-banner { gap: 8px; padding: 10px 12px; }
+  .win-banner-cup:first-child { display: none; }
+  .win-banner-text strong { font-size: 21px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .win-banner,
+  .win-banner-cup {
+    animation: none;
+  }
+}
+
+/* ----- Sound controls: on/off plus a volume slider for music, sounds and Hoot's voice ----- */
+.sound-mixer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.mix-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 5px;
+  border-radius: 999px;
+  border: 2px solid #514168;
+  background-color: #FFFFFF;
+}
+
+.mix-toggle {
+  min-width: 104px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 0;
+  background-color: #EFE4FC;
+  color: #514168;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mix-control.is-off .mix-toggle {
+  background-color: #EBDCCB;
+  color: #7A7586;
+}
+
+.mix-toggle:focus-visible,
+.mix-slider:focus-visible {
+  outline: 3px solid #7b4fd6;
+  outline-offset: 2px;
+}
+
+/* A chunky slider that is easy for small fingers */
+.mix-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 96px;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7b4fd6 var(--level, 100%), #EBDCCB var(--level, 100%));
+  cursor: pointer;
+}
+
+.mix-control.is-off .mix-slider {
+  background: linear-gradient(90deg, #B9B3C4 var(--level, 100%), #EBDCCB var(--level, 100%));
+}
+
+.mix-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 3px solid #514168;
+  background-color: #FFE066;
+}
+
+.mix-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 3px solid #514168;
+  background-color: #FFE066;
+}
+
+@media (max-width: 760px) {
+  .sound-mixer {
+    justify-content: center;
+    width: 100%;
+  }
+  .mix-slider {
+    width: 80px;
+  }
+}
+
+
+/* On bigger screens the tree panel is exactly as tall as the cartoon next to it.
+   The panel doesn't push the row taller (contain: size); the trunks stretch or shrink to fit instead. */
+@media (min-width: 761px) {
+  /* One fixed height for the cartoon and the trees together (taller only when the play card is showing) */
+  .show-arena {
+    grid-auto-rows: minmax(440px, auto);
+  }
+  .show-main > .anim-stage:not(.is-mini) {
+    flex: 1;
+    aspect-ratio: auto;
+  }
+  .show-arena .score-tower {
+    contain: size;
+    align-self: stretch;
+  }
+  .show-arena .tower-lanes,
+  .show-arena.is-crowd .tower-lanes {
+    flex: 1 1 0;
+    min-height: 0;
+    align-items: stretch;
+    align-content: stretch;
+  }
+  .show-arena .climb-pole,
+  .show-arena.is-crowd .climb-pole {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 16px;
+  }
+}
+
+
+
+/* ----- Cartoon backgrounds (playroom, garden, starry night) ----- */
+.scene-piece {
+  position: absolute;
+  pointer-events: none;
+}
+
+.scene-piece svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Garden: blue sky, green grass, white picket fence and a picnic blanket */
+.anim-stage.scene-garden {
+  background:
+    radial-gradient(circle at 85% 12%, rgba(255, 224, 102, 0.35), transparent 30%),
+    linear-gradient(180deg, #BFE4FC 0%, #E3F3FE 42%, #FFF3E2 58%);
+}
+
+.scene-garden .anim-flags {
+  display: none;
+}
+
+.scene-garden .anim-floor {
+  background:
+    radial-gradient(ellipse 6px 3px at 30% 40%, #8FD9B3 60%, transparent 62%) 0 0 / 34px 22px,
+    linear-gradient(180deg, #BDECC0, #A7E0A8);
+  border-top-color: #7FC98F;
+}
+
+.scene-garden .anim-floor::before,
+.scene-night .anim-floor::before {
+  display: none;
+}
+
+.scene-fence {
+  height: 13%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='40'%3E%3Cpath d='M0 16H24M0 30H24' stroke='%23514168' stroke-width='3'/%3E%3Cpath d='M0 13H24V19H0ZM0 27H24V33H0Z' fill='%23FFFFFF'/%3E%3Cpath d='M6 40V8L12 2L18 8V40Z' fill='%23FFFFFF' stroke='%23514168' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") left bottom / auto 100% repeat-x;
+}
+
+.scene-drift {
+  animation: scene-drift 9s ease-in-out infinite alternate;
+}
+
+.scene-drift-slow {
+  animation-duration: 13s;
+}
+
+.scene-flutter {
+  animation: scene-flutter 3.2s ease-in-out infinite;
+}
+
+.scene-flutter-late {
+  animation-delay: 1.4s;
+}
+
+/* Starry night: a purple night sky, stars, a moon, fairy lights and a camping blanket */
+.anim-stage.scene-night {
+  background: linear-gradient(180deg, #3E3560 0%, #5A4A86 40%, #8A76B8 58%);
+}
+
+.scene-night .anim-floor {
+  background:
+    radial-gradient(ellipse 6px 3px at 30% 40%, #6FA884 60%, transparent 62%) 0 0 / 34px 22px,
+    linear-gradient(180deg, #5E9A78, #4E8C6A);
+  border-top-color: #3F7458;
+}
+
+.scene-stars i {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #FFF3B0;
+  box-shadow: 0 0 8px #FFF3B0;
+  animation: scene-twinkle 2.4s ease-in-out infinite alternate;
+}
+
+.scene-stars i:nth-child(1) { left: 8%; top: 14%; }
+.scene-stars i:nth-child(2) { left: 18%; top: 30%; animation-delay: 0.6s; }
+.scene-stars i:nth-child(3) { left: 27%; top: 12%; animation-delay: 1.2s; width: 4px; height: 4px; }
+.scene-stars i:nth-child(4) { left: 36%; top: 26%; animation-delay: 0.3s; }
+.scene-stars i:nth-child(5) { left: 44%; top: 10%; animation-delay: 1.6s; width: 4px; height: 4px; }
+.scene-stars i:nth-child(6) { left: 52%; top: 34%; animation-delay: 0.9s; }
+.scene-stars i:nth-child(7) { left: 60%; top: 16%; animation-delay: 2s; }
+.scene-stars i:nth-child(8) { left: 68%; top: 38%; animation-delay: 0.4s; width: 4px; height: 4px; }
+.scene-stars i:nth-child(9) { left: 75%; top: 24%; animation-delay: 1.4s; }
+.scene-stars i:nth-child(10) { left: 13%; top: 44%; animation-delay: 1s; width: 4px; height: 4px; }
+.scene-stars i:nth-child(11) { left: 40%; top: 44%; animation-delay: 1.8s; width: 4px; height: 4px; }
+.scene-stars i:nth-child(12) { left: 82%; top: 42%; animation-delay: 0.7s; }
+.scene-stars i:nth-child(13) { left: 92%; top: 30%; animation-delay: 1.1s; width: 4px; height: 4px; }
+.scene-stars i:nth-child(14) { left: 4%; top: 36%; animation-delay: 0.2s; width: 4px; height: 4px; }
+.scene-stars i:nth-child(15) { left: 57%; top: 6%; animation-delay: 1.5s; width: 4px; height: 4px; }
+
+/* Fairy lights hanging across the top (playroom and starry night) */
+.scene-lights {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 13%;
+}
+
+.scene-lights svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.scene-lights i {
+  position: absolute;
+  width: 1.6cqw;
+  min-width: 9px;
+  aspect-ratio: 3 / 4;
+  transform: translate(-50%, -10%);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  border: 2px solid #514168;
+  animation: scene-blink 1.1s ease-in-out infinite alternate;
+}
+
+.scene-lights i::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  width: 60%;
+  height: 4px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background-color: #514168;
+}
+
+.scene-lights .bulb-0 { background-color: #FFE066; color: #FFE066; }
+.scene-lights .bulb-1 { background-color: #F8B9D5; color: #F8B9D5; animation-delay: 0.3s; }
+.scene-lights .bulb-2 { background-color: #A7E8C6; color: #A7E8C6; animation-delay: 0.6s; }
+.scene-lights .bulb-3 { background-color: #A9D9FA; color: #A9D9FA; animation-delay: 0.9s; }
+
+.scene-night .scene-lights svg path {
+  stroke: #2E2340;
+}
+
+/* A shooting star now and then */
+.scene-shooting-star {
+  position: absolute;
+  top: 14%;
+  left: 20%;
+  width: 14%;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 243, 176, 0), #FFF3B0);
+  transform: rotate(-18deg);
+  opacity: 0;
+  animation: scene-shoot 7s ease-in 2s infinite;
+}
+
+@keyframes scene-shoot {
+  0% { opacity: 0; transform: translate(0, 0) rotate(-18deg); }
+  4% { opacity: 1; }
+  10% { opacity: 0; transform: translate(120%, 40%) rotate(-18deg); }
+  100% { opacity: 0; transform: translate(120%, 40%) rotate(-18deg); }
+}
+
+/* Fireflies over the grass */
+.scene-fireflies i {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: #FFF3B0;
+  box-shadow: 0 0 10px 3px rgba(255, 224, 102, 0.7);
+  animation: scene-firefly 4s ease-in-out infinite alternate;
+}
+
+.scene-fireflies i:nth-child(1) { left: 34%; top: 52%; }
+.scene-fireflies i:nth-child(2) { left: 52%; top: 48%; animation-delay: 1s; }
+.scene-fireflies i:nth-child(3) { left: 70%; top: 54%; animation-delay: 2s; }
+.scene-fireflies i:nth-child(4) { left: 86%; top: 66%; animation-delay: 0.5s; }
+.scene-fireflies i:nth-child(5) { left: 24%; top: 70%; animation-delay: 1.5s; }
+.scene-fireflies i:nth-child(6) { left: 92%; top: 50%; animation-delay: 2.5s; }
+
+@keyframes scene-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(18%); }
+}
+
+@keyframes scene-flutter {
+  0%, 100% { transform: translate(0, 0) rotate(-8deg); }
+  25% { transform: translate(14px, -10px) rotate(8deg) scaleX(0.8); }
+  50% { transform: translate(28px, 0) rotate(-6deg); }
+  75% { transform: translate(14px, 8px) rotate(6deg) scaleX(0.8); }
+}
+
+@keyframes scene-twinkle {
+  from { opacity: 0.4; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1.2); }
+}
+
+@keyframes scene-glow {
+  from { box-shadow: 0 0 2px currentColor; }
+  to { box-shadow: 0 0 12px 3px currentColor; }
+}
+
+@keyframes scene-firefly {
+  from { transform: translate(0, 0); opacity: 0.4; }
+  to { transform: translate(16px, -12px); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-drift,
+  .scene-flutter,
+  .scene-stars i,
+  .scene-lights i,
+  .scene-fireflies i,
+  .scene-shooting-star {
+    animation: none;
+  }
+}
+
+/* ----- Background picker on the "Who's playing?" screen ----- */
+.scene-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.scene-option {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 20px;
+  border: 3px solid #EBDCCB;
+  background-color: #FFFFFF;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #514168;
+  cursor: pointer;
+}
+
+.scene-option.is-selected {
+  border-color: #7b4fd6;
+  background-color: #EFE4FC;
+}
+
+.scene-option:focus-visible {
+  outline: 3px solid #7b4fd6;
+  outline-offset: 3px;
+}
+
+/* The little preview is a real (tiny) stage */
+.scene-thumb.anim-stage {
+  aspect-ratio: 16 / 10;
+  border-radius: 14px;
+  border-width: 2px;
+}
+
+.scene-thumb .scene-lights i {
+  min-width: 4px;
+  border-width: 1px;
+}
+
+.scene-thumb .scene-lights i::before {
+  display: none;
+}
+
+.scene-thumb .scene-stars i {
+  width: 3px;
+  height: 3px;
+}
+
+@media (max-width: 520px) {
+  .scene-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* ----- Extra life in the backgrounds ----- */
+@keyframes scene-blink {
+  0% { opacity: 0.35; box-shadow: 0 0 0 currentColor; transform: translate(-50%, -10%) scale(0.9); }
+  100% { opacity: 1; box-shadow: 0 0 14px 5px currentColor; transform: translate(-50%, -10%) scale(1.1); }
+}
+
+/* The moon glows, bobs and blinks */
+.scene-moon {
+  animation: moon-bob 4s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 10px rgba(255, 243, 176, 0.8));
+}
+
+.moon-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: face-blink 4s infinite;
+}
+
+/* The sun's rays turn and its face blinks */
+.scene-sun svg {
+  animation: sun-spin 14s linear infinite;
+}
+
+.sun-face {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: face-blink 3.5s infinite;
+}
+
+/* Plants, flowers, the tent flag and the lantern move a little */
+.scene-plant,
+.scene-flowers,
+.scene-bushes {
+  transform-origin: bottom center;
+  animation: scene-sway 3s ease-in-out infinite alternate;
+}
+
+.scene-appleTree {
+  transform-origin: bottom center;
+  animation: scene-sway 5s ease-in-out infinite alternate;
+}
+
+.scene-lantern {
+  animation: lantern-glow 1.4s ease-in-out infinite alternate;
+}
+
+.scene-birdhouse {
+  transform-origin: bottom center;
+  animation: scene-sway 2.5s ease-in-out infinite alternate;
+}
+
+.scene-stars i {
+  animation-duration: 1.3s;
+}
+
+@keyframes moon-bob {
+  from { transform: translateY(0) rotate(-4deg); filter: drop-shadow(0 0 6px rgba(255, 243, 176, 0.6)); }
+  to { transform: translateY(-6px) rotate(4deg); filter: drop-shadow(0 0 16px rgba(255, 243, 176, 1)); }
+}
+
+@keyframes face-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+@keyframes sun-spin {
+  from { transform: rotate(0); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes scene-sway {
+  from { transform: rotate(-3deg); }
+  to { transform: rotate(3deg); }
+}
+
+@keyframes lantern-glow {
+  from { filter: drop-shadow(0 0 2px #FFE066); }
+  to { filter: drop-shadow(0 0 14px #FFE066); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-moon, .moon-eyes, .scene-sun svg, .sun-face, .scene-plant, .scene-flowers,
+  .scene-bushes, .scene-appleTree, .scene-lantern, .scene-birdhouse {
+    animation: none;
+  }
+}
+
+/* In the small background previews the rug lines are thinner, so the rugs look the same as on the big stage */
+.scene-thumb .anim-rug svg * {
+  stroke-width: 0.8px;
+}
+
+.scene-thumb .scene-lights svg path {
+  stroke-width: 1px;
+}
+
+/* ===== Show improvements: levels, teams, streaks, confetti, awards ===== */
+
+/* 1 Player / With Friends / Teams */
+.who-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Easy / Medium / Hard: a left-to-right scale where Hoot grows up */
+.level-label {
+  text-align: center;
+}
+
+.level-scale {
+  position: relative;
+  direction: ltr; /* the scale always goes Easy -> Hard, left to right */
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+/* The branch the owls sit on (from the first owl to the last) */
+.level-track {
+  position: absolute;
+  top: 106px;
+  left: 16.66%;
+  right: 16.66%;
+  height: 10px;
+  border-radius: 999px;
+  background-color: #EFE4D6;
+}
+
+.level-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5CC28A, #F2C230 50%, #EE7A45);
+  background-size: 200% 100%; /* the colour always ends at the chosen owl */
+  transition: width 0.3s ease;
+}
+
+.level-at-medium .level-fill { width: 50%; }
+.level-at-hard .level-fill { width: 100%; background-size: 100% 100%; }
+
+.level-stop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 0 4px 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: #8A8496;
+  cursor: pointer;
+}
+
+/* Every owl stands on the branch: small baby, medium young owl, big grown-up */
+.level-owl {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 112px;
+}
+
+.level-owl img {
+  display: block;
+  filter: saturate(0.6);
+  opacity: 0.7;
+  transition: transform 0.25s ease, filter 0.25s ease, opacity 0.25s ease;
+  transform-origin: 50% 100%;
+}
+
+.level-easy .level-owl img { width: 66px; margin-bottom: -2px; }
+.level-medium .level-owl img { width: 86px; margin-bottom: -4px; }
+.level-hard .level-owl img { width: 116px; margin-bottom: -6px; }
+
+.level-stop:hover .level-owl img { opacity: 0.8; }
+
+.level-stop.is-selected .level-owl img {
+  filter: none;
+  opacity: 1;
+  transform: scale(1.12);
+  animation: level-owl-hop 0.45s ease;
+}
+
+@keyframes level-owl-hop {
+  0% { transform: scale(1.12) translateY(0); }
+  40% { transform: scale(1.12) translateY(-10px); }
+  100% { transform: scale(1.12) translateY(0); }
+}
+
+.level-stop strong {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 20px;
+}
+
+.level-stop.is-selected { color: #514168; }
+.level-easy.is-selected strong { color: #2F8F5B; }
+.level-medium.is-selected strong { color: #B98700; }
+.level-hard.is-selected strong { color: #D4572A; }
+
+.level-about {
+  margin: 8px auto 0;
+  max-width: 620px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: #625F70;
+}
+
+/* All three owls rock gently from side to side (each at its own pace) */
+.level-owl {
+  transform-origin: 50% 100%;
+  animation: level-owl-sway 3.2s ease-in-out infinite;
+}
+
+.level-medium .level-owl { animation-duration: 2.8s; animation-delay: -1s; }
+.level-hard .level-owl { animation-duration: 3.8s; animation-delay: -2s; }
+
+@keyframes level-owl-sway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+
+/* The chosen owl also bobs up and down */
+.level-stop.is-selected .level-owl img {
+  animation: level-owl-hop 0.45s ease, level-owl-bob 1.6s 0.45s ease-in-out infinite;
+}
+
+@keyframes level-owl-bob {
+  0%, 100% { transform: scale(1.12) translateY(0); }
+  50% { transform: scale(1.12) translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level-owl,
+  .level-stop.is-selected .level-owl img { animation: none; }
+}
+
+/* With Friends: players or teams */
+.group-toggle {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  justify-self: start;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background-color: #F4ECE2;
+}
+
+.group-option {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-weight: 800;
+  color: #625F70;
+  cursor: pointer;
+}
+
+.group-option small {
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.group-option.is-selected {
+  background-color: #FFFFFF;
+  color: #514168;
+  box-shadow: 0 1px 4px rgba(81, 65, 104, 0.18);
+}
+
+.level-stop:focus-visible,
+.group-option:focus-visible,
+.who-option:focus-visible {
+  outline: 3px solid #7b4fd6;
+  outline-offset: 2px;
+}
+
+.scene-option small {
+  font-size: 12px;
+  font-weight: 700;
+  color: #7b4fd6;
+}
+
+/* The level shown on the scoreboard sign */
+.level-chip {
+  margin-top: 2px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 800;
+  background-color: #FFFFFF;
+  border: 2px solid #514168;
+}
+
+.level-chip.level-easy { background-color: #E3F7EC; }
+.level-chip.level-medium { background-color: #FFF6CC; }
+.level-chip.level-hard { background-color: #FFE8DC; }
+
+.play-card-twist {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background-color: #FFE8DC;
+  border: 2px dashed #E5602F;
+  font-size: 15px;
+}
+
+.new-skill-chip {
+  display: inline-block;
+  margin: 6px 0 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background-color: #E3F7EC;
+  border: 2px solid #3BAA6E;
+  color: #514168;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* Teams mode: bigger names for a projector */
+.show-arena.is-teams .climb-name {
+  font-size: 17px;
+  padding: 4px 12px;
+}
+
+/* Streaks: a fire badge at 2 in a row, a rainbow ring at 3 */
+.streak-badge {
+  position: absolute;
+  top: -10px;
+  left: -16px;
+  z-index: 3;
+  padding: 0 5px;
+  border-radius: 999px;
+  border: 2px solid #E5602F;
+  background-color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 18px;
+  white-space: nowrap;
+  animation: streak-pop 0.5s ease-out;
+}
+
+.shield-badge {
+  position: absolute;
+  right: -14px;
+  bottom: -6px;
+  z-index: 3;
+  font-size: 18px;
+  line-height: 1;
+  filter: drop-shadow(0 0 4px #8FD0FF);
+}
+
+.climb-lane.streak-2 .climb-avatar {
+  filter: drop-shadow(0 0 6px #FFD84D) drop-shadow(0 3px 0 rgba(81, 65, 104, 0.3));
+}
+
+.climb-lane.streak-2 .climb-runner::after,
+.climb-lane.streak-3 .climb-runner::after {
+  content: "";
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 18px;
+  height: 18px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23514168' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M12 3c.8 4.2 2.6 6.2 7 7-4.4.8-6.2 2.8-7 7-.8-4.2-2.6-6.2-7-7 4.4-.8 6.2-2.8 7-7z' fill='%23FFE07A'/%3E%3Cpath d='M18.6 15.4c.3 1.5.9 2.2 2.4 2.5-1.5.3-2.1 1-2.4 2.5-.3-1.5-.9-2.2-2.4-2.5 1.5-.3 2.1-1 2.4-2.5z' fill='%23FFB8C8'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: streak-twinkle 1.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.climb-lane.streak-3 .climb-runner::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  z-index: -1;
+  border-radius: 50%;
+  background: conic-gradient(#FF6B8B, #FF9F45, #FFD84D, #5ED3A2, #6FB7FF, #B48CFF, #FF6B8B);
+  -webkit-mask: radial-gradient(circle, transparent 56%, #000 58%);
+  mask: radial-gradient(circle, transparent 56%, #000 58%);
+  animation: streak-spin 3s linear infinite;
+}
+
+/* Hard mode: a miss slides the animal down one step */
+.climb-runner.is-sliding {
+  transition: bottom 0.8s cubic-bezier(0.5, 0, 0.75, 0);
+}
+
+.climb-runner.is-sliding .climb-avatar {
+  animation: slide-wobble 0.8s ease-in-out;
+}
+
+@keyframes streak-pop {
+  0% { transform: scale(0); }
+  70% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+@keyframes streak-twinkle {
+  0%, 100% { opacity: 0.4; transform: scale(0.8) rotate(0); }
+  50% { opacity: 1; transform: scale(1.2) rotate(20deg); }
+}
+
+@keyframes streak-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes slide-wobble {
+  0%, 100% { transform: rotate(0); }
+  30% { transform: rotate(-14deg); }
+  60% { transform: rotate(10deg); }
+}
+
+/* Confetti and "Yay!" when someone wins */
+.show-card,
+.show-main {
+  position: relative;
+}
+
+.confetti-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti-layer i {
+  position: absolute;
+  top: -24px;
+  opacity: 0;
+  animation: confetti-fall var(--fall) ease-in var(--wait) forwards;
+}
+
+@keyframes confetti-fall {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--drift), 1000px) rotate(var(--spin)); }
+}
+
+.yay-pop {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  z-index: 20;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: clamp(52px, 8vw, 104px);
+  line-height: 1;
+  color: #FF6B8B;
+  -webkit-text-stroke: 3px #514168;
+  paint-order: stroke fill;
+  text-shadow: 5px 5px 0 #FFD84D;
+  pointer-events: none;
+  animation: yay-pop 2.5s ease-out forwards;
+}
+
+@keyframes yay-pop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2) rotate(-12deg); }
+  18% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(4deg); }
+  30% { transform: translate(-50%, -50%) scale(1) rotate(-3deg); }
+  80% { opacity: 1; transform: translate(-50%, -55%) scale(1) rotate(0); }
+  100% { opacity: 0; transform: translate(-50%, -70%) scale(0.9); }
+}
+
+/* Hoot's Awards: a badge for every player */
+.show-awards {
+  margin: 10px 0 0;
+  padding: 14px;
+  border-radius: 22px;
+  border: 3px solid #514168;
+  background-color: #FFF9EF;
+}
+
+.awards-title {
+  margin: 0 0 10px;
+  text-align: center;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 21px;
+  color: #514168;
+}
+
+.awards-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.award-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 124px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  border: 2px solid #EBDCCB;
+  background-color: #FFFFFF;
+  animation: award-in 0.5s ease-out both;
+}
+
+.award-card.is-winner {
+  border-color: #E0A800;
+  background-color: #FFF6CC;
+}
+
+.award-avatar {
+  width: 48px;
+  height: 48px;
+}
+
+.award-name {
+  font-weight: 800;
+  color: #514168;
+}
+
+.award-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background-color: #EFE4FC;
+  color: #514168;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+@keyframes award-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-layer { display: none; }
+  .yay-pop { animation: yay-fade 2.5s ease-out forwards; transform: translate(-50%, -50%); }
+  .streak-badge,
+  .award-card,
+  .climb-lane.streak-2 .climb-runner::after,
+  .climb-lane.streak-3 .climb-runner::after,
+  .climb-lane.streak-3 .climb-runner::before,
+  .climb-runner.is-sliding .climb-avatar { animation: none; }
+}
+
+@keyframes yay-fade {
+  0%, 80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ===== Scoreboard worlds: Garden = Hoot's Tree (above), Playroom = Water Slide, Starry Night = Mountain Hike ===== */
+.world-flag,
+.world-splash {
+  display: none;
+}
+
+/* --- Water slide: climb the ladder, the winner whooshes down into the pool --- */
+.score-tower.world-slide {
+  background: linear-gradient(180deg, #DDF4FF 0%, #FFF4FA 60%);
+}
+
+.score-tower.world-slide::after {
+  height: 50px;
+  background: repeating-linear-gradient(90deg, #7FD3FA 0 18px, #6CC6F3 18px 36px);
+  border-top: 3px solid #3A9BD9;
+}
+
+/* the deck at the top of the slide */
+.score-tower.world-slide .climb-lane::before {
+  top: 44px;
+  width: 78px;
+  height: 14px;
+  border-radius: 7px;
+  background: #FFB347;
+  box-shadow: inset 0 -4px 0 #F08A24;
+}
+
+/* the ladder */
+.score-tower.world-slide .climb-pole {
+  width: 30px;
+  border: 0;
+  border-radius: 4px 4px 0 0;
+  background:
+    linear-gradient(90deg, #FF7AA8 0 5px, transparent 5px 25px, #FF7AA8 25px),
+    repeating-linear-gradient(180deg, transparent 0 13px, #FFC94D 13px 18px);
+}
+
+/* the twisty blue slide next to the ladder */
+.score-tower.world-slide .climb-pole::before {
+  left: 62%;
+  top: -8px;
+  width: 46px;
+  transform: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 100' preserveAspectRatio='none'%3E%3Cpath d='M4 0C46 18 0 42 30 66S42 92 40 100' fill='none' stroke='%23514168' stroke-width='12' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M4 0C46 18 0 42 30 66S42 92 40 100' fill='none' stroke='%234FC3F7' stroke-width='8' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M4 0C46 18 0 42 30 66S42 92 40 100' fill='none' stroke='%23C9EEFF' stroke-width='2.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  z-index: 0;
+}
+
+/* bubbles beside the ladder mark each step */
+.score-tower.world-slide .climb-spot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background-color: #D6F1FF;
+}
+
+.score-tower.world-slide .climb-spot:nth-child(odd),
+.score-tower.world-slide .climb-spot:nth-child(even) {
+  transform: translate(-210%, 50%);
+}
+
+.score-tower.world-slide .climb-spot.is-done {
+  background-color: #FFE066;
+}
+
+.score-tower.world-slide .climb-lane.is-winner .climb-runner {
+  animation: slide-whoosh 1.5s ease-in 1.2s forwards;
+}
+
+.score-tower.world-slide .climb-lane.is-winner .world-splash {
+  display: block;
+  position: absolute;
+  bottom: 2px;
+  left: calc(50% + 6px);
+  z-index: 3;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.score-tower.world-slide .climb-lane.is-winner .world-splash::after {
+  content: none;
+  display: block;
+  animation: splash-pop 1.2s ease-out 2.6s both;
+}
+
+@keyframes slide-whoosh {
+  0% { bottom: 100%; transform: translate(-50%, 50%) rotate(0); }
+  30% { bottom: 76%; transform: translate(0%, 50%) rotate(12deg); }
+  60% { bottom: 40%; transform: translate(-30%, 50%) rotate(-10deg); }
+  100% { bottom: 0%; transform: translate(10%, 40%) rotate(0); }
+}
+
+@keyframes splash-pop {
+  0% { opacity: 0; transform: scale(0.2) translateY(10px); }
+  40% { opacity: 1; transform: scale(1.4) translateY(-6px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* --- Mountain hike: climb the trail, the winner plants a flag at the top --- */
+.score-tower.world-mountain {
+  background:
+    radial-gradient(circle at 12% 18%, #FFFFFF 0 1.5px, transparent 2px),
+    radial-gradient(circle at 82% 10%, #FFF6C2 0 2px, transparent 2.5px),
+    radial-gradient(circle at 64% 30%, #FFFFFF 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 30% 42%, #FFFFFF 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 90% 50%, #FFFFFF 0 1.5px, transparent 2px),
+    linear-gradient(180deg, #2E2A5A 0%, #4B3F7A 60%, #6B5B95 100%);
+}
+
+.score-tower.world-mountain::after {
+  background: #4E8C66;
+  border-top: 3px solid #2F5E44;
+}
+
+.score-tower.world-mountain .climb-lane::before {
+  top: 26px;
+  bottom: 30px;
+  width: min(132px, 100%); /* never wider than its own lane, so mountains don't overlap */
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 200' preserveAspectRatio='none'%3E%3Cpolygon points='60,2 118,200 2,200' fill='%239A89C6' stroke='%23514168' stroke-width='3' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3Cpolygon points='60,2 118,200 84,200' fill='%23514168' fill-opacity='0.15'/%3E%3Cpolygon points='60,2 76,52 67,45 60,56 52,45 44,52' fill='%23FFFFFF' stroke='%23514168' stroke-width='2' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+/* the zig-zag hiking trail */
+.score-tower.world-mountain .climb-pole {
+  width: 26px;
+  border: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='40'%3E%3Cpath d='M13 0L22 13L4 27L13 40' fill='none' stroke='%23FFE9A8' stroke-width='3' stroke-dasharray='5 4' stroke-linecap='round'/%3E%3C/svg%3E") center top / 26px 40px repeat-y;
+}
+
+.score-tower.world-mountain .climb-pole::before {
+  display: none;
+}
+
+/* little lanterns along the trail light up as you climb */
+.score-tower.world-mountain .climb-spot {
+  width: 14px;
+  height: 11px;
+  border-radius: 45%;
+  background-color: #C9C2D9;
+}
+
+.score-tower.world-mountain .climb-spot.is-done {
+  background-color: #FFE066;
+  box-shadow: 0 0 10px #FFD43B;
+}
+
+.score-tower.world-mountain .climb-trophy::after {
+  background: #9C93B5;
+}
+
+.score-tower.world-mountain .climb-lane.is-winner .world-flag {
+  display: block;
+  position: absolute;
+  top: 16px;
+  left: calc(50% - 46px);
+  z-index: 3;
+  font-size: 28px;
+  line-height: 1;
+  transform-origin: 20% 100%;
+  animation: flag-plant 0.9s ease-out 1s both, flag-wave 1.6s ease-in-out 2s infinite;
+}
+
+@keyframes flag-plant {
+  0% { opacity: 0; transform: translateY(-30px) scale(0.5); }
+  60% { opacity: 1; transform: translateY(4px) scale(1.15); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes flag-wave {
+  0%, 100% { transform: rotate(0); }
+  50% { transform: rotate(-8deg); }
+}
+
+/* smaller worlds when lots of players share the board */
+.show-arena.is-crowd .score-tower.world-slide .climb-lane::before {
+  top: 32px;
+  width: 58px;
+  height: 10px;
+}
+
+.show-arena.is-crowd .score-tower.world-mountain .climb-lane::before {
+  top: 18px;
+  bottom: 22px;
+  width: min(112px, 100%);
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .score-tower.world-slide .climb-lane.is-winner .climb-runner,
+  .score-tower.world-slide .climb-lane.is-winner .world-splash::after,
+  .score-tower.world-mountain .climb-lane.is-winner .world-flag {
+    animation: none;
+  }
+}
+
+/* ===== Livelier backgrounds (gentle, slow movements) ===== */
+/* Playroom: curtains sway in a breeze, the clock ticks, a book wiggles, the frame sparkles */
+.scene-window .curtain {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: curtain-sway 4.5s ease-in-out infinite alternate;
+}
+
+.scene-window .curtain-right {
+  animation-delay: -2.2s;
+  animation-direction: alternate-reverse;
+}
+
+.scene-window .window-cloud {
+  animation: window-cloud 10s ease-in-out infinite alternate;
+}
+
+.scene-window .window-sun {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: window-sun 3s ease-in-out infinite alternate;
+}
+
+.scene-clock .clock-pendulum {
+  transform-box: view-box;
+  transform-origin: 20px 30px;
+  animation: pendulum 1.6s ease-in-out infinite alternate;
+}
+
+.scene-clock .clock-minute {
+  transform-box: view-box;
+  transform-origin: 20px 20px;
+  animation: sun-spin 30s linear infinite;
+}
+
+.scene-clock .clock-hour {
+  transform-box: view-box;
+  transform-origin: 20px 20px;
+  animation: sun-spin 240s linear infinite;
+}
+
+.scene-bookcase .book-wiggle {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: book-wiggle 7s ease-in-out infinite;
+}
+
+.scene-frame::after {
+  content: "✦";
+  position: absolute;
+  top: -6%;
+  right: -8%;
+  font-size: clamp(8px, 1.6vw, 16px);
+  color: #FFE066;
+  text-shadow: 0 0 6px #FFE066;
+  animation: streak-twinkle 2.2s ease-in-out infinite;
+}
+
+/* Garden: birds fly across, a bee buzzes, apples bob, grass ripples, one cloud is quicker */
+.scene-drift-fast {
+  animation-duration: 6s;
+}
+
+.scene-fly {
+  animation: scene-fly 16s linear infinite;
+}
+
+.scene-fly-late {
+  animation-delay: 7s;
+  animation-duration: 20s;
+}
+
+.scene-fly .bird-wing {
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+  animation: bird-flap 0.35s ease-in-out infinite alternate;
+}
+
+.scene-buzz {
+  animation: scene-buzz 6s ease-in-out infinite;
+}
+
+.scene-buzz-late {
+  animation-delay: -3s;
+  animation-duration: 7.5s;
+}
+
+.scene-buzz .bee-wing {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: bee-wing 0.12s linear infinite alternate;
+}
+
+.scene-appleTree .apple {
+  transform-box: fill-box;
+  animation: apple-bob 2.4s ease-in-out infinite alternate;
+}
+
+.scene-appleTree .apple:nth-of-type(2) { animation-delay: -0.8s; }
+.scene-appleTree .apple:nth-of-type(3) { animation-delay: -1.6s; }
+
+.scene-grass .tuft {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: grass-ripple 2.6s ease-in-out infinite alternate;
+}
+
+.scene-grass .tuft-1 { animation-delay: -0.9s; }
+.scene-grass .tuft-2 { animation-delay: -1.7s; }
+
+/* Starry night: three shooting stars at different spots, the tent flap and flag move, an owl blinks in the bushes */
+.scene-shooting-star.star-2 {
+  top: 8%;
+  left: 52%;
+  width: 10%;
+  animation-duration: 9s;
+  animation-delay: 5s;
+}
+
+.scene-shooting-star.star-3 {
+  top: 26%;
+  left: 6%;
+  width: 12%;
+  animation-duration: 11s;
+  animation-delay: 8.5s;
+}
+
+.scene-tent .tent-flap {
+  transform-box: fill-box;
+  transform-origin: 100% 0;
+  animation: tent-flap 3.5s ease-in-out infinite alternate;
+}
+
+.scene-tent .tent-flag {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: flag-wave 1.4s ease-in-out infinite;
+}
+
+.scene-bushes .bush-owl {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: face-blink 4s infinite;
+}
+
+.scene-bushes .bush-owl-pupil {
+  animation: owl-look 6s ease-in-out infinite;
+}
+
+@keyframes curtain-sway {
+  from { transform: skewX(-3deg) scaleX(0.97); }
+  to { transform: skewX(4deg) scaleX(1.03); }
+}
+
+@keyframes window-cloud {
+  from { transform: translateX(-6px); }
+  to { transform: translateX(12px); }
+}
+
+@keyframes window-sun {
+  from { transform: scale(0.94); }
+  to { transform: scale(1.08); }
+}
+
+@keyframes pendulum {
+  from { transform: rotate(-16deg); }
+  to { transform: rotate(16deg); }
+}
+
+@keyframes book-wiggle {
+  0%, 82%, 100% { transform: rotate(0); }
+  86% { transform: rotate(-7deg); }
+  90% { transform: rotate(6deg); }
+  94% { transform: rotate(-3deg); }
+}
+
+@keyframes scene-fly {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(600%, -40%); }
+  50% { transform: translate(1200%, 10%); }
+  75% { transform: translate(1800%, -30%); }
+  100% { transform: translate(2400%, 0); }
+}
+
+@keyframes bird-flap {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(-0.6); }
+}
+
+@keyframes scene-buzz {
+  0%, 100% { transform: translate(0, 0) rotate(-6deg); }
+  20% { transform: translate(60%, -50%) rotate(8deg); }
+  40% { transform: translate(140%, -10%) rotate(-4deg); }
+  60% { transform: translate(90%, 40%) rotate(6deg); }
+  80% { transform: translate(20%, 20%) rotate(-8deg); }
+}
+
+@keyframes bee-wing {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0.5); }
+}
+
+@keyframes apple-bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(1.5px); }
+}
+
+@keyframes grass-ripple {
+  from { transform: skewX(-8deg); }
+  to { transform: skewX(8deg); }
+}
+
+@keyframes tent-flap {
+  from { transform: skewY(0) scaleX(1); }
+  to { transform: skewY(-4deg) scaleX(0.85); }
+}
+
+@keyframes owl-look {
+  0%, 40%, 100% { transform: translateX(0); }
+  50%, 70% { transform: translateX(1.2px); }
+  80%, 90% { transform: translateX(-1.2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-window .curtain, .scene-window .window-cloud, .scene-window .window-sun,
+  .scene-clock .clock-pendulum, .scene-clock .clock-minute, .scene-clock .clock-hour,
+  .scene-bookcase .book-wiggle, .scene-frame::after, .scene-fly, .scene-fly .bird-wing,
+  .scene-buzz, .scene-buzz .bee-wing, .scene-appleTree .apple, .scene-grass .tuft,
+  .scene-tent .tent-flap, .scene-tent .tent-flag, .scene-bushes .bush-owl, .scene-bushes .bush-owl-pupil {
+    animation: none;
+  }
+  .scene-fly { display: none; }
+}
+
+/* Hoot's voice picker */
+.voice-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.voice-select {
+  flex: 1 1 240px;
+  min-height: 48px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  border: 3px solid #EBDCCB;
+  background-color: #FFFFFF;
+  font: inherit;
+  font-weight: 700;
+  color: #514168;
+}
+
+.voice-select:focus-visible {
+  outline: 3px solid #7b4fd6;
+  outline-offset: 2px;
+}
+
+/* Game language: English or Arabic */
+.lang-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lang-row .field-label {
+  margin: 0 6px 0 0;
+}
+
+.lang-option {
+  min-height: 44px;
+  padding: 6px 18px;
+  border-radius: 999px;
+  border: 3px solid #EBDCCB;
+  background-color: #FFFFFF;
+  font: inherit;
+  font-weight: 800;
+  color: #514168;
+  cursor: pointer;
+}
+
+.lang-option.is-selected {
+  border-color: #7b4fd6;
+  background-color: #EFE4FC;
+}
+
+.lang-option:focus-visible {
+  outline: 3px solid #7b4fd6;
+  outline-offset: 2px;
+}
+
+/* Arabic show screens read right to left, but the cartoon and scoreboard keep their drawing direction */
+[dir="rtl"] .anim-stage,
+[dir="rtl"] .score-tower {
+  direction: ltr;
+}
+
+[dir="rtl"] .tower-sign,
+[dir="rtl"] .climb-name,
+[dir="rtl"] .anim-bubble {
+  direction: rtl;
+}
+
+/* The level badge sits on the sign's corner, so the sign stays the same height */
+.tower-sign .level-chip {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0 8px;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+/* leave room at the top of the sign for the level tag, so it never covers the words */
+.tower-sign:has(.level-chip) {
+  padding-top: 10px;
+}
+
+/* Right-to-left: arrows point the reading direction */
+[dir="rtl"] img[src*="icon-arrow-"] {
+  transform: scaleX(-1);
+}
+
+/* A 3-digit timer (100+ seconds) gets a smaller number so it fits inside the ring */
+.timer-ring.is-long span,
+.show-arena.is-crowd .timer-ring.is-long span {
+  font-size: 22px;
+  margin-top: 12px;
+}
+
+.show-arena.is-crowd .timer-ring.is-long span {
+  font-size: 18px;
+}
+
+/* Mountain hike with lots of players: keep each mountain's ground patch inside its own lane */
+.show-arena.is-crowd .score-tower.world-mountain .climb-pole::after {
+  width: min(70px, 86%);
+  background-color: #6FAF86;
+  border-color: #2F5E44;
+}
+
+/* Bigger timer ring when lots of players share the board, so "seconds" isn't squashed */
+.show-arena.is-crowd .timer-ring {
+  width: 84px;
+  height: 84px;
+}
+
+.show-arena.is-crowd .timer-ring span {
+  font-size: 28px;
+  margin-top: 12px;
+}
+
+.show-arena.is-crowd .timer-ring small {
+  margin-top: -18px;
+  font-size: 10px;
+}
+
+/* Timer text: number and the word "seconds" stacked neatly, never touching */
+.timer-ring,
+.show-arena.is-crowd .timer-ring {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+
+.timer-ring span,
+.show-arena.is-crowd .timer-ring span,
+.timer-ring.is-long span,
+.show-arena.is-crowd .timer-ring.is-long span {
+  margin: 0;
+}
+
+.timer-ring small,
+.show-arena.is-crowd .timer-ring small {
+  margin: 0;
+  font-size: 8.5px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.timer-ring span { font-size: 30px; }
+.show-arena.is-crowd .timer-ring span { font-size: 24px; }
+.timer-ring.is-long span { font-size: 22px; }
+.show-arena.is-crowd .timer-ring.is-long span { font-size: 18px; }
+
+@media (max-width: 560px) {
+  .timer-ring span { font-size: 24px; }
+}
+
+/* Prettier timer and level-tag text (rounded Fredoka, like the rest of the show) */
+.timer-ring span {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 700;
+  color: #514168;
+}
+
+.timer-ring.is-low span { color: #D9412B; }
+
+.timer-ring small {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #7B4FD6;
+}
+
+.tower-sign .level-chip {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+/* Timed games: Got It / Missed It wait until the timer is started */
+#show-got-btn:disabled,
+#show-miss-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.4);
+}
+
+.timer-first-hint {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  text-align: center;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  color: #D4572A;
+}
+
+/* the Start Timer button gently pulses until it's pressed */
+.timer-btn.is-waiting {
+  animation: timer-wait-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes timer-wait-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(242, 194, 48, 0.7); }
+  50% { box-shadow: 0 0 0 8px rgba(242, 194, 48, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timer-btn.is-waiting { animation: none; outline: 3px solid #F2C230; }
+}
+
+/* ===== Hand-drawn icons instead of emojis ===== */
+.sketch-icon {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: -0.25em;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.award-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.award-badge .sketch-icon { width: 22px; height: 22px; }
+
+.awards-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.awards-title .sketch-icon { width: 28px; height: 28px; }
+
+.climb-cup .sketch-icon { width: 1.25em; height: 1.25em; vertical-align: bottom; }
+
+.streak-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.streak-badge .sketch-icon { width: 14px; height: 14px; }
+
+.shield-badge .sketch-icon { width: 20px; height: 20px; }
+
+.world-flag .sketch-icon { width: 30px; height: 30px; }
+
+.win-banner-cup .sketch-icon { width: 40px; height: 40px; }
+
+.new-skill-chip .sketch-icon { width: 20px; height: 20px; margin-right: 4px; }
+
+/* the pool splash pops in at the bottom of the water slide */
+.score-tower.world-slide .climb-lane.is-winner .world-splash .sketch-icon {
+  width: 30px;
+  height: 30px;
+  animation: splash-pop 1.2s ease-out 2.6s both;
+}
+
+.world-splash .sketch-icon { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .score-tower.world-slide .climb-lane.is-winner .world-splash .sketch-icon { animation: none; }
+}
+
+/* ===== Loading screen: Hoot's Adventure (climb a world while the game is being made) ===== */
+.loading-tabs {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 12px;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 999px;
+  background-color: #F4ECE2;
+}
+
+.loading-tab {
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: #625F70;
+  cursor: pointer;
+}
+
+.loading-tab.is-selected {
+  background-color: #FFFFFF;
+  color: #514168;
+  box-shadow: 0 1px 4px rgba(81, 65, 104, 0.18);
+}
+
+.loading-tab:focus-visible,
+.adv-world-chip:focus-visible,
+.adv-btn:focus-visible {
+  outline: 3px solid #7b4fd6;
+  outline-offset: 2px;
+}
+
+.adv-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.adv-panel[hidden],
+.room-play-area[hidden],
+.room-count-badge[hidden] {
+  display: none;
+}
+
+.adv-worlds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.adv-world-chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 2px solid #EBDCCB;
+  background-color: #FFFFFF;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  color: #625F70;
+  cursor: pointer;
+}
+
+.adv-world-chip.is-selected {
+  border-color: #7b4fd6;
+  background-color: #EFE4FC;
+  color: #514168;
+}
+
+.adv-stage {
+  /* the same box as the Break the Bricks game: 640 x 260, cream, soft border */
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 640 / 260;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 2px solid rgba(81, 65, 104, 0.18);
+  background: #FFF9EF;
+  container-type: inline-size;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+/* the background scene fills the stage behind the climb */
+.adv-scene {
+  position: absolute;
+  inset: 0;
+}
+
+.adv-scene .anim-rug {
+  display: none;
+}
+
+.adv-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.adv-actor {
+  position: absolute;
+  z-index: 3;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.adv-hero { width: 7.5%; }
+.adv-cat { width: 5.8%; z-index: 2; }
+
+.adv-actor img,
+.adv-actor svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.2s ease;
+}
+
+.adv-actor.is-facing-left img,
+.adv-actor.is-facing-left svg {
+  transform: scaleX(-1);
+}
+
+/* a little hop with every step */
+.adv-actor.is-moving img,
+.adv-actor.is-moving svg {
+  animation: adv-step 0.36s ease-in-out infinite;
+}
+
+.adv-actor.is-facing-left.is-moving img,
+.adv-actor.is-facing-left.is-moving svg {
+  animation-name: adv-step-left;
+}
+
+@keyframes adv-step {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-8%) rotate(3deg); }
+}
+
+@keyframes adv-step-left {
+  0%, 100% { transform: scaleX(-1) translateY(0) rotate(-3deg); }
+  50% { transform: scaleX(-1) translateY(-8%) rotate(3deg); }
+}
+
+.adv-actor.is-sliding img,
+.adv-actor.is-sliding svg {
+  transform: rotate(-24deg);
+}
+
+.adv-actor.is-popping {
+  animation: adv-pop 0.5s ease-out;
+}
+
+@keyframes adv-pop {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.4); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1); }
+}
+
+/* at the top: the hero jumps for joy and the cat cheers */
+.adv-stage.is-celebrating .adv-hero img {
+  animation: adv-cheer 0.6s ease-in-out 3;
+}
+
+.adv-stage.is-celebrating .adv-cat svg {
+  animation: adv-cheer 0.6s ease-in-out 0.15s 3;
+}
+
+@keyframes adv-cheer {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-22%) rotate(-6deg); }
+}
+
+/* prizes: the trophy on the tree, the flag on the mountain */
+.adv-prize {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.adv-prize .sketch-icon {
+  width: 100%;
+  height: 100%;
+}
+
+.adv-trophy {
+  left: 57%;
+  bottom: 59%;
+  width: 5%;
+  aspect-ratio: 1;
+  filter: grayscale(0.4);
+  transition: filter 0.3s;
+}
+
+.adv-stage.is-celebrating .adv-trophy {
+  filter: drop-shadow(0 0 8px #FFE066);
+  animation: adv-cheer 0.6s ease-in-out 3;
+}
+
+.adv-flag {
+  left: 55%;
+  bottom: 74%;
+  width: 5%;
+  aspect-ratio: 1;
+  opacity: 0;
+  transform-origin: 20% 100%;
+}
+
+.adv-stage.is-celebrating .adv-flag,
+.adv-night .adv-flag.is-planted {
+  opacity: 1;
+  animation: flag-plant 0.8s ease-out both;
+}
+
+/* swim rings bobbing in the pool */
+.adv-ring {
+  position: absolute;
+  z-index: 1;
+  bottom: 2%;
+  width: 9%;
+  aspect-ratio: 2.2;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 4px solid #514168;
+  background:
+    radial-gradient(ellipse at center, #7CCBF5 0 38%, transparent 40%),
+    repeating-conic-gradient(#FF8CB8 0 45deg, #FFFFFF 45deg 90deg);
+  animation: adv-bob 2.2s ease-in-out infinite;
+}
+
+.adv-ring-hero { left: 80%; }
+.adv-ring-cat { left: 91%; width: 7.5%; animation-delay: -1s; }
+
+@keyframes adv-bob {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-12%); }
+}
+
+.adv-splash {
+  position: absolute;
+  z-index: 4;
+  left: 80%;
+  bottom: 12%;
+  width: 6%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.adv-splash .sketch-icon { width: 100%; height: 100%; }
+
+.adv-stage.is-splashing .adv-splash {
+  animation: splash-pop 1.2s ease-out both;
+}
+
+.adv-stage.is-splashing .adv-hero,
+.adv-stage.is-splashing .adv-cat {
+  animation: adv-float 2.2s ease-in-out infinite;
+}
+
+@keyframes adv-float {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-6%); }
+}
+
+/* Hoot's speech bubble and the counter */
+.adv-bubble {
+  position: absolute;
+  z-index: 5;
+  top: 4%;
+  left: 3%;
+  margin: 0;
+  padding: 6px 14px;
+  max-width: 42%;
+  border-radius: 16px;
+  border: 2px solid #514168;
+  background-color: #FFFFFF;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: clamp(11px, 2.3cqw, 15px);
+  font-weight: 600;
+  color: #514168;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.adv-bubble.is-showing {
+  animation: adv-bubble 2.8s ease both;
+}
+
+@keyframes adv-bubble {
+  0% { opacity: 0; transform: translateY(-8px) scale(0.9); }
+  10%, 80% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(0) scale(1); }
+}
+
+.adv-count {
+  position: absolute;
+  z-index: 5;
+  right: 2%;
+  bottom: 3%;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.92);
+  border: 2px solid #514168;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: clamp(11px, 2.4cqw, 15px);
+  font-weight: 600;
+  color: #514168;
+  pointer-events: none;
+}
+
+.adv-count .sketch-icon { width: 1.3em; height: 1.3em; }
+
+.adv-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.adv-btn {
+  min-width: 150px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.adv-up-icon {
+  transform: rotate(180deg);
+}
+
+.adv-help {
+  margin: 0;
+  margin-top: -2px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #625F70;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adv-actor.is-moving img,
+  .adv-actor.is-moving svg,
+  .adv-stage.is-celebrating .adv-hero img,
+  .adv-stage.is-celebrating .adv-cat svg,
+  .adv-stage.is-celebrating .adv-trophy,
+  .adv-ring,
+  .adv-stage.is-splashing .adv-hero,
+  .adv-stage.is-splashing .adv-cat,
+  .adv-actor.is-popping,
+  .adv-bubble.is-showing { animation: none; }
+  .adv-bubble.is-showing { opacity: 1; }
+  .adv-stage.is-splashing .adv-splash { animation: none; opacity: 1; }
+}
+
+.adv-cat .tree-cat {
+  position: static;
+  width: 100%;
+  height: auto;
+}
+
+.adv-top-badge[hidden] { display: none; }
+
+/* ===== Hoot's Adventure: living pictures ===== */
+.adv-art .adv-tap {
+  pointer-events: all;
+  cursor: pointer;
+}
+
+.adv-cat {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.adv-art g,
+.adv-art path,
+.adv-art circle,
+.adv-art ellipse {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+/* sun, clouds, birds and butterflies */
+.adv-spin { animation: adv-spin 18s linear infinite; }
+@keyframes adv-spin { to { transform: rotate(360deg); } }
+
+.adv-drift { animation: adv-drift 46s linear infinite; }
+.adv-drift-slow { animation-duration: 70s; animation-delay: -30s; }
+.adv-drift-win { animation: adv-drift-win 14s linear infinite; }
+@keyframes adv-drift { from { transform: translateX(-160px); } to { transform: translateX(700px); } }
+@keyframes adv-drift-win { from { transform: translateX(-60px); } to { transform: translateX(96px); } }
+
+.adv-bird { animation: adv-bird 16s linear infinite; }
+@keyframes adv-bird {
+  0% { transform: translate(-40px, 90px); }
+  50% { transform: translate(320px, 70px); }
+  100% { transform: translate(700px, 96px); }
+}
+
+.adv-butterfly { animation: adv-butterfly 18s ease-in-out infinite; }
+.adv-wings { animation: adv-flap 0.35s ease-in-out infinite alternate; }
+@keyframes adv-butterfly {
+  0% { transform: translate(130px, 150px); }
+  25% { transform: translate(210px, 110px); }
+  50% { transform: translate(470px, 140px); }
+  75% { transform: translate(560px, 180px); }
+  100% { transform: translate(130px, 150px); }
+}
+@keyframes adv-flap { from { transform: scaleX(1); } to { transform: scaleX(0.35); } }
+
+.adv-flower { transform-origin: 50% 100%; animation: adv-sway 3.4s ease-in-out infinite alternate; }
+@keyframes adv-sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+.adv-flower.is-tapped .adv-petals { animation: adv-spin 0.9s ease-out; }
+
+.adv-grass { transform-origin: 50% 100%; animation: adv-sway 2.6s ease-in-out infinite alternate; }
+
+.adv-sun.is-tapped,
+.adv-moon.is-tapped { animation: adv-boing 0.9s ease-out; }
+@keyframes adv-boing {
+  0%, 100% { transform: scale(1); }
+  30% { transform: scale(1.3) rotate(-8deg); }
+  60% { transform: scale(0.92) rotate(6deg); }
+}
+
+/* apples drop, bounce on the grass, then grow back */
+.adv-apple.is-tapped { animation: adv-apple-drop 2.6s ease-in both; }
+@keyframes adv-apple-drop {
+  0% { transform: translateY(0); }
+  30% { transform: translateY(176px); }
+  38% { transform: translateY(150px); }
+  46% { transform: translateY(176px); }
+  52% { transform: translateY(166px); }
+  58%, 85% { transform: translateY(176px); opacity: 1; }
+  92% { transform: translateY(176px); opacity: 0; }
+  93% { transform: translateY(0) scale(0); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* playroom: blinking lights, bobbing balloons, waves, bubbles and the duck */
+.adv-bulb { animation: adv-bulb 2.2s ease-in-out infinite; }
+@keyframes adv-bulb { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+.adv-balloon { animation: adv-float-y 3.2s ease-in-out infinite alternate; }
+@keyframes adv-float-y { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+.adv-balloon.is-tapped { animation: adv-pop-balloon 2.6s ease-out both; }
+@keyframes adv-pop-balloon {
+  0% { transform: scale(1); opacity: 1; }
+  10% { transform: scale(1.35); opacity: 0; }
+  80% { transform: scale(0.2) translateY(60px); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.adv-waves { animation: adv-waves 3s linear infinite; }
+@keyframes adv-waves { to { transform: translateX(32px); } }
+
+.adv-rise { animation: adv-rise 3.6s ease-in infinite; }
+@keyframes adv-rise {
+  0% { transform: translateY(0); opacity: 0; }
+  20% { opacity: 0.8; }
+  100% { transform: translateY(-34px); opacity: 0; }
+}
+
+.adv-duck { animation: adv-float-y 1.8s ease-in-out infinite alternate; }
+.adv-duck.is-tapped { animation: adv-duck-spin 1s ease-in-out; }
+@keyframes adv-duck-spin {
+  0%, 100% { transform: rotate(0) scale(1); }
+  25% { transform: rotate(-18deg) scale(1.2); }
+  50% { transform: rotate(14deg) scale(1.1); }
+  75% { transform: rotate(-8deg) scale(1.15); }
+}
+
+.adv-slide-stripes { animation: adv-stripes 1.2s linear infinite; }
+@keyframes adv-stripes { to { stroke-dashoffset: -32; } }
+
+/* night: twinkling stars, a shooting star, glowing lanterns, the campfire and fireflies */
+.adv-twinkle { animation: adv-twinkle 2.6s ease-in-out infinite; }
+@keyframes adv-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.3; transform: scale(0.6); } }
+
+.adv-star { animation: adv-twinkle 3.2s ease-in-out infinite; }
+.adv-star.is-tapped { animation: adv-star-burst 1.1s ease-out; }
+@keyframes adv-star-burst {
+  0% { transform: scale(1) rotate(0); }
+  40% { transform: scale(2.2) rotate(140deg); filter: drop-shadow(0 0 6px #FFE066); }
+  100% { transform: scale(1) rotate(360deg); }
+}
+
+.adv-shoot { opacity: 0; animation: adv-shoot 7s ease-in infinite 2s; }
+@keyframes adv-shoot {
+  0% { transform: translate(560px, 10px); opacity: 0; }
+  4% { opacity: 1; }
+  14% { transform: translate(360px, 80px); opacity: 0; }
+  100% { transform: translate(360px, 80px); opacity: 0; }
+}
+
+.adv-glow { animation: adv-glow 1.8s ease-in-out infinite alternate; }
+@keyframes adv-glow { from { opacity: 0.2; transform: scale(0.8); } to { opacity: 0.55; transform: scale(1.25); } }
+
+.adv-flame { transform-origin: 50% 100%; animation: adv-flame 0.5s ease-in-out infinite alternate; }
+.adv-flame-in { animation-delay: -0.25s; }
+@keyframes adv-flame { from { transform: scaleY(1) rotate(-2deg); } to { transform: scaleY(1.12) rotate(2deg); } }
+.adv-fire.is-tapped .adv-flame { animation: adv-flame-roar 1s ease-out; }
+@keyframes adv-flame-roar { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.6, 1.9); } }
+
+.adv-firefly { animation: adv-firefly 6s ease-in-out infinite; }
+@keyframes adv-firefly {
+  0%, 100% { transform: translate(0, 0); opacity: 0.2; }
+  25% { transform: translate(18px, -16px); opacity: 1; }
+  50% { transform: translate(34px, 4px); opacity: 0.4; }
+  75% { transform: translate(12px, 14px); opacity: 1; }
+}
+
+/* the cat says hi when tapped */
+.adv-cat.is-tapped svg { animation: adv-cheer 0.5s ease-in-out 2; }
+
+/* sparkles to collect along the climb */
+.adv-gem {
+  position: absolute;
+  z-index: 2;
+  width: 4.2%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: adv-gem-bob 1.4s ease-in-out infinite alternate;
+}
+
+.adv-gem .sketch-icon { width: 100%; height: 100%; }
+
+@keyframes adv-gem-bob { from { transform: translateX(-50%) translateY(0); } to { transform: translateX(-50%) translateY(-18%); } }
+
+.adv-gem.is-collected { animation: adv-gem-get 0.6s ease-out forwards; }
+@keyframes adv-gem-get {
+  0% { transform: translateX(-50%) scale(1); opacity: 1; }
+  50% { transform: translateX(-50%) translateY(-60%) scale(1.6); opacity: 1; }
+  100% { transform: translateX(-50%) translateY(-90%) scale(0.2); opacity: 0; }
+}
+
+/* the bubble reads well on the dark night sky too */
+.adv-night .adv-bubble { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+
+@media (prefers-reduced-motion: reduce) {
+  .adv-spin, .adv-drift, .adv-drift-win, .adv-bird, .adv-butterfly, .adv-wings, .adv-flower, .adv-grass,
+  .adv-bulb, .adv-balloon, .adv-waves, .adv-rise, .adv-duck, .adv-slide-stripes, .adv-twinkle, .adv-star,
+  .adv-glow, .adv-flame, .adv-firefly, .adv-gem { animation: none; }
+  .adv-shoot, .adv-rise { display: none; }
+}
+
+/* garden tree: blossoms twinkle, petals drift down, the swing sways */
+.adv-blossom { animation: adv-blossom 3s ease-in-out infinite; }
+@keyframes adv-blossom { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18) rotate(18deg); } }
+
+.adv-rose { animation: adv-blossom 4s ease-in-out infinite; }
+
+.adv-petal { animation: adv-petal 6.6s linear infinite; }
+@keyframes adv-petal {
+  0% { transform: translate(0, 0) rotate(0); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translate(22px, 80px) rotate(200deg); }
+  90% { opacity: 1; }
+  100% { transform: translate(-6px, 160px) rotate(400deg); opacity: 0; }
+}
+
+.adv-art .adv-swing {
+  transform-box: view-box;
+  transform-origin: 459px 125px;
+  animation: adv-swing 2.6s ease-in-out infinite alternate;
+}
+@keyframes adv-swing { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+
+/* playroom beach ball */
+.adv-ball.is-tapped { animation: adv-ball-bounce 1.1s ease-out; }
+@keyframes adv-ball-bounce {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  30% { transform: translateY(-50px) rotate(180deg); }
+  55% { transform: translateY(0) rotate(300deg); }
+  75% { transform: translateY(-16px) rotate(340deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adv-blossom, .adv-rose, .adv-petal, .adv-art .adv-swing { animation: none; }
+  .adv-petal { display: none; }
+}
+
+/* the tree crown and bushes rustle gently */
+.adv-art .adv-crown {
+  transform-box: view-box;
+  transform-origin: 318px 120px;
+  animation: adv-rustle 4s ease-in-out infinite alternate;
+}
+@keyframes adv-rustle { from { transform: rotate(-1deg); } to { transform: rotate(1deg); } }
+@media (prefers-reduced-motion: reduce) { .adv-art .adv-crown { animation: none; } }
+
+/* ----- Loading adventure: running, tag with the cat, and the swing ----- */
+.adv-btn.adv-btn-run {
+  min-width: 58px;
+  padding-left: 14px;
+  padding-right: 14px;
+}
+.adv-left-icon { transform: rotate(90deg); }
+.adv-right-icon { transform: rotate(-90deg); }
+.adv-btn-tag { min-width: 130px; }
+.adv-btn-tag .sketch-icon { width: 22px; height: 22px; }
+.adv-btn-tag.is-on {
+  background: #FFE1EC;
+  border-color: #E5679A;
+}
+/* while playing tag, the cat looks speedy */
+.adv-stage.is-tag .adv-cat.is-moving svg { animation-duration: 0.22s; }
+/* riding the swing: JS turns the swing and the rider together */
+.adv-art .adv-swing.is-riding { animation: none; }
+.adv-art .adv-swing { cursor: pointer; }
+.adv-hero.is-swinging { transform-origin: 50% 100%; }
+
+/* ----- Team vs Team ----- */
+.teams-vs-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 6px 0 2px;
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-size: 1.15rem;
+  color: #514168;
+}
+.teams-vs-note strong {
+  padding: 6px 16px;
+  border: 2px solid #514168;
+  border-radius: 999px;
+  background: #FFFFFF;
+}
+.teams-vs-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 6px;
+  border: 2px solid #514168;
+  border-radius: 50%;
+  background: #FFD54F;
+  color: #514168;
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  box-shadow: 0 3px 0 rgba(81, 65, 104, 0.25);
+}
+/* the VS badge sits between the two teams on the scoreboard */
+.score-tower { position: relative; }
+.tower-vs {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%) rotate(-6deg);
+  z-index: 4;
+  pointer-events: none;
+}
+.teams-vs-note { flex-wrap: wrap; }
+.teams-vs-note strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1rem;
+}
+.teams-vs-note strong img { width: 28px; height: 28px; }
+.teams-vs-note strong.team-tag-0 { background: #E6DBFF; }
+.teams-vs-note strong.team-tag-1 { background: #FFE1EC; }
+.teams-vs-note strong.team-tag-2 { background: #DDF5E6; }
+.teams-vs-note strong.team-tag-3 { background: #FFF1C9; }
+.teams-vs-note .teams-vs-chip { min-width: 36px; height: 36px; font-size: 0.85rem; }
+
+/* ----- Loading adventure: the arrow pad beside the picture ----- */
+.adv-play-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+}
+.adv-play-row .adv-stage { flex: 1 1 auto; min-width: 0; margin: 0; }
+.adv-side {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.adv-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(3, 44px);
+  gap: 4px;
+  padding: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #FFFFFF, #EFE6FF);
+  border: 2px solid #514168;
+  box-shadow: 0 4px 0 rgba(81, 65, 104, 0.22);
+}
+.adv-pad {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 2px solid #514168;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #514168;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 3px 0 rgba(81, 65, 104, 0.25);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.adv-pad:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(81, 65, 104, 0.25); }
+.adv-pad:focus-visible { outline: 3px solid #7b4fd6; outline-offset: 2px; }
+.adv-pad .small-icon { width: 22px; height: 22px; }
+.adv-pad-up { grid-column: 2; grid-row: 1; background: #DDF5E6; }
+.adv-pad-left { grid-column: 1; grid-row: 2; background: #E6DBFF; }
+.adv-pad-right { grid-column: 3; grid-row: 2; background: #E6DBFF; }
+.adv-pad-down { grid-column: 2; grid-row: 3; background: #FFE1EC; }
+.adv-pad-middle {
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #FFF6D6;
+  border: 2px solid rgba(81, 65, 104, 0.3);
+}
+.adv-pad-middle img { width: 30px; height: 30px; }
+.adv-side .adv-btn-tag { min-width: 0; width: 100%; padding-left: 12px; padding-right: 12px; }
+
+/* small screens: the pad goes under the picture */
+@media (max-width: 720px) {
+  .adv-play-row { flex-direction: column; }
+  .adv-side { flex-direction: row; }
+  .adv-play-row .adv-stage { width: 100%; }
+}
+
+/* the cat's "Meow!" pops up over its head */
+.adv-meow {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%) scale(0);
+  padding: 1px 7px;
+  border: 2px solid #514168;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #514168;
+  font: 700 11px 'Fredoka', 'Nunito', sans-serif;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.adv-cat.is-meowing .adv-meow { animation: adv-meow 1.1s ease-out; }
+@keyframes adv-meow {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.3); }
+  15% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+  30% { transform: translateX(-50%) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-6px) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adv-cat.is-meowing .adv-meow { animation: none; opacity: 1; transform: translateX(-50%); }
+}
+
+/* ----- Arrow pad, v2: four round buttons with solid arrows and a dot in the middle ----- */
+.adv-dpad {
+  grid-template-columns: repeat(3, 50px);
+  grid-template-rows: repeat(3, 50px);
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.adv-pad {
+  border: 3px solid #514168;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 3px 0 rgba(81, 65, 104, 0.25);
+}
+.adv-pad-up, .adv-pad-left, .adv-pad-right, .adv-pad-down { background: #FFFFFF; }
+.adv-pad:hover { background: #F4EEFF; }
+.adv-pad:active { background: #E6DBFF; }
+.adv-pad-arrow { width: 24px; height: 24px; color: #514168; }
+.adv-pad-down .adv-pad-arrow { transform: rotate(180deg); }
+.adv-pad-left .adv-pad-arrow { transform: rotate(-90deg); }
+.adv-pad-right .adv-pad-arrow { transform: rotate(90deg); }
+.adv-pad-dot {
+  grid-column: 2;
+  grid-row: 2;
+  width: 12px;
+  height: 12px;
+  place-self: center;
+  border-radius: 50%;
+  background: #514168;
+}
+
+/* ----- Play Tag button: a tiny cat and your animal chase each other ----- */
+.adv-btn-tag { gap: 8px; }
+.tag-chase {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 58px;
+  height: 26px;
+  overflow: hidden;
+}
+.tag-chase-runner {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  animation: tag-chase-run 2.4s ease-in-out infinite;
+}
+.tag-chase-runner img,
+.tag-chase-runner svg { display: block; width: 100%; height: 100%; }
+.tag-chase-runner .tree-cat { position: static; width: 100%; height: 100%; transform: none; animation: none; }
+/* the cat is a step behind your animal */
+.tag-chase-hero { animation-delay: -0.45s; } /* your animal runs ahead, the cat follows */
+.tag-chase-runner > * { animation: tag-chase-face 2.4s steps(1) infinite, tag-chase-hop 0.3s ease-in-out infinite alternate; }
+.tag-chase-hero > * { animation-delay: -0.45s, -0.15s; }
+@keyframes tag-chase-run {
+  0%, 100% { left: 0; }
+  50% { left: 36px; }
+}
+@keyframes tag-chase-face {
+  0% { transform: scaleX(1); }
+  50% { transform: scaleX(-1); }
+}
+@keyframes tag-chase-hop {
+  from { translate: 0 0; }
+  to { translate: 0 -3px; }
+}
+/* when tag is on, they run faster */
+.adv-btn-tag.is-on .tag-chase-runner { animation-duration: 1.4s; }
+.adv-btn-tag.is-on .tag-chase-runner > * { animation-duration: 1.4s, 0.2s; }
+@media (prefers-reduced-motion: reduce) {
+  .tag-chase-runner, .tag-chase-runner > * { animation: none; }
+  .tag-chase-hero { left: 34px; }
+}
+
+/* ----- Arrow pad, v3: labelled, colourful buttons (Up, Down, Left, Right) ----- */
+.adv-dpad {
+  grid-template-columns: 66px 58px 66px;
+  grid-template-rows: 58px 30px 58px;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 26px;
+  background: #FFF9EF;
+  border: 2px solid rgba(81, 65, 104, 0.18);
+  box-shadow: none;
+}
+.adv-pad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border: 2px solid #514168;
+  border-radius: 18px;
+  box-shadow: 0 4px 0 rgba(81, 65, 104, 0.3);
+}
+.adv-pad-up { grid-column: 2; grid-row: 1; background: #C9F0D8; }
+.adv-pad-down { grid-column: 2; grid-row: 3; background: #FFD3E3; }
+.adv-pad-left { grid-column: 1; grid-row: 1 / 4; align-self: center; height: 58px; background: #DCCEFF; }
+.adv-pad-right { grid-column: 3; grid-row: 1 / 4; align-self: center; height: 58px; background: #DCCEFF; }
+.adv-pad:hover { filter: brightness(1.04); }
+.adv-pad:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(81, 65, 104, 0.3); }
+.adv-pad-up:hover, .adv-pad-up:active { background: #B5E9C9; }
+.adv-pad-down:hover, .adv-pad-down:active { background: #FFC0D6; }
+.adv-pad-left:hover, .adv-pad-left:active, .adv-pad-right:hover, .adv-pad-right:active { background: #CDBBFF; }
+.adv-pad-arrow { width: 20px; height: 20px; }
+.adv-pad-word {
+  font: 700 13px/1 'Fredoka', 'Nunito', sans-serif;
+  color: #514168;
+  letter-spacing: 0.02em;
+}
+.adv-pad-dot {
+  grid-column: 2;
+  grid-row: 2;
+  width: 10px;
+  height: 10px;
+  background: rgba(81, 65, 104, 0.35);
+}
+
+/* ----- Arrow pad, v4: small and white, like the Play Tag button ----- */
+.adv-dpad {
+  grid-template-columns: 52px 46px 52px;
+  grid-template-rows: 44px 18px 44px;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.adv-pad,
+.adv-pad-up, .adv-pad-down, .adv-pad-left, .adv-pad-right {
+  background: #FFFFFF;
+  border: 2px solid #514168;
+  border-radius: 14px;
+  box-shadow: 0 3px 0 rgba(81, 65, 104, 0.22);
+}
+.adv-pad-left, .adv-pad-right { height: 44px; }
+.adv-pad:hover, .adv-pad:active,
+.adv-pad-up:hover, .adv-pad-up:active, .adv-pad-down:hover, .adv-pad-down:active,
+.adv-pad-left:hover, .adv-pad-left:active, .adv-pad-right:hover, .adv-pad-right:active { background: #F4EEFF; filter: none; }
+.adv-pad-arrow { width: 14px; height: 14px; }
+.adv-pad-word { font-size: 11px; }
+.adv-pad-dot { width: 7px; height: 7px; }
+.adv-side { gap: 12px; }
+
+/* ----- Mountain Hike: marshmallows, a hot campfire, northern lights ----- */
+.adv-art .adv-roast { opacity: 0; transition: opacity 0.2s; }
+.adv-stage.is-toasting .adv-art .adv-roast { opacity: 1; }
+.adv-art .adv-mallow { fill: #FFFFFF; }
+.adv-stage.is-toasting .adv-art .adv-mallow { animation: adv-toast 3.4s linear forwards; }
+@keyframes adv-toast {
+  0% { fill: #FFFFFF; }
+  50% { fill: #FFE9B8; }
+  100% { fill: #E9A94F; }
+}
+.adv-actor.is-hurt img,
+.adv-actor.is-hurt svg,
+.adv-actor.is-hurt.is-moving img,
+.adv-actor.is-hurt.is-moving svg {
+  animation: adv-hurt 0.65s ease-out;
+  filter: drop-shadow(0 0 5px rgba(255, 107, 107, 0.9));
+}
+@keyframes adv-hurt {
+  0% { transform: translateY(0); }
+  30% { transform: translateY(-35%) rotate(-12deg); }
+  60% { transform: translateY(-12%) rotate(10deg); }
+  100% { transform: translateY(0) rotate(0); }
+}
+.adv-art .adv-aurora { animation: adv-aurora 9s ease-in-out infinite alternate; }
+.adv-art .adv-aurora-2 { animation-duration: 12s; animation-direction: alternate-reverse; }
+@keyframes adv-aurora {
+  from { transform: translateX(-24px); opacity: 0.08; }
+  to { transform: translateX(24px); opacity: 0.2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adv-art .adv-aurora, .adv-stage.is-toasting .adv-art .adv-mallow, .adv-actor.is-hurt img, .adv-actor.is-hurt svg { animation: none; }
+  .adv-stage.is-toasting .adv-art .adv-mallow { fill: #E9A94F; }
+}
+
+/* ===================================================================
+   The water splash: water bursts out everywhere (plays once when it shows)
+   =================================================================== */
+.water-splash { display: block; width: 100%; height: auto; overflow: visible; }
+.water-splash .sp-crown { animation: sp-crown 1.6s ease-out var(--splash-delay, 0s) both; }
+.water-splash .sp-drop { animation: sp-drop 1.6s ease-out calc(var(--splash-delay, 0s) + var(--d, 0s)) both; }
+.water-splash .sp-dot { animation: sp-dot 1.6s ease-out var(--splash-delay, 0s) both; }
+.water-splash .sp-ring { transform-box: fill-box; transform-origin: center; animation: sp-ring 1.6s ease-out var(--splash-delay, 0s) both; }
+@keyframes sp-crown {
+  0% { transform: scale(0.3, 0); opacity: 1; }
+  25% { transform: scale(1.05, 1.1); }
+  55% { transform: scale(1, 1); opacity: 1; }
+  100% { transform: scale(1.1, 0.2); opacity: 0; }
+}
+@keyframes sp-drop {
+  0% { transform: translate(calc(var(--dx) * -0.6), calc(var(--dy) * -0.6)); opacity: 0; }
+  8% { opacity: 1; }
+  40% { transform: translate(0, 0); }
+  65% { opacity: 1; }
+  100% { transform: translate(calc(var(--dx) * 0.2), 80px); opacity: 0; }
+}
+@keyframes sp-dot {
+  0%, 10% { opacity: 0; transform: scale(0); }
+  40% { opacity: 1; transform: scale(1.2); }
+  100% { opacity: 0; transform: translateY(50px); }
+}
+@keyframes sp-ring {
+  0% { transform: scale(0.3); opacity: 0; }
+  25% { opacity: 0.9; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+/* in the pool on the loading screen */
+.adv-splash { display: none; opacity: 1; width: 22%; aspect-ratio: auto; bottom: -1%; }
+.adv-stage.is-splashing .adv-splash { display: block; animation: none; }
+/* at the bottom of the Water Slide scoreboard, after the winner whooshes down */
+.score-tower.world-slide .climb-lane.is-winner .world-splash {
+  width: 76px;
+  left: 50%;
+  bottom: -8px;
+  transform: translateX(-50%);
+  font-size: 0;
+  --splash-delay: 2.6s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .water-splash .sp-crown, .water-splash .sp-drop, .water-splash .sp-dot, .water-splash .sp-ring { animation: none; }
+}
+
+/* ===================================================================
+   Kidventure Town
+   =================================================================== */
+/* groups moved and sized with translate/scale (people, the splash drops) */
+.adv-art .adv-abs { transform-box: view-box; transform-origin: 0 0; }
+.adv-art .town-door { cursor: pointer; }
+.adv-stage.is-leaving .adv-art,
+.adv-stage.is-leaving .adv-actor,
+.adv-stage.is-leaving .adv-bike,
+.adv-stage.is-leaving .adv-cart { opacity: 0; transition: opacity 0.3s ease; }
+
+/* people wave */
+.adv-art .town-person .person-arm { transform-box: fill-box; transform-origin: 0% 0%; }
+@keyframes town-wave {
+  0%, 100% { transform: rotate(0deg); }
+  20%, 60% { transform: rotate(-150deg); }
+  40%, 80% { transform: rotate(-115deg); }
+}
+.adv-art .is-tapped .person-arm,
+.adv-stage.is-celebrating .adv-art .town-neighbor .person-arm,
+.adv-stage.is-celebrating .adv-art .town-waver .person-arm,
+.adv-stage.is-serving .adv-art .town-baker .person-arm,
+.adv-stage.is-serving .adv-art .town-cashier .person-arm,
+.adv-stage.is-bakery-open .adv-art .town-baker-door .person-arm { animation: town-wave 1.2s ease-in-out 2; }
+.adv-art .town-waver .person-arm { animation: town-wave 1.2s ease-in-out 6s infinite; }
+
+/* the street */
+.adv-art .town-window-face { opacity: 0; transform: translateY(8px); transition: opacity 0.25s, transform 0.25s; }
+.adv-art .is-tapped .town-window-face { opacity: 1; transform: none; }
+.adv-art .town-bakery-open { display: none; }
+.adv-stage.is-bakery-open .adv-art .town-bakery-open { display: inline; }
+.adv-art .town-door-left, .adv-art .town-door-right { transition: transform 0.45s ease; }
+.adv-stage.is-door-open .adv-art .town-door-left { transform: translateX(-20px); }
+.adv-stage.is-door-open .adv-art .town-door-right { transform: translateX(20px); }
+
+.adv-art .town-car-drive { animation: town-drive 16s linear -4s infinite; }
+@keyframes town-drive {
+  0% { transform: translateX(-20px); }
+  45%, 100% { transform: translateX(790px); }
+}
+.adv-stage.is-red-light .adv-art .town-car-drive { animation-play-state: paused; }
+.adv-art .town-car-drive .is-tapped { animation: town-honk 0.5s ease-in-out 2; }
+@keyframes town-honk { 50% { transform: translateY(-4px); } }
+.adv-art .town-light-red, .adv-art .town-light-green { transition: fill 0.2s; }
+.adv-stage.is-red-light .adv-art .town-light-red { fill: #FF5B5B; }
+.adv-stage.is-red-light .adv-art .town-light-green { fill: #3E5A3A; }
+
+.adv-art .town-leaves { transform-box: fill-box; transform-origin: 50% 100%; }
+.adv-art .town-tree.is-tapped .town-leaves { animation: town-shake 0.6s ease-in-out 2; }
+@keyframes town-shake { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+.adv-art .town-bird { animation: town-bob 3s ease-in-out infinite; }
+.adv-art .town-bird-2 { animation-delay: -1.4s; }
+@keyframes town-bob { 50% { transform: translateY(-3px); } }
+.adv-art .town-tree.is-tapped .town-bird { animation: town-fly 1.6s ease-in-out; }
+@keyframes town-fly {
+  0% { transform: none; }
+  40% { transform: translate(40px, -40px); }
+  70% { transform: translate(-30px, -30px); }
+  100% { transform: none; }
+}
+
+.adv-art .town-jet { stroke-dasharray: 6 5; animation: town-flow 0.6s linear infinite; }
+@keyframes town-flow { to { stroke-dashoffset: -11; } }
+.adv-art .town-jets { transform-box: fill-box; transform-origin: 50% 100%; }
+.adv-art .town-fountain.is-tapped .town-jets { animation: town-jet-big 1.4s ease-out; }
+@keyframes town-jet-big { 30% { transform: scale(1.15, 1.3); } }
+.adv-art .town-sprinkles { animation: town-bob 1.2s ease-in-out infinite; }
+
+/* inside */
+.adv-art .town-pop { transform-box: fill-box; transform-origin: 50% 100%; }
+.adv-art .town-pop.is-tapped { animation: town-pop 0.6s ease-out; }
+@keyframes town-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.25) translateY(-6px); }
+  100% { transform: scale(1); }
+}
+.adv-art .town-lamp-glow { transition: opacity 0.3s; }
+.adv-stage.is-lamp-on .adv-art .town-lamp-glow { opacity: 0.55; }
+.adv-art .town-tv-show { opacity: 0; transition: opacity 0.3s; }
+.adv-art .is-tapped .town-tv-show { opacity: 1; }
+.adv-art .town-fish { animation: town-fish 4s ease-in-out infinite; }
+.adv-art .is-tapped .town-fish { animation-duration: 0.8s; }
+@keyframes town-fish { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(4px) scaleX(-1); } }
+.adv-art .town-oven-glow { animation: town-glow 1.6s ease-in-out infinite; }
+@keyframes town-glow { 50% { opacity: 0.4; } }
+
+/* the bicycle and the shopping cart */
+.adv-bike {
+  position: absolute;
+  z-index: 2;
+  width: 9.5%;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+.adv-bike svg { display: block; width: 100%; height: auto; }
+.adv-bike.is-facing-left svg { transform: scaleX(-1); }
+.adv-bike .bike-wheel { transform-box: fill-box; transform-origin: center; }
+.adv-bike.is-rolling .bike-wheel { animation: adv-spin 0.5s linear infinite; }
+.adv-hero.is-biking { width: 6.6%; }
+.adv-cart {
+  position: absolute;
+  z-index: 4;
+  width: 13.5%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.adv-cart svg { display: block; width: 100%; height: auto; }
+.adv-cart.is-facing-left svg { transform: scaleX(-1); }
+.adv-cart.is-popping svg { animation: adv-cheer 0.5s ease-in-out; }
+.town-offer-panel { margin-top: 18px; text-align: left; }
+
+@media (prefers-reduced-motion: reduce) {
+  .adv-art .town-car-drive, .adv-art .town-jet, .adv-art .town-bird, .adv-art .town-sprinkles, .adv-art .town-fish,
+  .adv-art .town-oven-glow, .adv-art .town-waver .person-arm, .adv-bike.is-rolling .bike-wheel { animation: none; }
+}
+
+/* --- Kidventure Town, round 2: lights, lamps, TV, fish, window, bus, library --- */
+.adv-splash { width: 30%; z-index: 5; bottom: -2%; }
+
+.adv-art .town-bulb { animation: town-twinkle 1.8s ease-in-out infinite; }
+@keyframes town-twinkle { 50% { opacity: 0.45; } }
+.adv-art .town-smoke { animation: town-smoke 4s ease-out infinite; }
+@keyframes town-smoke { 0% { transform: translateY(6px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(6px, -14px); opacity: 0; } }
+
+/* every lamp turns on and off by itself */
+.adv-art .town-lamp { cursor: pointer; }
+.adv-art .town-lamp .lamp-glow { opacity: 0; transition: opacity 0.3s ease; }
+.adv-art .town-lamp.is-on .lamp-glow { opacity: 0.6; }
+.adv-art .town-lamp.is-on .lamp-bulb { fill: #FFE98A; }
+
+/* the TV: on and off */
+.adv-art .town-tv-show { opacity: 0; transition: opacity 0.35s ease; }
+.adv-art .is-on .town-tv-show { opacity: 1; }
+.adv-art .is-on .town-tv-star { animation: town-bob 1.4s ease-in-out infinite; }
+.adv-art .town-tv-cloud { animation: town-cloud 6s linear infinite; }
+@keyframes town-cloud { from { transform: translateX(-8px); } to { transform: translateX(46px); } }
+.adv-art .is-on .town-tv-led { fill: #6CC46A; }
+
+/* feeding the goldfish */
+.adv-art .town-fish-food { opacity: 0; }
+.adv-art .is-tapped .town-fish-food { animation: town-food 2.2s ease-in both; }
+@keyframes town-food { 0% { opacity: 1; transform: none; } 70% { opacity: 1; transform: translateY(12px); } 100% { opacity: 0; transform: translateY(14px); } }
+.adv-art .is-tapped .town-fish { animation: town-fish-eat 2.2s ease-in-out; }
+@keyframes town-fish-eat { 0% { transform: none; } 50% { transform: translate(2px, -8px) rotate(-20deg); } 70% { transform: translate(0, -6px); } 100% { transform: none; } }
+.adv-art .town-fish-bubbles { animation: town-bubbles 2.4s ease-out infinite; }
+@keyframes town-bubbles { 0% { transform: translateY(4px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-8px); opacity: 0; } }
+
+/* the big window opens when you reach the top of the stairs */
+.adv-art .town-pane { transform-box: fill-box; transition: transform 0.7s ease; }
+.adv-art .town-pane-left { transform-origin: 0% 50%; }
+.adv-art .town-pane-right { transform-origin: 100% 50%; }
+.adv-stage.is-window-open .adv-art .town-pane { transform: scaleX(0.14); }
+.adv-stage.is-window-open .adv-art .town-waver .person-arm { animation: town-wave 1.2s ease-in-out infinite; }
+
+/* the bus */
+.adv-bus {
+  position: absolute;
+  z-index: 4;
+  width: 26%;
+  bottom: 0.5%;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+.adv-bus svg { display: block; width: 100%; height: auto; }
+.adv-bus .bus-wheel { transform-box: fill-box; transform-origin: center; }
+.adv-bus.is-moving .bus-wheel { animation: adv-spin 0.6s linear infinite; }
+.adv-bus.is-moving svg { animation: town-bob 0.5s ease-in-out infinite; }
+.bus-seat {
+  display: none;
+  position: absolute;
+  left: 44.3%;
+  top: 21.4%;
+  width: 14.3%;
+  height: 28.6%;
+  overflow: hidden;
+  border-radius: 3px;
+}
+.adv-bus.has-rider .bus-seat { display: block; }
+.bus-seat img { display: block; width: 100%; height: auto; margin-top: 6%; }
+.adv-hero.is-hidden { visibility: hidden; }
+
+/* the library: the book in your animal's hands, and the hammock */
+.adv-book {
+  display: none;
+  position: absolute;
+  z-index: 5;
+  width: 2.6%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.adv-book.is-shown { display: block; }
+.adv-book.is-open { width: 3.4%; }
+.adv-book svg { display: block; width: 100%; height: auto; }
+.adv-art .town-hammock { transform-box: view-box; transform-origin: 540px 100px; }
+.adv-stage.is-reading .adv-art .town-hammock { animation: town-hammock 3s ease-in-out infinite; }
+@keyframes town-hammock { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+.adv-hero.is-reading img { animation: town-hammock-hero 3s ease-in-out infinite; }
+@keyframes town-hammock-hero { 0%, 100% { transform: translateX(-4%) rotate(-12deg); } 50% { transform: translateX(4%) rotate(-6deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .adv-art .town-bulb, .adv-art .town-smoke, .adv-art .town-tv-cloud, .adv-art .is-on .town-tv-star, .adv-art .town-fish-bubbles,
+  .adv-bus.is-moving svg, .adv-bus.is-moving .bus-wheel, .adv-stage.is-reading .adv-art .town-hammock, .adv-hero.is-reading img { animation: none; }
+}
+/* on the error card there is less room: the picture goes on top, the arrow pad under it */
+.town-offer-panel .adv-play-row { flex-direction: column; }
+.town-offer-panel .adv-side { flex-direction: row; }
+.town-offer-panel .adv-play-row .adv-stage { width: 100%; }
+
+/* ===== Kidventure Town, round 3 ===== */
+/* the tiny action button that pops up over your animal: Climb, Get on, Go in, Sit... */
+.adv-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  margin-bottom: 4px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border: 2px solid #514168;
+  border-radius: 10px;
+  background-color: #FFF3A0;
+  color: #514168;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 2px 0 #514168;
+  animation: adv-hint-in 0.25s ease-out;
+}
+.adv-hint[hidden] { display: none; }
+.adv-hint:hover, .adv-hint:focus-visible { background-color: #FFFFFF; }
+.adv-hint-word { animation: adv-hint-nudge 1.6s ease-in-out infinite; }
+@keyframes adv-hint-nudge { 0%, 100% { opacity: 1; } 50% { opacity: .75; } }
+.adv-hint:active { transform: translateX(-50%) translateY(2px); box-shadow: none; }
+.adv-hint-arrow { font-size: 7px; }
+@keyframes adv-hint-in { from { opacity: 0; margin-bottom: -2px; } to { opacity: 1; margin-bottom: 4px; } }
+/* the hint stays the right way round when your animal faces left */
+.adv-actor.is-facing-left .adv-hint { transform: translateX(-50%); }
+
+/* a little jump */
+.adv-hero.is-jumping img { animation: town-jump 0.5s ease-out; }
+@keyframes town-jump { 0%, 100% { translate: 0 0; } 45% { translate: 0 -45%; } }
+/* sitting on the sofa */
+.adv-hero.is-sitting img { transform: scale(0.92) rotate(-3deg); }
+
+/* the clock: the hands spin round */
+.adv-art .town-clock-hands { transform-origin: 330px 58px; }
+.adv-art .town-clock.is-tapped .town-clock-hands { animation: adv-spin 0.8s linear 2; }
+
+/* the little door under the stairs, and the rat who says hi */
+.adv-art .town-closet-door { transform-box: fill-box; transform-origin: 0% 50%; transition: transform 0.4s ease; }
+.adv-art .town-closet.is-open .town-closet-door { transform: scaleX(0.12); }
+.adv-art .town-rat { opacity: 0; transform: translateY(6px); transition: opacity 0.3s ease 0.3s, transform 0.3s ease 0.3s; transform-box: fill-box; }
+.adv-art .town-closet.is-open.has-rat .town-rat { opacity: 1; transform: translateY(0); } /* only behind the right door */
+.adv-art .town-rat-arm { transform-box: fill-box; transform-origin: 0% 100%; }
+.adv-art .town-closet.has-rat .town-rat-arm { animation: town-wave 0.9s ease-in-out 0.6s 4; }
+.adv-art .town-rat-hi { opacity: 0; transition: opacity 0.2s ease 0.7s; }
+.adv-art .town-closet.has-rat .town-rat-hi { opacity: 1; }
+
+/* the checkout: food rides the belt, the scanner flashes red, the price pops up, the receipt prints */
+.adv-art .town-belt-item { transition: transform 0.42s ease-in-out; }
+.adv-art .town-scanner .town-scan-beam { opacity: 0.35; }
+.adv-art .town-scanner.is-tapped .town-scan-beam { opacity: 1; stroke-width: 4; }
+.adv-art .town-price-pop { animation: town-price 0.8s ease-out both; transform-box: fill-box; }
+@keyframes town-price { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-14px); } }
+.adv-stage.is-scanning .adv-art .town-cashier .person-arm { animation: town-wave 0.9s ease-in-out infinite; }
+.adv-art .town-receipt { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform 0.8s ease; }
+.adv-stage.is-paid .adv-art .town-receipt { transform: scaleY(1); }
+
+/* the library: a book you took leaves an empty spot on the shelf */
+.adv-art [data-book].is-taken > g { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .adv-hint, .adv-hint-word, .adv-hero.is-jumping img, .adv-art .town-clock.is-tapped .town-clock-hands, .adv-art .town-closet.is-open .town-rat-arm,
+  .adv-art .town-price-pop, .adv-stage.is-scanning .adv-art .town-cashier .person-arm { animation: none; }
+}
+
+/* ===== Kidventure Town, round 4: the bakery ===== */
+/* your bakery bag rides behind your animal */
+.adv-bakebag, .adv-grocerybag {
+  position: absolute;
+  z-index: 3;
+  width: 3.8%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.adv-bakebag[hidden], .adv-grocerybag[hidden] { display: none; }
+.adv-bakebag svg, .adv-grocerybag svg { display: block; width: 100%; height: auto; }
+.adv-bakebag.is-popping svg, .adv-grocerybag.is-popping svg { animation: adv-cheer 0.5s ease-in-out; }
+/* the baker walks along the counter, and the treat travels from the case, to the register, to you */
+.adv-art .town-baker-walk { transition: transform 0.5s ease-in-out; }
+.adv-art .town-bake-piece { transition: transform 0.5s ease-in-out; }
+/* ka-ching: the drawer slides out */
+.adv-art .town-cash-drawer { transition: transform 0.25s ease; }
+.adv-art .town-register.is-ringing .town-cash-drawer { transform: translateY(7px); }
+/* the oven: cookies turn golden, the fire flickers, steam rises */
+.adv-art .town-oven-cookies ellipse { animation: town-bake 6s ease-in-out infinite; }
+@keyframes town-bake { 0%, 15% { fill: #F2D8A8; } 70%, 100% { fill: #D9964A; } }
+.adv-art .town-oven-flame { animation: town-flame 0.5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes town-flame { from { transform: scaleY(0.8); } to { transform: scaleY(1.25); } }
+.adv-art .town-oven-steam { animation: town-steam 2.4s ease-out infinite; }
+@keyframes town-steam { 0% { opacity: 0; transform: translateY(4px); } 30% { opacity: .8; } 100% { opacity: 0; transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) {
+  .adv-art .town-oven-cookies ellipse, .adv-art .town-oven-flame, .adv-art .town-oven-steam { animation: none; }
+  .adv-art .town-baker-walk, .adv-art .town-bake-piece { transition: none; }
+}
+
+/* the adding-up boards (supermarket checkout and bakery register) */
+.adv-art .town-sum { opacity: 0; transition: opacity 0.3s ease; transform-box: fill-box; transform-origin: 50% 50%; }
+.adv-art .town-sum.is-shown { opacity: 1; }
+.adv-art .town-sum.is-bumped { animation: town-sum-bump 0.35s ease-out; }
+@keyframes town-sum-bump { 50% { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .adv-art .town-sum.is-bumped { animation: none; } }
+
+/* the adding-up question at the bakery and the checkout: three answers to tap */
+.town-quiz { position: absolute; left: 50%; top: 6%; transform: translateX(-50%); z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 14px; background: #FFFFFF; border: 3px solid #514168; border-radius: 16px; box-shadow: 0 4px 0 rgba(81, 65, 104, .2); }
+.town-quiz[hidden] { display: none; }
+.town-quiz-q { margin: 0; font: 700 clamp(13px, 2.2vw, 18px) "Fredoka", sans-serif; color: #514168; white-space: nowrap; }
+.town-quiz-row { display: flex; gap: 10px; }
+.town-quiz-btn { min-width: 48px; height: 42px; padding: 0 10px; border: 3px solid #514168; border-radius: 12px; background: #FFE58F; color: #514168; font: 700 18px "Fredoka", sans-serif; box-shadow: 0 3px 0 #514168; cursor: pointer; }
+.town-quiz-btn:disabled { cursor: default; opacity: .55; }
+.town-quiz-btn.is-right { background: #8FE3B5; opacity: 1; }
+.town-quiz-btn.is-wrong { background: #FFB3B3; opacity: 1; }
+@media (max-width: 640px) { .town-quiz { padding: 6px 8px; gap: 5px; } .town-quiz-btn { min-width: 38px; height: 34px; font-size: 15px; } }

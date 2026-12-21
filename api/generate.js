@@ -1,4 +1,5 @@
 var ALLOWED_ORIGIN = 'https://kidventure-three.vercel.app';
+var voiceSigning = require('../lib/voice-signing');
 
 // Helper 1: Read the data sent from our HTML page
 function getRequestData(req) {
@@ -199,6 +200,7 @@ module.exports = async function handler(req, res) {
     var userText = typeof body.userText === 'string' ? body.userText : '';
     var imageBase64 = typeof body.imageBase64 === 'string' ? body.imageBase64 : '';
     var mimeType = typeof body.mimeType === 'string' ? body.mimeType : '';
+    var wantVoice = body.wantVoice === true;
 
     if (!prompt.trim()) {
       return res.status(400).json({ ok: false, error: 'Missing prompt.' });
@@ -292,7 +294,13 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    return res.status(200).json({ ok: true, text: aiText });
+    // 4. Sign Hoot's lines so api/voice.js will only read text that passed the checks above
+    var reply = { ok: true, text: aiText };
+    if (wantVoice) {
+      reply.voiceTokens = voiceSigning.signHootLines(authResult.user.id, aiText);
+    }
+
+    return res.status(200).json(reply);
   } catch (error) {
     return res.status(500).json({
       ok: false,
