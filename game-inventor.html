@@ -10,9 +10,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" />
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&family=Pacifico&display=swap" />
   <link rel="stylesheet" href="./styles.css" />
   <link rel="stylesheet" href="./adventures.css" />
+  <link rel="stylesheet" href="./inventors-lab.css" /><!-- for the welcome scene (the same look as the Lab home) -->
   <style>
     .field-error { color: #d62839; font-size: 0.9rem; font-weight: 700; margin: 6px 0 0; }
     textarea.invalid { border-color: #d62839 !important; background: #fff5f5 !important; }
@@ -36,7 +37,11 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
   <script src="./supabase-client.js"></script>
   <script src="./shared.js"></script>
+  <script src="./people-cover.js"></script>
   <script src="./adventures.js"></script>
+  <script src="./lab-worlds.js"></script>
+  <script src="./town.js"></script>
+  <script src="./loading-adventure.js"></script>
   <script>
     var user = null;
     var root = document.getElementById('game-inventor-root');
@@ -95,16 +100,31 @@
     // Says what makes a good game for each age group
     function getGameDesignGuide(ageGroup) {
       if (ageGroup === '6-8') {
-        return 'AGE DESIGN: ONE simple rule to learn, short turns, very clear winning (like reaching 5 or 10), lots of imagination and silly fun, and a little moving or acting out. No complicated scoring and no long lists to remember. 4 or 5 steps in total. ';
+        return 'AGE DESIGN: ONE simple rule to learn, short turns, very clear winning, lots of imagination and silly fun, and a little moving or acting out. No complicated scoring and no long lists to remember. 4 or 5 steps in total. ';
       }
       if (ageGroup === '9-10') {
-        return 'AGE DESIGN: add some thinking, such as a memory part, a simple strategy choice, or a secret rule. Scoring up to about 15 is fine, and teams work well. 5 or 6 steps in total. ';
+        return 'AGE DESIGN: add some thinking, such as a memory part, a simple strategy choice, or a secret rule. Teams work well. 5 or 6 steps in total. ';
       }
       if (ageGroup === '11-12') {
-        return 'AGE DESIGN: a real challenge with planning ahead, clues, bluffing or working things out, and more than one round with scoring. Players should make choices that matter and can invent their own rules. 5 or 6 steps in total. ';
+        return 'AGE DESIGN: a real challenge with planning ahead, clues, bluffing or working things out, and rounds that build up to the win. Players should make choices that matter and can invent their own rules. 5 or 6 steps in total. ';
       }
       return 'AGE DESIGN: keep the rules simple so younger children can play, and add a harder option for older children. 5 or 6 steps in total. ';
     }
+
+    // What makes a game FUN and not lame. Used in every game prompt, so the AI checks its idea against it.
+    var FUN_RULES =
+      'THE FUN TEST (a great game passes all 6): ' +
+      '(1) SURPRISE: nobody knows how a turn will end. Something is hidden, guessed, changed in secret, or might wobble and fall. ' +
+      '(2) EVERYONE PLAYS: while one player has their turn, the others have a job (hide it, give a clue, guess too, judge, count out loud). Nobody just waits. ' +
+      '(3) A REAL CHOICE: the player decides something that matters, like which clue to ask for, where to hide it, or play it safe or take a risk. ' +
+      '(4) A BIG MOMENT: every turn ends with a reveal or a "will it stand?" moment that Hoot can count down to: "3, 2, 1... lift!". ' +
+      '(5) FRESH EVERY ROUND: each round is set up differently (a new hiding spot, a new secret, one more thing to remember), so round 3 is not the same as round 1. ' +
+      '(6) WORKS FOR 1 TO 8 PLAYERS: with 1 player, a grown-up does the other players\' job, or the player plays against Hoot by beating a goal Hoot sets (like finding it in 3 tries); with more, they take turns. ' +
+      'A LAME GAME, never write one like this: "Toss the sock into the cup. Get a point if it goes in." (no thinking, no choice, every turn is the same). ' +
+      'GREAT GAMES look like these (only to show the quality, NEVER copy them): ' +
+      '"Pillow Spy": one player secretly hides a paper ball behind one of 4 pillows. The spy asks up to 3 yes-or-no questions, then makes ONE guess. Found it? 1 point. Wrong? The hider gets the point. ' +
+      '"What Changed?": the detective closes their eyes. The others secretly change ONE thing (turn a sock inside out, swap two cups). The detective has 3 guesses to name the change. ' +
+      'Before writing, silently think of 3 very different ideas, give each one a point for every fun test it passes, and write ONLY the winner. ';
 
     // Checks that a note is short, has real words, and has no web links or email addresses
     function checkTextQuality(rawText, maxLength) {
@@ -134,11 +154,17 @@
       'Never wrap string, rope, or cloth around a neck or body. Never put items in the mouth. No running while holding items. No water games near pools or sinks. ' +
       'If an item in the list is unsafe, leave it out and design the game without it. ';
 
+    // The same unsafe items in Arabic (for games made in Arabic)
+    var UNSAFE_ITEMS_AR = ['سكين', 'سكاكين', 'مقص', 'إبرة', 'ابرة', 'شفرة', 'كبريت', 'شمعة', 'ولاعة', 'مطرقة', 'مسمار', 'مغناطيس', 'بطارية', 'بالون', 'شاحن', 'مبيض', 'منظف', 'دواء', 'زجاج', 'سيخ', 'عيدان'];
+
     // Returns the unsafe item found in some text, or '' if the text is fine
     function findUnsafeItem(text) {
       var lower = String(text || '').toLowerCase();
       for (var i = 0; i < UNSAFE_ITEMS.length; i++) {
         if (new RegExp('\\b' + UNSAFE_ITEMS[i] + '(e?s)?\\b').test(lower)) return UNSAFE_ITEMS[i];
+      }
+      for (var a = 0; a < UNSAFE_ITEMS_AR.length; a++) {
+        if (lower.indexOf(UNSAFE_ITEMS_AR[a]) !== -1) return UNSAFE_ITEMS_AR[a];
       }
       return '';
     }
@@ -154,9 +180,1200 @@
 
     // Checks a finished game plan for unsafe items
     function planHasUnsafeItem(plan) {
-      var text = (plan.title || '') + ' ' + (plan.objective || '') + ' ' +
-        (plan.materials || []).join(' ') + ' ' + (plan.instructions || []).join(' ');
-      return findUnsafeItem(text);
+      return findUnsafeItem(collectPlanText(plan, 0));
+    }
+
+    // Every piece of text in the AI's reply, joined together
+    function collectPlanText(value, depth) {
+      if (typeof value === 'string') return value;
+      if (!value || typeof value !== 'object' || depth > 6) return '';
+      return Object.keys(value).map(function (key) { return collectPlanText(value[key], depth + 1); }).join(' ');
+    }
+
+    // ----- Making sense of the AI's game: setup, turns, Hoot's lines and the cartoon -----
+
+    // Names and labels in the cartoon must not mention unsafe items
+    function isAnimationTextSafe(text) {
+      return !findUnsafeItem(text) && !checkInputText(text);
+    }
+
+    // A line Hoot will say: short, and no unsafe items, links or numbers
+    function isHootLineSafe(text) {
+      return typeof text === 'string' && !!text.trim() && text.length <= 200 && isAnimationTextSafe(text);
+    }
+
+    // Hoot's 5-beat moment for one step: say, ask, wait, praise (the cartoon is the 5th beat)
+    function cleanHoot(raw) {
+      var hoot = raw && typeof raw === 'object' ? raw : {};
+      var pause = Math.round(Number(hoot.pause));
+      return {
+        say: isHootLineSafe(hoot.say) ? hoot.say.trim() : '',
+        ask: isHootLineSafe(hoot.ask) ? hoot.ask.trim() : '',
+        pause: pause >= 2 && pause <= 6 ? pause : 3,
+        praise: isHootLineSafe(hoot.praise) ? hoot.praise.trim() : ''
+      };
+    }
+
+    function cleanSteps(list) {
+      var steps = [];
+      if (!Array.isArray(list)) return steps;
+      for (var i = 0; i < list.length && steps.length < 6; i++) {
+        var item = list[i] || {};
+        var text = typeof item === 'string' ? item : item.text;
+        if (typeof text !== 'string' || !text.trim()) continue;
+        steps.push({ text: text.trim(), hoot: cleanHoot(item.hoot), scene: Array.isArray(item.scene) ? item.scene : [] });
+      }
+      return steps;
+    }
+
+    var GOAL_POINTS = 3;
+
+    // Try This Next: the new game with the same things trains one of these skills
+    var NEXT_GAME_SKILLS = [
+      { name: 'Memory', about: 'remembering where things are or what came first' },
+      { name: 'Balance', about: 'steady hands, careful stacking or standing still' },
+      { name: 'Counting', about: 'counting, adding or comparing numbers' },
+      { name: 'Aim', about: 'gentle tossing, rolling or pointing at a target' },
+      { name: 'Team Up', about: 'working together and taking turns' },
+      { name: 'Patience', about: 'waiting, staying calm and trying again' },
+      { name: 'Creativity', about: 'inventing, imagining and building something new' },
+      { name: 'Listening', about: 'following sound clues or spoken rules' }
+    ];
+
+    // The little label under each background picture: its scoreboard world
+    var SCORE_WORLD_LABELS = { playroom: 'Water slide race', garden: 'Tree climb', night: 'Mountain hike' };
+
+    // Turns the AI's reply into the game plan the page uses
+    function makeGamePlan(raw, ageGroup, previous, voiceTokens) {
+      var old = previous || {};
+      var setup = cleanSteps(raw.setup);
+      var turn = cleanSteps(raw.turn);
+      if (!setup.length && !turn.length) {
+        turn = cleanSteps(raw.instructions); // older-style reply: treat its steps as one turn
+      }
+      if (!setup.length && !turn.length && old.turn) {
+        setup = old.setup || [];
+        turn = old.turn;
+      }
+      if (!turn.length) {
+        turn = [{ text: 'Set up your items in a safe space and play!', hoot: cleanHoot(null), scene: [] }];
+      }
+
+      var how = raw.goal && isHootLineSafe(raw.goal.how) && raw.goal.how.length <= 80 ? raw.goal.how.trim() : '';
+      var goal = {
+        points: GOAL_POINTS, // every game is first to 3 points
+        how: how || (old.goal && old.goal.how) || 'a great turn'
+      };
+
+      // Warm-up wiggles: the AI writes several that match the game; every show uses a different one.
+      // Hoot's backup wiggles fill the list up to at least 6.
+      var warmUps = [];
+      var rawWarmUps = Array.isArray(raw.warmUps) ? raw.warmUps : (raw.warmUp ? [raw.warmUp] : []);
+      rawWarmUps.forEach(function (w) {
+        if (w && isHootLineSafe(w.say) && warmUps.length < 8) {
+          warmUps.push({ say: w.say.trim(), praise: isHootLineSafe(w.praise) ? w.praise.trim() : hootWarmups()[0].praise });
+        }
+      });
+      if (!warmUps.length && old.warmUps) warmUps = old.warmUps.slice();
+      for (var b = 0; b < hootWarmups().length && warmUps.length < 6; b++) warmUps.push(hootWarmups()[b]);
+
+      // A turn timer, only for games that are a race against time
+      var seconds = Math.round(Number(raw.timer));
+      var timer = seconds >= 10 && seconds <= 120 ? seconds : (raw.timer === undefined && old.timer ? old.timer : 0);
+      // Every game gets a turn timer: a time from the steps ("1 minute to build"), or 30 seconds
+      if (!timer) timer = secondsInSteps(setup.concat(turn)) || DEFAULT_TURN_SECONDS;
+
+      var harder = isHootLineSafe(raw.makeItHarder) ? raw.makeItHarder.trim() : '';
+      var skills = Array.isArray(raw.skills)
+        ? raw.skills.filter(function (k) { return typeof k === 'string' && k.length <= 20 && isHootLineSafe(k); }).slice(0, 4)
+        : (old.skills || []);
+      var plan = {
+        mechanic: typeof raw.mechanic === 'string' && raw.mechanic.length <= 60 ? raw.mechanic : (old.mechanic || ''),
+        skills: skills,
+        title: raw.title || old.title || 'My Custom Offline Game',
+        objective: raw.objective || old.objective || 'Have fun playing together away from screens!',
+        materials: raw.materials || old.materials || ['paper', 'paper cups', 'socks'],
+        difficulty: raw.difficulty || old.difficulty || ('Ages ' + ageGroup),
+        setup: setup.map(function (s) { return { text: s.text, hoot: s.hoot }; }),
+        turn: turn.map(function (s) { return { text: s.text, hoot: s.hoot }; }),
+        goal: goal,
+        warmUps: warmUps,
+        warmUpTurn: Math.floor(Math.random() * warmUps.length),
+        timer: timer,
+        makeItHarder: harder,
+        finale: isHootLineSafe(raw.finale) ? raw.finale.trim() : (hootLanguage === 'ar' ? 'كفّ عالٍ بالجناح! يا لها من لعبة رائعة!' : 'Wing high-five! What a great game!'),
+        lang: hootLanguage,
+        voiceTokens: voiceTokens || {}
+      };
+
+      // A flat list of steps is still saved to My Progress, like before
+      plan.instructions = ['Warm-up: ' + warmUps[0].say].concat(plan.setup.map(function (s) { return s.text; }))
+        .concat(plan.turn.map(function (s) { return 'On your turn: ' + s.text; }))
+        .concat(harder ? ['Make it harder: ' + harder] : []);
+
+      var cartoon = cleanGameAnimation(
+        raw.cartoonItems,
+        setup.map(function (s) { return s.scene; }).concat(turn.map(function (s) { return s.scene; })),
+        isAnimationTextSafe
+      );
+      plan.animation = cartoon
+        ? { items: cartoon.items, setup: cartoon.scenes.slice(0, setup.length), turn: cartoon.scenes.slice(setup.length) }
+        : null;
+      return plan;
+    }
+
+    // ----- Hoot's show: who's playing, getting ready, then players take turns -----
+    var gameAnimation = null;   // the cartoon on the show page
+    var show = null;            // { players, current, scores, phase, runId, stepRunId, replay }
+
+    function getMyAvatar() {
+      return ANIMATION_AVATARS.indexOf(user && user.avatar) !== -1 ? user.avatar : 'owl';
+    }
+
+    // One sound control: an on/off button plus a slider to make it louder or quieter.
+    // id is 'music', 'sound' or 'voice'.
+    function drawVolumeControl(id, label, isOn) {
+      var kind = id === 'sound' ? 'sounds' : id;
+      var level = Math.round(hootVolume[kind] * 100);
+      return '<div class="mix-control' + (isOn ? '' : ' is-off') + '" id="' + id + '-mix">' +
+        '<button type="button" id="' + id + '-toggle-btn" class="mix-toggle" aria-pressed="' + isOn + '"><span>' + label + ': ' + (isOn ? 'On' : 'Off') + '</span></button>' +
+        '<input type="range" id="' + id + '-volume" class="mix-slider" min="0" max="100" step="5" value="' + level + '" ' +
+        'aria-label="' + label + ' volume" style="--level: ' + level + '%" />' +
+        '</div>';
+    }
+
+    // Makes a sound control work. getOn/setOn read and change whether it is on.
+    function bindVolumeControl(id, label, getOn, setOn) {
+      var kind = id === 'sound' ? 'sounds' : id;
+      var box = document.getElementById(id + '-mix');
+      var button = document.getElementById(id + '-toggle-btn');
+      var slider = document.getElementById(id + '-volume');
+      if (!box || !button || !slider) return;
+      function showState() {
+        var on = getOn();
+        box.classList.toggle('is-off', !on);
+        button.setAttribute('aria-pressed', on);
+        button.querySelector('span').textContent = label + ': ' + (on ? 'On' : 'Off');
+      }
+      button.onclick = function () {
+        setOn(!getOn());
+        // Turning it back on at zero volume would still be silent, so go to half way
+        if (getOn() && hootVolume[kind] === 0) {
+          setHootVolume(kind, 0.5);
+          slider.value = 50;
+          slider.style.setProperty('--level', '50%');
+        }
+        showState();
+      };
+      slider.oninput = function () {
+        var level = Number(slider.value);
+        slider.style.setProperty('--level', level + '%');
+        setHootVolume(kind, level / 100);
+        // Sliding up turns it on, sliding all the way down turns it off
+        if (level > 0 && !getOn()) setOn(true);
+        if (level === 0 && getOn()) setOn(false);
+        showState();
+      };
+      slider.onchange = function () {
+        if (kind === 'sounds' && getOn()) playHootSound('tap'); // a little sample of the new volume
+      };
+    }
+
+
+    // Hoot's Adventure (loading-adventure.js) asks which animal explores: the first player's
+    function getLoadingAvatar() {
+      return (gameState.playerAvatars && gameState.playerAvatars[0]) || 'owl';
+    }
+
+    function tokenFor(text) {
+      var tokens = (gameState.gamePlan && gameState.gamePlan.voiceTokens) || {};
+      return text && typeof tokens[text] === 'string' ? tokens[text] : '';
+    }
+
+    // What Hoot calls a player out loud (never a typed name)
+    // One player hears a different kind name each turn ("Champ", "Sunshine"...).
+    // The practice round talks to everyone at once ("Explorers", "Friends"...).
+    function playerLabel(index) {
+      if (!show) return 'Superstar';
+      if (show.practice) return show.players.length > 1 ? show.groupName : show.soloName;
+      var arabic = hootLanguage === 'ar';
+      if (show.teams) return (arabic ? 'الفريق ' : 'Team ') + (index + 1);
+      return show.players.length > 1 ? (arabic ? 'اللاعب ' : 'Player ') + (index + 1) : show.soloName;
+    }
+
+    // What the screen calls a player
+    function playerName(index) {
+      if (show && show.teams) return 'Team ' + (index + 1);
+      return show && show.players.length > 1 ? 'Player ' + (index + 1) : 'You';
+    }
+
+
+    // ----- Arabic for the show screens -----
+    // The show and "Who's playing?" screens are drawn in English, then every label is
+    // swapped for its Arabic version when the game is in Arabic.
+    var SHOW_AR = {
+      'Get ready!': 'استعدوا!', 'Warm-up wiggle!': 'تحريك الإحماء!', 'Practice round!': 'جولة التدريب!', 'Your turn!': 'دورك!',
+      'You did it!': 'لقد فعلتها!', 'Time\'s up!': 'انتهى الوقت!', 'Get ready': 'استعدوا', 'Practice': 'تدريب', 'Let\'s play!': 'هيا نلعب!',
+      'Warm-up': 'الإحماء', 'your turn': 'دورك', 'Play time!': 'وقت اللعب!', '+1 point': '+1 نقطة', 'slid down 1': 'نزل خطوة',
+      'shield saved you!': 'الدرع حماك!', 'try again next time': 'حاول في المرة القادمة', 'Winner!': 'الفائز!', 'Awards': 'الجوائز',
+      'What next?': 'ماذا بعد؟', 'Skip Warm-up': 'تخطَّ الإحماء', 'Replay Step': 'أعد الخطوة', 'Skip': 'تخطَّ', 'Skip Practice': 'تخطَّ التدريب',
+      'Got It! +1': 'نجحت! +1', 'Missed It': 'لم أنجح', 'Show Me How': 'أرني كيف', 'Show Me How (1 left)': 'أرني كيف (مرة واحدة)',
+      'Play Again': 'العب مرة أخرى', 'Try This Next': 'جرّب التالية', 'Saved! View My Progress': 'تم الحفظ! شاهد تقدّمي',
+      'I Played This Offline!': 'لعبتها بدون شاشة!', 'Back to Game Plan': 'العودة إلى خطة اللعبة', 'Start the Show!': 'ابدأ العرض!',
+      'Hear Hoot': 'استمع إلى هووت', 'Play time! Use your real things.': 'وقت اللعب! استخدم أغراضك الحقيقية.',
+      'Put the screen down and play. Come back to tap who got a point!': 'ضع الشاشة جانبًا والعب. ثم عُد واضغط لمن حصل على نقطة!',
+      'Hard mode twist:': 'تحدي المستوى الصعب:', 'Start the timer first!': 'شغّل المؤقت أولاً!', 'Take turns, or play in teams': 'بالدور أو في فرق', 'Play as': 'نلعب كـ', 'Players': 'لاعبين', 'Teams': 'فرق', '2 to 8': 'من 2 إلى 8', '2 to 4, great for a class': 'من 2 إلى 4، رائع للصف', 'Split into teams. Teams take turns, and everyone on the team can help!': 'انقسموا إلى فرق. الفرق تلعب بالدور، وكل من في الفريق يمكنه المساعدة!', 'VS': 'ضد', 'Climb to the trophy!': 'اصعد إلى الكأس!', 'Climb the water slide!': 'اصعد الزحليقة المائية!',
+      'Hike to the summit!': 'تسلّق إلى القمة!', 'Turn': 'الدور', 'Go!': 'انطلق!', 'seconds': 'ثانية', 'Start Timer': 'ابدأ المؤقت',
+      'Reset': 'إعادة', 'Pause': 'إيقاف مؤقت', 'Keep Going': 'تابع', 'Hoot is listening': 'هووت يستمع',
+      'First to the top of Hoot\'s Tree': 'الأول إلى قمة شجرة هووت', 'First down the water slide!': 'الأول في نزول الزحليقة!',
+      'First to the mountain top!': 'الأول إلى قمة الجبل!', 'Hoot\'s Awards': 'جوائز هووت', 'Trophy Winner': 'الفائز بالكأس',
+      'Champion': 'البطل', 'Longest Streak': 'أطول سلسلة', 'Comeback Star': 'نجم العودة', 'Bounce-Back Climber': 'المتسلق العائد',
+      'Never Gave Up': 'لم يستسلم أبدًا', 'Sharp Owl Eyes': 'عيون البومة الحادة', 'Steady Climber': 'المتسلق الثابت', 'Great Sport': 'روح رياضية رائعة',
+      'Happy Hopper': 'القافز السعيد', 'Brave Player': 'اللاعب الشجاع', 'Fun Finder': 'صانع المرح', 'Super Teammate': 'زميل رائع',
+      'Big Smiler': 'أجمل ابتسامة', 'Cheer Champion': 'بطل التشجيع', 'You': 'أنت', 'Who\'s playing?': 'مَن سيلعب؟', '1 Player': 'لاعب واحد',
+      'Just me!': 'أنا فقط!', 'With Friends': 'مع الأصدقاء', '2 to 8 players take turns': 'من 2 إلى 8 لاعبين بالدور',
+      '2 to 4 teams, great for a class': 'من 2 إلى 4 فرق، رائع للصف', 'How many players?': 'كم عدد اللاعبين؟', 'How many teams?': 'كم عدد الفرق؟',
+      'Pick an animal for each player': 'اختر حيوانًا لكل لاعب', 'Pick an animal for each team': 'اختر حيوانًا لكل فريق', 'Pick your animal': 'اختر حيوانك',
+      'Your animal': 'حيوانك', 'How hard?': 'ما مدى الصعوبة؟', 'Pick a background': 'اختر الخلفية', 'Hoot\'s voice': 'صوت هووت',
+      'Easy': 'سهل', 'Medium': 'متوسط', 'Hard': 'صعب', 'First to 3. Extra time. Show Me How any time.': 'الأول إلى 3. وقت إضافي. «أرني كيف» في أي وقت.',
+      'First to 4. One Show Me How each.': 'الأول إلى 4. «أرني كيف» مرة لكل لاعب.', 'First to 5. Less time. Miss and slide down 1!': 'الأول إلى 5. وقت أقل. الخطأ ينزلك خطوة!',
+      'Playroom': 'غرفة اللعب', 'Garden': 'الحديقة', 'Starry Night': 'ليلة النجوم', 'Water slide race': 'سباق الزحليقة المائية', 'Tree climb': 'تسلّق الشجرة',
+      'Mountain hike': 'رحلة الجبل', 'Owl': 'بومة', 'Bunny': 'أرنب', 'Fox': 'ثعلب', 'Bear': 'دب', 'Cat': 'قطة', 'Panda': 'باندا', 'Frog': 'ضفدع',
+      'Penguin': 'بطريق', 'Lion': 'أسد', 'Koala': 'كوالا', 'Mouse': 'فأر', 'Unicorn': 'يونيكورن', 'young and bubbly': 'شابّ ومرح',
+      'bright and sunny': 'مشرق ومبهج', 'upbeat and playful': 'نشيط ولعوب', 'super excited': 'متحمس جدًا', 'lively and fun': 'حيوي وممتع',
+      'friendly and kind': 'ودود ولطيف', 'warm and cosy': 'دافئ ومريح', 'soft and gentle': 'هادئ ولطيف', 'Music': 'الموسيقى', 'Sounds': 'الأصوات', 'Voice': 'الصوت',
+      'On': 'تشغيل', 'Off': 'إيقاف'
+    };
+    var SHOW_AR_PATTERNS = [
+      [/^Player (\d)$/, 'اللاعب $1'], [/^Team (\d)$/, 'الفريق $1'], [/^(.+)'s turn!$/, 'دور $1!'], [/^(.+) wins!$/, '$1 يفوز!'],
+      [/^First to (\d) wins$/, 'الأول إلى $1 يفوز'], [/^step (\d+) of (\d+)$/, 'الخطوة $1 من $2'], [/^(\d+) in a row$/, '$1 على التوالي'],
+      [/^(Easy|Medium|Hard) mode$/, 'المستوى $1'], [/^(\S+) (Easy|Medium|Hard) mode$/, '$1 المستوى $2'], [/^(\S+) (Easy|Medium|Hard)$/, '$1 $2'], [/^(Music|Sounds|Voice): (On|Off)$/, '$1: $2'],
+      [/^(\S+) – (.+)$/, '$1 – $2']
+    ];
+
+    function arabicLabel(text) {
+      return text.split(' · ').map(function (part) {
+        if (SHOW_AR[part]) return SHOW_AR[part];
+        for (var i = 0; i < SHOW_AR_PATTERNS.length; i++) {
+          var rule = SHOW_AR_PATTERNS[i];
+          if (rule[0].test(part)) {
+            return part.replace(rule[0], rule[1]).replace(/Easy|Medium|Hard|Music|Sounds|Voice|On|Off|You|Player \d|Team \d/g, function (word) {
+              return SHOW_AR[word] || arabicLabel(word);
+            }).replace(/– (.+)$/, function (all, about) { return '– ' + (SHOW_AR[about] || about); });
+          }
+        }
+        return part;
+      }).join(' · ');
+    }
+
+    // Swaps the English labels inside an element for Arabic ones (only when the game is in Arabic)
+    function localizeShow(element) {
+      if (!element || hootLanguage !== 'ar') return;
+      var walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      var node;
+      while ((node = walker.nextNode())) {
+        var raw = node.nodeValue;
+        var text = raw.trim();
+        if (!text || /[\u0600-\u06FF]/.test(text) && !/[A-Za-z]/.test(text)) continue;
+        var arabic = arabicLabel(text);
+        if (arabic !== text) node.nodeValue = raw.replace(text, arabic);
+      }
+      var labelled = element.querySelectorAll('[aria-label]');
+      for (var i = 0; i < labelled.length; i++) {
+        var label = labelled[i].getAttribute('aria-label');
+        var swapped = arabicLabel(label);
+        if (swapped !== label) labelled[i].setAttribute('aria-label', swapped);
+      }
+    }
+
+    // Easy, Medium and Hard change the race, the timer, the hints and what a miss does
+    var SHOW_LEVELS = {
+      easy: { name: 'Easy', goal: 3, timer: 1.5, hints: 'always', slide: false, about: 'First to 3. Extra time. Show Me How any time.' },
+      medium: { name: 'Medium', goal: 4, timer: 1, hints: 'once', slide: false, about: 'First to 4. One Show Me How each.' },
+      hard: { name: 'Hard', goal: 5, timer: 0.75, hints: 'none', slide: true, about: 'First to 5. Less time. Miss and slide down 1!' }
+    };
+
+    // The owl picture on each stop of the "How hard?" scale
+    var LEVEL_OWLS = { easy: 'owl-baby.svg', medium: 'owl-kid.svg', hard: 'owl-grown.svg' };
+
+    function showLevel() {
+      return SHOW_LEVELS[show ? show.level : gameState.level] || SHOW_LEVELS.medium;
+    }
+
+    function showGoal() {
+      return showLevel().goal;
+    }
+
+    var DEFAULT_TURN_SECONDS = 30; // used when the AI gives no time for a turn
+
+    // Finds a turn time in the game steps, like "30 seconds" or "1 minute" (10 seconds to 2 minutes)
+    function secondsInSteps(steps) {
+      var found = 0;
+      steps.forEach(function (step) {
+        var text = String((step && step.text) || '');
+        var match = text.match(/(\d+)\s*(seconds?|secs?|ثوان[ٍي]?|ثانية)/i);
+        var minutes = text.match(/(\d+)\s*(minutes?|mins?|دقيقة|دقائق)/i);
+        var n = match ? Number(match[1]) : minutes ? Number(minutes[1]) * 60 : 0;
+        if (!found && n >= 10 && n <= 120) found = n;
+      });
+      return found;
+    }
+
+    // Seconds for one turn
+    function showTimerSeconds() {
+      var seconds = gameState.gamePlan ? gameState.gamePlan.timer : 0;
+      return seconds ? Math.max(5, Math.round(seconds * showLevel().timer)) : 0;
+    }
+
+    // Can this player still use Show Me How?
+    function canShowHint(playerIndex) {
+      var hints = showLevel().hints;
+      if (hints === 'none') return false;
+      return hints === 'always' || !show.hintsUsed[playerIndex];
+    }
+
+    // Each background has its own scoreboard world
+    var SCORE_WORLDS = {
+      garden: { name: 'tree', sign: 'Climb to the trophy!', win: 'First to the top of Hoot\'s Tree' },
+      playroom: { name: 'slide', sign: 'Climb the water slide!', win: 'First down the water slide!' },
+      night: { name: 'mountain', sign: 'Hike to the summit!', win: 'First to the mountain top!' }
+    };
+
+    function scoreWorld() {
+      return SCORE_WORLDS[gameState.scene] || SCORE_WORLDS.garden;
+    }
+
+    // Fresh scores, streaks and stats for a new game
+    function resetShowStats() {
+      var zeros = function () { return show.players.map(function () { return 0; }); };
+      show.scores = zeros();
+      show.streaks = zeros();
+      show.bestStreak = zeros();
+      show.misses = zeros();
+      show.slides = zeros();
+      show.comebacks = zeros();
+      show.shields = show.players.map(function () { return false; });
+      show.hintsUsed = show.players.map(function () { return false; });
+    }
+
+    function sayLine(text, playerIndex) {
+      return hootSay(text, tokenFor(text), playerLabel(playerIndex || 0));
+    }
+
+    function stopShow() {
+      if (show) {
+        show.runId = show.runId + 1;
+        show.stepRunId = show.stepRunId + 1;
+      }
+      stopHootVoice();
+      stopHootMusic();
+      stopTurnTimer();
+      hideWinBanner();
+      if (gameAnimation) gameAnimation.stop();
+    }
+
+    function setCaption(chipText, lineText) {
+      var chip = document.getElementById('anim-step-chip');
+      var line = document.getElementById('anim-line');
+      if (chip) chip.textContent = hootLanguage === 'ar' ? arabicLabel(chipText) : chipText;
+      if (line) line.textContent = fillHootPlayer(lineText, playerLabel(show ? show.current : 0));
+    }
+
+    function setListening(isOn) {
+      var listening = document.getElementById('show-listening');
+      var owl = document.getElementById('show-owl');
+      if (listening) listening.hidden = !isOn;
+      if (owl) owl.classList.toggle('is-listening', isOn);
+    }
+
+    function setBanner(text, playerIndex) {
+      var bannerText = document.getElementById('turn-text');
+      var bannerAvatar = document.getElementById('turn-avatar');
+      if (bannerText) bannerText.textContent = hootLanguage === 'ar' ? arabicLabel(text) : text;
+      if (bannerAvatar) {
+        if (playerIndex === null || playerIndex === undefined) {
+          bannerAvatar.hidden = true;
+        } else {
+          bannerAvatar.src = './images/avatar-' + show.players[playerIndex].avatar + '.svg';
+          bannerAvatar.hidden = false;
+        }
+      }
+    }
+
+    // The Trophy Tower: each point makes the player's avatar climb one step up toward their trophy.
+    // justScored (optional) is the player who just got a point, so their avatar hops up.
+    function drawScoreboard(justScored, justSlid) {
+      var board = document.getElementById('score-board');
+      if (!board || !show) return;
+      var goal = showGoal();
+      // How many trees fit in one row: all of them up to 4, then two even rows
+      var count = show.players.length;
+      board.style.setProperty('--per-row', count <= 4 ? count : Math.ceil(count / 2));
+      board.innerHTML = show.players.map(function (player, index) {
+        var isCurrent = index === show.current && !/^running-/.test(show.phase);
+        var score = Math.min(show.scores[index], goal);
+        var startAt = index === justScored ? score - 1 : (index === justSlid ? score + 1 : score); // move from the old step
+        var streak = show.streaks ? show.streaks[index] : 0;
+        var moving = index === justScored ? ' is-hopping' : (index === justSlid ? ' is-sliding' : '');
+        var steps = '';
+        for (var i = 1; i <= goal; i++) {
+          steps += '<span class="climb-spot' + (i <= score ? ' is-done' : '') + '" style="bottom: ' + (i / goal * 100) + '%"></span>';
+        }
+        return '<div class="climb-lane' + (isCurrent ? ' is-current' : '') + (streak >= 3 ? ' streak-3' : streak === 2 ? ' streak-2' : '') +
+          (score >= goal ? ' is-winner' : '') + '" data-score="' + score + '" ' +
+          'aria-label="' + makeTextSafe(playerName(index)) + ': ' + score + ' of ' + goal + ' points">' +
+          '<span class="climb-trophy' + (score >= goal ? ' is-won' : '') + '" aria-hidden="true"><span class="climb-cup">' + sketchIcon('trophy') + '</span></span>' +
+          TREE_CAT_SVG +
+          '<div class="climb-pole">' + steps +
+          '<span class="climb-runner' + moving + '" style="bottom: ' + (startAt / goal * 100) + '%" data-to="' + (score / goal * 100) + '">' +
+          avatarImage(player.avatar, 'climb-avatar') +
+          (streak >= 2 ? '<span class="streak-badge" title="' + streak + ' in a row">' + sketchIcon('fire') + streak + '</span>' : '') +
+          (show.shields && show.shields[index] ? '<span class="shield-badge" title="Streak shield">' + sketchIcon('shield') + '</span>' : '') +
+          '<span class="climb-sweat" aria-hidden="true"></span>' +
+          (index === justScored ? '<span class="score-plus">+1</span>' : '') +
+          '</span>' +
+          '</div>' +
+          '<span class="world-flag" aria-hidden="true">' + sketchIcon('flag') + '</span><span class="world-splash" aria-hidden="true">' + WATER_SPLASH_SVG + '</span>' +
+          '<span class="climb-name">' + makeTextSafe(playerName(index)) +
+          (isCurrent && show.phase !== 'finale' ? '<span class="score-turn-tag">' + (show.players.length > 1 ? 'Turn' : 'Go!') + '</span>' : '') +
+          '</span>' +
+          '</div>';
+      }).join('');
+      localizeShow(board);
+      // Next frame: the avatar that just scored climbs to its new step
+      requestAnimationFrame(function () {
+        var runners = board.querySelectorAll('.climb-runner.is-hopping, .climb-runner.is-sliding');
+        for (var r = 0; r < runners.length; r++) runners[r].style.bottom = runners[r].getAttribute('data-to') + '%';
+      });
+    }
+
+    // ----- Turn timer (every game has one) -----
+    var turnTimer = { left: 0, running: false, interval: null, started: false }; // started = the timer was pressed this turn
+
+    function stopTurnTimer() {
+      if (turnTimer.interval) clearInterval(turnTimer.interval);
+      turnTimer.interval = null;
+      turnTimer.running = false;
+    }
+
+    function resetTurnTimer() {
+      stopTurnTimer();
+      turnTimer.left = showTimerSeconds();
+      turnTimer.started = false;
+      drawTurnTimer();
+    }
+
+    function drawTurnTimer() {
+      var box = document.getElementById('game-timer');
+      var plan = gameState.gamePlan;
+      if (!box || !plan || !plan.timer) return;
+      box.hidden = !(show && show.phase === 'playing');
+      document.getElementById('timer-secs').textContent = turnTimer.left;
+      var ring = document.getElementById('timer-ring');
+      var fullTime = showTimerSeconds();
+      ring.style.setProperty('--left', turnTimer.left / fullTime);
+      ring.classList.toggle('is-long', String(turnTimer.left).length >= 3); // 3 digits get a smaller number so they fit
+      ring.classList.toggle('is-low', turnTimer.left <= 5);
+      ring.classList.toggle('is-done', turnTimer.left <= 0);
+      document.getElementById('timer-start-btn').textContent = turnTimer.running ? 'Pause' : (turnTimer.left < fullTime && turnTimer.left > 0 ? 'Keep Going' : 'Start Timer');
+      document.getElementById('timer-start-btn').disabled = turnTimer.left <= 0;
+      document.getElementById('timer-start-btn').classList.toggle('is-waiting', mustStartTimer());
+      localizeShow(box);
+      updateScoreButtons();
+    }
+
+    // In a timed game the turn only counts once the timer has been started
+    function mustStartTimer() {
+      var plan = gameState.gamePlan;
+      return !!(plan && plan.timer && show && show.phase === 'playing' && !turnTimer.started);
+    }
+
+    // Got It / Missed It stay locked until the timer is started (timed games only)
+    function updateScoreButtons() {
+      var locked = mustStartTimer();
+      ['show-got-btn', 'show-miss-btn'].forEach(function (id) {
+        var button = document.getElementById(id);
+        if (button) button.disabled = locked;
+      });
+      var hint = document.getElementById('timer-first-hint');
+      if (hint) hint.hidden = !locked;
+    }
+
+    function toggleTurnTimer() {
+      if (turnTimer.running) {
+        stopTurnTimer();
+        drawTurnTimer();
+        return;
+      }
+      if (turnTimer.left <= 0) return;
+      turnTimer.running = true;
+      turnTimer.started = true;
+      playHootSound('tap');
+      turnTimer.interval = setInterval(function () {
+        if (!show || show.phase !== 'playing') { stopTurnTimer(); return; }
+        turnTimer.left = turnTimer.left - 1;
+        if (turnTimer.left > 0 && turnTimer.left <= 5) playHootSound('tick');
+        if (turnTimer.left <= 0) {
+          stopTurnTimer();
+          playHootSound('timeUp');
+          var line = nextHootLine('timeUp');
+          setCaption('Time\'s up!', line);
+          sayLine(line, show.current);
+        }
+        drawTurnTimer();
+      }, 1000);
+      drawTurnTimer();
+    }
+
+    // During real turns the cartoon steps aside: kids play with their real things
+    function setOfflineTurn(isOn) {
+      var stage = document.getElementById('anim-stage');
+      var card = document.getElementById('play-card');
+      if (stage) stage.classList.toggle('is-mini', isOn);
+      if (card) card.hidden = !isOn;
+    }
+
+    // While the kids play for real, a small silent cartoon loops the turn Gemini wrote for this game
+    async function loopPlayTimeCartoon(myRun) {
+      var plan = gameState.gamePlan;
+      var isAlive = function () { return show && myRun === show.runId && show.phase === 'playing'; };
+      while (gameAnimation && isAlive()) {
+        await gameAnimation.showBefore('turn', 0, show.current);
+        for (var i = 0; i < plan.turn.length && isAlive(); i++) {
+          await gameAnimation.play('turn', i, show.current);
+          await waitWhile(600, isAlive);
+        }
+        await waitWhile(1800, isAlive);
+      }
+    }
+
+    function waitWhile(ms, isAlive) {
+      return new Promise(function (resolve) {
+        var waited = 0;
+        var timer = setInterval(function () {
+          waited += 100;
+          if (waited >= ms || !isAlive()) {
+            clearInterval(timer);
+            resolve();
+          }
+        }, 100);
+      });
+    }
+
+    // Starts downloading Hoot's lines for the part of the show that comes next
+    function preloadShowVoice(group, playerIndex) {
+      var plan = gameState.gamePlan;
+      var label = playerLabel(playerIndex);
+      var items = [];
+      function add(text) {
+        if (text) items.push({ text: text, token: tokenFor(text), player: label });
+      }
+      if (group === 'setup') {
+        add(peekHootLine('getReady'));
+        add(peekHootLine(levelLineKey()));
+        add(peekWarmUp().say);
+        add(peekWarmUp().praise);
+        plan.setup.forEach(function (s) { add(s.hoot.say || s.text); add(s.hoot.ask); add(s.hoot.praise); });
+        add(peekHootLine('practice'));
+        label = show.players.length > 1 ? peekGroupName() : show.soloName; // the practice round talks to everyone
+        plan.turn.forEach(function (s) { add(s.hoot.say || s.text); add(s.hoot.ask); add(s.hoot.praise); });
+        add(peekHootLine('practiceDone'));
+        label = playerLabel(playerIndex);
+      }
+      add(peekHootLine('yourTurn'));
+      add(peekHootLine('goPlay'));
+      var streak = show.streaks ? show.streaks[playerIndex] : 0;
+      add(peekHootLine(streak === 1 ? 'streak2' : streak >= 2 ? (showLevel().slide && streak === 2 && !show.shields[playerIndex] ? 'shieldGet' : 'streak3') : 'point'));
+      if (showLevel().slide) add(peekHootLine(show.shields && show.shields[playerIndex] ? 'shieldSave' : 'slide'));
+      add(peekHootLine('miss'));
+      add(peekHootLine('yay'));
+      add(peekHootLine('winner'));
+      if (plan.timer) add(peekHootLine('timeUp'));
+      preloadHootVoice(items);
+    }
+
+    function levelLineKey() {
+      return 'mode' + showLevel().name;
+    }
+
+    // Plays one step as Hoot's 5 beats: say (with the cartoon), ask, wait, praise.
+    // Returns false if the show was stopped.
+    async function runShowStep(group, index, myRun) {
+      var list = group === 'setup' ? gameState.gamePlan.setup : gameState.gamePlan.turn;
+      while (true) {
+        show.stepRunId = show.stepRunId + 1;
+        var myStep = show.stepRunId;
+        var isAlive = function () { return show && myRun === show.runId && myStep === show.stepRunId; };
+        var step = list[index];
+        var playerIndex = show.current;
+        var chip = group === 'setup'
+          ? 'Get ready · step ' + (index + 1) + ' of ' + list.length
+          : (show.practice ? 'Practice' : playerName(playerIndex)) + ' · step ' + (index + 1) + ' of ' + list.length;
+
+        setCaption(chip, step.hoot.say || step.text);
+        await Promise.all([
+          gameAnimation ? gameAnimation.play(group, index, playerIndex) : null,
+          sayLine(step.hoot.say || step.text, playerIndex)
+        ]);
+        if (isAlive() && step.hoot.ask) {
+          setCaption(chip, step.hoot.ask);
+          await sayLine(step.hoot.ask, playerIndex);
+          if (isAlive()) {
+            setListening(true);
+            await waitWhile(step.hoot.pause * 1000, isAlive);
+            setListening(false);
+          }
+        }
+        if (isAlive() && step.hoot.praise) {
+          setCaption(chip, step.hoot.praise);
+          await sayLine(step.hoot.praise, playerIndex);
+        }
+        setListening(false);
+
+        if (!show || myRun !== show.runId) return false;
+        if (show.replay) {
+          show.replay = false;
+          if (gameAnimation) await gameAnimation.showBefore(group, index, playerIndex);
+          continue;
+        }
+        return true;
+      }
+    }
+
+    function skipStep(replay) {
+      if (!show) return;
+      show.replay = !!replay;
+      show.stepRunId = show.stepRunId + 1;
+      stopHootVoice();
+      if (gameAnimation) gameAnimation.stop();
+      setListening(false);
+    }
+
+    // Everyone gets ready together, then the first player's turn starts
+    async function startShow() {
+      var plan = gameState.gamePlan;
+      show.runId = show.runId + 1;
+      var myRun = show.runId;
+      show.current = 0;
+      resetShowStats();
+      show.phase = 'running-setup';
+      drawScoreboard();
+      drawShowControls();
+      setBanner('Get ready!', null);
+      preloadShowVoice('setup', 0);
+      if (gameAnimation) gameAnimation.reset();
+      // Each background has its own song
+      if (ANIMATION_SCENE_MUSIC[gameState.scene]) HOOT_MUSIC_TRACK = ANIMATION_SCENE_MUSIC[gameState.scene];
+      preloadHootSounds();
+      startHootMusic();
+
+      var readyLine = nextHootLine('getReady');
+      setCaption('Let\'s play!', readyLine);
+      await sayLine(readyLine, 0);
+      if (!show || myRun !== show.runId) return;
+      var modeLine = nextHootLine(levelLineKey());
+      setCaption(showLevel().name + ' mode', modeLine);
+      await sayLine(modeLine, 0);
+      if (!show || myRun !== show.runId) return;
+
+      if (!(await runWarmUp(myRun))) return;
+
+      setBanner('Get ready!', null);
+      for (var i = 0; i < plan.setup.length; i++) {
+        if (!show || myRun !== show.runId) return;
+        if (!(await runShowStep('setup', i, myRun))) return;
+      }
+      if (!show || myRun !== show.runId) return;
+
+      if (!(await runPractice(myRun))) return;
+      goToTurn(0);
+    }
+
+    // The warm-up that comes next, and taking it (so the next show gets a different one)
+    function peekWarmUp() {
+      var plan = gameState.gamePlan;
+      return plan.warmUps[plan.warmUpTurn % plan.warmUps.length];
+    }
+
+    function takeWarmUp() {
+      var warmUp = peekWarmUp();
+      gameState.gamePlan.warmUpTurn = gameState.gamePlan.warmUpTurn + 1;
+      return warmUp;
+    }
+
+    // Warm-up wiggle: Hoot gets everyone moving while the players bounce on screen
+    async function runWarmUp(myRun) {
+      var warmUp = takeWarmUp();
+      var isAlive = function () { return show && myRun === show.runId && !show.skipWarmUp; };
+      show.skipWarmUp = false;
+      show.phase = 'running-warmup';
+      drawShowControls();
+      setBanner('Warm-up wiggle!', null);
+      playHootSound('warmUp');
+      setCaption('Warm-up', warmUp.say);
+      await sayLine(warmUp.say, 0);
+      if (isAlive()) {
+        setListening(true);
+        var wiggling = true;
+        var keepWiggling = async function () {
+          while (wiggling && isAlive() && gameAnimation) {
+            await Promise.all([gameAnimation.wiggle(), new Promise(function (r) { setTimeout(r, 1600); })]);
+          }
+        };
+        keepWiggling();
+        await waitWhile(4000, isAlive);
+        wiggling = false;
+        setListening(false);
+      }
+      if (isAlive()) {
+        setCaption('Warm-up', warmUp.praise);
+        await sayLine(warmUp.praise, 0);
+      }
+      setListening(false);
+      if (!show || myRun !== show.runId) return false;
+      show.phase = 'running-setup';
+      drawShowControls();
+      return true;
+    }
+
+    // Practice round: one pretend turn together, with no points, so everyone sees how a turn works
+    async function runPractice(myRun) {
+      var plan = gameState.gamePlan;
+      show.groupName = nextGroupName();
+      show.practice = true;
+      show.skipPractice = false;
+      show.phase = 'running-practice';
+      drawScoreboard();
+      drawShowControls();
+      setBanner('Practice round!', null);
+      playHootSound('practice');
+      if (gameAnimation) await gameAnimation.showBefore('turn', 0, 0);
+      if (!show || myRun !== show.runId) return false;
+      var practiceLine = nextHootLine('practice');
+      setCaption('Practice', practiceLine);
+      await sayLine(practiceLine, 0);
+      for (var i = 0; i < plan.turn.length && show && !show.skipPractice; i++) {
+        if (myRun !== show.runId) break;
+        if (!(await runShowStep('turn', i, myRun))) break;
+      }
+      if (!show || myRun !== show.runId) {
+        if (show) show.practice = false;
+        return false;
+      }
+      show.practice = false;
+      if (!show.skipPractice) {
+        var doneLine = nextHootLine('practiceDone');
+        setCaption('Practice', doneLine);
+        await sayLine(doneLine, 0);
+        if (!show || myRun !== show.runId) return false;
+      }
+      return true;
+    }
+
+    // "Player 2's turn!" and an I'm ready button (so kids can pass the device)
+    // A real turn: Hoot calls the player, then the kids play with their real things, away from the screen.
+    // The screen only keeps score: Got it or Missed it.
+    async function goToTurn(playerIndex) {
+      show.runId = show.runId + 1;
+      var myRun = show.runId;
+      show.current = playerIndex;
+      show.phase = 'playing';
+      if (show.players.length === 1) show.soloName = nextSoloName(); // a new kind name each turn
+      setOfflineTurn(true);
+      resetTurnTimer();
+      drawScoreboard();
+      drawShowControls();
+      setBanner(show.players.length > 1 ? playerName(playerIndex) + '\'s turn!' : 'Your turn!', playerIndex);
+      preloadShowVoice('turn', playerIndex);
+      playHootSound('turn');
+      loopPlayTimeCartoon(myRun);
+      var turnLine = nextHootLine('yourTurn');
+      setCaption(playerName(playerIndex) + ' · your turn', turnLine);
+      await sayLine(turnLine, playerIndex);
+      if (!show || myRun !== show.runId) return;
+      playHootSound('goPlay');
+      var goLine = nextHootLine('goPlay');
+      setCaption('Play time!', goLine);
+      sayLine(goLine, playerIndex);
+    }
+
+    // Play Again: scores back to zero, a different warm-up wiggle, then the first turn
+    async function playAgain() {
+      show.runId = show.runId + 1;
+      var myRun = show.runId;
+      resetShowStats();
+      show.current = 0;
+      hideWinBanner();
+      setOfflineTurn(false);
+      drawScoreboard();
+      if (!(await runWarmUp(myRun))) return;
+      goToTurn(0);
+    }
+
+    // "Show Me How": the cartoon plays one turn again, then it's back to real play
+    async function showTurnDemo() {
+      var plan = gameState.gamePlan;
+      show.runId = show.runId + 1;
+      var myRun = show.runId;
+      show.phase = 'running';
+      show.hintsUsed[show.current] = true;
+      setOfflineTurn(false);
+      drawShowControls();
+      if (gameAnimation) gameAnimation.stop();
+      if (gameAnimation) await gameAnimation.showBefore('turn', 0, show.current);
+      for (var i = 0; i < plan.turn.length; i++) {
+        if (!show || myRun !== show.runId) return;
+        if (!(await runShowStep('turn', i, myRun))) return;
+      }
+      if (!show || myRun !== show.runId) return;
+      show.phase = 'playing';
+      setOfflineTurn(true);
+      drawShowControls();
+      loopPlayTimeCartoon(myRun);
+      var goLine = nextHootLine('goPlay');
+      setCaption('Play time!', goLine);
+      sayLine(goLine, show.current);
+    }
+
+    // The kids tap Got it or Missed it, because the real game happens offline.
+    // Points build a streak; on Hard a miss slides the player down one step (a streak shield can stop that).
+    async function finishTurn(gotIt) {
+      show.runId = show.runId + 1;
+      var myRun = show.runId;
+      var playerIndex = show.current;
+      show.phase = 'busy';
+      if (gameAnimation) gameAnimation.stop();
+      drawShowControls();
+      if (gotIt) {
+        var leader = Math.max.apply(null, show.scores);
+        if (leader - show.scores[playerIndex] >= 2) show.comebacks[playerIndex] += 1;
+        show.scores[playerIndex] = show.scores[playerIndex] + 1;
+        show.streaks[playerIndex] = show.streaks[playerIndex] + 1;
+        var streak = show.streaks[playerIndex];
+        show.bestStreak[playerIndex] = Math.max(show.bestStreak[playerIndex], streak);
+        var lineKey = 'point';
+        if (streak === 2) {
+          lineKey = 'streak2';
+        } else if (streak >= 3) {
+          lineKey = 'streak3';
+          if (showLevel().slide && streak === 3 && !show.shields[playerIndex]) {
+            show.shields[playerIndex] = true;
+            lineKey = 'shieldGet';
+          }
+        }
+        drawScoreboard(playerIndex);
+        playHootSound('hop');
+        setTimeout(function () { playHootSound(streak >= 2 ? 'sparkle' : 'gotPoint'); }, 450);
+        if (streak >= 2) setTimeout(function () { playHootSound('gotPoint'); }, 800);
+        var pointLine = nextHootLine(lineKey);
+        setCaption(playerName(playerIndex) + ' · +1 point' + (streak >= 2 ? ' · ' + streak + ' in a row' : ''), pointLine);
+        await Promise.all([
+          sayLine(pointLine, playerIndex),
+          new Promise(function (resolve) { setTimeout(resolve, 1600); }) // time to watch the hop
+        ]);
+      } else {
+        show.streaks[playerIndex] = 0;
+        show.misses[playerIndex] += 1;
+        var missKey = 'miss';
+        var slid = null;
+        if (showLevel().slide) {
+          if (show.shields[playerIndex]) {
+            show.shields[playerIndex] = false;
+            missKey = 'shieldSave';
+          } else if (show.scores[playerIndex] > 0) {
+            show.scores[playerIndex] = show.scores[playerIndex] - 1;
+            show.slides[playerIndex] += 1;
+            missKey = 'slide';
+            slid = playerIndex;
+          }
+        }
+        drawScoreboard(null, slid);
+        playHootSound(missKey === 'shieldSave' ? 'sparkle' : 'miss');
+        if (slid !== null) setTimeout(function () { playHootSound('slide'); }, 350);
+        // The cat and the player's animal look worried for a moment
+        var lane = document.querySelectorAll('#score-board .climb-lane')[playerIndex];
+        if (lane && missKey !== 'shieldSave') lane.classList.add('is-worried');
+        var missLine = nextHootLine(missKey);
+        setCaption(playerName(playerIndex) + (slid !== null ? ' · slid down 1' : missKey === 'shieldSave' ? ' · shield saved you!' : ' · try again next time'), missLine);
+        await Promise.all([
+          sayLine(missLine, playerIndex),
+          new Promise(function (resolve) { setTimeout(resolve, 1800); }) // time to see the worried faces
+        ]);
+      }
+      if (!show || myRun !== show.runId) return;
+      if (show.scores[playerIndex] >= showGoal()) {
+        showFinale(playerIndex);
+      } else {
+        goToTurn((playerIndex + 1) % show.players.length);
+      }
+    }
+
+    // The winner banner under the cartoon (no pop-up, so it never covers the screen)
+    function hideWinBanner() {
+      var banner = document.getElementById('win-banner');
+      if (banner) {
+        banner.hidden = true;
+        banner.innerHTML = '';
+      }
+      var awards = document.getElementById('show-awards');
+      if (awards) {
+        awards.hidden = true;
+        awards.innerHTML = '';
+      }
+      var confetti = document.querySelector('.confetti-layer');
+      if (confetti) confetti.remove();
+    }
+
+    function showWinBanner(playerIndex) {
+      var banner = document.getElementById('win-banner');
+      if (!banner) return;
+      var solo = show.players.length === 1;
+      banner.innerHTML =
+        '<span class="win-banner-cup" aria-hidden="true">' + sketchIcon('trophy') + '</span>' +
+        avatarImage(show.players[playerIndex].avatar, 'win-banner-avatar') +
+        '<span class="win-banner-text">' +
+        '<strong>' + (solo ? 'You did it!' : makeTextSafe(playerName(playerIndex)) + ' wins!') + '</strong>' +
+        '<span>' + scoreWorld().win + '</span>' +
+        '</span>' +
+        '<span class="win-banner-cup" aria-hidden="true">' + sketchIcon('trophy') + '</span>';
+      banner.hidden = false;
+      localizeShow(banner);
+    }
+
+    // Confetti rains over the show and a big "Yay!" pops up on the cartoon (no pop-up window)
+
+
+    // End-of-show awards: every player gets a badge, so nobody leaves without one
+    var AWARD_SPARES = [
+      { icon: 'star', title: 'Great Sport' },
+      { icon: 'frog', title: 'Happy Hopper' },
+      { icon: 'lion', title: 'Brave Player' },
+      { icon: 'sparkle', title: 'Fun Finder' },
+      { icon: 'team', title: 'Super Teammate' },
+      { icon: 'rainbow', title: 'Big Smiler' },
+      { icon: 'music', title: 'Cheer Champion' }
+    ];
+
+    function pickAwards(winner) {
+      var count = show.players.length;
+      var awards = show.players.map(function () { return []; });
+      var given = show.players.map(function () { return false; });
+      function giveBest(stat, minimum, award, allowMore) {
+        var best = -1;
+        for (var i = 0; i < count; i++) {
+          if ((given[i] && !allowMore) || stat[i] < minimum) continue;
+          if (best === -1 || stat[i] > stat[best]) best = i;
+        }
+        if (best !== -1) {
+          awards[best].push(award);
+          given[best] = true;
+        }
+      }
+      var solo = count === 1;
+      awards[winner].push({ icon: 'trophy', title: solo ? 'Trophy Winner' : 'Champion' });
+      given[winner] = true;
+      giveBest(show.bestStreak, 2, { icon: 'fire', title: 'Longest Streak' }, solo);
+      giveBest(show.comebacks, 1, { icon: 'rocket', title: 'Comeback Star' }, solo);
+      giveBest(show.slides, 1, { icon: 'climber', title: 'Bounce-Back Climber' }, solo);
+      giveBest(show.misses, 1, { icon: 'heart', title: 'Never Gave Up' }, solo);
+      var sharp = show.misses.map(function (m, i) { return m === 0 && show.scores[i] > 0 ? 1 : 0; });
+      giveBest(sharp, 1, { icon: 'eyes', title: 'Sharp Owl Eyes' }, solo);
+      giveBest(show.scores, 1, { icon: 'star', title: 'Steady Climber' }, false);
+      var spare = 0;
+      for (var p = 0; p < count; p++) {
+        if (!awards[p].length) {
+          awards[p].push(AWARD_SPARES[spare % AWARD_SPARES.length]);
+          spare = spare + 1;
+        }
+      }
+      return awards.map(function (list) { return list.slice(0, solo ? 3 : 2); });
+    }
+
+    function showAwards(winner) {
+      var box = document.getElementById('show-awards');
+      if (!box) return;
+      var awards = pickAwards(winner);
+      box.innerHTML = '<p class="awards-title">' + sketchIcon('medal') + 'Hoot\'s Awards</p><ul class="awards-list">' +
+        show.players.map(function (player, index) {
+          return '<li class="award-card' + (index === winner ? ' is-winner' : '') + '" style="animation-delay:' + (index * 0.15) + 's">' +
+            avatarImage(player.avatar, 'award-avatar') +
+            '<span class="award-name">' + makeTextSafe(playerName(index)) + '</span>' +
+            awards[index].map(function (a) { return '<span class="award-badge">' + sketchIcon(a.icon) + a.title + '</span>'; }).join('') +
+            '</li>';
+        }).join('') + '</ul>';
+      box.hidden = false;
+      localizeShow(box);
+    }
+
+    async function showFinale(playerIndex) {
+      show.runId = show.runId + 1;
+      var myRun = show.runId;
+      show.current = playerIndex;
+      show.phase = 'finale';
+      setOfflineTurn(false); // the cartoon comes back full size for the big celebration
+      drawScoreboard();
+      drawShowControls();
+      setBanner(show.players.length > 1 ? playerName(playerIndex) + ' wins!' : 'You did it!', playerIndex);
+      if (gameAnimation) gameAnimation.setActivePlayer(playerIndex);
+      if (show.players.length === 1) show.soloName = nextSoloName();
+      playHootSound('winner');
+      setTimeout(function () { playHootSound('cheer'); }, 300);
+      showWinBanner(playerIndex);
+      launchConfetti();
+      var yayLine = nextHootLine('yay');
+      setCaption('Winner!', yayLine);
+      await sayLine(yayLine, playerIndex);
+      if (!show || myRun !== show.runId) return;
+      var winLine = nextHootLine('winner');
+      setCaption('Winner!', winLine);
+      await Promise.all([
+        gameAnimation ? gameAnimation.celebrate(playerIndex, 'Winner!') : null,
+        sayLine(winLine, playerIndex)
+      ]);
+      if (!show || myRun !== show.runId) return;
+      setCaption('Winner!', gameState.gamePlan.finale);
+      await sayLine(gameState.gamePlan.finale, playerIndex);
+      if (!show || myRun !== show.runId) return;
+      showAwards(playerIndex);
+      playHootSound('sparkle');
+      var awardLine = nextHootLine(show.players.length > 1 ? 'awards' : 'awardsSolo'); // one player never hears "everyone"
+      setCaption('Awards', awardLine);
+      await sayLine(awardLine, playerIndex);
+      if (!show || myRun !== show.runId) return;
+      var nextLine = nextHootLine('tryNext');
+      setCaption('What next?', nextLine);
+      await sayLine(nextLine, playerIndex);
+    }
+
+    // The buttons under the cartoon change with each part of the show
+    function drawShowControls() {
+      var box = document.getElementById('show-controls');
+      if (!box || !show) return;
+      if (show.phase !== 'playing') stopTurnTimer();
+      drawTurnTimer();
+      var html = '';
+      if (show.phase === 'running-warmup') {
+        html = '<button type="button" id="show-skip-warmup-btn" class="button button-white"><span>Skip Warm-up</span>' + drawSmallIcon('arrow-right', 'small-icon') + '</button>';
+      } else if (show.phase === 'running' || show.phase === 'running-setup' || show.phase === 'running-practice') {
+        html =
+          '<button type="button" id="show-replay-btn" class="button button-white">' + drawSmallIcon('rotate-ccw', 'small-icon') + '<span>Replay Step</span></button>' +
+          '<button type="button" id="show-skip-btn" class="button button-white"><span>Skip</span>' + drawSmallIcon('arrow-right', 'small-icon') + '</button>' +
+          (show.phase === 'running-practice'
+            ? '<button type="button" id="show-skip-practice-btn" class="button button-white"><span>Skip Practice</span>' + drawSmallIcon('arrow-right', 'small-icon') + '</button>'
+            : '');
+      } else if (show.phase === 'playing') {
+        html =
+          '<button type="button" id="show-got-btn" class="button button-mint button-large">' + drawSmallIcon('check', 'small-icon') + '<span>Got It! +1</span></button>' +
+          '<button type="button" id="show-miss-btn" class="button button-white button-large">' + drawSmallIcon('rotate-ccw', 'small-icon') + '<span>Missed It</span></button>' +
+          '<p class="timer-first-hint" id="timer-first-hint" hidden>Start the timer first!</p>' +
+          (canShowHint(show.current)
+            ? '<button type="button" id="show-demo-btn" class="button button-white">' + drawSmallIcon('eye', 'small-icon') + '<span>Show Me How' + (showLevel().hints === 'once' ? ' (1 left)' : '') + '</span></button>'
+            : '');
+      } else if (show.phase === 'finale') {
+        html = '<button type="button" id="show-again-btn" class="button button-sand">' + drawSmallIcon('refresh-cw', 'small-icon') + '<span>Play Again</span></button>' +
+          '<button type="button" id="show-next-btn" class="button button-mint">' + drawSmallIcon('sparkles', 'small-icon') + '<span>Try This Next</span></button>' +
+          (gameState.saved
+            ? '<button type="button" data-go-back class="button button-mint">' + drawSmallIcon('circle-check', 'small-icon') + '<span>Saved! View My Progress</span></button>'
+            : '<button type="button" id="show-save-btn" class="button button-yellow">' + drawSmallIcon('star', 'small-icon') + '<span>I Played This Offline!</span></button>');
+      }
+      box.innerHTML = html;
+      localizeShow(box);
+      updateScoreButtons();
+
+      var bind = function (id, handler) {
+        var button = document.getElementById(id);
+        if (button) {
+          button.onclick = function () {
+            playHootSound('tap');
+            return handler.apply(this, arguments);
+          };
+        }
+      };
+      bind('show-replay-btn', function () { skipStep(true); });
+      bind('show-skip-btn', function () { skipStep(false); });
+      bind('show-skip-warmup-btn', function () {
+        show.skipWarmUp = true;
+        stopHootVoice();
+        if (gameAnimation) gameAnimation.stop();
+      });
+      bind('show-skip-practice-btn', function () {
+        show.skipPractice = true;
+        skipStep(false);
+      });
+      bind('show-demo-btn', function () { showTurnDemo(); });
+      bind('show-got-btn', function () { finishTurn(true); });
+      bind('show-miss-btn', function () { finishTurn(false); });
+      bind('show-again-btn', function () { playAgain(); });
+      bind('show-next-btn', function () { tryThisNext(); });
+      bind('show-save-btn', function () { saveGamePlayed(this); });
+      var goBack = box.querySelector('[data-go-back]');
+      if (goBack) goBack.onclick = goBackToProgress;
+    }
+
+    // Try This Next: a brand-new game with the same things, for a different skill
+    function tryThisNext() {
+      stopShow();
+      gameState.isPreviewOnly = false;
+      gameState.loadingMode = 'next';
+      gameState.loadingError = '';
+      gameState.step = 'loading';
+      drawGamePage();
+      runGameAI();
+    }
+
+    // Hoot reads one step from the game plan (the speaker button next to it)
+    async function readStepAloud(group, index) {
+      stopShow();
+      var list = group === 'setup' ? gameState.gamePlan.setup : gameState.gamePlan.turn;
+      var step = list[index];
+      if (!step) return;
+      var rows = root.querySelectorAll('.step-number-list li');
+      var row = root.querySelector('[data-say-group="' + group + '"][data-say-step="' + index + '"]');
+      for (var i = 0; i < rows.length; i++) rows[i].classList.remove('is-speaking');
+      if (row) row.closest('li').classList.add('is-speaking');
+      var myPlay = hootVoicePlayId;
+      await sayLine(step.hoot.say || step.text, 0);
+      if (step.hoot.ask && hootVoicePlayId === myPlay + 1) await sayLine(step.hoot.ask, 0);
+      if (row) row.closest('li').classList.remove('is-speaking');
+    }
+
+    // Saves the finished game to My Progress (used on the plan page and after the show)
+    async function saveGamePlayed(button) {
+      if (!gameState.gamePlan || gameState.saved) return;
+      button.disabled = true;
+      button.textContent = 'Saving...';
+      var saveRes = await saveNewAdventure({
+        feature: 'game-inventor',
+        title: gameState.gamePlan.title,
+        details: {
+          objective: gameState.gamePlan.objective || '',
+          difficulty: gameState.gamePlan.difficulty || '',
+          materials: gameState.gamePlan.materials || [],
+          instructions: gameState.gamePlan.instructions || [],
+          appliedModification: gameState.gamePlan.appliedModification || ''
+        }
+      });
+      if (!saveRes.ok) {
+        button.disabled = false;
+        button.innerHTML = drawSmallIcon('star', 'small-icon') + '<span>Try Saving Again</span>';
+        gameState.loadingError = saveRes.error;
+        var existingErr = root.querySelector('.save-error-banner');
+        if (!existingErr) {
+          var errDiv = document.createElement('div');
+          errDiv.className = 'error-box save-error-banner';
+          errDiv.setAttribute('role', 'alert');
+          errDiv.innerHTML = drawSmallIcon('circle-alert', 'medium-icon') + '<span>' + makeTextSafe(saveRes.error) + '</span>';
+          var panel = root.querySelector('.panel-card');
+          if (panel) panel.insertBefore(errDiv, panel.firstChild);
+        }
+        return;
+      }
+      gameState.saved = true;
+      if (gameState.step === 'play') {
+        drawShowControls();
+      } else {
+        drawGamePage();
+      }
     }
 
     var gameState = {
@@ -172,8 +1389,60 @@
       changeRequest: '',
       changeError: '',
       saved: false,
-      isPreviewOnly: false
+      isPreviewOnly: false,
+      playerCount: 1,
+      playerAvatars: [], // the animal of Player 1, Player 2 and so on
+      animalMenuOpen: -1, // which player's animal list is open (-1 = none)
+      scene: 'playroom', // the cartoon background: playroom, garden or night
+      level: 'medium', // easy, medium or hard
+      teams: false, // true = Team vs Team (2 to 4 teams) instead of players (great for a class)
+      lang: hootLanguage // 'en' or 'ar': the language of the game and of Hoot
     };
+
+    // When the game is in Arabic, everything the child reads or hears is written in Arabic
+    function languageRule() {
+      if (gameState.lang !== 'ar') return '';
+      return 'LANGUAGE: write EVERY child-facing text in simple Modern Standard Arabic for young children: title, objective, challenge, materials, goal "how", ' +
+        'every step "text", every Hoot line ("say", "ask", "praise"), warm-ups, "makeItHarder" and "finale". Use short, friendly sentences. ' +
+        'Keep the JSON keys, ids, "look", "color", "emoji", "drawing", the shapes and the cartoon actions in English. Keep {player} exactly as written, at the start of a sentence or after a separate word. ' +
+        'The "skills" list and "mechanic" stay in English. ';
+    }
+
+    // Gives every player an animal. Player 1 starts with their own profile animal,
+    // and each new player gets one nobody is using yet.
+    function fillPlayerAvatars() {
+      var list = gameState.playerAvatars;
+      if (ANIMATION_AVATARS.indexOf(list[0]) === -1) list[0] = getMyAvatar();
+      for (var i = 1; i < MAX_SHOW_PLAYERS; i++) {
+        if (ANIMATION_AVATARS.indexOf(list[i]) !== -1) continue;
+        var used = list.slice(0, i);
+        var free = ANIMATION_AVATARS.filter(function (name) { return used.indexOf(name) === -1; });
+        list[i] = free.length ? free[0] : ANIMATION_AVATARS[i % ANIMATION_AVATARS.length];
+      }
+    }
+
+    // Clicking anywhere outside an open animal list closes it
+    document.addEventListener('click', function (event) {
+      if (gameState.animalMenuOpen === -1 || gameState.step !== 'players') return;
+      if (!event.target.isConnected) return; // the click that just redrew the page
+      if (event.target.closest && event.target.closest('.player-card.is-open')) return;
+      gameState.animalMenuOpen = -1;
+      drawGamePage();
+    });
+
+    // "unicorn" -> "Unicorn"
+    function animalLabel(name) {
+      return name.charAt(0).toUpperCase() + name.slice(1);
+    }
+
+    // Player n picks an animal. If someone else already has it, the two players swap.
+    function pickPlayerAnimal(playerIndex, animal) {
+      var list = gameState.playerAvatars;
+      if (ANIMATION_AVATARS.indexOf(animal) === -1) return;
+      var other = list.indexOf(animal); // all 8 places, so adding players later never makes twins
+      if (other !== -1 && other !== playerIndex) list[other] = list[playerIndex];
+      list[playerIndex] = animal;
+    }
 
     // Takes the child back to the My Progress page
     function goBackToProgress() {
@@ -194,7 +1463,8 @@
         '<span>Ages ' + makeTextSafe(user.ageGroup) + '</span>' +
         '</div>' +
         '</div>' +
-        '<div class="banner-card banner-sand">' +
+        // (hidden on the welcome step, which has its own big welcome like the Lab home)
+        '<div class="banner-card banner-sand"' + (gameState.step === 'input' ? ' hidden' : '') + '>' +
         '<div class="banner-grid">' +
         '<div>' +
         '<p class="small-label">Invent &amp; Play</p>' +
@@ -226,6 +1496,53 @@
       if (ageGroup === '6-8' || ageGroup === '6-12') {
         grownUpRule = 'If anything needs moving or setting up, the first step must say "Ask a grown-up to help". ';
       }
+
+      // Hoot hosts the game like an interactive kids' TV show (original style, no TV characters)
+      var showRule =
+        'HOOT\'S SHOW: Hoot the owl hosts the game like an interactive kids\' TV show, talking straight to the players. ' +
+        'Split the game into "setup" (1 or 2 steps everyone does together, once) and "turn" (2 to 4 steps that ONE player does on their turn; players take turns). ' +
+        'Every step has "text" (the written rule) and "hoot" with 4 beats: "say" (Hoot explains the step, warm and excited), ' +
+        '"ask" (a short question or call to action for the child, like "Can you point to it?" or "Count with me: one, two, three!"), ' +
+        '"pause" (2 to 5 seconds for the child to answer or act), and "praise" (always positive, like "Great looking!"). ' +
+        'In turn steps you may write {player} where the player\'s name goes, like "{player}, it\'s your turn!". Never use {player} in setup. ' +
+        'Hoot\'s own moves: "Owl Eyes!" (look closely), "Wing high-five!" (celebrate) and "Yalla!" (let\'s go). Use them sometimes. ' +
+        'Count out loud together, repeat key words, and invite small movements like flapping wings or standing up. ' +
+        'Every Hoot line is under 20 words. Never mention TV shows, cartoon characters, or their catchphrases. ' +
+        '"goal": the first player to 3 points wins, so "points" is always 3; "how" says what earns one point. ' +
+        '"warmUps" is a list of 6 different 5-second warm-up wiggles that match the game, done standing in place. Each has "say" (Hoot invites one small, safe movement, like "Flap your owl wings three times!" or "Tiptoe in place like a sneaky owl!"; no running, no jumping off things) and "praise". Make all 6 different from each other. ' +
+        '"timer" is how many seconds a player gets on their turn (10 to 60) ONLY if the game is a race against time, like "find it before time runs out". Otherwise "timer" is 0. If there is a timer, the turn steps must say how long it is. ' +
+        '"makeItHarder" is one short twist the child can change or invent. "finale" is Hoot\'s short celebration when someone wins. ';
+
+      // A short cartoon for every step, acted out in the browser by createGameAnimation()
+      var cartoonRule =
+        'CARTOON: every step also has "scene": 1 to 4 actions that show exactly what the step says. ' +
+        '"cartoonItems" lists up to 6 game items on screen (the app adds the players itself). ' +
+        'Cups use "look": "cup" with a "color" (blue, pink, green, yellow, purple, or orange). ' +
+        'If one of these ready drawings fits an item, use "look": "drawing" and "drawing": its name: ' + ANIMATION_DRAWING_NAMES.join(', ') + '. ' +
+        'For ANY other item, draw it yourself with simple shapes: "look": "shapes" and "shapes": a list of 2 to 10 shapes on a 100 by 100 canvas (x goes right, y goes down), with the item standing on the floor at y = 94, filling most of the canvas. ' +
+        'Shapes: {"s": "circle", "x", "y", "r"}, {"s": "ellipse", "x", "y", "rx", "ry"}, {"s": "rect", "x", "y", "w", "h", "round"}, {"s": "poly", "points": [[x, y], ...] (3 to 10 points)}, {"s": "line", "points": [[x, y], ...], "width": 2 to 8}. ' +
+        'Every shape has a "color" from: ' + SHAPE_COLOR_NAMES.join(', ') + '. ' +
+        'HOW TO DRAW IT WELL: use 3 to 8 shapes. First the main body: big, in a light colour that matches the real object. Then 1 to 3 parts (handle, lid, cap, legs). Last, small details on top in a darker colour (dark, darkpink, darkblue, darkgreen, gold): stripes, a label, a button. ' +
+        'Keep it simple and cute, like a flat sticker for kids, with no text. Example, a mug: [{"s": "rect", "x": 24, "y": 36, "w": 44, "h": 56, "round": 8, "color": "blue"}, {"s": "line", "points": [[68, 50], [82, 54], [82, 72], [68, 76]], "width": 7, "color": "darkblue"}, {"s": "line", "points": [[30, 56], [62, 56]], "width": 4, "color": "white"}]. ' +
+        'Example, a toy rocket: [{"s": "rect", "x": 38, "y": 24, "w": 24, "h": 52, "round": 12, "color": "white"}, {"s": "poly", "points": [[38, 30], [50, 8], [62, 30]], "color": "red"}, {"s": "poly", "points": [[38, 60], [26, 82], [38, 76]], "color": "red"}, {"s": "poly", "points": [[62, 60], [74, 82], [62, 76]], "color": "red"}, {"s": "circle", "x": 50, "y": 44, "r": 7, "color": "blue"}]. ' +
+        'Also give every item ONE "emoji" that looks like it, as a backup. ' +
+        'Give each item a short unique "id" and a "name". Add "hidden": true if it appears later. ' +
+        'In actions, use "player" for the player whose turn it is. Use ONLY these actions: ' +
+        'appear {actor}, hide {actor}, moveTo {actor, to}, cover {actor, target} (actor hides target under it), ' +
+        'reveal {actor, target} (actor lifts up to show target), shuffle {actor, with} (two actors swap places), toss {actor, target}, ' +
+        'stack {actor, target} (actor goes on top of target), wobble {actor}, fall {actor}, point {actor, target}, cheer {actor}, ' +
+        'score {at, text: up to 3 words}. ';
+
+      // The JSON shape shared by "create" and "modify"
+      var showJsonShape =
+        '"goal": {"points": 3, "how": "short phrase saying what earns one point"}, ' +
+        '"warmUps": [{"say": "Warm-up time! Wiggle your fingers like sneaky sock hiders!", "praise": "Super wiggly fingers!"}, {"say": "Warm-up time! Tiptoe in place like a quiet owl!", "praise": "So quiet!"}, 4 more], ' +
+        '"timer": 0, ' +
+        '"cartoonItems": [{"id": "cup1", "look": "cup", "color": "blue", "name": "cup"}, {"id": "sock", "look": "drawing", "drawing": "sock", "emoji": "🧦", "name": "sock", "hidden": true}, {"id": "lid", "look": "shapes", "emoji": "🟡", "name": "jar lid", "shapes": [{"s": "ellipse", "x": 50, "y": 80, "rx": 40, "ry": 14, "color": "yellow"}, {"s": "ellipse", "x": 50, "y": 74, "rx": 30, "ry": 9, "color": "white"}]}], ' +
+        '"setup": [{"text": "Put the cup upside down on the floor.", "hoot": {"say": "Hoo-hoo! First, flip the cup upside down!", "ask": "Can you flip it with me?", "pause": 3, "praise": "Perfect flipping!"}, "scene": [{"do": "appear", "actor": "cup1"}]}], ' +
+        '"turn": [{"text": "Hide the sock under the cup.", "hoot": {"say": "{player}, it\'s your turn to hide the sock!", "ask": "Where will you hide it?", "pause": 3, "praise": "Sneaky! Owl Eyes everyone!"}, "scene": [{"do": "appear", "actor": "sock"}, {"do": "cover", "actor": "cup1", "target": "sock"}]}], ' +
+        '"makeItHarder": "1 short twist", ' +
+        '"finale": "Wing high-five! What a great game!", ';
 
       if (gameState.loadingMode === 'generate') {
         var objectsText = 'the safe soft items named in the child notes (if none are named, use paper, paper cups, socks and pillows)';
@@ -283,7 +1600,7 @@
           'Type of game: ' + chosenMechanic + '. Use this type unless it truly cannot work with the items, and then choose the closest different type. ' +
           'Story theme for the names and the setting: ' + chosenTheme + '. The theme is only for the story, and players still play safely on the floor. ' +
           'Twist to build into the rules: ' + chosenTwist + '. ' +
-          'Players: ' + chosenPlayers + ' (unless the child notes say otherwise). ' +
+          'Best with: ' + chosenPlayers + ' (unless the child notes say otherwise), but it must still work for 1 to 8 players (fun test 6). ' +
           avoidGames +
 
           'AVOID these overused ideas: throwing items into cups or bowls for points, sorting socks by color, matching pairs of items, walking along a path, plain "hot and cold" hide-and-seek, and any game that is only "do it faster". ' +
@@ -294,11 +1611,11 @@
           'Look at each item\'s real properties (shape, weight, texture, sound, size, what it can hold, hide, stack, or roll) and use them for what they really are. Never force an item into a silly job. ' +
           'Skills: always practice thinking (reasoning, planning, solving) and creativity. Add ONE extra skill to emphasize: physical (moving, balance, careful hands), social (teamwork or turn-taking), or emotional (patience, handling a mistake, trying again). ' +
           getGameDesignGuide(ageGroup) +
+          FUN_RULES +
 
           'WRITING THE GAME: setup takes at most one quick step, and most steps are about PLAYING. ' +
           'The title is a fun, creative name of 2 to 4 words that fits the theme, like a real game name. Never name it after the items, like "Sock Toss". ' +
           'The objective says what the player is trying to do, and how many players, written like "2 or more players" or "1 player". ' +
-          'The last step is a short "make it harder" twist the child can change or invent themselves. ' +
           grownUpRule +
           'LANGUAGE: use short, concrete sentences. Each step is ONE action that says exactly what to do. ' +
           'Use real verbs a child knows (hide, guess, stack, roll, remember, pass, count). ' +
@@ -306,10 +1623,14 @@
           ageStyle + ' ' +
           readingRule + ' Do NOT put "Step 1:" inside the instructions text. ' +
 
+          showRule +
+          cartoonRule +
+          languageRule() +
           'BEFORE YOU REPLY, check: (a) every step uses only the listed items and never cuts anything, ' +
           '(b) the player has something to figure out, not just something to do, ' +
           '(c) it is clearly different from the earlier games, (d) every sentence makes sense, ' +
-          '(e) nothing breaks the SAFETY RULES. If any check fails, redesign the game. ' +
+          '(e) nothing breaks the SAFETY RULES, (f) it passes all 6 fun tests, and the turn steps say what the OTHER players do. ' +
+          'If any check fails, redesign the game. ' +
 
           'The difficulty field must look like "Ages ' + ageGroup + ' - Medium" but use the ONE word (Easy, Medium, or Challenge) that fits best. ' +
           'Reply with ONLY valid JSON: ' +
@@ -319,10 +1640,10 @@
           '"title": "Creative Game Name", ' +
           '"objective": "1 short, clear sentence explaining the goal and the number of players", ' +
           '"materials": ["item 1", "item 2"], ' +
-          '"instructions": ["First action", "Second action", "Third action", "Fourth action", "Make it harder twist"], ' +
+          showJsonShape +
           '"difficulty": "Ages ' + ageGroup + ' - Medium"}';
 
-        var aiResult = await askKidventureAI(createPrompt, gameState.notes, croppedBase64, mimeType);
+        var aiResult = await askKidventureAI(createPrompt, gameState.notes, croppedBase64, mimeType, { wantVoice: true });
         if (myRequestId !== activeRequestId || gameState.step !== 'loading') {
           return;
         }
@@ -344,13 +1665,72 @@
           usedGameTitles.shift();
           usedGameMechanics.shift();
         }
-        gameState.gamePlan = {
-          title: created.title || 'My Custom Offline Game',
-          objective: created.objective || 'Have fun playing together away from screens!',
-          materials: created.materials || ['paper', 'paper cups', 'socks'],
-          instructions: created.instructions || ['Set up your items in a safe space and play!'],
-          difficulty: created.difficulty || ('Ages ' + ageGroup)
-        };
+        gameState.gamePlan = makeGamePlan(created, ageGroup, null, aiResult.voiceTokens);
+        gameState.saved = false;
+        gameState.step = 'result';
+        drawGamePage();
+        return;
+      }
+
+      // Changes and new games stay in the language the game was made in
+      if (gameState.loadingMode !== 'generate' && gameState.gamePlan && gameState.gamePlan.lang) {
+        gameState.lang = gameState.gamePlan.lang;
+        setHootLanguage(gameState.lang);
+      }
+
+      // Try This Next: a new game with the very same things, training a different skill
+      if (gameState.loadingMode === 'next') {
+        var lastPlan = gameState.gamePlan || {};
+        var oldSkills = lastPlan.skills || [];
+        var skillChoices = NEXT_GAME_SKILLS.filter(function (k) { return oldSkills.indexOf(k.name) === -1; });
+        if (!skillChoices.length) skillChoices = NEXT_GAME_SKILLS;
+        var newSkill = pickRandom(skillChoices);
+        var nextMechanic = pickFresh('mechanic', GAME_MECHANICS);
+        var nextPrompt =
+          'You are Hoot, a creative game designer for children aged ' + ageGroup + '. ' +
+          SAFETY_RULES +
+          'The child just played "' + String(lastPlan.title || '').replace(/"/g, "'") + '" (type: ' + String(lastPlan.mechanic || 'unknown').replace(/"/g, "'") + '). ' +
+          'Invent a BRAND-NEW, different offline game using ONLY these same items: ' + (lastPlan.materials || []).join(', ') + '. Do NOT add any new objects. ' +
+          'Also allowed: floor space, the players\' hands, bodies, and voices. Paper can be folded or crumpled, but NEVER cut. ' +
+          'The new game must use a different type of game and different rules. Suggested type: ' + nextMechanic + '. ' +
+          'It must mainly train this skill: ' + newSkill.name + ' (' + newSkill.about + '). Put "' + newSkill.name + '" in "skills". ' +
+          'The game must still have a real challenge (something to figure out, remember, or beat), a way to score, and what happens on a miss. ' +
+          FUN_RULES +
+          grownUpRule +
+          getAgeCriteria(ageGroup) + ' ' +
+          readingRule + ' Do NOT put "Step 1:" inside the instructions text. ' +
+          showRule +
+          cartoonRule +
+          languageRule() +
+          'Reply with ONLY valid JSON: ' +
+          '{"mechanic": "2-4 words naming the type of game", ' +
+          '"challenge": "1 short sentence saying what the player must figure out or decide", ' +
+          '"skills": ["Think", "' + newSkill.name + '"], ' +
+          '"title": "Creative Game Name", ' +
+          '"objective": "1 short, clear sentence explaining the goal and the number of players", ' +
+          '"materials": ["item 1", "item 2"], ' +
+          showJsonShape +
+          '"difficulty": "Ages ' + ageGroup + ' - Medium"}';
+
+        var nextResult = await askKidventureAI(nextPrompt, '', '', '', { wantVoice: true });
+        if (myRequestId !== activeRequestId || gameState.step !== 'loading') {
+          return;
+        }
+        if (!nextResult.ok) {
+          gameState.loadingError = nextResult.error;
+          drawGamePage();
+          return;
+        }
+        var nextGame = nextResult.data;
+        if (planHasUnsafeItem(nextGame)) {
+          gameState.loadingError = 'That game used something that can be sharp. Please try again!';
+          drawGamePage();
+          return;
+        }
+        var nextPlan = makeGamePlan(nextGame, ageGroup, null, nextResult.voiceTokens);
+        nextPlan.materials = lastPlan.materials || nextPlan.materials; // the very same things
+        nextPlan.newSkill = newSkill.name;
+        gameState.gamePlan = nextPlan;
         gameState.saved = false;
         gameState.step = 'result';
         drawGamePage();
@@ -358,7 +1738,18 @@
       }
 
       // Modify existing game mode
-      var currentGameText = JSON.stringify(gameState.gamePlan || {});
+      var currentPlan = gameState.gamePlan || {};
+      var currentGameText = JSON.stringify({
+        title: currentPlan.title,
+        objective: currentPlan.objective,
+        materials: currentPlan.materials,
+        setup: (currentPlan.setup || []).map(function (s) { return s.text; }),
+        turn: (currentPlan.turn || []).map(function (s) { return s.text; }),
+        goal: currentPlan.goal,
+        warmUps: (currentPlan.warmUps || []).map(function (w) { return w.say; }),
+        timer: currentPlan.timer || 0,
+        difficulty: currentPlan.difficulty
+      });
       var modifyPrompt =
         'You are Hoot, a friendly guide for children aged ' + ageGroup + '. ' +
         SAFETY_RULES +
@@ -368,10 +1759,15 @@
         'Keep using ONLY the materials already listed in the current game, plus the players\' hands, bodies, and voices. Do NOT add any new objects. Change only the rules, the challenge, or the number of players. ' +
         'The game must still have a challenge (something to figure out or beat, not just an easy action). Keep every step short and clear. ' +
         grownUpRule +
+        showRule +
+        cartoonRule +
+        languageRule() +
         'Reply with ONLY valid JSON: ' +
-        '{"title": "Updated Title", "objective": "Updated goal and number of players", "materials": ["item 1", "item 2"], "instructions": ["Step 1", "Step 2", "Step 3", "Step 4"], "difficulty": "Ages ' + ageGroup + ' - Medium"}';
+        '{"title": "Updated Title", "objective": "Updated goal and number of players", "materials": ["item 1", "item 2"], ' +
+        showJsonShape +
+        '"difficulty": "Ages ' + ageGroup + ' - Medium"}';
 
-      var modifyResult = await askKidventureAI(modifyPrompt, gameState.changeRequest, '', '');
+      var modifyResult = await askKidventureAI(modifyPrompt, gameState.changeRequest, '', '', { wantVoice: true });
       if (myRequestId !== activeRequestId || gameState.step !== 'loading') {
         return;
       }
@@ -387,14 +1783,9 @@
         drawGamePage();
         return;
       }
-      gameState.gamePlan = {
-        title: updated.title || gameState.gamePlan.title,
-        objective: updated.objective || gameState.gamePlan.objective,
-        materials: updated.materials || gameState.gamePlan.materials,
-        instructions: updated.instructions || gameState.gamePlan.instructions,
-        difficulty: updated.difficulty || gameState.gamePlan.difficulty,
-        appliedModification: gameState.changeRequest.trim()
-      };
+      var modifiedPlan = makeGamePlan(updated, ageGroup, gameState.gamePlan, modifyResult.voiceTokens);
+      modifiedPlan.appliedModification = gameState.changeRequest.trim();
+      gameState.gamePlan = modifiedPlan;
       gameState.changeRequest = '';
       gameState.saved = false;
       gameState.step = 'result';
@@ -402,9 +1793,31 @@
     }
 
     // Draws whichever step of AI Game Inventor is currently open
+    // Music on the welcome page and while loading (the show has its own songs).
+    // It starts after the first tap, because browsers only play sound after a tap.
+    var giMusicStarted = false;
+    function giMusic() {
+      if (!giMusicStarted || !hootMusicOn) return;
+      var track = gameState.step === 'input' ? 'lab-lobby' : gameState.step === 'loading' ? loadingMusicTrack() : '';
+      if (!track) return;
+      if (HOOT_MUSIC_TRACK !== track) setHootMusicTrack(track);
+      startHootMusic();
+    }
+    document.addEventListener('pointerdown', function () {
+      if (giMusicStarted) return;
+      giMusicStarted = true;
+      giMusic();
+    });
+    window.onLoadingWorldChange = function () { giMusic(); }; // each place in town has its own tune
+
     function drawGamePage() {
       if (!user || !root) return;
       var bodyHtml = '';
+
+      // The page is being redrawn, so Hoot stops talking and the cartoon stops
+      stopShow();
+      gameAnimation = null;
+      if (typeof stopLoadingAdventure === 'function') stopLoadingAdventure(); // the loading world stops when the page changes
 
       if (gameState.step === 'input') {
         var errorHtml = '';
@@ -415,7 +1828,19 @@
         var notesInvalid = !!(gameState.inputError && gameState.inputFieldError);
 
         bodyHtml =
-          '<div class="panel-card">' +
+          // the welcome: the same look as the Young Inventors Lab home, with Hoot in the spooky playroom
+          '<div class="lab-hero gi-hero">' +
+          '<div class="lab-hero-text">' +
+          '<p class="lab-kicker">AI Game Inventor</p>' +
+          '<h1 class="lab-hero-title">Turn your things into a game!</h1>' +
+          '<p class="lab-text">Show Hoot some everyday things. Hoot invents a game you can really play, then hosts the show.</p>' +
+          '<div class="lab-row"><button type="button" class="button button-peach button-large" data-gi-start>' + drawSmallIcon('sparkles', 'small-icon') + '<span>Show Hoot your things</span></button></div>' +
+          '</div>' +
+          '<div class="lab-scene lab-hero-scene">' + labWorldHtml('', { world: 'spooky', noClient: true }) +
+          '<div class="lw-client"><img src="./images/hoot-owl.svg" alt="" /><span class="lw-shadow"></span></div>' +
+          '<p class="lab-client-say">Ready to invent a game?</p></div>' +
+          '</div>' +
+          '<div class="panel-card" id="gi-input-card">' +
           '<div>' +
           '<h2 class="panel-title">Show Everyday Items You Want to Play With</h2>' +
           '<p class="panel-subtitle">Take a quick picture or upload a JPG or PNG photo to invent a real-world game.</p>' +
@@ -429,6 +1854,11 @@
           (notesInvalid ? '<p class="field-error" id="notes-error">' + makeTextSafe(gameState.inputError) + '</p>' : '') +
           '</div>' +
           '<div id="voice-input-box"></div>' +
+          '</div>' +
+          '<div class="lang-row" role="radiogroup" aria-label="Game language">' +
+          '<span class="field-label">Game and Hoot\'s language</span>' +
+          '<button type="button" class="lang-option' + (gameState.lang === 'en' ? ' is-selected' : '') + '" role="radio" aria-checked="' + (gameState.lang === 'en') + '" data-lang="en">English</button>' +
+          '<button type="button" class="lang-option' + (gameState.lang === 'ar' ? ' is-selected' : '') + '" role="radio" aria-checked="' + (gameState.lang === 'ar') + '" data-lang="ar" lang="ar">العربية</button>' +
           '</div>' +
           '<div class="panel-footer">' +
           '<button type="button" data-go-back class="button button-white">' + drawSmallIcon('arrow-left', 'small-icon') + '<span>Back to Adventures</span></button>' +
@@ -445,10 +1875,14 @@
         for (var i = 0; i < plan.materials.length; i++) {
           materialsHtml += '<li>&bull; ' + makeTextSafe(plan.materials[i]) + '</li>';
         }
-        var stepsHtml = '';
-        for (var j = 0; j < plan.instructions.length; j++) {
-          stepsHtml += '<li><span class="step-badge">' + (j + 1) + '</span><span>' + makeTextSafe(plan.instructions[j]) + '</span></li>';
-        }
+        var drawStepRows = function (list, group) {
+          var rows = '';
+          for (var j = 0; j < list.length; j++) {
+            rows += '<li><span class="step-badge">' + (j + 1) + '</span><span>' + makeTextSafe(list[j].text) + '</span>' +
+              '<button type="button" class="step-say-button" data-say-group="' + group + '" data-say-step="' + j + '" aria-label="Hear Hoot read this step">' + drawSmallIcon('volume-2', 'small-icon') + '</button></li>';
+          }
+          return rows;
+        };
 
         var badgeLabel = 'AI-Created Real-World Game';
         if (gameState.isPreviewOnly) {
@@ -465,6 +1899,12 @@
           saveButtonHtml = '<button type="button" data-go-back class="button button-mint">' + drawSmallIcon('circle-check', 'small-icon') + '<span>Saved! View My Progress</span></button>';
         }
 
+        var warmUpHtml =
+          '<div class="warmup-chip">' +
+          '<span class="warmup-label">Warm-up wiggle · ' + plan.warmUps.length + ' to take turns with</span>' +
+          '<span>' + makeTextSafe(peekWarmUp().say) + '</span>' +
+          '</div>';
+
         bodyHtml =
           '<div class="panel-card">' +
           '<div class="sample-banner">' + drawSmallIcon('sparkles', 'small-icon') + '<span>' + badgeLabel + '</span></div>' +
@@ -472,18 +1912,33 @@
           '<div>' +
           '<p class="small-label">Your Real-World Game Plan</p>' +
           '<h2 class="banner-title">' + makeTextSafe(plan.title) + '</h2>' +
+          (plan.newSkill ? '<p class="new-skill-chip">' + sketchIcon('sparkle') + 'New game, same things! Skill: <strong>' + makeTextSafe(plan.newSkill) + '</strong></p>' : '') +
           '<p class="difficulty-line">Difficulty: <span class="difficulty-value">' + makeTextSafe(plan.difficulty) + '</span></p>' +
           '</div>' +
+          '<div class="show-start">' +
+          '<img src="./images/hoot-owl.svg" alt="" class="show-start-owl" />' +
+          '<div class="show-start-text">' +
+          '<h3 class="detail-box-title">Play it with Hoot!</h3>' +
+          '<p class="detail-box-text">Hoot shows you how to play: a warm-up wiggle, getting ready together, and one practice round. Then you play with your real things while Hoot keeps score. Pick Easy, Medium or Hard: first to 3, 4 or 5 points wins!</p>' +
+          '</div>' +
+          '<button type="button" id="start-show-btn" class="button button-yellow button-large">' + drawSmallIcon('sparkles', 'small-icon') + '<span>Let\'s Play!</span></button>' +
+          '</div>' +
+          warmUpHtml +
           '<div class="two-col-grid">' +
           '<div class="detail-box detail-cream">' +
           '<h3 class="detail-box-title">Objective</h3>' +
           '<p class="detail-box-text">' + makeTextSafe(plan.objective) + '</p>' +
+          '<h3 class="detail-box-title detail-box-title-spaced">How to Win</h3>' +
+          '<p class="detail-box-text">First to 3 (Easy), 4 (Medium) or 5 (Hard) points. You get a point for ' + makeTextSafe(plan.goal.how) + '.</p>' +
           '<h3 class="detail-box-title detail-box-title-spaced">Materials Needed</h3>' +
           '<ul class="bullet-list">' + materialsHtml + '</ul>' +
           '</div>' +
           '<div class="detail-box detail-sand">' +
           '<h3 class="detail-box-title">How to Play</h3>' +
-          '<ol class="step-number-list">' + stepsHtml + '</ol>' +
+          (plan.setup.length ? '<p class="how-group-title">Get ready (together)</p><ol class="step-number-list">' + drawStepRows(plan.setup, 'setup') + '</ol>' : '') +
+          '<p class="how-group-title">On your turn</p>' +
+          '<ol class="step-number-list">' + drawStepRows(plan.turn, 'turn') + '</ol>' +
+          (plan.makeItHarder ? '<p class="how-harder"><strong>Make it harder:</strong> ' + makeTextSafe(plan.makeItHarder) + '</p>' : '') +
           '</div>' +
           '</div>' +
           '<div class="panel-footer">' +
@@ -492,6 +1947,170 @@
           '<button type="button" id="reset-game-btn" class="button button-white">' + drawSmallIcon('refresh-cw', 'small-icon') + '<span>Try Another Game</span></button>' +
           '</div>' +
           '<div class="footer-actions">' + saveButtonHtml + '</div>' +
+          '</div>' +
+          '</div>';
+      } else if (gameState.step === 'players' && gameState.gamePlan) {
+        fillPlayerAvatars();
+        var myAvatar = gameState.playerAvatars[0];
+        var withFriends = gameState.playerCount > 1;
+        var asTeams = withFriends && gameState.teams;
+        var who = asTeams ? 'Team' : 'Player';
+        var friendHtml = '';
+        var slotCount = gameState.playerCount;
+        var countChips = '';
+        for (var n = 2; n <= (asTeams ? MAX_SHOW_TEAMS : MAX_SHOW_PLAYERS); n++) {
+          var on = n === gameState.playerCount;
+          countChips += '<button type="button" class="count-chip' + (on ? ' is-selected' : '') + '" role="radio" aria-checked="' + on + '" data-player-count="' + n + '">' + n + '</button>';
+        }
+        // One card per player, each with a dropdown list of every animal
+        var slots = '';
+        for (var k = 0; k < slotCount; k++) {
+          var mine = gameState.playerAvatars[k];
+          var open = gameState.animalMenuOpen === k;
+          var menu = '';
+          if (open) {
+            menu = '<div class="animal-menu" role="listbox" id="animal-menu-' + k + '" aria-label="Animals for ' + (withFriends ? who + ' ' + (k + 1) : 'you') + '">' +
+              ANIMATION_AVATARS.map(function (name) {
+                var owner = gameState.playerAvatars.slice(0, slotCount).indexOf(name);
+                var picked = name === mine;
+                return '<button type="button" class="animal-option' + (picked ? ' is-selected' : '') + '" role="option" aria-selected="' + picked + '" data-animal="' + name + '" data-for="' + k + '">' +
+                  avatarImage(name, '') + '<span>' + animalLabel(name) + '</span>' +
+                  (owner !== -1 && !picked ? '<small>' + who + ' ' + (owner + 1) + '</small>' : '') +
+                  '</button>';
+              }).join('') +
+              '</div>';
+          }
+          slots += '<div class="player-card' + (open ? ' is-open' : '') + '">' +
+            '<span class="player-card-name">' + (withFriends ? who + ' ' + (k + 1) : 'Your animal') + '</span>' +
+            '<button type="button" class="animal-pick" data-pick="' + k + '" aria-haspopup="listbox" aria-expanded="' + open + '"' + (open ? ' aria-controls="animal-menu-' + k + '"' : '') + '>' +
+            avatarImage(mine, '') + '<span>' + animalLabel(mine) + '</span>' + drawSmallIcon('chevron-down', 'small-icon animal-pick-arrow') +
+            '</button>' + menu +
+            '</div>';
+        }
+        friendHtml =
+          '<div class="friend-picker">' +
+          (withFriends
+            ? '<p class="field-label">Play as</p>' +
+              '<div class="group-toggle" role="radiogroup" aria-label="Play as">' +
+              '<button type="button" class="group-option' + (asTeams ? '' : ' is-selected') + '" role="radio" aria-checked="' + !asTeams + '" data-group-mode="players">Players <small>2 to ' + MAX_SHOW_PLAYERS + '</small></button>' +
+              '<button type="button" class="group-option' + (asTeams ? ' is-selected' : '') + '" role="radio" aria-checked="' + asTeams + '" data-group-mode="teams">Teams <small>Team vs Team, 2 to ' + MAX_SHOW_TEAMS + '</small></button>' +
+              '</div>' +
+              '<p class="field-label">How many ' + (asTeams ? 'teams' : 'players') + '?</p>' +
+              '<div class="count-row" role="radiogroup" aria-label="How many ' + (asTeams ? 'teams' : 'players') + '">' + countChips + '</div>' +
+              (asTeams
+                ? '<p class="teams-vs-note">' + gameState.playerAvatars.slice(0, slotCount).map(function (animal, t) {
+                    return (t ? '<span class="teams-vs-chip">VS</span>' : '') + '<strong class="team-tag-' + (t % 4) + '">' + avatarImage(animal, '') + 'Team ' + (t + 1) + '</strong>';
+                  }).join('') + '</p>' +
+                  '<p class="level-about">Split into teams. Teams take turns, and everyone on the team can help!</p>'
+                : '')
+            : '') +
+          '<p class="field-label">' + (withFriends ? 'Pick an animal for each ' + (asTeams ? 'team' : 'player') : 'Pick your animal') + '</p>' +
+          '<div class="player-cards">' + slots + '</div>' +
+          '<p class="field-label level-label">How hard?</p>' +
+          // A left-to-right scale where the owl grows up: baby owl (Easy) -- kid owl (Medium) -- grown-up owl (Hard)
+          '<div class="level-scale level-at-' + gameState.level + '" role="radiogroup" aria-label="How hard">' +
+          '<span class="level-track" aria-hidden="true"><span class="level-fill"></span></span>' +
+          ['easy', 'medium', 'hard'].map(function (level) {
+            var on = level === gameState.level;
+            return '<button type="button" class="level-stop level-' + level + (on ? ' is-selected' : '') + '" role="radio" aria-checked="' + on + '" data-level="' + level + '">' +
+              '<span class="level-owl"><img src="./images/' + LEVEL_OWLS[level] + '" alt="" /></span><strong>' + SHOW_LEVELS[level].name + '</strong></button>';
+          }).join('') +
+          '</div>' +
+          '<p class="level-about">' + SHOW_LEVELS[gameState.level].about + '</p>' +
+          '<p class="field-label">Pick a background</p>' +
+          '<div class="scene-options" role="radiogroup" aria-label="Background">' +
+          ANIMATION_SCENES.map(function (scene) {
+            var on = scene === gameState.scene;
+            return '<button type="button" class="scene-option' + (on ? ' is-selected' : '') + '" role="radio" aria-checked="' + on + '" data-scene="' + scene + '">' +
+              '<span class="scene-thumb anim-stage" data-scene-thumb="' + scene + '"></span>' +
+              '<span>' + ANIMATION_SCENE_NAMES[scene] + '</span><small>' + SCORE_WORLD_LABELS[scene] + '</small></button>';
+          }).join('') +
+          '</div>' +
+          '<p class="field-label"><label for="hoot-voice-select">Hoot\'s voice</label></p>' +
+          '<div class="voice-row">' +
+          '<select id="hoot-voice-select" class="voice-select">' +
+          HOOT_VOICE_CHOICES.map(function (v) {
+            return '<option value="' + v.id + '"' + (v.id === hootVoiceChoice ? ' selected' : '') + '>' + makeTextSafe(v.name + ' – ' + v.about) + '</option>';
+          }).join('') +
+          '</select>' +
+          '<button type="button" id="hear-voice-btn" class="button button-white">' + drawSmallIcon('volume-2', 'small-icon') + '<span>Hear Hoot</span></button>' +
+          '</div>' +
+          '</div>';
+        bodyHtml =
+          '<div class="panel-card">' +
+          '<div class="who-header">' +
+          '<img src="./images/hoot-owl.svg" alt="" class="show-start-owl" />' +
+          '<div><p class="small-label">' + makeTextSafe(gameState.gamePlan.title) + '</p>' +
+          '<h2 class="banner-title">Who\'s playing?</h2></div>' +
+          '</div>' +
+          '<div class="who-options" role="radiogroup" aria-label="Number of players">' +
+          '<button type="button" class="who-option' + (withFriends ? '' : ' is-selected') + '" role="radio" aria-checked="' + !withFriends + '" data-player-count="1">' +
+          '<span class="who-avatars">' + avatarImage(myAvatar, '') + '</span><strong>1 Player</strong><span>Just me!</span></button>' +
+          '<button type="button" class="who-option' + (withFriends ? ' is-selected' : '') + '" role="radio" aria-checked="' + withFriends + '" data-player-mode="friends">' +
+          '<span class="who-avatars">' + avatarImage(myAvatar, '') + avatarImage(gameState.playerAvatars[1], '') + avatarImage(gameState.playerAvatars[2], '') + '</span><strong>With Friends</strong><span>Take turns, or play in teams</span></button>' +
+          '</div>' +
+          friendHtml +
+          '<div class="panel-footer">' +
+          '<button type="button" id="players-back-btn" class="button button-white">' + drawSmallIcon('arrow-left', 'small-icon') + '<span>Back to Game Plan</span></button>' +
+          '<div class="footer-actions">' +
+          '<button type="button" id="start-play-btn" class="button button-yellow button-large"><span>Start the Show!</span>' + drawSmallIcon('arrow-right', 'small-icon') + '</button>' +
+          '</div>' +
+          '</div>' +
+          '</div>';
+      } else if (gameState.step === 'play' && gameState.gamePlan && show) {
+        bodyHtml =
+          '<div class="panel-card show-card">' +
+          '<div class="turn-banner" aria-live="polite"><img id="turn-avatar" alt="" hidden /><span id="turn-text">Get ready!</span></div>' +
+          '<div class="anim-panel">' +
+          '<div class="show-arena' + (show.players.length >= 4 ? ' is-crowd' : show.players.length === 3 ? ' is-trio' : '') + (show.teams ? ' is-teams' : '') + '">' +
+          '<div class="show-main">' +
+          '<div class="play-card" id="play-card" hidden>' +
+          '<p class="play-card-title">Play time! Use your real things.</p>' +
+          '<p class="play-card-sub">Put the screen down and play. Come back to tap who got a point!</p>' +
+          '<ol class="play-card-steps">' + gameState.gamePlan.turn.map(function (step) { return '<li>' + makeTextSafe(fillHootPlayer(step.text, 'Superstar')) + '</li>'; }).join('') + '</ol>' +
+          (show.level === 'hard' && gameState.gamePlan.makeItHarder
+            ? '<p class="play-card-twist"><strong>Hard mode twist:</strong> ' + makeTextSafe(gameState.gamePlan.makeItHarder) + '</p>'
+            : '') +
+          '</div>' +
+          (gameState.gamePlan.animation ? '<div class="anim-stage" id="anim-stage" role="img" aria-label="Cartoon of ' + makeTextSafe(gameState.gamePlan.title) + '"></div>' : '') +
+          '</div>' +
+          '<aside class="score-tower world-' + scoreWorld().name + '" aria-label="Scoreboard">' +
+          '<div class="tower-sign"><span>' + scoreWorld().sign + '</span><strong>First to ' + showGoal() + ' wins</strong>' +
+          '<em class="level-chip level-' + show.level + '">' + showLevel().name + '</em></div>' +
+          '<div class="tower-lanes" id="score-board"></div>' +
+          (show.teams && show.players.length === 2 ? '<span class="teams-vs-chip tower-vs" aria-hidden="true">VS</span>' : '') + // a big VS between two teams
+          (gameState.gamePlan.timer
+            ? '<div class="tower-timer" id="game-timer" hidden>' +
+              '<div class="timer-ring" id="timer-ring"><span id="timer-secs">' + showTimerSeconds() + '</span><small>seconds</small></div>' +
+              '<div class="timer-buttons">' +
+              '<button type="button" id="timer-start-btn" class="button button-yellow timer-btn">Start Timer</button>' +
+              '<button type="button" id="timer-reset-btn" class="button button-white timer-btn">Reset</button>' +
+              '</div>' +
+              '</div>'
+            : '') +
+          '</aside>' +
+          '</div>' +
+          '<div class="win-banner" id="win-banner" role="status" hidden></div>' +
+          '<div class="show-awards" id="show-awards" hidden></div>' +
+          '<div class="anim-caption">' +
+          '<img src="./images/hoot-owl.svg" alt="" class="anim-caption-owl" id="show-owl" />' +
+          '<div class="anim-bubble" aria-live="polite">' +
+          '<span class="anim-step-chip" id="anim-step-chip"></span>' +
+          '<span class="anim-line" id="anim-line"></span>' +
+          '<span class="show-listening" id="show-listening" hidden>Hoot is listening<i>.</i><i>.</i><i>.</i></span>' +
+          '</div>' +
+          '</div>' +
+          '<div class="anim-controls" id="show-controls"></div>' +
+          '</div>' +
+          '<div class="panel-footer">' +
+          '<button type="button" id="exit-show-btn" class="button button-white">' + drawSmallIcon('arrow-left', 'small-icon') + '<span>Back to Game Plan</span></button>' +
+          '<div class="footer-actions">' +
+          '<div class="sound-mixer" role="group" aria-label="Sound controls">' +
+          drawVolumeControl('music', 'Music', hootMusicOn) +
+          drawVolumeControl('sound', 'Sounds', hootSoundOn) +
+          drawVolumeControl('voice', 'Voice', hootVoiceOn) +
+          '</div>' +
+          '</div>' +
           '</div>' +
           '</div>';
       } else if (gameState.step === 'modify' && gameState.gamePlan) {
@@ -536,6 +2155,16 @@
 
       root.innerHTML = makeBannerHtml() + bodyHtml;
 
+      // Arabic games: the show screens read right to left, with Arabic labels
+      if ((gameState.step === 'players' || gameState.step === 'play') && hootLanguage === 'ar') {
+        var arabicPanel = root.querySelector('.panel-card');
+        if (arabicPanel) {
+          arabicPanel.setAttribute('dir', 'rtl');
+          arabicPanel.setAttribute('lang', 'ar');
+          localizeShow(arabicPanel);
+        }
+      }
+
       // Scroll to the red error so it can never be missed
       var errorToShow = document.getElementById('notes-error') || document.getElementById('change-error') || root.querySelector('[role="alert"]');
       if (errorToShow) errorToShow.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -545,7 +2174,20 @@
         backButtons[b].onclick = goBackToProgress;
       }
 
+      giMusic();
       if (gameState.step === 'input') {
+        var startBtn = root.querySelector('[data-gi-start]');
+        if (startBtn) startBtn.onclick = function () { document.getElementById('gi-input-card').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+        var langButtons = root.querySelectorAll('[data-lang]');
+        for (var lb = 0; lb < langButtons.length; lb++) {
+          langButtons[lb].onclick = function () {
+            gameState.lang = this.getAttribute('data-lang') === 'ar' ? 'ar' : 'en';
+            setHootLanguage(gameState.lang);
+            drawGamePage();
+            var again = root.querySelector('[data-lang="' + gameState.lang + '"]');
+            if (again) again.focus();
+          };
+        }
         setupPhotoPicker(document.getElementById('photo-picker-box'), {
           images: gameState.images,
           buttonAccentClass: 'button-sand',
@@ -619,6 +2261,9 @@
         if (gameState.loadingMode === 'modify') {
           statusText = 'Updating Your Game Rules...';
           nextButtonText = 'View Modified Sample Game';
+        } else if (gameState.loadingMode === 'next') {
+          statusText = 'Inventing a New Game With Your Things...';
+          nextButtonText = 'View New Game';
         }
 
         showDiscoveryRoom(document.getElementById('discovery-room-box'), {
@@ -631,6 +2276,8 @@
             gameState.loadingError = '';
             if (gameState.loadingMode === 'modify') {
               gameState.step = 'modify';
+            } else if (gameState.loadingMode === 'next') {
+              gameState.step = 'result';
             } else {
               gameState.step = 'input';
             }
@@ -643,6 +2290,9 @@
           }
         });
 
+        if (!gameState.loadingError) addLoadingAdventures(document.getElementById('discovery-room-box'), gameState.scenePicked ? gameState.scene : null);
+        else addTownOffer(document.getElementById('discovery-room-box')); // something went wrong (or no internet): play in town instead
+
         if (!gameState.isPreviewOnly) {
           var sampleContinueBtn = document.getElementById('room-continue-btn');
           if (sampleContinueBtn) {
@@ -650,12 +2300,25 @@
           }
         }
       } else if (gameState.step === 'result') {
+        document.getElementById('start-show-btn').onclick = function () {
+          setHootLanguage(gameState.gamePlan.lang || 'en'); // Hoot speaks the game's language
+          gameState.step = 'players';
+          drawGamePage();
+          hootSay(nextHootLine('whoPlays'), '', 'Superstar');
+        };
+        var sayButtons = root.querySelectorAll('[data-say-step]');
+        for (var sayIndex = 0; sayIndex < sayButtons.length; sayIndex++) {
+          sayButtons[sayIndex].onclick = function () {
+            readStepAloud(this.getAttribute('data-say-group'), Number(this.getAttribute('data-say-step')));
+          };
+        }
         document.getElementById('open-modify-btn').onclick = function () {
           gameState.changeError = '';
           gameState.step = 'modify';
           drawGamePage();
         };
         document.getElementById('reset-game-btn').onclick = function () {
+          clearHootVoice();
           gameState.images = [];
           gameState.notes = '';
           gameState.gamePlan = null;
@@ -670,40 +2333,162 @@
         };
         var completeButton = document.getElementById('complete-game-btn');
         if (completeButton) {
-          completeButton.onclick = async function () {
-            if (!gameState.gamePlan || gameState.saved) return;
-            completeButton.disabled = true;
-            completeButton.textContent = 'Saving...';
-            var saveRes = await saveNewAdventure({
-              feature: 'game-inventor',
-              title: gameState.gamePlan.title,
-              details: {
-                objective: gameState.gamePlan.objective || '',
-                difficulty: gameState.gamePlan.difficulty || '',
-                materials: gameState.gamePlan.materials || [],
-                instructions: gameState.gamePlan.instructions || [],
-                appliedModification: gameState.gamePlan.appliedModification || ''
-              }
-            });
-            if (!saveRes.ok) {
-              completeButton.disabled = false;
-              completeButton.innerHTML = drawSmallIcon('star', 'small-icon') + '<span>Try Saving Again</span>';
-              gameState.loadingError = saveRes.error;
-              var existingErr = root.querySelector('.save-error-banner');
-              if (!existingErr) {
-                var errDiv = document.createElement('div');
-                errDiv.className = 'error-box save-error-banner';
-                errDiv.setAttribute('role', 'alert');
-                errDiv.innerHTML = drawSmallIcon('circle-alert', 'medium-icon') + '<span>' + makeTextSafe(saveRes.error) + '</span>';
-                var panel = root.querySelector('.panel-card');
-                if (panel) panel.insertBefore(errDiv, panel.firstChild);
-              }
-              return;
-            }
-            gameState.saved = true;
+          completeButton.onclick = function () {
+            saveGamePlayed(completeButton);
+          };
+        }
+      } else if (gameState.step === 'players') {
+        var countButtons = root.querySelectorAll('[data-player-count]');
+        for (var c = 0; c < countButtons.length; c++) {
+          countButtons[c].onclick = function () {
+            var count = Number(this.getAttribute('data-player-count'));
+            gameState.playerCount = count >= 1 && count <= MAX_SHOW_PLAYERS ? count : 1;
+            if (gameState.playerCount === 1) gameState.teams = false;
+            gameState.animalMenuOpen = -1;
             drawGamePage();
           };
         }
+        var friendsButton = root.querySelector('[data-player-mode="friends"]');
+        if (friendsButton) {
+          friendsButton.onclick = function () {
+            if (gameState.playerCount < 2) gameState.playerCount = 2;
+            drawGamePage();
+          };
+        }
+        // Inside With Friends: each player on their own, or 2 to 4 teams
+        var groupButtons = root.querySelectorAll('[data-group-mode]');
+        for (var gb = 0; gb < groupButtons.length; gb++) {
+          groupButtons[gb].onclick = function () {
+            gameState.teams = this.getAttribute('data-group-mode') === 'teams';
+            if (gameState.teams) gameState.playerCount = Math.min(MAX_SHOW_TEAMS, Math.max(2, gameState.playerCount));
+            drawGamePage();
+          };
+        }
+        var voiceSelect = document.getElementById('hoot-voice-select');
+        if (voiceSelect) {
+          voiceSelect.onchange = function () {
+            setHootVoiceChoice(voiceSelect.value);
+            hootSay(nextHootLine('getReady'), '', 'Superstar');
+          };
+          document.getElementById('hear-voice-btn').onclick = function () {
+            hootSay(nextHootLine('getReady'), '', 'Superstar');
+          };
+        }
+        var levelButtons = root.querySelectorAll('[data-level]');
+        for (var lv = 0; lv < levelButtons.length; lv++) {
+          levelButtons[lv].onclick = function () {
+            gameState.level = this.getAttribute('data-level');
+            drawGamePage();
+            var again = root.querySelector('[data-level="' + gameState.level + '"]');
+            if (again) again.focus();
+          };
+        }
+        // Background previews and picking one
+        var thumbs = root.querySelectorAll('[data-scene-thumb]');
+        for (var t = 0; t < thumbs.length; t++) {
+          drawAnimationScene(thumbs[t], thumbs[t].getAttribute('data-scene-thumb'));
+        }
+        var sceneButtons = root.querySelectorAll('[data-scene]');
+        for (var sb = 0; sb < sceneButtons.length; sb++) {
+          sceneButtons[sb].onclick = function () {
+            gameState.scene = this.getAttribute('data-scene');
+            gameState.scenePicked = true; // from now on the loading screen matches this background
+            drawGamePage();
+            var again = root.querySelector('[data-scene="' + gameState.scene + '"]');
+            if (again) again.focus();
+          };
+        }
+        // The animal dropdowns: open one, pick an animal, close it
+        var pickButtons = root.querySelectorAll('[data-pick]');
+        for (var f = 0; f < pickButtons.length; f++) {
+          pickButtons[f].onclick = function () {
+            var slot = Number(this.getAttribute('data-pick'));
+            gameState.animalMenuOpen = gameState.animalMenuOpen === slot ? -1 : slot;
+            drawGamePage();
+            var first = root.querySelector('.animal-option.is-selected') || root.querySelector('[data-pick="' + slot + '"]');
+            if (first) first.focus();
+          };
+        }
+        var animalButtons = root.querySelectorAll('[data-animal]');
+        for (var o = 0; o < animalButtons.length; o++) {
+          animalButtons[o].onclick = function () {
+            var slot = Number(this.getAttribute('data-for'));
+            pickPlayerAnimal(slot, this.getAttribute('data-animal'));
+            gameState.animalMenuOpen = -1;
+            drawGamePage();
+            var back = root.querySelector('[data-pick="' + slot + '"]');
+            if (back) back.focus();
+          };
+        }
+        var openMenu = root.querySelector('.animal-menu');
+        if (openMenu) {
+          // Escape closes the list; arrow keys move between animals
+          openMenu.onkeydown = function (event) {
+            var options = Array.prototype.slice.call(openMenu.querySelectorAll('.animal-option'));
+            var at = options.indexOf(document.activeElement);
+            var cols = Math.max(1, Math.round(openMenu.clientWidth / options[0].offsetWidth));
+            var moves = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols };
+            if (event.key === 'Escape') {
+              var slot = gameState.animalMenuOpen;
+              gameState.animalMenuOpen = -1;
+              drawGamePage();
+              var back = root.querySelector('[data-pick="' + slot + '"]');
+              if (back) back.focus();
+            } else if (moves[event.key] && at !== -1) {
+              event.preventDefault();
+              var next = options[Math.min(options.length - 1, Math.max(0, at + moves[event.key]))];
+              next.focus();
+            }
+          };
+        }
+        document.getElementById('players-back-btn').onclick = function () {
+          gameState.step = 'result';
+          drawGamePage();
+        };
+        document.getElementById('start-play-btn').onclick = function () {
+          var players = [];
+          for (var i = 0; i < gameState.playerCount; i++) {
+            players.push({ avatar: gameState.playerAvatars[i] });
+          }
+          gameState.animalMenuOpen = -1;
+          show = {
+            players: players, current: 0, phase: 'running-setup', runId: 0, stepRunId: 0, replay: false,
+            level: SHOW_LEVELS[gameState.level] ? gameState.level : 'medium',
+            teams: gameState.teams && players.length > 1,
+            soloName: nextSoloName(),
+            groupName: peekGroupName()
+          };
+          resetShowStats();
+          gameState.step = 'play';
+          drawGamePage();
+        };
+      } else if (gameState.step === 'play') {
+        var showStage = document.getElementById('anim-stage');
+        if (showStage && gameState.gamePlan.animation) {
+          gameAnimation = createGameAnimation(showStage, gameState.gamePlan.animation, {
+            players: show.players.map(function (p) { return p.avatar; }),
+            scene: gameState.scene
+          });
+        }
+        document.getElementById('exit-show-btn').onclick = function () {
+          gameState.step = 'result';
+          drawGamePage();
+        };
+        var timerStart = document.getElementById('timer-start-btn');
+        if (timerStart) {
+          timerStart.onclick = toggleTurnTimer;
+          document.getElementById('timer-reset-btn').onclick = resetTurnTimer;
+        }
+        bindVolumeControl('music', 'Music', function () { return hootMusicOn; }, function (on) {
+          hootMusicOn = on;
+          if (on) startHootMusic(); else stopHootMusic();
+        });
+        bindVolumeControl('sound', 'Sounds', function () { return hootSoundOn; }, function (on) { hootSoundOn = on; });
+        bindVolumeControl('voice', 'Voice', function () { return hootVoiceOn; }, function (on) {
+          hootVoiceOn = on;
+          setHootVolume('voice', hootVolume.voice); // mutes or unmutes a line that is playing now
+        });
+        startShow();
       } else if (gameState.step === 'modify') {
         var changeTextarea = document.getElementById('change-rules-textarea');
         changeTextarea.oninput = function () {
