@@ -1515,8 +1515,9 @@
 
       // A short cartoon for every step, acted out in the browser by createGameAnimation()
       var cartoonRule =
-        'CARTOON: every step also has "scene": 1 to 4 actions that show exactly what the step says. ' +
-        '"cartoonItems" lists up to 6 game items on screen (the app adds the players itself). ' +
+        'CARTOON: every step also has "scene": 2 to 4 actions that ACT OUT what the step actually says on the rug (never just items sitting still!). ' +
+        '"cartoonItems" lists up to 6 REAL physical game items from this game (the app adds the players itself). ' +
+        'Do NOT invent abstract icons like lightbulbs, ideas, trophies, stars, sparkles, or question marks unless the player literally has that physical toy/object. ' +
         'Cups use "look": "cup" with a "color" (blue, pink, green, yellow, purple, or orange). ' +
         'If one of these ready drawings fits an item, use "look": "drawing" and "drawing": its name: ' + ANIMATION_DRAWING_NAMES.join(', ') + '. ' +
         'For ANY other item, draw it yourself with simple shapes: "look": "shapes" and "shapes": a list of 2 to 10 shapes on a 100 by 100 canvas (x goes right, y goes down), with the item standing on the floor at y = 94, filling most of the canvas. ' +
@@ -1527,11 +1528,14 @@
         'Example, a toy rocket: [{"s": "rect", "x": 38, "y": 24, "w": 24, "h": 52, "round": 12, "color": "white"}, {"s": "poly", "points": [[38, 30], [50, 8], [62, 30]], "color": "red"}, {"s": "poly", "points": [[38, 60], [26, 82], [38, 76]], "color": "red"}, {"s": "poly", "points": [[62, 60], [74, 82], [62, 76]], "color": "red"}, {"s": "circle", "x": 50, "y": 44, "r": 7, "color": "blue"}]. ' +
         'Also give every item ONE "emoji" that looks like it, as a backup. ' +
         'Give each item a short unique "id" and a "name". Add "hidden": true if it appears later. ' +
-        'In actions, use "player" for the player whose turn it is. Use ONLY these actions: ' +
+        'In actions, use "player" for the player whose turn it is. Make the player and items actually move and interact on EVERY turn step! ' +
+        'Use ONLY these actions: ' +
         'appear {actor}, hide {actor}, moveTo {actor, to}, cover {actor, target} (actor hides target under it), ' +
         'reveal {actor, target} (actor lifts up to show target), shuffle {actor, with} (two actors swap places), toss {actor, target}, ' +
         'stack {actor, target} (actor goes on top of target), wobble {actor}, fall {actor}, point {actor, target}, cheer {actor}, ' +
-        'score {at, text: up to 3 words}. ';
+        'score {at, text: up to 3 words}. ' +
+        'BAD scene (static items just sitting there): [{"do": "appear", "actor": "teddy"}, {"do": "appear", "actor": "ball"}]. ' +
+        'GOOD scene (acts out the game step): [{"do": "moveTo", "actor": "player", "to": "teddy"}, {"do": "toss", "actor": "ball", "target": "teddy"}, {"do": "wobble", "actor": "teddy"}, {"do": "score", "at": "teddy", "text": "+1 Point!"}]. ';
 
       // The JSON shape shared by "create" and "modify"
       var showJsonShape =
@@ -1799,10 +1803,11 @@
     var giMusicStarted = false;
     var giMusicPreloaded = false;
     function preloadGiMusic() {
-      if (giMusicPreloaded || typeof loadHootSoundFile !== 'function') return;
+      if (giMusicPreloaded) return;
       giMusicPreloaded = true;
+      // Fetch MP3 bytes early so the browser caches them WITHOUT creating a blocked AudioContext before a tap
       ['music-bossa', 'music-town', 'music-menu', 'music-lullaby'].forEach(function (name) {
-        loadHootSoundFile(name);
+        fetch('./sounds/' + name + '.mp3').catch(function () {});
       });
     }
     preloadGiMusic();
@@ -1821,12 +1826,23 @@
       if (HOOT_MUSIC_TRACK !== track) setHootMusicTrack(track);
       startHootMusic();
     }
-    document.addEventListener('pointerdown', function () {
-      preloadGiMusic();
-      if (giMusicStarted) return;
-      giMusicStarted = true;
-      giMusic();
-    });
+    function unlockGiMusic() {
+      if (typeof getHootAudio === 'function') {
+        var a = getHootAudio();
+        if (a && a.ctx && a.ctx.state === 'suspended') {
+          a.ctx.resume().catch(function () {});
+        }
+      }
+      if (!giMusicStarted) {
+        giMusicStarted = true;
+        giMusic();
+      } else if (typeof hootAudio !== 'undefined' && hootAudio && hootAudio.ctx.state === 'running' && !hootMusicSource && hootMusicOn) {
+        giMusic();
+      }
+    }
+    document.addEventListener('pointerdown', unlockGiMusic);
+    document.addEventListener('click', unlockGiMusic);
+    document.addEventListener('keydown', unlockGiMusic);
     window.onLoadingWorldChange = function () { giMusic(); }; // each place in town has its own tune
 
     function drawGamePage() {
