@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <!-- Grown-up owl with glasses and a bow tie (Hard level) -->
+  <style>
+    .lid { transform-box: fill-box; transform-origin: 50% 0%; transform: scaleY(0); animation: blink 5s 2.4s infinite; }
+    @keyframes blink { 0%, 93%, 100% { transform: scaleY(0); } 96% { transform: scaleY(1); } }
+    @media (prefers-reduced-motion: reduce) { .lid { animation: none; } }
+  </style>
+  <ellipse cx="80" cy="152" rx="38" ry="5" fill="#514168" opacity="0.08" />
+  <!-- strong feet -->
+  <path d="M 64 142 l -6 7 M 68 142 l 0 8 M 72 142 l 6 7" stroke="#E39A55" stroke-width="4" stroke-linecap="round" />
+  <path d="M 88 142 l -6 7 M 92 142 l 0 8 M 96 142 l 6 7" stroke="#E39A55" stroke-width="4" stroke-linecap="round" />
+  <!-- long folded wings -->
+  <path d="M 50 74 C 32 90, 32 128, 52 140 C 56 124, 58 98, 56 78 Z" fill="#A688E6" stroke="#514168" stroke-width="3.5" stroke-linejoin="round" />
+  <path d="M 110 74 C 128 90, 128 128, 108 140 C 104 124, 102 98, 104 78 Z" fill="#A688E6" stroke="#514168" stroke-width="3.5" stroke-linejoin="round" />
+  <!-- tall body -->
+  <path d="M 50 72 C 44 112, 56 144, 80 144 C 104 144, 116 112, 110 72 Z" fill="#B9A0EE" stroke="#514168" stroke-width="3.5" stroke-linejoin="round" />
+  <ellipse cx="80" cy="112" rx="21" ry="27" fill="#FFF9F0" />
+  <path d="M 72 98 l 4 4 l 4 -4 l 4 4 l 4 -4 M 70 110 l 5 4 l 5 -4 l 5 4 l 5 -4 M 72 122 l 4 4 l 4 -4 l 4 4 l 4 -4" fill="none" stroke="#E6D3BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- pointy ear tufts -->
+  <path d="M 50 40 L 40 6 L 66 28 Z" fill="#B9A0EE" stroke="#514168" stroke-width="3.5" stroke-linejoin="round" />
+  <path d="M 110 40 L 120 6 L 94 28 Z" fill="#B9A0EE" stroke="#514168" stroke-width="3.5" stroke-linejoin="round" />
+  <!-- head -->
+  <ellipse cx="80" cy="48" rx="38" ry="30" fill="#B9A0EE" stroke="#514168" stroke-width="3.5" />
+  <path d="M 80 36 C 68 26, 48 32, 48 48 C 48 64, 62 72, 80 72 C 98 72, 112 64, 112 48 C 112 32, 92 26, 80 36 Z" fill="#FFF9F0" />
+  <!-- eyes, lids, then glasses on top -->
+  <circle cx="65" cy="47" r="8" fill="#FFFFFF" />
+  <circle cx="66" cy="48" r="5" fill="#514168" />
+  <circle cx="64" cy="46" r="1.8" fill="#FFFFFF" />
+  <circle cx="95" cy="47" r="8" fill="#FFFFFF" />
+  <circle cx="94" cy="48" r="5" fill="#514168" />
+  <circle cx="92" cy="46" r="1.8" fill="#FFFFFF" />
+  <circle class="lid" cx="65" cy="47" r="9" fill="#B9A0EE" />
+  <circle class="lid" cx="95" cy="47" r="9" fill="#B9A0EE" />
+  <circle cx="65" cy="47" r="12" fill="none" stroke="#514168" stroke-width="3.6" />
+  <circle cx="95" cy="47" r="12" fill="none" stroke="#514168" stroke-width="3.6" />
+  <path d="M 77 46 Q 80 43 83 46" fill="none" stroke="#514168" stroke-width="3" stroke-linecap="round" />
+  <!-- wise eyebrows -->
+  <path d="M 54 31 Q 64 26 74 31" fill="none" stroke="#514168" stroke-width="3.4" stroke-linecap="round" />
+  <path d="M 86 31 Q 96 26 106 31" fill="none" stroke="#514168" stroke-width="3.4" stroke-linecap="round" />
+  <path d="M 75 57 Q 80 55 85 57 Q 83 65 80 67 Q 77 65 75 57 Z" fill="#F3B073" stroke="#514168" stroke-width="2.6" stroke-linejoin="round" />
+  <!-- bow tie -->
+  <path d="M 80 80 L 64 72 L 64 88 Z M 80 80 L 96 72 L 96 88 Z" fill="#F07A8A" stroke="#514168" stroke-width="3" stroke-linejoin="round" />
+  <circle cx="80" cy="80" r="4.5" fill="#E35D70" stroke="#514168" stroke-width="2.6" />
+</svg>

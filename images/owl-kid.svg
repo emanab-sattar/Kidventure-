@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <!-- Kid owl with a propeller cap (Medium level) -->
+  <style>
+    .lid { transform-box: fill-box; transform-origin: 50% 0%; transform: scaleY(0); animation: blink 4.2s 1.3s infinite; }
+    @keyframes blink { 0%, 92%, 100% { transform: scaleY(0); } 95% { transform: scaleY(1); } }
+    .spin { transform-box: fill-box; transform-origin: 50% 50%; animation: spin 2.4s linear infinite; }
+    @keyframes spin { 0% { transform: scaleX(1); } 25% { transform: scaleX(0.15); } 50% { transform: scaleX(-1); } 75% { transform: scaleX(0.15); } 100% { transform: scaleX(1); } }
+    @media (prefers-reduced-motion: reduce) { .lid, .spin { animation: none; } }
+  </style>
+  <ellipse cx="80" cy="150" rx="34" ry="5" fill="#514168" opacity="0.08" />
+  <!-- little feet -->
+  <ellipse cx="70" cy="144" rx="7" ry="4" fill="#F3B073" stroke="#514168" stroke-width="2.6" />
+  <ellipse cx="90" cy="144" rx="7" ry="4" fill="#F3B073" stroke="#514168" stroke-width="2.6" />
+  <!-- stubby wings -->
+  <ellipse cx="50" cy="118" rx="9" ry="14" fill="#C9AEF8" stroke="#514168" stroke-width="3.2" transform="rotate(20 50 118)" />
+  <ellipse cx="110" cy="118" rx="9" ry="14" fill="#C9AEF8" stroke="#514168" stroke-width="3.2" transform="rotate(-20 110 118)" />
+  <!-- small round body -->
+  <ellipse cx="80" cy="118" rx="31" ry="26" fill="#D8C2FC" stroke="#514168" stroke-width="3.5" />
+  <ellipse cx="80" cy="122" rx="18" ry="17" fill="#FFF9F0" />
+  <path d="M 72 116 q 4 4 8 0 q 4 4 8 0 M 72 126 q 4 4 8 0 q 4 4 8 0" fill="none" stroke="#E6D3BD" stroke-width="2.4" stroke-linecap="round" />
+  <!-- big round head -->
+  <circle cx="80" cy="70" r="40" fill="#D8C2FC" stroke="#514168" stroke-width="3.5" />
+  <path d="M 80 56 C 68 46, 48 52, 48 70 C 48 86, 62 95, 80 95 C 98 95, 112 86, 112 70 C 112 52, 92 46, 80 56 Z" fill="#FFF9F0" />
+  <!-- propeller cap -->
+  <path d="M 48 50 C 52 26, 108 26, 112 50 C 96 44, 64 44, 48 50 Z" fill="#7EC8F5" stroke="#514168" stroke-width="3.2" stroke-linejoin="round" />
+  <path d="M 56 42 C 70 37, 90 37, 104 42" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+  <path d="M 104 48 C 116 47, 124 50, 126 54 C 118 55, 110 53, 104 50" fill="#5FB3EA" stroke="#514168" stroke-width="3" stroke-linejoin="round" />
+  <line x1="80" y1="31" x2="80" y2="22" stroke="#514168" stroke-width="3" stroke-linecap="round" />
+  <g class="spin">
+    <path d="M 80 21 C 70 15, 58 17, 58 21 C 58 25, 70 27, 80 21 C 90 15, 102 17, 102 21 C 102 25, 90 27, 80 21 Z" fill="#FFD54F" stroke="#514168" stroke-width="2.6" stroke-linejoin="round" />
+  </g>
+  <circle cx="80" cy="21" r="3" fill="#F07A8A" stroke="#514168" stroke-width="2" />
+  <!-- big kid eyes -->
+  <circle cx="64" cy="70" r="12.5" fill="#FFFFFF" stroke="#514168" stroke-width="3.2" />
+  <circle cx="65" cy="71" r="7.5" fill="#514168" />
+  <circle cx="62" cy="67.5" r="2.8" fill="#FFFFFF" />
+  <circle cx="96" cy="70" r="12.5" fill="#FFFFFF" stroke="#514168" stroke-width="3.2" />
+  <circle cx="95" cy="71" r="7.5" fill="#514168" />
+  <circle cx="92" cy="67.5" r="2.8" fill="#FFFFFF" />
+  <circle class="lid" cx="64" cy="70" r="14.1" fill="#D8C2FC" stroke="#514168" stroke-width="3.2" />
+  <circle class="lid" cx="96" cy="70" r="14.1" fill="#D8C2FC" stroke="#514168" stroke-width="3.2" />
+  <path d="M 75 80 Q 80 78 85 80 Q 83 87 80 89 Q 77 87 75 80 Z" fill="#F3B073" stroke="#514168" stroke-width="2.6" stroke-linejoin="round" />
+  <circle cx="52" cy="84" r="4.5" fill="#FFB8C8" opacity="0.75" />
+  <circle cx="108" cy="84" r="4.5" fill="#FFB8C8" opacity="0.75" />
+</svg>
