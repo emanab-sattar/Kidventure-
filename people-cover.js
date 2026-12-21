@@ -16,6 +16,14 @@ var PEOPLE_LOAD_WAIT_MS = 60000;      // the first time, the models are about 20
 var PEOPLE_MAX_SIDE = 1600;           // big photos are made smaller first (faster, and enough to see objects)
 var PEOPLE_TOO_MUCH = 0.6;            // if people fill more than this part of the photo, it is a photo of people
 
+// Detection tuning (reduces false hits on standalone objects like shoes/toys)
+var PERSON_BOX_THRESHOLD = 0.5;       // EfficientDet-Lite0 min confidence for "person" (was 0.3)
+var FACE_BOX_THRESHOLD = 0.65;        // BlazeFace min confidence for a face (was 0.6)
+var DEEPLAB_WHOLE_MIN_RATIO = 0.02;   // 2% of whole photo (was 0.2%)
+var DEEPLAB_TILE_MIN_RATIO = 0.03;    // 3% of a zoomed tile (was 0.2%)
+var REQUIRE_DETECTOR_FOR_DEEPLAB = true; // Only apply DeepLab pixel mask when EfficientDet or BlazeFace also confirms a person/face
+var DEBUG_PEOPLE_COVER = false;       // Set to true temporarily to see which model fired in DevTools Console
+
 var peopleToolsPromise = null;
 
 // Loads the three models once. If loading fails, the next photo tries again.
@@ -34,14 +42,14 @@ function loadPeopleTools() {
     var detector = await vision.ObjectDetector.createFromOptions(files, {
       baseOptions: { modelAssetPath: models + 'efficientdet_lite0.tflite' },
       runningMode: 'IMAGE',
-      scoreThreshold: 0.3,              // low on purpose: covering a pet by mistake is better than missing a person
+      scoreThreshold: PERSON_BOX_THRESHOLD,
       maxResults: 25,
       categoryAllowlist: ['person']
     });
     var faces = await vision.FaceDetector.createFromOptions(files, {
       baseOptions: { modelAssetPath: models + 'blaze_face_short_range.tflite' },
       runningMode: 'IMAGE',
-      minDetectionConfidence: 0.6       // real faces score about 0.9; lower than this, pets and toys get covered
+      minDetectionConfidence: FACE_BOX_THRESHOLD
     });
     var labels = segmenter.getLabels ? segmenter.getLabels() : [];
     var personLabel = labels.indexOf('person');
@@ -89,7 +97,31 @@ function peopleLookAt(tools, source, region, found) {
   view.height = Math.max(1, Math.round(region.h * zoom));
   view.getContext('2d').drawImage(source, region.x, region.y, region.w, region.h, 0, 0, view.width, view.height);
 
-  // 1. person pixels, as a coloured layer for this region
+  // 1. whole people and 2. faces, turned back into whole-photo pixels
+  var regionHasPersonBox = false;
+  function keep(list, pad, tag) {
+    list.forEach(function (d) {
+      var box = d.boundingBox;
+      if (!box) return;
+      regionHasPersonBox = true;
+      if (DEBUG_PEOPLE_COVER) {
+        var score = d.categories && d.categories[0] ? d.categories[0].score : null;
+        console.log('[people-cover]', tag, { whole: region.whole, score: score, box: box, region: region });
+      }
+      found.boxes.push({
+        x: region.x + box.originX / zoom,
+        y: region.y + box.originY / zoom,
+        w: box.width / zoom,
+        h: box.height / zoom,
+        pad: pad,
+        whole: region.whole
+      });
+    });
+  }
+  keep(tools.detector.detect(view).detections || [], 0.08, 'OBJECT');
+  keep(tools.faces.detect(view).detections || [], 0.35, 'FACE');
+
+  // 3. person pixels from DeepLab v3 (saved first, then kept only if confirmed when REQUIRE_DETECTOR_FOR_DEEPLAB is true)
   var segResult = tools.segmenter.segment(view);
   var mask = segResult.categoryMask;
   if (mask) {
@@ -99,16 +131,12 @@ function peopleLookAt(tools, source, region, found) {
     layer.height = mask.height;
     var layerCtx = layer.getContext('2d');
     var pixels = layerCtx.createImageData(mask.width, mask.height);
-    var r = parseInt(PEOPLE_COVER_COLOR.slice(1, 3), 16), g = parseInt(PEOPLE_COVER_COLOR.slice(3, 5), 16), b = parseInt(PEOPLE_COVER_COLOR.slice(5, 7), 16);
+    var r = parseInt(PEOPLE_COVER_COLOR.slice(1, 3), 16);
+    var g = parseInt(PEOPLE_COVER_COLOR.slice(3, 5), 16);
+    var b = parseInt(PEOPLE_COVER_COLOR.slice(5, 7), 16);
     var count = 0;
-    var minX = mask.width, minY = mask.height, maxX = -1, maxY = -1;
     for (var i = 0; i < labels.length; i++) {
       if (labels[i] === tools.personLabel) {
-        var px = i % mask.width, py = (i - px) / mask.width;
-        if (px < minX) minX = px;
-        if (px > maxX) maxX = px;
-        if (py < minY) minY = py;
-        if (py > maxY) maxY = py;
         pixels.data[i * 4] = r;
         pixels.data[i * 4 + 1] = g;
         pixels.data[i * 4 + 2] = b;
@@ -116,48 +144,48 @@ function peopleLookAt(tools, source, region, found) {
         count++;
       }
     }
-    if (count > labels.length * 0.002) {   // ignore a few stray pixels
+    var ratio = labels.length > 0 ? count / labels.length : 0;
+    var minRatio = region.whole ? DEEPLAB_WHOLE_MIN_RATIO : DEEPLAB_TILE_MIN_RATIO;
+    if (ratio > minRatio) {
+      if (DEBUG_PEOPLE_COVER) {
+        console.log('[people-cover] DEEPLAB', {
+          whole: region.whole,
+          pct: (ratio * 100).toFixed(2) + '%',
+          confirmedByBox: regionHasPersonBox,
+          region: region
+        });
+      }
       layerCtx.putImageData(pixels, 0, 0);
-      found.layers.push({ layer: layer, region: region });
-      // also cover the whole box around those pixels, with extra room: if only part of a person was
-      // found (say the body but not the head), the rest of them is still covered
-      var sx = region.w / mask.width, sy = region.h / mask.height;
-      found.boxes.push({ x: region.x + minX * sx, y: region.y + minY * sy, w: (maxX - minX + 1) * sx, h: (maxY - minY + 1) * sy, pad: 0.25, whole: false });
-      if (region.whole) found.personPixels = count * (region.w * region.h) / labels.length;
+      found.pendingLayers.push({
+        layer: layer,
+        region: region,
+        regionHasPersonBox: regionHasPersonBox,
+        pixelArea: ratio * region.w * region.h
+      });
     }
     if (mask.close) mask.close();
   }
   if (segResult.close) segResult.close();
-
-  // 2. whole people and 3. faces, turned back into whole-photo pixels
-  function keep(list, pad) {
-    list.forEach(function (d) {
-      var box = d.boundingBox;
-      if (!box) return;
-      found.boxes.push({
-        x: region.x + box.originX / zoom, y: region.y + box.originY / zoom,
-        w: box.width / zoom, h: box.height / zoom, pad: pad, whole: region.whole
-      });
-    });
-  }
-  keep(tools.detector.detect(view).detections || [], 0.08);
-  keep(tools.faces.detect(view).detections || [], 0.35);
 }
 
-// The regions to look at: the whole photo, plus two sets of overlapping zoomed-in tiles
-// (3 by 2 and 4 by 3; turned around for a tall photo), so small people far away are seen bigger and not missed.
-// The models shrink what they look at to about 300 pixels, so without tiles a small person almost disappears.
+// The regions to look at: the whole photo, plus 4 overlapping quadrants (2 by 2),
+// keeping enough context so everyday objects (like shoes) are not mistaken for people.
 function peopleRegions(w, h) {
   var list = [{ x: 0, y: 0, w: w, h: h, whole: true }];
-  [[3, 2], [4, 3]].forEach(function (grid) {
-    var cols = w >= h ? grid[0] : grid[1], rows = w >= h ? grid[1] : grid[0];
-    var tw = Math.min(w, Math.round(w / cols * 1.5)), th = Math.min(h, Math.round(h / rows * 1.5));
-    for (var row = 0; row < rows; row++) {
-      for (var col = 0; col < cols; col++) {
-        list.push({ x: Math.round((w - tw) * col / (cols - 1)), y: Math.round((h - th) * row / (rows - 1)), w: tw, h: th, whole: false });
-      }
+  var cols = 2, rows = 2;
+  var tw = Math.min(w, Math.round(w * 0.6));
+  var th = Math.min(h, Math.round(h * 0.6));
+  for (var row = 0; row < rows; row++) {
+    for (var col = 0; col < cols; col++) {
+      list.push({
+        x: Math.round((w - tw) * col / (cols - 1)),
+        y: Math.round((h - th) * row / (rows - 1)),
+        w: tw,
+        h: th,
+        whole: false
+      });
     }
-  });
+  }
   return list;
 }
 
@@ -183,19 +211,32 @@ async function hidePeopleInPhoto(photoUrl) {
     ctx.drawImage(img, 0, 0, w, h);
 
     // First LOOK everywhere (on the untouched photo), then PAINT everything at the end
-    var found = { layers: [], boxes: [], personPixels: 0 };
+    var found = { pendingLayers: [], boxes: [], personPixels: 0 };
     peopleRegions(w, h).forEach(function (region) { peopleLookAt(tools, canvas, region, found); });
 
-    // person pixels: each layer painted a few times around its spot, so the cover reaches past the edges
-    var grow = Math.max(3, Math.round(Math.max(w, h) * 0.015));
-    found.layers.forEach(function (item) {
+    // Only keep DeepLab pixel masks that are backed up by a person/face box (prevents shoes/objects from being covered alone)
+    var anyDetectorHit = found.boxes.length > 0;
+    var keptLayers = found.pendingLayers.filter(function (item) {
+      if (!REQUIRE_DETECTOR_FOR_DEEPLAB) return true;
+      return item.regionHasPersonBox || (item.region.whole && anyDetectorHit);
+    });
+
+    keptLayers.forEach(function (item) {
+      if (item.region.whole) found.personPixels = item.pixelArea;
+    });
+
+    // person pixels: each kept layer painted slightly expanded around its edges
+    var grow = Math.max(2, Math.round(Math.max(w, h) * 0.008));
+    keptLayers.forEach(function (item) {
       var reg = item.region;
       for (var step = 0; step <= 12; step++) {
         var angle = step * Math.PI / 6;
-        var dx = step === 12 ? 0 : Math.cos(angle) * grow, dy = step === 12 ? 0 : Math.sin(angle) * grow;
+        var dx = step === 12 ? 0 : Math.cos(angle) * grow;
+        var dy = step === 12 ? 0 : Math.sin(angle) * grow;
         ctx.drawImage(item.layer, reg.x + dx, reg.y + dy, reg.w, reg.h);
       }
     });
+
     // people and faces: solid boxes with a little extra room
     ctx.fillStyle = PEOPLE_COVER_COLOR;
     var biggestBox = 0;
@@ -207,7 +248,11 @@ async function hidePeopleInPhoto(photoUrl) {
     if (Math.max(found.personPixels, biggestBox) > w * h * PEOPLE_TOO_MUCH) {
       return { ok: false, error: 'This photo is mostly a person. Please take a photo of just your objects, with no people in it!' };
     }
-    return { ok: true, url: canvas.toDataURL('image/jpeg', 0.9), peopleHidden: found.layers.length > 0 || found.boxes.length > 0 };
+    return {
+      ok: true,
+      url: canvas.toDataURL('image/jpeg', 0.9),
+      peopleHidden: keptLayers.length > 0 || found.boxes.length > 0
+    };
   } catch (err) {
     return { ok: false, error: 'Hoot could not check this photo for people, so it was not used. Please try another photo!' };
   }
