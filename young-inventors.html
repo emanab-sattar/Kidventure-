@@ -413,14 +413,13 @@
 
     // The drawing rules for Hoot's picture of the child's invention (only numbers and colour names come back)
     function shapesGuide() {
-      return 'DRAWING: "shapes" draws the child\'s ACTUAL invention accurately as they built it, from the photo and the explanation, as a list of 14 to 24 layered shapes on a 100 by 100 canvas (x goes right, y goes down), standing on the floor at y = 94 and filling most of the canvas. ' +
+      return 'DRAWING: "shapes" must faithfully convert the child\'s ACTUAL uploaded photo of what they built into a detailed, colourful Kidventure-style cartoon sticker (NOT their earlier plan sketch and NOT a generic box). ' +
+        'Use 24 to 42 layered shapes on a 100 by 100 canvas (x goes right, y goes down), standing squarely on the floor at y = 94 and filling most of the canvas (width 68 to 88). ' +
         'Shapes: {"s": "circle", "x", "y", "r"}, {"s": "ellipse", "x", "y", "rx", "ry"}, {"s": "rect", "x", "y", "w", "h", "round"}, {"s": "poly", "points": [[x, y], ...] (3 to 10 points)}, {"s": "line", "points": [[x, y], ...], "width": 2 to 8}. ' +
         'Every shape has a "color" from: ' + SHAPE_COLOR_NAMES.join(', ') + '. ' +
-        'HOW TO DRAW IT ACCURATELY: match the real silhouette, exact proportions, number of parts, tilt, angles, and positions seen in the photo and description—do not replace the build with a generic box or plain stack. ' +
-        'Layer from back to front: first the main body or frame in a colour matching the real material (brown for cardboard, white for paper, blue or pink for cups). Then each attached part (ramps, flaps, bridges, handles, wheels, supports, arches, cups, strings) in the exact spot where it joins. ' +
-        'Then add crisp construction details so it looks like a real crafted invention: cardboard ridges or folds, tape strips (short white lines where parts connect), inner hollows/rims, shine marks, buttons/dots, and the toys or snacks it holds. Use darker colours (dark, darkpink, darkblue, darkgreen, gold) for outlines, depth, and seams. ' +
-        'Draw only the invention and what it holds: no sparkles, stars, glitter or floating dots around it. ' +
-        'It should look like a faithful, colourful, detailed sticker for kids, with no text and no people. Example (a simple start; yours should match the real build with more detail), a cup tower on a cardboard base: [{"s": "rect", "x": 10, "y": 76, "w": 80, "h": 14, "round": 4, "color": "brown"}, {"s": "poly", "points": [[22, 76], [26, 46], [42, 46], [46, 76]], "color": "blue"}, {"s": "poly", "points": [[54, 76], [58, 46], [74, 46], [78, 76]], "color": "pink"}, {"s": "rect", "x": 20, "y": 38, "w": 60, "h": 8, "round": 3, "color": "white"}, {"s": "line", "points": [[30, 56], [30, 68]], "width": 3, "color": "white"}]. ';
+        'PHOTO-TO-DRAWING RULES: trace the exact silhouette, proportions, part count, tilts, angles, and positions seen in the photo (plus any details the child explained). Ignore hands, people, tables, walls, and background clutter. ' +
+        'Layer strictly from back to front: (1) back panels/supports in colors closest to the real build (brown for cardboard, white for paper, blue/pink/yellow/green/orange for cups, toys, tape, LEGO), (2) main body/frame, (3) every attached piece (ramps, flaps, bridges, handles, wheels, arches, lids, rubber bands, strings, stacked cups) joined at the exact real spot, (4) crisp crafting details (inner hollows, rims, cardboard ridges, fold creases, short white tape strips at seams, dots/buttons, shadows in dark/darkblue/darkpink/darkgreen/gold, and any snacks/blocks/toys sitting on or inside it). ' +
+        'Draw ONLY the real invention and what it holds: NO sparkles, stars, glitter, floating dots, text, or people. ';
     }
 
     // The client's things from the story: a drawing we have, or the AI's shapes (numbers and colour names only, checked)
@@ -1141,7 +1140,7 @@
     var LAB_TEST_WORDS = { tilt: 'Tilt test', shake: 'Wiggle test', blow: 'Wind test', push: 'Push test', drop: 'Drop test', ring: 'Signal test' };
     var LAB_LOAD_COLORS = ['#FF8CB8', '#FFD23F', '#7FB7EE'];
 
-    // Always shows the child's own drawing when they drew one, so Test, Stage, Reveal, Twist, and Complete match 100%.
+    // Shows the child's own drawing when they drew one (Test step & pre-show Backstage).
     function inventionArtHtml(small, fallbackShapes) {
       var sketch = lab.sketchInkUrl || lab.sketchUrl;
       if (sketch) {
@@ -1149,6 +1148,17 @@
       }
       var shapes = fallbackShapes || (lab.review && lab.review.shapes) || (lab.model && lab.model.shapes) || null;
       if (shapes) return small ? labSmallShapesSvg(shapes) : drawShapesSvg(shapes);
+      return '';
+    }
+
+    // Shows Hoot's Kidventure drawing converted from the child's uploaded photo (Reveal stage, Twist, Award card & Shelf).
+    function buildArtHtml(small, fallbackShapes) {
+      var shapes = fallbackShapes || (lab.review && lab.review.shapes) || (lab.model && lab.model.shapes) || null;
+      if (shapes) return small ? labSmallShapesSvg(shapes) : drawShapesSvg(shapes);
+      var sketch = lab.sketchInkUrl || lab.sketchUrl;
+      if (sketch) {
+        return '<img class="lab-invention-sketch' + (small ? ' is-small' : '') + '" src="' + sketch + '" alt="Your invention" />';
+      }
       return '';
     }
 
@@ -1355,7 +1365,7 @@
         '<div class="show-stage' + (lab.replies.length ? ' is-open is-revealed is-quiet' : '') + '">' +
         '<div class="show-curtain show-curtain-left">' + LAB_CURTAIN_SVG + '</div><div class="show-curtain show-curtain-right">' + LAB_CURTAIN_SVG + '</div>' +
         '<div class="show-spot" aria-hidden="true"></div>' +
-        '<div class="show-frame"><div class="show-art">' + inventionArtHtml(false, r.shapes) + '</div></div>' +
+        '<div class="show-frame"><div class="show-art">' + buildArtHtml(false, r.shapes) + '</div></div>' +
         '<div class="show-name"><span>' + (lab.battle ? 'Build Battle winner &middot; ' + makeTextSafe(labTeamName(lab.teams[battleWinner()])) : 'Introducing') + '</span><strong>' + makeTextSafe(lab.cardName || r.name) + '</strong></div>' +
         '<div class="show-host"><img src="./images/hoot-owl.svg" alt="Hoot the show host" /><p class="show-host-bubble" aria-live="polite">' + (lab.replies.length ? 'Thanks for telling me!' : 'Welcome to the Invention Show!') + '</p></div>' +
         '<div class="show-bubbles" aria-live="polite">' +
@@ -1399,9 +1409,9 @@
         '<div class="lab-card lab-levelup-card">' +
         '<p class="lab-kicker">Level 2 for the same invention</p>' +
         '<div class="lab-levelup">' +
-        '<div class="lab-levelup-box"><span class="lab-levelup-art">' + inventionArtHtml(true, r.shapes) + '</span><span class="lab-small">Your invention now</span></div>' +
+        '<div class="lab-levelup-box"><span class="lab-levelup-art">' + buildArtHtml(true, r.shapes) + '</span><span class="lab-small">Your invention now</span></div>' +
         '<span class="lab-levelup-arrow" aria-hidden="true">' + drawSmallIcon('arrow-right', 'medium-icon') + '</span>' +
-        '<div class="lab-levelup-box is-next"><span class="lab-levelup-art">' + inventionArtHtml(true, r.shapes) + '<span class="lab-levelup-q">?</span></span><span class="lab-small">Level 2 version</span></div>' +
+        '<div class="lab-levelup-box is-next"><span class="lab-levelup-art">' + buildArtHtml(true, r.shapes) + '<span class="lab-levelup-q">?</span></span><span class="lab-small">Level 2 version</span></div>' +
         '</div>' +
         '<ol class="lab-steps">' + steps + '</ol>' +
         '<p class="lab-earn">' + labStarSvg(true, 22) + '<span>Earn the <strong>Improved</strong> star and the <strong>Twist Tamer</strong> badge</span></p>' +
@@ -1447,10 +1457,11 @@
         hootRow() +
         '</div>' +
         '<div class="lab-invention-card">' +
-        '<div class="lab-card-art">' + inventionArtHtml(false, r.shapes) + '</div>' +
-        '<p class="lab-kicker">' + (lab.battle ? 'Winning invention &middot; ' + makeTextSafe(labTeamName(lab.teams[w])) : (lab.sketchInkUrl || lab.sketchUrl ? 'Invention card &middot; your drawing' : 'Invention card &middot; drawn by Hoot')) + '</p>' +
+        '<div class="lab-card-art">' + buildArtHtml(false, r.shapes) + '</div>' +
+        '<p class="lab-kicker">' + (lab.battle ? 'Winning invention &middot; ' + makeTextSafe(labTeamName(lab.teams[w])) : 'Invention card &middot; drawn from your build') + '</p>' +
         '<p class="lab-card-name">' + makeTextSafe(lab.cardName || r.name) + '</p>' +
         '<p class="lab-small">For ' + makeTextSafe(lab.mission.clientName) + ' the ' + makeTextSafe(lab.mission.client) + ' &middot; Mission #' + lab.mission.number + '</p>' +
+        ((lab.sketchInkUrl || lab.sketchUrl) ? '<div class="lab-plan-compare"><img src="' + (lab.sketchInkUrl || lab.sketchUrl) + '" alt="Your first sketch" /><span>Your first plan</span></div>' : '') +
         '<div class="lab-powers">' +
         '<p>Strong ' + labPowerDots(r.powers.strong) + '</p><p>Clever ' + labPowerDots(r.powers.clever) + '</p><p>Creative ' + labPowerDots(r.powers.creative) + '</p></div>' +
         '<form id="rename-form" class="lab-rename" novalidate><label for="rename-box" class="lab-kicker">Name your invention</label>' +
@@ -1482,7 +1493,7 @@
         '<div class="lab-split lab-split-workshop">' +
         '<div class="lab-shelf"><div class="lab-bar-row"><span class="lab-kicker">My inventions</span><span class="lab-pill">' + save.shelf.length + '</span></div>' +
         '<ul class="lab-shelf-grid">' + slots.join('') + '</ul>' +
-        '<p class="lab-small">Every finished mission adds Hoot\'s drawing of your invention here. No photos are kept.</p></div>' +
+        '<p class="lab-small">Every finished mission adds Hoot\'s drawing of what you built here. No photos are kept.</p></div>' +
         '<div class="lab-workshop-side">' +
         '<div class="lab-card"><p class="lab-kicker">Inventor rank</p><ol class="lab-ranks">' + ladder + '</ol>' +
         '<div class="lab-bar" aria-hidden="true"><span style="width:' + rank.pct + '%"></span></div><p class="lab-small">' + save.xp + ' XP</p></div>' +
