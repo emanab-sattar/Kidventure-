@@ -336,18 +336,26 @@
   background: linear-gradient(90deg, #6FD4A1, #9BE7BF);
 }
 
+.lab-page .top-bar-row {
+  margin-bottom: 12px;
+}
+
 /* ----- Inline sound mixer bar (matches Game Inventor) ----- */
 .lab-sound-bar {
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
   width: 100%;
+  margin: 0 0 20px;
 }
 
 .lab-sound-mixer {
-  justify-content: flex-end;
+  justify-content: center;
 }
 
 @media (max-width: 760px) {
+  .lab-sound-bar {
+    margin-bottom: 16px;
+  }
   .lab-sound-bar,
   .lab-sound-mixer {
     justify-content: center;
