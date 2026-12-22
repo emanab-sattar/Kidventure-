@@ -225,7 +225,7 @@ module.exports = async function handler(req, res) {
     }
 
     // Limit payload size for safety
-    if (prompt.length > 15000 || userText.length > 2000) {
+    if (prompt.length > 30000 || userText.length > 2000) {
       return res.status(400).json({ ok: false, error: 'That request is too long. Please shorten your note and try again.' });
     }
 
