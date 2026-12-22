@@ -56,7 +56,7 @@
     var GAME_MECHANICS = [
       'guessing from clues (a mystery item, or warmer and colder)',
       'a memory chain where every turn adds one more thing to remember',
-      'a secret sorting rule that the other players must work out',
+      'a secret sorting rule that players must work out (or for 1 player, a tricky sorting goal Hoot sets)',
       'an obstacle or relay course with a rule that changes it each round',
       'a growing story where every item becomes a character, place, or object',
       'copying a rhythm, sound, or movement pattern',
@@ -304,6 +304,9 @@
         difficulty: raw.difficulty || old.difficulty || ('Ages ' + ageGroup),
         setup: setup.map(function (s) { return { text: s.text, hoot: s.hoot }; }),
         turn: turn.map(function (s) { return { text: s.text, hoot: s.hoot }; }),
+        soloTurn: Array.isArray(raw.soloTurn)
+          ? raw.soloTurn.filter(function (x) { return typeof x === 'string' && x.trim() && isHootLineSafe(x); }).map(function (x) { return x.trim(); }).slice(0, 6)
+          : (Array.isArray(old.soloTurn) ? old.soloTurn.slice() : []),
         goal: goal,
         warmUps: warmUps,
         warmUpTurn: Math.floor(Math.random() * warmUps.length),
@@ -359,11 +362,42 @@
     function drawVolumeControl(id, label, isOn) {
       var kind = id === 'sound' ? 'sounds' : id;
       var level = Math.round(hootVolume[kind] * 100);
+      var eq = id === 'music' ? '<span class="mix-eq" aria-hidden="true"><i></i><i></i><i></i></span>' : '';
       return '<div class="mix-control' + (isOn ? '' : ' is-off') + '" id="' + id + '-mix">' +
-        '<button type="button" id="' + id + '-toggle-btn" class="mix-toggle" aria-pressed="' + isOn + '"><span>' + label + ': ' + (isOn ? 'On' : 'Off') + '</span></button>' +
+        '<button type="button" id="' + id + '-toggle-btn" class="mix-toggle" aria-pressed="' + isOn + '">' + eq + '<span class="mix-label">' + label + ': ' + (isOn ? 'On' : 'Off') + '</span></button>' +
         '<input type="range" id="' + id + '-volume" class="mix-slider" min="0" max="100" step="5" value="' + level + '" ' +
         'aria-label="' + label + ' volume" style="--level: ' + level + '%" />' +
         '</div>';
+    }
+
+    // Rewrites multi-player phrasing ("the leader", "other players") cleanly when playing 1 Player solo
+    function soloizeStepText(text) {
+      return String(text || '')
+        .replace(/\bthe leader secretly picks\b/gi, 'Pick a secret')
+        .replace(/\bthe leader picks\b/gi, 'Pick')
+        .replace(/\bthe leader\b/gi, 'Hoot (or a grown-up)')
+        .replace(/\banother player\b/gi, 'Hoot (or a grown-up)')
+        .replace(/\bthe other players\b/gi, 'you')
+        .replace(/\bother players\b/gi, 'you')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    }
+
+    function soloizeHootLine(text) {
+      return String(text || '')
+        .replace(/\bthe leader\b/gi, 'Hoot')
+        .replace(/\banother player\b/gi, 'Hoot')
+        .replace(/\bthe other players\b/gi, 'you')
+        .replace(/\bother players\b/gi, 'you')
+        .trim();
+    }
+
+    function activeTurnSteps(plan) {
+      if (show && show.players.length === 1) {
+        if (plan.soloTurn && plan.soloTurn.length) return plan.soloTurn;
+        return (plan.turn || []).map(function (step) { return soloizeStepText(step.text); });
+      }
+      return (plan.turn || []).map(function (step) { return step.text; });
     }
 
     // Makes a sound control work. getOn/setOn read and change whether it is on.
@@ -377,7 +411,8 @@
         var on = getOn();
         box.classList.toggle('is-off', !on);
         button.setAttribute('aria-pressed', on);
-        button.querySelector('span').textContent = label + ': ' + (on ? 'On' : 'Off');
+        var lbl = button.querySelector('.mix-label') || button.querySelector('span');
+        if (lbl) lbl.textContent = label + ': ' + (on ? 'On' : 'Off');
       }
       button.onclick = function () {
         setOn(!getOn());
@@ -869,10 +904,15 @@
           ? 'Get ready · step ' + (index + 1) + ' of ' + list.length
           : (show.practice ? 'Practice' : playerName(playerIndex)) + ' · step ' + (index + 1) + ' of ' + list.length;
 
-        setCaption(chip, step.hoot.say || step.text);
+        var rawSay = step.hoot.say || step.text;
+        var solo = show && show.players.length === 1;
+        var sayText = solo && group === 'turn' && gameState.gamePlan.soloTurn && gameState.gamePlan.soloTurn[index]
+          ? gameState.gamePlan.soloTurn[index]
+          : (solo ? soloizeHootLine(rawSay) : rawSay);
+        setCaption(chip, sayText);
         await Promise.all([
           gameAnimation ? gameAnimation.play(group, index, playerIndex) : null,
-          sayLine(step.hoot.say || step.text, playerIndex)
+          sayLine(sayText, playerIndex)
         ]);
         if (isAlive() && step.hoot.ask) {
           setCaption(chip, step.hoot.ask);
@@ -1545,6 +1585,13 @@
         '<span>Ages ' + makeTextSafe(user.ageGroup) + '</span>' +
         '</div>' +
         '</div>' +
+        '<div class="gi-sound-bar">' +
+        '<div class="sound-mixer" role="group" aria-label="Sound controls">' +
+        drawVolumeControl('music', 'Music', hootMusicOn) +
+        drawVolumeControl('sound', 'Sounds', hootSoundOn) +
+        drawVolumeControl('voice', 'Voice', hootVoiceOn) +
+        '</div>' +
+        '</div>' +
         // (hidden on the welcome step, which has its own big welcome like the Lab home)
         '<div class="banner-card banner-sand"' + (gameState.step === 'input' ? ' hidden' : '') + '>' +
         '<div class="banner-grid">' +
@@ -1605,8 +1652,8 @@
         'For ANY other item, draw it yourself with simple shapes: "look": "shapes" and "shapes": a list of 2 to 10 shapes on a 100 by 100 canvas (x goes right, y goes down), with the item standing on the floor at y = 94, filling most of the canvas. ' +
         'Shapes: {"s": "circle", "x", "y", "r"}, {"s": "ellipse", "x", "y", "rx", "ry"}, {"s": "rect", "x", "y", "w", "h", "round"}, {"s": "poly", "points": [[x, y], ...] (3 to 10 points)}, {"s": "line", "points": [[x, y], ...], "width": 2 to 8}. ' +
         'Every shape has a "color" from: ' + SHAPE_COLOR_NAMES.join(', ') + '. ' +
-        'HOW TO DRAW IT WELL: carefully match each real object\'s silhouette, proportions, and colors from the photo or notes. Use 3 to 8 shapes. First the main body: big, in a light colour that matches the real object. Then 1 to 3 recognizable parts (handle, lid, cap, legs, spout, buttons). Last, small details on top in a darker colour (dark, darkpink, darkblue, darkgreen, gold): stripes, a label, a button. ' +
-        'Keep it simple and cute, like a flat sticker for kids, with no text. Example, a mug: [{"s": "line", "points": [[68, 38], [86, 44], [86, 68], [68, 74]], "width": 8, "color": "darkblue"}, {"s": "rect", "x": 18, "y": 26, "w": 50, "h": 64, "round": 12, "color": "blue"}, {"s": "ellipse", "x": 43, "y": 26, "rx": 25, "ry": 7, "color": "white"}, {"s": "ellipse", "x": 43, "y": 27, "rx": 19, "ry": 4, "color": "brown"}, {"s": "line", "points": [[20, 52], [66, 52]], "width": 5, "color": "white"}]. ' +
+        'HOW TO DRAW IT WELL: carefully match each real object\'s silhouette, proportions, and colors from the photo or notes. Use 4 to 9 crisp shapes—avoid blunt blobs or oversized rectangles. First the main body in a soft colour matching the real object. Then 2 to 4 recognizable parts (handle, window, wheels, wings, fins, lid, cap, legs, spout, buttons). Last, small clean details on top (darker trim, stripes, shine or dot). ' +
+        'Keep it simple and cute, like a flat storybook sticker for kids, with no text. Example, a mug: [{"s": "line", "points": [[68, 38], [86, 44], [86, 68], [68, 74]], "width": 8, "color": "darkblue"}, {"s": "rect", "x": 18, "y": 26, "w": 50, "h": 64, "round": 12, "color": "blue"}, {"s": "ellipse", "x": 43, "y": 26, "rx": 25, "ry": 7, "color": "white"}, {"s": "ellipse", "x": 43, "y": 27, "rx": 19, "ry": 4, "color": "brown"}, {"s": "line", "points": [[20, 52], [66, 52]], "width": 5, "color": "white"}]. ' +
         'Example, a toy rocket: [{"s": "rect", "x": 38, "y": 24, "w": 24, "h": 52, "round": 12, "color": "white"}, {"s": "poly", "points": [[38, 30], [50, 8], [62, 30]], "color": "red"}, {"s": "poly", "points": [[38, 60], [26, 82], [38, 76]], "color": "red"}, {"s": "poly", "points": [[62, 60], [74, 82], [62, 76]], "color": "red"}, {"s": "circle", "x": 50, "y": 44, "r": 7, "color": "blue"}]. ' +
         'Also give every item ONE "emoji" that looks like it, as a backup. ' +
         'Give each item a short unique "id" and a "name". Add "hidden": true if it appears later. ' +
@@ -1628,6 +1675,7 @@
         '"cartoonItems": [{"id": "item1", "look": "cup", "color": "blue", "name": "cup"}, {"id": "item2", "look": "drawing", "drawing": "paper", "emoji": "📄", "name": "paper card", "hidden": true}], ' +
         '"setup": [{"text": "Put the cup upside down on the floor.", "hoot": {"say": "Hoo-hoo! First, flip the cup upside down!", "ask": "Can you flip it with me?", "pause": 3, "praise": "Perfect flipping!"}, "scene": [{"do": "appear", "actor": "item1"}]}], ' +
         '"turn": [{"text": "Hide the paper card under the cup.", "hoot": {"say": "{player}, it\'s your turn to hide the paper card!", "ask": "Where will you hide it?", "pause": 3, "praise": "Sneaky! Owl Eyes everyone!"}, "scene": [{"do": "appear", "actor": "item2"}, {"do": "cover", "actor": "item1", "target": "item2"}]}], ' +
+        '"soloTurn": ["1-player version of each turn step: NEVER mention a leader or other players; say what ONE player does alone (or with Hoot)."], ' +
         '"makeItHarder": "1 short twist", ' +
         '"finale": "Wing high-five! What a great game!", ';
 
@@ -2194,7 +2242,7 @@
           '<div class="play-card" id="play-card" hidden>' +
           '<p class="play-card-title">Play time! Use your real things.</p>' +
           '<p class="play-card-sub">Put the screen down and play. Come back to tap who got a point!</p>' +
-          '<ol class="play-card-steps">' + gameState.gamePlan.turn.map(function (step) { return '<li>' + makeTextSafe(fillHootPlayer(step.text, 'Superstar')) + '</li>'; }).join('') + '</ol>' +
+          '<ol class="play-card-steps">' + activeTurnSteps(gameState.gamePlan).map(function (stepText) { return '<li>' + makeTextSafe(fillHootPlayer(stepText, 'Superstar')) + '</li>'; }).join('') + '</ol>' +
           (show.level === 'hard' && gameState.gamePlan.makeItHarder
             ? '<p class="play-card-twist"><strong>Hard mode twist:</strong> ' + makeTextSafe(gameState.gamePlan.makeItHarder) + '</p>'
             : '') +
@@ -2231,13 +2279,6 @@
           '</div>' +
           '<div class="panel-footer">' +
           '<button type="button" id="exit-show-btn" class="button button-white">' + drawSmallIcon('arrow-left', 'small-icon') + '<span>Back to Game Plan</span></button>' +
-          '<div class="footer-actions">' +
-          '<div class="sound-mixer" role="group" aria-label="Sound controls">' +
-          drawVolumeControl('music', 'Music', hootMusicOn) +
-          drawVolumeControl('sound', 'Sounds', hootSoundOn) +
-          drawVolumeControl('voice', 'Voice', hootVoiceOn) +
-          '</div>' +
-          '</div>' +
           '</div>' +
           '</div>';
       } else if (gameState.step === 'modify' && gameState.gamePlan) {
@@ -2302,6 +2343,15 @@
       }
 
       giMusic();
+      bindVolumeControl('music', 'Music', function () { return hootMusicOn; }, function (on) {
+        hootMusicOn = on;
+        if (on) { giMusicStarted = true; giMusic(); } else stopHootMusic();
+      });
+      bindVolumeControl('sound', 'Sounds', function () { return hootSoundOn; }, function (on) { hootSoundOn = on; });
+      bindVolumeControl('voice', 'Voice', function () { return hootVoiceOn; }, function (on) {
+        hootVoiceOn = on;
+        setHootVolume('voice', hootVolume.voice); // mutes or unmutes a line that is playing now
+      });
       if (gameState.step === 'input') {
         var startBtn = root.querySelector('[data-gi-start]');
         if (startBtn) startBtn.onclick = function () { document.getElementById('gi-input-card').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
@@ -2608,15 +2658,6 @@
           timerStart.onclick = toggleTurnTimer;
           document.getElementById('timer-reset-btn').onclick = resetTurnTimer;
         }
-        bindVolumeControl('music', 'Music', function () { return hootMusicOn; }, function (on) {
-          hootMusicOn = on;
-          if (on) startHootMusic(); else stopHootMusic();
-        });
-        bindVolumeControl('sound', 'Sounds', function () { return hootSoundOn; }, function (on) { hootSoundOn = on; });
-        bindVolumeControl('voice', 'Voice', function () { return hootVoiceOn; }, function (on) {
-          hootVoiceOn = on;
-          setHootVolume('voice', hootVolume.voice); // mutes or unmutes a line that is playing now
-        });
         startShow();
       } else if (gameState.step === 'modify') {
         var changeTextarea = document.getElementById('change-rules-textarea');
