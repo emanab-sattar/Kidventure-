@@ -1,1779 +1,3610 @@
-// Hoot's Adventure: the little game kids play on the loading screen while the AI works.
-// Shared by the Game Inventor and the Young Inventors Lab. Needs adventures.js and town.js first.
-// A page can choose which animal explores by defining getLoadingAvatar() (it returns an avatar name).
+// Six hidden items kids can tap in the Discovery Room while waiting
+var DISCOVERY_OBJECTS = [
+  { id: 'magnifying-glass', label: 'Magnifying Glass', hint: 'Can you find something used to look closely at tiny details?' },
+  { id: 'pencil', label: 'Pencil', hint: 'Can you find something used for drawing or sketching new ideas?' },
+  { id: 'book', label: 'Book', hint: 'Can you find something filled with stories and clever facts?' },
+  { id: 'leaf', label: 'Leaf', hint: 'Can you find something from nature outdoors?' },
+  { id: 'block', label: 'Building Block', hint: 'Can you find something you can stack to build a tower?' },
+  { id: 'compass', label: 'Compass', hint: 'Can you find something used for exploring and finding directions?' }
+];
 
-function avatarImage(name, className) {
-  var safe = ANIMATION_AVATARS.indexOf(name) !== -1 ? name : 'owl';
-  return '<img src="./images/avatar-' + safe + '.svg" alt="" class="' + (className || '') + '" />';
-}
-
-
-// The little black cat with red lips that sits on top of every tree next to the trophy.
-// It has two faces: happy, and worried (shown when that player misses).
-var TREE_CAT_SVG =
-  '<svg class="tree-cat" viewBox="0 0 160 150" aria-hidden="true">' +
-  '<path d="M112 120C140 118 146 92 132 80" fill="none" stroke="#1E1A26" stroke-width="13" stroke-linecap="round"/>' +
-  '<path d="M112 120C140 118 146 92 132 80" fill="none" stroke="#3A3446" stroke-width="7" stroke-linecap="round"/>' +
-  '<path d="M48 84C42 116 56 140 80 140S118 116 112 84Z" fill="#3A3446" stroke="#1E1A26" stroke-width="4" stroke-linejoin="round"/>' +
-  '<ellipse cx="80" cy="116" rx="15" ry="17" fill="#4C4559"/>' +
-  '<path d="M45 46C42 24 52 20 66 33" fill="#3A3446" stroke="#1E1A26" stroke-width="4" stroke-linejoin="round"/>' +
-  '<path d="M115 46C118 24 108 20 94 33" fill="#3A3446" stroke="#1E1A26" stroke-width="4" stroke-linejoin="round"/>' +
-  '<path d="M50 40C49 31 53 29 59 34M110 40C111 31 107 29 101 34" fill="none" stroke="#F49AB8" stroke-width="4" stroke-linecap="round"/>' +
-  '<ellipse cx="80" cy="62" rx="40" ry="32" fill="#3A3446" stroke="#1E1A26" stroke-width="4"/>' +
-  '<path d="M77 67H83L80 70Z" fill="#F49AB8"/>' +
-  '<path d="M48 70H34M48 75L35 79M112 70H126M112 75L125 79" stroke="#8D86A0" stroke-width="2" stroke-linecap="round"/>' +
-  // happy face: golden eyes and a red-lipped smile
-  '<g class="cat-happy">' +
-  '<ellipse cx="64" cy="59" rx="9" ry="10" fill="#FFD84D" stroke="#1E1A26" stroke-width="2.5"/><ellipse cx="64" cy="59" rx="3" ry="7" fill="#1E1A26"/><circle cx="61" cy="55" r="2" fill="#FFFFFF"/>' +
-  '<ellipse cx="96" cy="59" rx="9" ry="10" fill="#FFD84D" stroke="#1E1A26" stroke-width="2.5"/><ellipse cx="96" cy="59" rx="3" ry="7" fill="#1E1A26"/><circle cx="93" cy="55" r="2" fill="#FFFFFF"/>' +
-  '<path d="M71 76Q75 73 80 75.5Q85 73 89 76Q85 84 80 84Q75 84 71 76Z" fill="#E5384F" stroke="#1E1A26" stroke-width="1.8" stroke-linejoin="round"/>' +
-  '<path d="M73 77.5Q80 79.5 87 77.5" fill="none" stroke="#9E1F33" stroke-width="1.5" stroke-linecap="round"/>' +
-  '</g>' +
-  // worried face: sad eyebrows, red lips in a wobbly frown, a tear and a sweat drop
-  '<g class="cat-worried">' +
-  '<path d="M54 50L72 43M106 50L88 43" stroke="#8D86A0" stroke-width="4" stroke-linecap="round"/>' +
-  '<ellipse cx="64" cy="61" rx="9" ry="10" fill="#FFD84D" stroke="#1E1A26" stroke-width="2.5"/><circle cx="64" cy="65" r="4.5" fill="#1E1A26"/>' +
-  '<ellipse cx="96" cy="61" rx="9" ry="10" fill="#FFD84D" stroke="#1E1A26" stroke-width="2.5"/><circle cx="96" cy="65" r="4.5" fill="#1E1A26"/>' +
-  '<path d="M71 84Q75 77 80 79Q85 77 89 84Q80 81 71 84Z" fill="#E5384F" stroke="#1E1A26" stroke-width="1.8" stroke-linejoin="round"/>' +
-  '<path d="M57 72Q53 80 57 84Q61 80 57 72Z" fill="#8FD0FF" stroke="#1E1A26" stroke-width="1.8"/>' +
-  '<path d="M120 30Q113 42 120 47Q127 42 120 30Z" fill="#8FD0FF" stroke="#1E1A26" stroke-width="2"/>' +
-  '</g>' +
-  '</svg>';
-
-// ----- Hand-drawn icons (used instead of emojis in the show) -----
-// Each one is a tiny sketch in the same outline style as the animals: dark purple lines, soft pastel fills.
-var SKETCH_ICONS = {
-  trophy: '<path d="M7.5 4.2h9c.2 3.9-.6 7.4-4.5 8.1-3.9-.7-4.7-4.2-4.5-8.1z" fill="#FFD54F"/><path d="M7.6 5.6C5.2 5.4 4.6 7.4 5.6 8.7c.8 1 2 1.2 2.8 1.1M16.4 5.6c2.4-.2 3 1.8 2 3.1-.8 1-2 1.2-2.8 1.1"/><path d="M12 12.4v3.4M9 19.6c.1-1.9 1.2-3.7 3-3.7s2.9 1.8 3 3.7z" fill="#FFE9A8"/><path d="M10 6.6c-.1 1.4.3 2.7 1 3.5" stroke="#FFF6D6" stroke-width="1.3"/>',
-  fire: '<path d="M12 3.2c.4 2.6 3.1 3.9 4.2 6.6 1.4 3.4-.6 9.6-4.3 9.6-3.6 0-5.7-3.1-5.1-6.4.3-1.7 1.4-2.8 2.1-3.4 0 1.3.4 2.3 1.2 2.7-.4-3.1.6-6.8 1.9-9.1z" fill="#FF9F68"/><path d="M12.1 11.4c1.6 1.4 2.3 3.1 1.8 4.9-.3 1-1.1 1.7-2 1.7-1.2 0-2-1-1.9-2.3.1-1.6 1.4-2.6 2.1-4.3z" fill="#FFE07A"/>',
-  rocket: '<path d="M12 2.8c3 2.3 4.3 6.1 3.4 10.6H8.6C7.7 8.9 9 5.1 12 2.8z" fill="#A9D9FA"/><circle cx="12" cy="8.4" r="1.7" fill="#FFFFFF"/><path d="M8.6 11.2l-2.4 2.9.4 2.4 2.6-1.6M15.4 11.2l2.4 2.9-.4 2.4-2.6-1.6" fill="#FF8CB8"/><path d="M10.1 15.4c-.2 1.9.5 3.5 1.9 5 1.4-1.5 2.1-3.1 1.9-5" fill="#FFD54F"/>',
-  climber: '<path d="M2.8 19.8L9.6 7.6l3.3 5.4 2.1-3 6.2 9.8z" fill="#C9B6F2"/><path d="M7.6 11.2l2-1.1 1.5 1.6" stroke="#FFFFFF" stroke-width="1.4"/><path d="M15 9.9V3.6"/><path d="M15.1 3.8c1.3-.6 2.4.6 3.8.1-.1 1.1 0 1.9.1 2.8-1.4.5-2.5-.6-3.8 0" fill="#FF8CB8"/>',
-  heart: '<path d="M12 19.6C6.6 16 4 13 4.2 9.6c.2-2.6 2.1-4.3 4.3-4.2 1.6.1 2.8 1 3.5 2.3.7-1.3 1.9-2.2 3.5-2.3 2.2-.1 4.1 1.6 4.3 4.2.2 3.4-2.4 6.4-7.8 10z" fill="#FF8CB8"/><path d="M7.4 9c.2-1 .9-1.6 1.8-1.7" stroke="#FFFFFF" stroke-width="1.4"/>',
-  eyes: '<circle cx="7.8" cy="12" r="4.4" fill="#FFFFFF"/><circle cx="16.2" cy="12" r="4.4" fill="#FFFFFF"/><circle cx="8.4" cy="12.4" r="2" fill="#514168" stroke="none"/><circle cx="15.6" cy="12.4" r="2" fill="#514168" stroke="none"/><path d="M4 6.6c1.6-1.4 4-1.6 5.6-.6M20 6.6c-1.6-1.4-4-1.6-5.6-.6"/>',
-  star: '<path d="M12 3.4l2.5 5.2 5.6.7-4.1 3.9 1.1 5.6L12 16.1l-5.1 2.7 1.1-5.6-4.1-3.9 5.6-.7z" fill="#FFE07A"/><path d="M9.4 10.4l.9-.2" stroke="#FFFFFF" stroke-width="1.4"/>',
-  frog: '<path d="M4.2 14.6c0-3.6 3.5-5.8 7.8-5.8s7.8 2.2 7.8 5.8c0 2.8-3.4 4.6-7.8 4.6s-7.8-1.8-7.8-4.6z" fill="#9BDBA8"/><circle cx="8.2" cy="8.6" r="2.7" fill="#9BDBA8"/><circle cx="15.8" cy="8.6" r="2.7" fill="#9BDBA8"/><circle cx="8.3" cy="8.4" r="1.1" fill="#514168" stroke="none"/><circle cx="15.7" cy="8.4" r="1.1" fill="#514168" stroke="none"/><path d="M8.8 14.6c1.8 1.4 4.6 1.4 6.4 0"/>',
-  lion: '<path d="M12 3.6c1.3 0 1.8 1.2 2.9 1.4 1.2.2 2.1-.6 3 .3.9.9.1 1.9.4 3 .3 1.1 1.5 1.6 1.5 2.9s-1.2 1.8-1.5 2.9c-.3 1.1.5 2.1-.4 3-.9.9-1.8.1-3 .3-1.1.2-1.6 1.4-2.9 1.4s-1.8-1.2-2.9-1.4c-1.2-.2-2.1.6-3-.3-.9-.9-.1-1.9-.4-3-.3-1.1-1.5-1.6-1.5-2.9s1.2-1.8 1.5-2.9c.3-1.1-.5-2.1.4-3 .9-.9 1.8-.1 3-.3C10.2 4.8 10.7 3.6 12 3.6z" fill="#F6B26B"/><circle cx="12" cy="11.4" r="4.4" fill="#FFE0A3"/><circle cx="10.4" cy="10.6" r=".8" fill="#514168" stroke="none"/><circle cx="13.6" cy="10.6" r=".8" fill="#514168" stroke="none"/><path d="M11.2 12.4h1.6l-.8.9zM10.6 13.8c.8.6 2 .6 2.8 0"/>',
-  balloon: '<path d="M12 3.4c3.3 0 5.4 2.5 5.4 5.6 0 3.6-2.7 6.4-5.4 6.4S6.6 12.6 6.6 9c0-3.1 2.1-5.6 5.4-5.6z" fill="#FF8CB8"/><path d="M11.2 15.4h1.6l-.8 1.2zM12 16.6c-1.2 1.3 1.2 2.2 0 3.8"/><path d="M9.4 7.2c.4-1 1.1-1.5 2-1.7" stroke="#FFFFFF" stroke-width="1.4"/>',
-  team: '<circle cx="8.4" cy="8" r="2.8" fill="#A9D9FA"/><circle cx="15.6" cy="8" r="2.8" fill="#FFB8C8"/><path d="M3.8 19.2c.2-3.6 2.2-5.8 4.6-5.8s4.4 2.2 4.6 5.8z" fill="#A9D9FA"/><path d="M11 19.2c.2-3.6 2.2-5.8 4.6-5.8s4.4 2.2 4.6 5.8z" fill="#FFB8C8"/>',
-  rainbow: '<path d="M3 17.6c0-5 4-8.8 9-8.8s9 3.8 9 8.8" stroke="#FF8CB8" stroke-width="2.4"/><path d="M6 17.6c0-3.4 2.7-5.8 6-5.8s6 2.4 6 5.8" stroke="#FFD54F" stroke-width="2.4"/><path d="M9 17.6c0-1.7 1.3-2.9 3-2.9s3 1.2 3 2.9" stroke="#7FD3A6" stroke-width="2.4"/><path d="M2 18.4c.6-1.3 2.2-1.6 3.2-.6 1-1 2.6-.6 2.8.8M16 18.6c.2-1.4 1.8-1.8 2.8-.8 1-1 2.6-.7 3.2.6" fill="#FFFFFF"/>',
-  music: '<path d="M9.6 16.6V5.8l9-2v10.6"/><path d="M9.6 8.4l9-2"/><ellipse cx="7.4" cy="16.8" rx="2.4" ry="1.9" fill="#C9B6F2"/><ellipse cx="16.4" cy="14.6" rx="2.4" ry="1.9" fill="#C9B6F2"/>',
-  shield: '<path d="M12 3.2c2.4 1.5 4.7 2 7 2-.2 6.8-2.2 11.4-7 13.8C7.2 16.6 5.2 12 5 5.2c2.3 0 4.6-.5 7-2z" fill="#A9D9FA"/><path d="M8.8 11.4l2.2 2.3 4.2-4.6"/>',
-  flag: '<path d="M6.4 21V3.4"/><path d="M6.6 4c2.6-1.2 4.6 1 7.4.2 1.4-.4 2.6-.6 3.8-.2-.5 2.4-.4 4.4.4 6.6-2.6-.8-4.4 1.4-7.4.4-1.5-.5-2.9-.6-4.2 0" fill="#FF8CB8"/>',
-  splash: '<path d="M12 4c1.8 2.8 3.6 4.9 3.6 7.2a3.6 3.6 0 0 1-7.2 0C8.4 8.9 10.2 6.8 12 4z" fill="#A9D9FA"/><path d="M5.4 12.4c.9 1.4 1.8 2.4 1.8 3.5a1.8 1.8 0 0 1-3.6 0c0-1.1.9-2.1 1.8-3.5zM18.6 12.4c.9 1.4 1.8 2.4 1.8 3.5a1.8 1.8 0 0 1-3.6 0c0-1.1.9-2.1 1.8-3.5z" fill="#CDEBFD"/><path d="M10.6 10.4c.1-.8.5-1.4 1-1.8" stroke="#FFFFFF" stroke-width="1.3"/>',
-  sparkle: '<path d="M12 3c.8 4.2 2.6 6.2 7 7-4.4.8-6.2 2.8-7 7-.8-4.2-2.6-6.2-7-7 4.4-.8 6.2-2.8 7-7z" fill="#FFE07A"/><path d="M18.6 15.4c.3 1.5.9 2.2 2.4 2.5-1.5.3-2.1 1-2.4 2.5-.3-1.5-.9-2.2-2.4-2.5 1.5-.3 2.1-1 2.4-2.5z" fill="#FFB8C8"/>',
-  medal: '<path d="M8 2.8h3l1.6 6.2h-3.2zM16 2.8h-3l-1.6 6.2h3.2z" fill="#FF8CB8"/><circle cx="12" cy="14.4" r="5.4" fill="#FFD54F"/><path d="M12 11.6l.9 1.8 2 .2-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.2z" fill="#FFF6D6"/>'
-};
-
-function sketchIcon(name, extraClass) {
-  return '<svg class="sketch-icon' + (extraClass ? ' ' + extraClass : '') + '" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#514168" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
-    (SKETCH_ICONS[name] || SKETCH_ICONS.star) + '</svg>';
-}
-
-// ----- Loading adventures: while the AI works, the child's own animal explores a background -----
-// Garden: climb Hoot's tree to the trophy. Playroom: climb the ladder and whoosh down the water slide
-// into the pool. Starry Night: hike the zig-zag trail to the mountain top. The black cat always comes along.
-// Points are [left %, bottom %] of the stage (where the animal's feet are).
-var LOADING_WORLDS = {
-  garden: {
-    name: 'Tree Climb', title: 'Climb Hoot\'s Tree!', topText: 'You reached the trophy!',
-    path: [[16, 12], [47, 12], [49.5, 26], [49, 38], [50, 48], [49.5, 56]]
-  },
+// Room colors and titles for each of the three adventures
+var DISCOVERY_ROOMS = {
   playroom: {
-    name: 'Water Slide', title: 'Climb the Water Slide!', topText: 'Wheee! Splash!',
-    path: [[6, 11], [21.5, 11], [21.5, 40], [21.5, 74], [28, 76]],
-    slide: [[28, 76], [36, 73], [45, 64], [54, 50], [62, 34], [70, 20], [80, 5]]
+    title: 'Little Playroom Discovery',
+    subtitle: 'Look around the cozy playroom and tap the hidden objects while your game is getting ready!',
+    cardClass: 'room-sand',
+    stageClass: 'room-scene-sand',
+    buttonClass: 'button-sand'
   },
-  night: {
-    name: 'Mountain Hike', title: 'Hike to the Mountain Top!', topText: 'You made it to the top!',
-    path: [[8, 11], [26, 12], [46, 26], [36, 40], [54, 54], [45, 66], [50.5, 76]]
+  workshop: {
+    title: 'Creative Workshop Discovery',
+    subtitle: 'Look around the inventor workshop and tap the objects while we prepare your feedback!',
+    cardClass: 'room-peach',
+    stageClass: 'room-scene-peach',
+    buttonClass: 'button-peach'
+  },
+  discovery: {
+    title: 'Little Discovery Room',
+    subtitle: 'Tap objects around the discovery room while your next career mission gets ready!',
+    cardClass: 'room-mint',
+    stageClass: 'room-scene-mint',
+    buttonClass: 'button-mint'
   }
 };
 
-// The picture for each world, drawn in a 640 x 260 box (the same size as Break the Bricks).
-// Pieces with data-tap do something when tapped; the classes make things drift, twinkle and sway.
-var ADV_LINE = 'stroke="#514168" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
-var ADV_CLOUD = '<path d="M0 22q0-14 16-14q6-12 22-8q14-6 22 6q14 0 14 12q0 10-12 10H12Q0 28 0 22z" fill="#FFFFFF" ' + ADV_LINE + '/>';
-
-function advRepeat(count, make) {
-  var html = '';
-  for (var i = 0; i < count; i++) html += make(i);
-  return html;
-}
-
-function drawGardenArt() {
-  var crownCircles = [[250, 74, 28], [276, 50, 32], [318, 38, 34], [360, 50, 32], [390, 74, 28], [292, 86, 26], [344, 86, 26], [318, 70, 34]];
-  return '<defs>' +
-    '<linearGradient id="advSkyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9E2FF"/><stop offset=".65" stop-color="#E4F4FF"/><stop offset="1" stop-color="#FFF1DA"/></linearGradient>' +
-    '<linearGradient id="advHillBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CDF3C4"/><stop offset="1" stop-color="#A4E3A8"/></linearGradient>' +
-    '<linearGradient id="advGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#94E08F"/><stop offset="1" stop-color="#5FBF72"/></linearGradient>' +
-    '<linearGradient id="advTrunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D8AA7A"/><stop offset="1" stop-color="#B07E54"/></linearGradient>' +
-    '<radialGradient id="advLeafBack" cx="317" cy="30" r="100" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7EDB94"/><stop offset="1" stop-color="#3FAE66"/></radialGradient>' +
-    '<radialGradient id="advLeafFront" cx="300" cy="24" r="80" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C6F7CF"/><stop offset="1" stop-color="#76D58F"/></radialGradient>' +
-    '</defs>' +
-    '<rect width="640" height="260" fill="url(#advSkyG)"/>' +
-    // smiling sun with turning rays and a soft glow
-    '<circle cx="585" cy="46" r="40" fill="#FFE9A8" opacity=".45"/>' +
-    '<g class="adv-tap adv-sun" data-tap="sun"><g class="adv-spin">' +
-    advRepeat(8, function (i) { var a = i * Math.PI / 4; return '<line x1="' + (585 + Math.cos(a) * 23).toFixed(1) + '" y1="' + (46 + Math.sin(a) * 23).toFixed(1) + '" x2="' + (585 + Math.cos(a) * 31).toFixed(1) + '" y2="' + (46 + Math.sin(a) * 31).toFixed(1) + '" stroke="#F5B83D" stroke-width="3.5" stroke-linecap="round"/>'; }) +
-    '</g><circle cx="585" cy="46" r="18" fill="#FFE58F" ' + ADV_LINE + '/><circle cx="579" cy="43" r="2.2" fill="#514168"/><circle cx="591" cy="43" r="2.2" fill="#514168"/>' +
-    '<path d="M578 51q7 6 14 0" fill="none" ' + ADV_LINE + '/><circle cx="574" cy="50" r="3" fill="#FFB8C8"/><circle cx="596" cy="50" r="3" fill="#FFB8C8"/></g>' +
-    '<g class="adv-drift"><g transform="translate(70 22)">' + ADV_CLOUD + '</g></g>' +
-    '<g class="adv-drift adv-drift-slow"><g transform="translate(420 40) scale(.75)">' + ADV_CLOUD + '</g></g>' +
-    // two layers of rolling hills
-    '<path d="M-10 186Q90 140 200 176T420 168T650 156V240H-10Z" fill="url(#advHillBack)" ' + ADV_LINE + '/>' +
-    '<path d="M-10 206Q120 178 260 200T520 192T650 190V240H-10Z" fill="#93DB98" stroke="#514168" stroke-width="1.6"/>' +
-    // white picket fence
-    '<rect x="-4" y="207" width="648" height="5" fill="#FFFFFF" ' + ADV_LINE + '/><rect x="-4" y="220" width="648" height="5" fill="#FFFFFF" ' + ADV_LINE + '/>' +
-    advRepeat(25, function (i) { var x = i * 27; return '<path d="M' + x + ' 232V202l7-8 7 8v30z" fill="#FFFFFF" ' + ADV_LINE + '/>'; }) +
-    '<rect x="-4" y="232" width="648" height="32" fill="url(#advGrass)" ' + ADV_LINE + '/>' +
-    advRepeat(14, function (i) { var x = 18 + i * 46; return '<path class="adv-grass" d="M' + x + ' 240l3-7 3 7M' + (x + 8) + ' 241l2-5 2 5" fill="none" stroke="#4FA06C" stroke-width="2" stroke-linecap="round"/>'; }) +
-    // flowers that sway (tap one to make it spin)
-    [[44, '#F8B9D5'], [92, '#FFE58F'], [468, '#C9B6F2'], [536, '#F8B9D5'], [604, '#FFE58F']].map(function (f, i) {
-      return '<g class="adv-tap adv-flower" data-tap="flower" style="animation-delay:-' + i * 0.7 + 's"><path d="M' + f[0] + ' 234v-20" stroke="#3BAA6E" stroke-width="2.5" stroke-linecap="round"/>' +
-        '<path d="M' + f[0] + ' 226q-8-2-9-8q7 0 9 8z" fill="#7FD3A6" stroke="#514168" stroke-width="1.2"/>' +
-        '<g class="adv-petals" style="transform-origin:' + f[0] + 'px 210px">' + advRepeat(5, function (k) { var a = k * Math.PI * 2 / 5; return '<circle cx="' + (f[0] + Math.cos(a) * 6).toFixed(1) + '" cy="' + (210 + Math.sin(a) * 6).toFixed(1) + '" r="5" fill="' + f[1] + '" stroke="#514168" stroke-width="1.4"/>'; }) +
-        '<circle cx="' + f[0] + '" cy="210" r="3.6" fill="#F5B83D" stroke="#514168" stroke-width="1.4"/></g></g>';
-    }).join('') +
-    // a butterfly flutters around (two wings on each side, spots, a body and curly antennae) and a bird flies across
-    '<defs><linearGradient id="advWingTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC7DD"/><stop offset="1" stop-color="#FF8CB8"/></linearGradient>' +
-    '<linearGradient id="advWingLow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E3D6FF"/><stop offset="1" stop-color="#B49CF0"/></linearGradient></defs>' +
-    '<g class="adv-butterfly"><g class="adv-wings">' +
-    '<g>' + '<path d="M-1.5 -1C-6 -12 -17 -14 -18 -6C-19 0 -10 2 -1.5 0z" fill="url(#advWingTop)" stroke="#514168" stroke-width="1.3" stroke-linejoin="round"/>' +
-    '<path d="M-1.5 1C-8 2 -14 7 -12 12C-10 16 -4 12 -1.5 4z" fill="url(#advWingLow)" stroke="#514168" stroke-width="1.3" stroke-linejoin="round"/>' +
-    '<circle cx="-11" cy="-6" r="2.4" fill="#FFFFFF" opacity=".85"/><circle cx="-14.5" cy="-3.5" r="1.3" fill="#FFFFFF" opacity=".85"/><circle cx="-7.5" cy="8" r="1.6" fill="#FFE58F"/>' +
-    '</g>' +
-    '<g>' + '<path d="M1.5 -1C6 -12 17 -14 18 -6C19 0 10 2 1.5 0z" fill="url(#advWingTop)" stroke="#514168" stroke-width="1.3" stroke-linejoin="round"/>' +
-    '<path d="M1.5 1C8 2 14 7 12 12C10 16 4 12 1.5 4z" fill="url(#advWingLow)" stroke="#514168" stroke-width="1.3" stroke-linejoin="round"/>' +
-    '<circle cx="11" cy="-6" r="2.4" fill="#FFFFFF" opacity=".85"/><circle cx="14.5" cy="-3.5" r="1.3" fill="#FFFFFF" opacity=".85"/><circle cx="7.5" cy="8" r="1.6" fill="#FFE58F"/>' +
-    '</g></g>' +
-    '<ellipse cx="0" cy="1" rx="1.8" ry="7" fill="#514168"/><circle cx="0" cy="-7" r="2.2" fill="#514168"/>' +
-    '<path d="M-1 -8.5C-3 -13 -5 -15 -7 -15M1 -8.5C3 -13 5 -15 7 -15" fill="none" stroke="#514168" stroke-width="1.2" stroke-linecap="round"/>' +
-    '<circle cx="-7" cy="-15" r="1.3" fill="#514168"/><circle cx="7" cy="-15" r="1.3" fill="#514168"/></g>' +
-    // a bird flies across
-    '<path class="adv-bird" d="M0 0q6-7 12 0q6-7 12 0" fill="none" stroke="#514168" stroke-width="2.2" stroke-linecap="round"/>' +
-    // ----- Hoot's tree -----
-    '<ellipse cx="317" cy="237" rx="92" ry="7" fill="#3E8A57" opacity=".25"/>' +
-    // a long branch to the right for the swing (drawn first, so the crown covers its start)
-    '<path d="M330 142C370 134 430 126 486 122" fill="none" stroke="#514168" stroke-width="11" stroke-linecap="round"/>' +
-    '<path d="M330 142C370 134 430 126 486 122" fill="none" stroke="#B9875A" stroke-width="7" stroke-linecap="round"/>' +
-    '<path d="M474 122q6-10 16-8q-4 10-16 8zM420 128q4-10 14-10q-2 10-14 10z" fill="#6ED08A" stroke="#514168" stroke-width="1.2"/>' +
-    // the swing hangs low and sways; tap it (or walk to it and press Climb Up) to ride it
-    '<g class="adv-swing adv-tap" data-tap="swing">' +
-    '<rect x="432" y="122" width="54" height="96" fill="transparent"/>' + // makes the whole swing easy to tap
-    '<path d="M446 126V206M472 124V206" stroke="#8B6A4E" stroke-width="2.2"/>' +
-    '<rect x="438" y="204" width="42" height="9" rx="4" fill="#FF8CB8" stroke="#514168" stroke-width="2"/>' +
-    '<path d="M446 206v5M459 206v5M472 206v5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>' +
-    '</g>' +
-    // trunk with bark lines, roots and the rose vine
-    '<path d="M300 232V112q0-6 6-6h22q6 0 6 6v120z" fill="url(#advTrunk)" ' + ADV_LINE + '/>' +
-    '<path d="M300 232c-8 0-16-3-20 0M334 232c8 0 16-3 20 0" fill="none" ' + ADV_LINE + '/>' +
-    '<path d="M311 214v-16M326 180v-14M312 150v-12" stroke="#A3734A" stroke-width="2" stroke-linecap="round"/>' +
-    '<path d="M306 228q18-18 2-34t10-32q12-14-6-26" fill="none" stroke="#3BAA6E" stroke-width="2.5" stroke-linecap="round"/>' +
-    '<path d="M313 214q-6-3-7-8q6 1 7 8zM309 176q6-4 8-9q-7 1-8 9z" fill="#7FD3A6" stroke="#514168" stroke-width="1"/>' +
-    flowerAt(321, 206, 3.2, '#FF8CB8') + flowerAt(304, 170, 3, '#FFC2DA') + flowerAt(324, 140, 3.2, '#FF8CB8') +
-    // the fork where the animal sits at the top
-    '<path d="M306 118L282 96M328 118L352 96" stroke="#514168" stroke-width="11" stroke-linecap="round"/>' +
-    '<path d="M306 118L282 96M328 118L352 96" stroke="#B9875A" stroke-width="7" stroke-linecap="round"/>' +
-    // apples hang under the leaves (tap one and it drops!)
-    [[256, 113], [281, 120], [358, 120], [388, 112]].map(function (a) {
-      return '<g class="adv-tap adv-apple" data-tap="apple"><path d="M' + a[0] + ' ' + (a[1] - 12) + 'v6" stroke="#6B4B2E" stroke-width="1.6"/>' +
-        '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="7" fill="#F2706B" stroke="#514168" stroke-width="1.8"/>' +
-        '<path d="M' + a[0] + ' ' + (a[1] - 7) + 'q3-4 7-3" fill="none" stroke="#3BAA6E" stroke-width="2" stroke-linecap="round"/><circle cx="' + (a[0] - 2.5) + '" cy="' + (a[1] - 2.5) + '" r="1.8" fill="#FFFFFF" opacity=".8"/></g>';
-    }).join('') +
-    // a big fluffy crown: an outlined back layer, then brighter leaves and soft highlights on top
-    '<g class="adv-crown">' +
-    crownCircles.map(function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '" fill="#514168" stroke="#514168" stroke-width="5"/>'; }).join('') +
-    crownCircles.map(function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '" fill="url(#advLeafBack)"/>'; }).join('') +
-    [[262, 62, 20], [290, 42, 24], [322, 32, 24], [356, 42, 22], [304, 66, 22], [340, 64, 20]].map(function (c) {
-      return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '" fill="url(#advLeafFront)"/>';
-    }).join('') +
-    '<path d="M268 50q10-12 24-12M304 26q12-8 26-4M350 36q10 0 16 8" fill="none" stroke="#E6FBEA" stroke-width="4.5" stroke-linecap="round"/>' +
-    advRepeat(9, function (i) { var x = 250 + i * 17, y = 76 + (i % 3) * 10; return '<path d="M' + x + ' ' + y + 'q4-3 8 0" fill="none" stroke="#3E9A60" stroke-width="2" stroke-linecap="round"/>'; }) +
-    '</g>' +
-    // leaves drifting down from the tree
-    advRepeat(6, function (i) { return '<path class="adv-petal" style="animation-delay:-' + (i * 1.1).toFixed(1) + 's" d="M' + (250 + i * 26) + ' 104q5-5 10 0q-5 5-10 0z" fill="' + (i % 2 ? '#8FE0A3' : '#FFC2DA') + '" stroke="#514168" stroke-width=".8"/>'; }) +
-    // a few flowers in the grass around the roots
-    flowerAt(270, 236, 3, '#FF8CB8') + flowerAt(286, 240, 2.6, '#FFE58F') + flowerAt(350, 238, 3, '#C9B6F2') + flowerAt(366, 241, 2.6, '#FFC2DA');
-}
-
-// one flower: 5 petals around a yellow middle
-function flowerAt(x, y, r, color) {
-  return '<g class="adv-blossom">' + advRepeat(5, function (k) {
-    var a = k * Math.PI * 2 / 5 - Math.PI / 2;
-    return '<circle cx="' + (x + Math.cos(a) * r).toFixed(1) + '" cy="' + (y + Math.sin(a) * r).toFixed(1) + '" r="' + r + '" fill="' + color + '" stroke="#514168" stroke-width="1"/>';
-  }) + '<circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.75).toFixed(1) + '" fill="#FFD54F" stroke="#514168" stroke-width="1"/></g>';
-}
-
-function drawPlayroomArt() {
-  var bulbColors = ['#FF8CB8', '#FFE58F', '#7FD3A6', '#A9D9FA', '#C9B6F2'];
-  return '<defs><linearGradient id="advWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8E2FF"/><stop offset=".6" stop-color="#F6EEFF"/><stop offset="1" stop-color="#FFEFE4"/></linearGradient>' +
-    '<linearGradient id="advWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9BDDFB"/><stop offset="1" stop-color="#4FAEE6"/></linearGradient>' +
-    '<linearGradient id="advTiles" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6F6FC"/><stop offset="1" stop-color="#CDEBF7"/></linearGradient>' +
-    '<pattern id="advDots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="13" cy="13" r="1.8" fill="#7B4FD6" opacity=".12"/></pattern></defs>' +
-    '<rect width="640" height="260" fill="url(#advWall)"/><rect width="640" height="232" fill="url(#advDots)"/>' +
-    // twinkling fairy lights
-    '<path d="M0 10Q160 44 320 10T640 10" fill="none" stroke="#514168" stroke-width="1.6"/>' +
-    advRepeat(16, function (i) {
-      var x = 20 + i * 40, t = (x % 320) / 320, y = 10 + 34 * 2 * t * (1 - t) * 1.0;
-      return '<ellipse class="adv-bulb" style="animation-delay:-' + (i * 0.37).toFixed(2) + 's" cx="' + x + '" cy="' + (y + 6).toFixed(1) + '" rx="4.5" ry="6" fill="' + bulbColors[i % 5] + '" stroke="#514168" stroke-width="1.4"/>';
-    }) +
-    // an arched window with a sunny sky, a rainbow and a drifting cloud, framed by curtains
-    '<defs><linearGradient id="advWinSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FD3FA"/><stop offset="1" stop-color="#DDF3FF"/></linearGradient>' +
-    '<linearGradient id="advCurtain" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFB3CF"/><stop offset=".5" stop-color="#FFD3E3"/><stop offset="1" stop-color="#FF9EC2"/></linearGradient>' +
-    '<clipPath id="advWin"><path d="M30 126V92a34 34 0 0 1 68 0v34z"/></clipPath></defs>' +
-    '<g transform="translate(0 14)">' +
-    '<path d="M24 130V92a40 40 0 0 1 80 0v38z" fill="#FFFFFF" ' + ADV_LINE + '/>' +
-    '<g clip-path="url(#advWin)"><rect x="28" y="54" width="72" height="74" fill="url(#advWinSky)"/>' +
-    '<path d="M34 128a30 30 0 0 1 60 0" fill="none" stroke="#FF8CB8" stroke-width="4"/><path d="M39 128a25 25 0 0 1 50 0" fill="none" stroke="#FFE58F" stroke-width="4"/><path d="M44 128a20 20 0 0 1 40 0" fill="none" stroke="#7FD3A6" stroke-width="4"/><path d="M49 128a15 15 0 0 1 30 0" fill="none" stroke="#A9D9FA" stroke-width="4"/>' +
-    '<circle cx="84" cy="74" r="7" fill="#FFE07A" stroke="#514168" stroke-width="1.4"/>' +
-    '<g class="adv-drift adv-drift-win"><g transform="translate(22 78) scale(.42)">' + ADV_CLOUD + '</g></g></g>' +
-    '<path d="M30 126V92a34 34 0 0 1 68 0v34z" fill="none" ' + ADV_LINE + '/>' +
-    '<path d="M64 58v68M30 100h68" stroke="#FFFFFF" stroke-width="3"/><path d="M64 58v68M30 100h68" fill="none" stroke="#514168" stroke-width="1" opacity=".35"/>' +
-    // curtains tied back with little bows
-    '<path d="M18 54q14 2 18 10q-6 22 4 44q-6 14-2 26h-20z" fill="url(#advCurtain)" ' + ADV_LINE + '/>' +
-    '<path d="M110 54q-14 2-18 10q6 22-4 44q6 14 2 26h20z" fill="url(#advCurtain)" ' + ADV_LINE + '/>' +
-    '<path d="M14 54h100" stroke="#B9875A" stroke-width="4" stroke-linecap="round"/><circle cx="14" cy="54" r="3.5" fill="#FFD54F" stroke="#514168" stroke-width="1.2"/><circle cx="114" cy="54" r="3.5" fill="#FFD54F" stroke="#514168" stroke-width="1.2"/>' +
-    '<circle cx="35" cy="108" r="3" fill="#C9B6F2" stroke="#514168" stroke-width="1.2"/><circle cx="93" cy="108" r="3" fill="#C9B6F2" stroke="#514168" stroke-width="1.2"/>' +
-    // window sill
-    '<rect x="16" y="128" width="96" height="8" rx="4" fill="#FFFFFF" ' + ADV_LINE + '/>' +
-    '</g>' +
-    // a beach ball by the pool (tap it to bounce!)
-    '<ellipse cx="246" cy="234" rx="16" ry="4" fill="#514168" opacity=".12"/>' +
-    '<g class="adv-tap adv-ball" data-tap="ball"><circle cx="246" cy="218" r="14" fill="#FFFFFF" ' + ADV_LINE + '/>' +
-    '<path d="M246 204a14 14 0 0 1 12 7l-12 7z" fill="#FF8CB8"/><path d="M258 225a14 14 0 0 1-12 7v-14z" fill="#FFD54F"/><path d="M234 225a14 14 0 0 1 0-14l12 7z" fill="#7CCBF5"/>' +
-    '<circle cx="246" cy="218" r="14" fill="none" ' + ADV_LINE + '/><circle cx="246" cy="218" r="3" fill="#FFFFFF" stroke="#514168" stroke-width="1.4"/></g>' +
-    // tiled floor and the pool
-    '<rect x="-4" y="232" width="648" height="32" fill="url(#advTiles)" ' + ADV_LINE + '/>' +
-    advRepeat(20, function (i) { return '<path d="M' + (i * 32 + 16) + ' 234v26" stroke="#BFE0F2" stroke-width="2"/>'; }) +
-    '<path d="M440 222q0-6 6-6h200v48H440z" fill="url(#advWater)" ' + ADV_LINE + '/>' +
-    '<clipPath id="advPool"><rect x="442" y="218" width="200" height="44"/></clipPath>' +
-    '<g clip-path="url(#advPool)"><g class="adv-waves"><path d="M420 232q8-5 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/></g>' +
-    advRepeat(5, function (i) { return '<circle class="adv-rise" style="animation-delay:-' + (i * 0.8).toFixed(1) + 's" cx="' + (470 + i * 34) + '" cy="258" r="' + (2.5 + (i % 2)) + '" fill="#FFFFFF" opacity=".8"/>'; }) + '</g>' +
-    // rubber duck (tap it!)
-    '<g class="adv-tap adv-duck" data-tap="duck"><path d="M590 230c-2-14 10-18 18-14 4-10 18-8 18 2 0 6-4 9-8 10 8 2 10 12 2 16h-22c-6 0-8-8-8-14z" fill="#FFD54F" ' + ADV_LINE + '/>' +
-    '<path d="M626 216l9 2-8 4z" fill="#F6A04D" stroke="#514168" stroke-width="1.4"/><circle cx="618" cy="213" r="1.8" fill="#514168"/></g>' +
-    // ladder, platform and the striped slide
-    '<path d="M124 232V64M152 232V64" stroke="#F2A93B" stroke-width="5" stroke-linecap="round"/>' +
-    '<path d="M124 212h28M124 190h28M124 168h28M124 146h28M124 124h28M124 102h28M124 80h28" stroke="#F2A93B" stroke-width="4" stroke-linecap="round"/>' +
-    '<path d="M300 232V112M380 232V186" stroke="#C9B6F2" stroke-width="5" stroke-linecap="round"/>' +
-    '<rect x="116" y="58" width="92" height="10" rx="5" fill="#FF8CB8" stroke="#514168" stroke-width="2.2"/>' +
-    '<path d="M200 64C290 66 345 140 390 186S450 226 482 230" fill="none" stroke="#514168" stroke-width="20" stroke-linecap="round"/>' +
-    '<path d="M200 64C290 66 345 140 390 186S450 226 482 230" fill="none" stroke="#5FB3EA" stroke-width="15" stroke-linecap="round"/>' +
-    '<path class="adv-slide-stripes" d="M206 64C294 68 346 140 391 185S451 224 480 228" fill="none" stroke="#CDEBFD" stroke-width="3" stroke-dasharray="8 8" stroke-linecap="round"/>';
-}
-
-function drawNightArt() {
-  var stars = [[40, 30], [96, 70], [150, 22], [210, 58], [262, 18], [420, 24], [452, 70], [500, 40], [548, 82], [612, 96], [118, 120], [36, 110], [600, 140], [470, 120]];
-  return '<defs><linearGradient id="advNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F1C4C"/><stop offset=".55" stop-color="#433A80"/><stop offset="1" stop-color="#9A72B4"/></linearGradient>' +
-    '<linearGradient id="advPeak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B7A8E6"/><stop offset="1" stop-color="#8573C0"/></linearGradient>' +
-    '<linearGradient id="advNightGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3F8466"/><stop offset="1" stop-color="#2D6650"/></linearGradient>' +
-    '<radialGradient id="advMoonGlow"><stop offset="0" stop-color="#FFF3C4" stop-opacity=".55"/><stop offset="1" stop-color="#FFF3C4" stop-opacity="0"/></radialGradient></defs>' +
-    '<rect width="640" height="260" fill="url(#advNight)"/>' +
-    // soft northern lights
-    '<path class="adv-aurora" d="M-20 70C80 30 160 90 260 50S440 20 540 60S660 40 680 30V0H-20z" fill="#7FE0C2" opacity=".14"/>' +
-    '<path class="adv-aurora adv-aurora-2" d="M-20 50C100 80 200 20 320 50S500 80 680 40V0H-20z" fill="#C9A6FF" opacity=".12"/>' +
-    stars.map(function (s, i) { return '<circle class="adv-twinkle" style="animation-delay:-' + (i * 0.43).toFixed(2) + 's" cx="' + s[0] + '" cy="' + s[1] + '" r="' + (i % 3 ? 1.6 : 2.4) + '" fill="#FFF6D6"/>'; }).join('') +
-    // big stars to tap
-    [[72, 46], [236, 34], [480, 92], [530, 20]].map(function (s, i) {
-      return '<g class="adv-tap adv-star" data-tap="star" style="animation-delay:-' + i * 0.6 + 's"><path d="M' + s[0] + ' ' + (s[1] - 9) + 'l2.6 6.4 6.4 2.6-6.4 2.6-2.6 6.4-2.6-6.4-6.4-2.6 6.4-2.6z" fill="#FFD84D" stroke="#514168" stroke-width="1.4" stroke-linejoin="round"/></g>';
-    }).join('') +
-    '<g class="adv-shoot"><path d="M0 0l-46 16" stroke="#FFF6D6" stroke-width="2.6" stroke-linecap="round"/><circle cx="0" cy="0" r="3" fill="#FFFFFF"/></g>' +
-    // sleepy moon (tap it!)
-    '<circle cx="585" cy="44" r="48" fill="url(#advMoonGlow)"/>' +
-    '<g class="adv-tap adv-moon" data-tap="moon"><circle cx="585" cy="44" r="19" fill="#FFE58F" ' + ADV_LINE + '/><circle cx="594" cy="37" r="16" fill="#28245A"/>' +
-    '<path d="M574 44q3 3 6 0" fill="none" ' + ADV_LINE + '/><path d="M574 52q4 3 8 0" fill="none" ' + ADV_LINE + '/></g>' +
-    '<g class="adv-drift adv-drift-slow" opacity=".5"><g transform="translate(470 54) scale(.5)">' + ADV_CLOUD + '</g></g>' +
-    '<path d="M-10 232L80 150L150 200L230 130L330 210L420 140L520 196L600 120L650 170V232Z" fill="#3A3272" ' + ADV_LINE + '/>' +
-    // snowy tips on the far mountains
-    [[80, 150], [230, 130], [420, 140], [600, 120]].map(function (m) {
-      return '<path d="M' + m[0] + ' ' + m[1] + 'l12 11-5-1-7 5-7-5-5 1z" fill="#E9E4FF" stroke="#514168" stroke-width="1.4" stroke-linejoin="round"/>';
-    }).join('') +
-    '<rect x="-4" y="232" width="648" height="32" fill="url(#advNightGround)" ' + ADV_LINE + '/>' +
-    // pine trees
-    [[22, 1], [58, .8], [628, .7]].map(function (p) {
-      return '<g transform="translate(' + p[0] + ' 232) scale(' + p[1] + ')"><path d="M-3 0v-10h6v10z" fill="#8B6A4E" stroke="#514168" stroke-width="1.6"/><path d="M0 -70l18 30h-8l14 22H-24l14-22h-8z" fill="#2F6E57" ' + ADV_LINE + '/></g>';
-    }).join('') +
-    // the big mountain, its trail and glowing lanterns
-    '<path d="M120 232L330 32L540 232z" fill="url(#advPeak)" ' + ADV_LINE + '/>' +
-    '<path d="M330 32L540 232H420z" fill="#514168" opacity=".16"/>' +
-    '<path d="M330 32l30 30-14-4-16 12-16-12-14 4z" fill="#FFFFFF" stroke="#514168" stroke-width="2" stroke-linejoin="round"/>' +
-    // ridges, rocks and little pines on the slopes
-    '<path d="M250 150l18 10M380 110l16 12M420 180l20 8M200 200l14 6" stroke="#514168" stroke-width="1.6" stroke-linecap="round" opacity=".35"/>' +
-    [[190, 214, .45], [470, 206, .5], [400, 168, .38], [262, 120, .32]].map(function (t) {
-      return '<g transform="translate(' + t[0] + ' ' + t[1] + ') scale(' + t[2] + ')"><path d="M0 -60l16 28h-7l12 20H-21l12-20h-7z" fill="#3E7D63" stroke="#514168" stroke-width="3"/></g>';
-    }).join('') +
-    [[150, 226, 9], [512, 224, 7], [360, 226, 6]].map(function (r) {
-      return '<ellipse cx="' + r[0] + '" cy="' + r[1] + '" rx="' + r[2] + '" ry="' + (r[2] * 0.6).toFixed(1) + '" fill="#9C90C9" stroke="#514168" stroke-width="1.6"/>';
-    }).join('') +
-    '<polyline points="166,229 294,192 230,156 346,120 288,88 323,62" fill="none" stroke="#FFF6D6" stroke-width="3.5" stroke-dasharray="9 7" stroke-linecap="round" stroke-linejoin="round"/>' +
-    [[294, 192], [230, 156], [346, 120], [288, 88]].map(function (l, i) {
-      return '<circle class="adv-glow" style="animation-delay:-' + i * 0.5 + 's" cx="' + l[0] + '" cy="' + l[1] + '" r="11" fill="#FFE066" opacity=".35"/><circle cx="' + l[0] + '" cy="' + l[1] + '" r="5" fill="#FFE066" stroke="#514168" stroke-width="1.4"/>';
-    }).join('') +
-    // a little tent with a glowing lantern
-    '<g transform="translate(96 232)"><path d="M-26 0L0 -40L26 0z" fill="#FFB37A" ' + ADV_LINE + '/><path d="M0 -40L26 0H8z" fill="#E8895A" stroke="#514168" stroke-width="2" stroke-linejoin="round"/>' +
-    '<path d="M0 -40L-6 0H6z" fill="#5B3E78" stroke="#514168" stroke-width="1.6"/><path d="M0 -40l-4 -6M0 -40l5 -5" stroke="#514168" stroke-width="2" stroke-linecap="round"/>' +
-    '<circle class="adv-glow" cx="-18" cy="-8" r="8" fill="#FFE066" opacity=".35"/><rect x="-21" y="-12" width="6" height="8" rx="2" fill="#FFE066" stroke="#514168" stroke-width="1.4"/></g>' +
-    // glowing mushrooms in the grass
-    [[130, 233], [548, 234], [70, 236]].map(function (m, i) {
-      return '<g class="adv-glow" style="animation-delay:-' + i * 0.7 + 's"><path d="M' + (m[0] - 1.5) + ' ' + m[1] + 'v-5h3v5z" fill="#F4EEFF" stroke="#514168" stroke-width="1"/><path d="M' + (m[0] - 6) + ' ' + (m[1] - 5) + 'a6 5 0 0 1 12 0z" fill="#9BE7FF" stroke="#514168" stroke-width="1.2"/></g>';
-    }).join('') +
-    // the campsite: a campfire with a little grill on top (don't walk into it!)
-    '<ellipse cx="572" cy="236" rx="30" ry="5" fill="#FFB36B" opacity=".25"/>' +
-    '<g class="adv-tap adv-fire" data-tap="fire">' +
-    '<path d="M550 236l44-10M550 226l44 10" stroke="#8B6A4E" stroke-width="6" stroke-linecap="round"/>' +
-    [[548, 238], [560, 240], [584, 240], [596, 238]].map(function (r) { return '<ellipse cx="' + r[0] + '" cy="' + r[1] + '" rx="5" ry="3.4" fill="#A79BD0" stroke="#514168" stroke-width="1.3"/>'; }).join('') +
-    '<path class="adv-flame" d="M572 228c-12-4-12-18-2-28 0 8 4 10 6 10 0-8 4-14 10-18-2 10 8 14 6 26-2 8-10 12-20 10z" fill="#FF9F68" ' + ADV_LINE + '/>' +
-    '<path class="adv-flame adv-flame-in" d="M576 226c-6-2-6-10 0-14 0 4 2 6 4 6 0-4 2-6 4-8 0 6 4 8 2 12-1 4-5 5-10 4z" fill="#FFE07A"/>' +
-    '<path d="M552 206h40M552 210h40M556 204v28M588 204v28" stroke="#6F6A86" stroke-width="2.2" stroke-linecap="round"/>' +
-    '<path d="M554 206v6M562 206v6M570 206v6M578 206v6M586 206v6" stroke="#6F6A86" stroke-width="1.6"/>' +
-    '</g>' +
-    // a stump with a bag of marshmallows and roasting sticks (tap it to toast one!)
-    '<g class="adv-tap adv-mallow-bag" data-tap="marshmallow"><rect x="598" y="190" width="42" height="50" fill="transparent"/>' +
-    '<path d="M604 236v-14h22v14z" fill="#B9875A" ' + ADV_LINE + '/><ellipse cx="615" cy="222" rx="11" ry="4" fill="#E2B88A" ' + ADV_LINE + '/>' +
-    '<path d="M607 220l-4-16h16l-3 16z" fill="#FFFFFF" stroke="#514168" stroke-width="1.6" stroke-linejoin="round"/><path d="M605 208h12" stroke="#FF8CB8" stroke-width="2.4"/>' +
-    '<rect x="607" y="210" width="5" height="5" rx="1.6" fill="#FFF6E8" stroke="#514168" stroke-width="1"/><rect x="611" y="213" width="5" height="5" rx="1.6" fill="#FFF6E8" stroke="#514168" stroke-width="1"/>' +
-    '<path d="M622 222l8-26M626 222l10-24" stroke="#8B6A4E" stroke-width="2" stroke-linecap="round"/></g>' +
-    // the roasting stick your animal holds while toasting (shown only then)
-    '<g class="adv-roast"><path d="M538 216L566 206" stroke="#8B6A4E" stroke-width="2.6" stroke-linecap="round"/>' +
-    '<rect class="adv-mallow" x="562" y="200" width="10" height="10" rx="3.2" stroke="#514168" stroke-width="1.6"/></g>' +
-    // fireflies
-    advRepeat(6, function (i) { return '<circle class="adv-firefly" style="animation-delay:-' + (i * 1.3).toFixed(1) + 's" cx="' + (60 + i * 100) + '" cy="' + (200 - (i % 3) * 24) + '" r="2.6" fill="#FFF3A0"/>'; });
-}
-
-var LOADING_WORLD_ART = { garden: drawGardenArt, playroom: drawPlayroomArt, night: drawNightArt };
-addTownWorlds(); // Kidventure Town and its shops (town.js)
-
-var loadingAdventure = null; // the running adventure (so a new loading screen replaces the old one)
-
-function loadingWorldFor(scene) {
-  return LOADING_WORLDS[scene] ? scene : 'town'; // no background picked yet: Kidventure Town
-}
-
-// Puts Hoot's Adventure in the loading card (the only loading game on this page)
-function addLoadingAdventures(box, scene) {
-  var card = box && box.querySelector('.discovery-card');
-  var playArea = card && card.querySelector('.room-play-area');
-  if (!playArea) return;
-  var title = card.querySelector('.room-header .panel-title');
-  var scoreBadge = card.querySelector('.room-count-badge');
-  var world = loadingWorldFor(scene); // no background picked yet: Kidventure Town
-
-  // On this page the loading screen is only Hoot's Adventure. The shared Break the Bricks game
-  // (still used on the other pages) is taken off the page, which also stops it and its arrow keys.
-  var panel = document.createElement('div');
-  panel.className = 'room-play-area adv-panel'; // the same white panel as the bricks game
-  panel.dataset.advScene = scene && LOADING_WORLDS[scene] ? scene : '';
-  var topBadge = document.createElement('div');
-  topBadge.className = 'room-count-badge adv-top-badge';
-  topBadge.innerHTML = drawSmallIcon('star', 'small-icon') + '<span id="adv-top-text">Top: 0</span>';
-  if (scoreBadge) scoreBadge.parentNode.replaceChild(topBadge, scoreBadge);
-  playArea.parentNode.replaceChild(panel, playArea);
-
-  // the world matches the background picked for the show; the chips let a kid switch
-  function startWorld(name) {
-    world = name;
-    if (title) title.textContent = LOADING_WORLDS[world].title;
-    startLoadingAdventure(panel, world);
+// Building challenges shown in the Young Inventors Lab
+var CREATIVE_CHALLENGES = [
+  {
+    id: 'flood-village',
+    title: 'Protect the Little Village from Flooding!',
+    story: 'A little village is in danger of flooding. Heavy rain is coming down the hillside. Can you build something real with everyday things to protect the tiny houses?',
+    goal: 'Create a real-world structure that blocks, slows down, or guides pretend water away from a safe village zone.',
+    suggestedMaterials: [
+      'Cardboard boxes or cereal cartons',
+      'Paper cups or clean plastic bottles',
+      'Aluminum foil or plastic lids',
+      'Tape, string, or rubber bands',
+      'Towels or sponges to test absorbency'
+    ],
+    safetyReminder: 'Ask a grown-up before using scissors or real water, and test on a tray, sink, or towel so floors stay dry and safe!'
+  },
+  {
+    id: 'shy-hedgehog',
+    title: 'Build a Cozy Hideout for a Shy Toy Hedgehog!',
+    story: 'A little woodland friend gets startled by bright hallway lights and loud footsteps. Can you invent a peaceful, sturdy shelter with a secret doorway?',
+    goal: 'Design and assemble a cozy, self-standing shelter with an easy entrance and soft interior using materials around your home.',
+    suggestedMaterials: [
+      'Shoebox or scrap cardboard',
+      'Clean dish towels or soft socks',
+      'Wooden spoons or rolled paper tubes',
+      'Scrap paper and masking tape'
+    ],
+    safetyReminder: 'Check with a grown-up before borrowing pillows or kitchen items, and keep walkways clear!'
   }
-  startWorld(world);
-  panel.addEventListener('click', function (event) {
-    var chip = event.target.closest('[data-adv-world]');
-    var now = loadingAdventure && loadingAdventure.worldName;
-    if (chip && chip.getAttribute('data-adv-world') !== now) { // (inside a shop, the Town chip takes you back outside)
-      playHootSound('tap');
-      startWorld(chip.getAttribute('data-adv-world'));
+];
+
+// List of jobs kids can roleplay in Career Quest
+var CAREER_LIST = ['Doctor', 'Engineer', 'Astronaut', 'Scientist'];
+
+// Story steps and endings for each career in Career Quest
+var CAREER_SCENARIOS = {
+  Doctor: {
+    step1: {
+      profession: 'Doctor',
+      stepNumber: 1,
+      scenario: 'A younger teammate just tripped during backyard tag! Their knee has a tiny scrape, and they are feeling nervous and holding back tears.',
+      objective: 'Help your patient feel calm, safe, and ready for a gentle check-up using empathy and smart care steps.',
+      question: 'What will you do first as the Doctor on duty?',
+      choices: [
+        {
+          id: 'calm-first',
+          label: 'Option A - Kneel down, speak gently, and explain every step before touching',
+          summary: 'Prioritize comfort and trust first'
+        },
+        {
+          id: 'check-kit',
+          label: 'Option B - Grab a clean cloth, wash hands, and ask where it hurts most',
+          summary: 'Prepare clean supplies and gather clues first'
+        }
+      ]
+    },
+    branches: {
+      'calm-first': {
+        profession: 'Doctor',
+        stepNumber: 2,
+        scenario: 'Because you spoke gently, your patient takes a slow deep breath and stops crying! Now they point to their knee and ask if the bandage will tickle.',
+        objective: 'Finish the safe check-up and give a helpful recovery tip.',
+        question: 'Next step: How will you help them feel strong again?',
+        choices: [
+          {
+            id: 'breathing-game',
+            label: 'Play a 3-second "smell the flower, blow the candle" breath game while resting',
+            summary: 'Calm breathing recovery'
+          },
+          {
+            id: 'rest-plan',
+            label: 'Create a cozy rest station with water and a check-in buddy',
+            summary: 'Hydration and buddy care'
+          }
+        ]
+      },
+      'check-kit': {
+        profession: 'Doctor',
+        stepNumber: 2,
+        scenario: 'Smart hygiene! Washing your hands first kept germs away, and your patient tells you their knee hurts at a 2 out of 5 when they bend it.',
+        objective: 'Give clear advice so they heal smoothly away from screens.',
+        question: 'Next step: What offline recovery mission do you prescribe?',
+        choices: [
+          {
+            id: 'drawing-badge',
+            label: 'Draw a "Brave Patient" sticker on scrap paper and rest for 10 minutes',
+            summary: 'Creative encouragement'
+          },
+          {
+            id: 'stretch-check',
+            label: 'Have them gently wiggle their toes to be sure everything else moves fine',
+            summary: 'Careful movement check'
+          }
+        ]
+      }
+    },
+    outcomes: {
+      'breathing-game': 'Great bedside manner! Your patient smiled, took slow breaths, and felt safe enough to walk calmly with an adult.',
+      'rest-plan': 'Thoughtful care! Setting up a cozy hydration and buddy spot kept everyone calm and looked after.',
+      'drawing-badge': 'Creative Doctor move! Giving a handmade sticker turned a scary bump into a proud moment.',
+      'stretch-check': 'Careful clinician! Checking small movements gently helped confirm everything was okay.'
     }
-  });
-}
-
-// When the game can't be made (for example with no internet), kids can still play in Kidventure Town
-function addTownOffer(box) {
-  var card = box && box.querySelector('.room-error-card');
-  var actions = card && card.querySelector('.room-error-actions');
-  if (!actions) return;
-  var button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'button button-white town-offer-btn';
-  button.innerHTML = drawSmallIcon('compass', 'small-icon') + '<span>Play in Kidventure Town</span>';
-  actions.appendChild(button);
-  button.onclick = function () {
-    button.disabled = true;
-    var panel = document.createElement('div');
-    panel.className = 'room-play-area adv-panel town-offer-panel';
-    card.appendChild(panel);
-    startLoadingAdventure(panel, 'town');
-    panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  };
-}
-
-// Each world and each shop in town has its own music. They reuse our tunes: the town theme for the street,
-// and the Young Inventors Lab tunes inside the shops (all in sounds/, listed in sounds/CREDITS.md).
-var LOADING_MUSIC = {
-  town: 'music-town', 'town-house': 'lab-lobby', 'town-bakery': 'lab-hq-potion', 'town-market': 'lab-hq-machine',
-  'town-library': 'lab-hq-memory', garden: 'music-menu', playroom: 'music-bossa', night: 'music-lullaby'
+  },
+  Engineer: {
+    step1: {
+      profession: 'Engineer',
+      stepNumber: 1,
+      scenario: 'A tiny toy delivery truck needs to cross a 30 cm gap between two chairs, but your bridge materials are only paper, cardboard strips, and tape!',
+      objective: 'Design a bridge shape strong enough to hold the toy truck without bending in the middle.',
+      question: 'Which engineering idea will you test first?',
+      choices: [
+        {
+          id: 'fold-ribs',
+          label: 'Option A - Fold the paper into accordion zig-zag pleats to make ribs',
+          summary: 'Strengthen shape using triangles'
+        },
+        {
+          id: 'arch-support',
+          label: 'Option B - Tape a curved cardboard arch underneath the bridge deck',
+          summary: 'Push weight sideways into chair legs'
+        }
+      ]
+    },
+    branches: {
+      'fold-ribs': {
+        profession: 'Engineer',
+        stepNumber: 2,
+        scenario: 'Look at those triangles working! The accordion pleats stopped the paper from sagging, and now the toy truck rolls halfway across, then slides near the edge.',
+        objective: 'Keep the truck safely on the bridge deck.',
+        question: 'What improvement do you add for test #2?',
+        choices: [
+          {
+            id: 'guardrails',
+            label: 'Fold up low cardboard guardrails along both sides of the bridge',
+            summary: 'Add safety edges'
+          },
+          {
+            id: 'wider-ramps',
+            label: 'Tape smooth paper entry ramps onto each chair edge',
+            summary: 'Smooth start and landing'
+          }
+        ]
+      },
+      'arch-support': {
+        profession: 'Engineer',
+        stepNumber: 2,
+        scenario: 'Nice arch physics! The curved support carried the weight smoothly, though the tape on the left chair started to peel slightly under heavy cargo.',
+        objective: 'Anchor the bridge ends securely.',
+        question: 'How will you reinforce the ends of your bridge?',
+        choices: [
+          {
+            id: 'book-anchors',
+            label: 'Place two books on the flat bridge tabs on each chair',
+            summary: 'Counterweight anchoring'
+          },
+          {
+            id: 'double-triangles',
+            label: 'Add triangle paper gussets under both ends of the deck',
+            summary: 'Structural corner bracing'
+          }
+        ]
+      }
+    },
+    outcomes: {
+      guardrails: 'Mission success! Guardrails plus pleated ribs kept the truck centered all the way across the gap.',
+      'wider-ramps': 'Smooth engineering! Gentle entry ramps kept the wheels steady from start to finish.',
+      'book-anchors': 'Clever counterweight fix! Anchoring the ends kept the arch super steady under extra weight.',
+      'double-triangles': 'Awesome structural thinking! Corner triangles spread out the load like real steel bridges.'
+    }
+  },
+  Astronaut: {
+    step1: {
+      profession: 'Astronaut',
+      stepNumber: 1,
+      scenario: 'A bright Mars dust storm just covered your mini rover solar panels! Nighttime is coming soon and your base needs power.',
+      objective: 'Protect the rover energy and keep your crew safe inside the Mars habitat.',
+      question: 'Which mission plan do you choose first?',
+      choices: [
+        {
+          id: 'wind-shield',
+          label: 'Option A - Build a curved dust shield beside your station using folded paper',
+          summary: 'Block blowing dust before it settles'
+        },
+        {
+          id: 'battery-save',
+          label: 'Option B - Switch the rover to Power-Save mode and map a supply trail',
+          summary: 'Conserve stored energy first'
+        }
+      ]
+    },
+    branches: {
+      'wind-shield': {
+        profession: 'Astronaut',
+        stepNumber: 2,
+        scenario: 'Your curved dust shield deflected most of the storm! Now the morning sun is peeking out, and you have enough power for one rover task.',
+        objective: 'Gather one helpful clue from the Mars crater safely.',
+        question: 'What will your rover collect next?',
+        choices: [
+          {
+            id: 'ice-search',
+            label: 'Send the rover into a shady crater to search for signs of frozen water',
+            summary: 'Explore water ice resources'
+          },
+          {
+            id: 'beacon-map',
+            label: 'Place three scrap-paper beacon markers around your room as a safe return path',
+            summary: 'Navigate safely back to base'
+          }
+        ]
+      },
+      'battery-save': {
+        profession: 'Astronaut',
+        stepNumber: 2,
+        scenario: 'Smart energy planning! Power-Save mode kept the rover heaters warm all night, and now you need to brush dust off the panels from inside your habitat.',
+        objective: 'Test a lightweight tool idea away from the screen.',
+        question: 'How will you test a dust-clearing helper in your room?',
+        choices: [
+          {
+            id: 'feather-sweep',
+            label: 'Pretend a wooden spoon and scrap paper are a gentle robotic sweeper arm',
+            summary: 'Build robotic sweeper arm'
+          },
+          {
+            id: 'wind-angle',
+            label: 'Tilt a book like a solar panel and test which angle sheds paper confetti best',
+            summary: 'Test tilt angle physics'
+          }
+        ]
+      }
+    },
+    outcomes: {
+      'ice-search': 'Discovery achieved! Exploring shady craters teaches astronauts where future water ice might hide.',
+      'beacon-map': 'Safe navigation! Dropping clear trail markers ensured your crew never gets lost in low visibility.',
+      'feather-sweep': 'Inventive robotics! Designing gentle tools protects delicate solar glass in space.',
+      'wind-angle': 'Brilliant experiment! Testing panel angles showed how gravity helps slide dust right off.'
+    }
+  },
+  Scientist: {
+    step1: {
+      profession: 'Scientist',
+      stepNumber: 1,
+      scenario: 'You found three mysterious objects on an expedition table: a dry sponge, a metal spoon, and a cork or plastic bottle cap. Which ones will float or sink?',
+      objective: 'Form a real hypothesis and run a careful hands-on science experiment with an adult nearby.',
+      question: 'How will you start your investigation?',
+      choices: [
+        {
+          id: 'predict-first',
+          label: 'Option A - Write or whisper a prediction for all three objects before testing',
+          summary: 'Make hypotheses before testing'
+        },
+        {
+          id: 'compare-shape',
+          label: 'Option B - Feel how heavy vs. airy each object feels in your hands first',
+          summary: 'Observe density and texture first'
+        }
+      ]
+    },
+    branches: {
+      'predict-first': {
+        profession: 'Scientist',
+        stepNumber: 2,
+        scenario: 'Awesome scientist habit! You predicted the bottle cap floats and the spoon sinks, and now notice the dry sponge floats at first, then slowly gets heavier!',
+        objective: 'Discover WHY the sponge changed over time.',
+        question: 'What experiment will you run next?',
+        choices: [
+          {
+            id: 'tiny-holes',
+            label: 'Look closely at the tiny air pockets in the sponge filling up with water',
+            summary: 'Investigate air pockets and absorption'
+          },
+          {
+            id: 'foil-boat',
+            label: 'Shape scrap foil or a plastic lid into a tiny boat to see if the spoon can ride on top',
+            summary: 'Test buoyancy and boat shape'
+          }
+        ]
+      },
+      'compare-shape': {
+        profession: 'Scientist',
+        stepNumber: 2,
+        scenario: 'Great observation! You noticed the spoon feels cold and packed tight, while the sponge is full of tiny holes and air.',
+        objective: 'Record what happens when you test air inside objects.',
+        question: 'Which bonus test will you try next?',
+        choices: [
+          {
+            id: 'cup-air',
+            label: 'Push an upside-down cup into a bowl of water to feel trapped air push back',
+            summary: 'Feel invisible air pressure'
+          },
+          {
+            id: 'sort-chart',
+            label: 'Draw two columns ("Floats" and "Sinks") on paper and test 3 more safe items',
+            summary: 'Log data in a real chart'
+          }
+        ]
+      }
+    },
+    outcomes: {
+      'tiny-holes': 'Curious observation! Air pockets make a sponge float until water replaces the air inside.',
+      'foil-boat': 'Buoyancy breakthrough! Spreading weight across a boat shape helps heavy materials stay afloat.',
+      'cup-air': 'Invisible science win! Even though we cannot see air, it takes up real space inside the cup.',
+      'sort-chart': 'True researcher! Recording observations on paper turns everyday play into real science.'
+    }
+  }
 };
-// The tune for the world you are in now ('' when no loading world is playing)
-function loadingMusicTrack() {
-  return loadingAdventure && !loadingAdventure.stopped ? (LOADING_MUSIC[loadingAdventure.worldName] || '') : '';
-}
-// Stops the loading world when the loading screen goes away (its timers and its arrow keys)
-function stopLoadingAdventure() {
-  if (loadingAdventure) loadingAdventure.stop();
-  loadingAdventure = null;
-}
 
-var PAD_ARROW = '<svg class="adv-pad-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5c.5 0 1 .3 1.3.8l6 10.4c.6 1-.1 2.3-1.3 2.3H6c-1.2 0-1.9-1.3-1.3-2.3l6-10.4c.3-.5.8-.8 1.3-.8z" fill="currentColor"/></svg>';
+// Shows an interactive HTML5 Canvas Brick-Breaker game (adapted from MDN 2D Breakout Tutorial)
+function showDiscoveryRoom(container, settings) {
+  if (!container) return;
+  var config = settings || {};
+  var roomName = config.environment || 'playroom';
+  if (roomName !== 'playroom' && roomName !== 'workshop' && roomName !== 'discovery') {
+    roomName = 'playroom';
+  }
+  var room = DISCOVERY_ROOMS[roomName];
 
-function startLoadingAdventure(panel, worldName, opts) {
-  if (loadingAdventure) loadingAdventure.stop();
-  opts = opts || {};
-  var world = LOADING_WORLDS[worldName];
-  var inTown = worldName.indexOf('town') === 0; // the street or one of its shops
-  var avatar = (typeof getLoadingAvatar === 'function' && getLoadingAvatar()) || 'owl'; // the page picks the animal
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var hasSwing = worldName === 'garden';
-  panel.innerHTML =
-    (function () {
-      if (inTown && worldName !== 'town') {
-        return '<div class="adv-worlds">' +
-          '<button type="button" class="adv-world-chip" data-adv-world="town">&larr; Back to Town</button>' +
-          '</div>';
+  if (config.errorMessage) {
+    var retryButtonHtml = '';
+    if (config.onRetryRequest) {
+      retryButtonHtml =
+        '<button type="button" id="room-retry-btn" class="button ' + room.buttonClass + '">' +
+          drawSmallIcon('rotate-ccw', 'small-icon') +
+          '<span>Try Again</span>' +
+        '</button>';
+    }
+
+    container.innerHTML =
+      '<div class="discovery-card ' + room.cardClass + '">' +
+        '<div role="alert" class="room-error-card">' +
+          '<div class="room-error-icon">' + drawSmallIcon('circle-alert', 'large-icon') + '</div>' +
+          '<h2 class="room-error-title">Oops! Something Paused</h2>' +
+          '<p class="room-error-text">' + makeTextSafe(config.errorMessage) + '</p>' +
+          '<p class="room-error-sub">Everything you typed or added is still waiting safely on the previous step.</p>' +
+          '<div class="room-error-actions">' +
+            retryButtonHtml +
+            '<button type="button" id="room-cancel-btn" class="button button-white">' +
+              drawSmallIcon('arrow-left', 'small-icon') +
+              '<span>Back to My Input</span>' +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    var retryButton = document.getElementById('room-retry-btn');
+    if (retryButton && config.onRetryRequest) retryButton.onclick = config.onRetryRequest;
+    var cancelButton = document.getElementById('room-cancel-btn');
+    if (cancelButton && config.onCancelToInput) cancelButton.onclick = config.onCancelToInput;
+    return;
+  }
+
+  var statusLine = config.statusLabel || 'Getting your adventure ready...';
+  if (config.professionNote) {
+    statusLine += ' (' + config.professionNote + ')';
+  }
+
+  var continueBtnHtml = '';
+  if (config.onContinueToSample) {
+    var continueButtonLabel = config.resultButtonLabel || 'Continue';
+    continueBtnHtml =
+      '<button type="button" id="room-continue-btn" class="button ' + room.buttonClass + '"><span>' + makeTextSafe(continueButtonLabel) + '</span>' + drawSmallIcon('arrow-right', 'small-icon') + '</button>';
+  }
+
+  container.innerHTML =
+    '<div class="discovery-card ' + room.cardClass + '">' +
+      '<div class="room-header">' +
+        '<div class="room-title-row">' +
+          '<div id="room-owl-box"></div>' +
+          '<div>' +
+            '<p class="small-label">' + makeTextSafe(statusLine) + '</p>' +
+            '<h2 class="panel-title">Break the Bricks!</h2>' +
+          '</div>' +
+        '</div>' +
+        '<div class="room-count-badge">' +
+          drawSmallIcon('star', 'small-icon') +
+          '<span id="wait-score-text">Score: 0</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="room-play-area">' +
+        '<canvas id="wait-game-canvas" width="640" height="260" ' +
+          'style="width:100%; max-width:640px; height:auto; display:block; margin:0 auto; border-radius:18px; border:2px solid rgba(81,65,104,0.18); background:#FFF9EF; touch-action:none; cursor:pointer;"></canvas>' +
+        '<p style="text-align:center; margin-top:10px; font-size:13px; font-weight:700; color:#625F70;">' +
+          'Move your mouse, finger, or left/right arrow keys to bounce the ball!' +
+        '</p>' +
+      '</div>' +
+      '<div class="room-footer">' +
+        '<button type="button" id="room-back-btn" class="button button-white">' + drawSmallIcon('arrow-left', 'small-icon') + '<span>Back</span></button>' +
+        continueBtnHtml +
+      '</div>' +
+    '</div>';
+
+  showOwl(document.getElementById('room-owl-box'), { variant: 'mini', interactive: false });
+
+  var canvas = document.getElementById('wait-game-canvas');
+  var ctx = canvas.getContext('2d');
+  var scoreEl = document.getElementById('wait-score-text');
+  var isRunning = true;
+  var score = 0;
+
+  // Ball setup
+  var ballRadius = 9;
+  var x = canvas.width / 2;
+  var y = canvas.height - 45;
+  var dx = 3.2;
+  var dy = -3.2;
+
+  // Paddle setup
+  var paddleHeight = 14;
+  var paddleWidth = 104;
+  var paddleY = canvas.height - 26;
+  var paddleX = (canvas.width - paddleWidth) / 2;
+  var rightPressed = false;
+  var leftPressed = false;
+
+  // Brick grid setup (3 rows x 7 columns)
+  var brickRowCount = 3;
+  var brickColumnCount = 7;
+  var brickWidth = 74;
+  var brickHeight = 18;
+  var brickPadding = 10;
+  var brickOffsetTop = 22;
+  var brickOffsetLeft = 31;
+  var rowColors = ['#F8B9D5', '#FFE58F', '#A7E8C6'];
+
+  var bricks = [];
+  function resetBricks() {
+    bricks = [];
+    for (var c = 0; c < brickColumnCount; c++) {
+      bricks[c] = [];
+      for (var r = 0; r < brickRowCount; r++) {
+        bricks[c][r] = { x: 0, y: 0, status: 1 };
       }
-      return '';
-    })() +
-    '<div class="adv-play-row">' +
-    '<div class="adv-stage adv-' + worldName + '" aria-label="' + world.title + '">' +
-    '<svg class="adv-art" viewBox="0 0 640 260" preserveAspectRatio="none" aria-hidden="true">' + LOADING_WORLD_ART[worldName]() + '</svg>' +
-    (worldName === 'garden' ? '<span class="adv-prize adv-trophy">' + sketchIcon('trophy') + '</span>' : '') +
-    (worldName === 'night' ? '<span class="adv-prize adv-flag">' + sketchIcon('flag') + '</span>' : '') +
-    (worldName === 'playroom' ? '<span class="adv-ring adv-ring-hero"></span><span class="adv-ring adv-ring-cat"></span><span class="adv-splash">' + WATER_SPLASH_SVG + '</span>' : '') +
-    (world.bike !== undefined ? '<div class="adv-bike adv-tap" data-tap="bike">' + TOWN_BIKE_SVG + '</div>' : '') +
-    (world.busStop !== undefined ? '<div class="adv-bus adv-tap" data-tap="bus">' + TOWN_BUS_SVG + '<span class="bus-seat">' + avatarImage(avatar, '') + '</span></div>' : '') +
-    (worldName === 'town-library' ? '<div class="adv-book" aria-hidden="true"></div>' : '') +
-    (worldName === 'town-market' ? '<div class="adv-cart">' + townCartSvg([]) + '</div>' : '') +
-    (inTown ? '<div class="adv-bakebag" hidden></div><div class="adv-grocerybag" hidden></div>' : '') +
-    // the adding-up question at the bakery and the checkout
-    ((worldName === 'town-bakery' || worldName === 'town-market') ? '<div class="town-quiz" hidden><p class="town-quiz-q"></p><div class="town-quiz-row"></div></div>' : '') + // the bags you carry: bakery and groceries
-    '<div class="adv-actor adv-cat" data-tap="cat">' + TREE_CAT_SVG + '<span class="adv-meow" aria-hidden="true">Meow!</span></div>' +
-    '<div class="adv-actor adv-hero">' + avatarImage(avatar, 'adv-hero-img') +
-    '<button type="button" class="adv-hint" hidden><span class="adv-hint-arrow" aria-hidden="true">&#9650;</span><span class="adv-hint-word"></span></button></div>' +
-    '<p class="adv-bubble" aria-live="polite"></p>' +
-    '</div>' +
-    // a game-controller arrow pad beside the picture: up/down to climb, left/right to run
-    '<div class="adv-side">' +
-    '<div class="adv-dpad" role="group" aria-label="Move">' +
-    '<button type="button" class="adv-pad adv-pad-up" data-adv-move="1" aria-label="Climb up">' + PAD_ARROW + '<span class="adv-pad-word">Up</span></button>' +
-    '<button type="button" class="adv-pad adv-pad-left" data-adv-run="-1" aria-label="Run left">' + PAD_ARROW + '<span class="adv-pad-word">Left</span></button>' +
-    '<span class="adv-pad-dot" aria-hidden="true"></span>' +
-    '<button type="button" class="adv-pad adv-pad-right" data-adv-run="1" aria-label="Run right">' + PAD_ARROW + '<span class="adv-pad-word">Right</span></button>' +
-    '<button type="button" class="adv-pad adv-pad-down" data-adv-move="-1" aria-label="Go down">' + PAD_ARROW + '<span class="adv-pad-word">Down</span></button>' +
-    '</div>' +
-    '<button type="button" class="button button-white adv-btn adv-btn-tag" data-adv-tag aria-pressed="false">' +
-    // a tiny cat and your animal chasing each other inside the button
-    '<span class="tag-chase" aria-hidden="true"><span class="tag-chase-runner tag-chase-hero">' + avatarImage(avatar, '') + '</span>' +
-    '<span class="tag-chase-runner tag-chase-cat">' + TREE_CAT_SVG + '</span></span>' +
-    '<span class="adv-tag-label">Play Tag</span></button>' +
-    '</div>' +
-    '</div>' +
-    (world.room ? '' : '<p class="adv-help">') + (world.room ? '' : inTown ? TOWN_HELP[worldName] : ('Use the arrow pad or the arrow keys: up and down to climb, left and right to run. Press Play Tag and run away from the cat!' +
-    (hasSwing ? ' Tap the swing to ride it.' : '') + (worldName === 'night' ? ' Tap the marshmallows (or press Up by the fire) to toast one!' : '') +
-    ' Tap things in the picture for surprises!')) + (world.room ? '' : '</p>');
-  var topText = document.getElementById('adv-top-text');
-
-  var stage = panel.querySelector('.adv-stage');
-  var hero = stage.querySelector('.adv-hero');
-  var cat = stage.querySelector('.adv-cat');
-  var bubble = stage.querySelector('.adv-bubble');
-  var tagButton = panel.querySelector('[data-adv-tag]');
-  var swingArt = stage.querySelector('.adv-swing');
-  var bikeEl = stage.querySelector('.adv-bike');
-  var cartEl = stage.querySelector('.adv-cart');
-  var busEl = stage.querySelector('.adv-bus');
-  var bookEl = stage.querySelector('.adv-book');
-  var hintEl = stage.querySelector('.adv-hint');
-  var bakeBagEl = stage.querySelector('.adv-bakebag');
-  var groceryBagEl = stage.querySelector('.adv-grocerybag');
-  // the card's title follows the place you are in
-  var cardTitle = panel.closest('.discovery-card') && panel.closest('.discovery-card').querySelector('.room-header .panel-title');
-  if (cardTitle) cardTitle.textContent = world.title;
-
-  // Each world has its own sounds: leaves on the tree, a wooden ladder, crunchy gravel on the mountain
-  var CLIMB_SOUND = { garden: 'rustle', playroom: 'ladder', night: 'crunch', town: 'ladder', 'town-house': 'ladder' }[worldName];
-  var RUN_SOUND = worldName === 'night' ? 'crunch' : 'run';
-  var RUN_SPEED = 28;            // % of the stage width per second
-  var base = world.path[0];      // where the climb starts, on the ground
-  var GROUND_MIN = world.ground ? world.ground[0] : 4;
-  var GROUND_MAX = world.ground ? world.ground[1] : worldName === 'playroom' ? 64 : 96; // don't run into the pool
-  var SWING = { x: 459, y: 125, rope: 84, spot: 459 / 6.4 }; // the swing's branch point in the picture (640 x 260)
-  var CAMP = worldName === 'night' ? { fire: 572 / 6.4, toast: 527 / 6.4 } : null; // the campfire, and where you stand to toast
-
-  // Lengths along the path, so the animal moves at the same speed on every part
-  function measure(points) {
-    var lengths = [0];
-    for (var i = 1; i < points.length; i++) {
-      var dx = (points[i][0] - points[i - 1][0]) * 2.46; // the stage is 640 x 260, so about 2.5 times wider than tall
-      var dy = points[i][1] - points[i - 1][1];
-      lengths.push(lengths[i - 1] + Math.sqrt(dx * dx + dy * dy));
     }
-    return lengths;
   }
-  function pointOn(points, lengths, p) {
-    if (p <= 0) return [points[0][0] + p * 30, points[0][1]]; // before the start: wait a little to the left
-    var target = Math.min(p, 1) * lengths[lengths.length - 1];
-    for (var i = 1; i < points.length; i++) {
-      if (lengths[i] >= target) {
-        var part = (target - lengths[i - 1]) / ((lengths[i] - lengths[i - 1]) || 1);
-        return [points[i - 1][0] + (points[i][0] - points[i - 1][0]) * part, points[i - 1][1] + (points[i][1] - points[i - 1][1]) * part];
-      }
-    }
-    return points[points.length - 1];
-  }
-  function clampGround(x) { return Math.max(GROUND_MIN, Math.min(GROUND_MAX, x)); }
-  function sign(n) { return n > 0 ? 1 : n < 0 ? -1 : 0; }
-  var pathLengths = measure(world.path);
-  // Where the real climb starts (in the garden you walk along the grass first, then climb at the tree trunk)
-  var CLIMB_AT = 0;
-  for (var ci = 0; ci < world.path.length - 1; ci++) { if (world.path[ci + 1][1] > world.path[ci][1] + 0.5) { CLIMB_AT = ci; break; } }
-  var climbSpotX = world.path[CLIMB_AT][0];
-  var climbSpotP = CLIMB_AT ? pathLengths[CLIMB_AT] / pathLengths[pathLengths.length - 1] : 0;
-  function nearClimb() {
-    return !world.noClimb && (Math.abs(state.groundX - base[0]) < 14 || Math.abs(state.groundX - climbSpotX) < 14);
-  }
-  function closerToClimbSpot() { return CLIMB_AT > 0 && Math.abs(state.groundX - climbSpotX) < Math.abs(state.groundX - base[0]); }
+  resetBricks();
 
-  function updateBadge() {
-    if (topText) topText.parentNode.style.display = inTown ? 'none' : ''; // the town has no counter: just play
-    if (inTown) return;
-    if (topText) topText.textContent = 'Top: ' + state.tops + (state.tags ? ' \u00B7 Escapes: ' + state.tags : '') +
-      (state.marshmallows ? ' \u00B7 Marshmallows: ' + state.marshmallows : '');
+  function movePaddleToClientX(clientX) {
+    var rect = canvas.getBoundingClientRect();
+    var scaleX = canvas.width / rect.width;
+    var relativeX = (clientX - rect.left) * scaleX;
+    paddleX = relativeX - paddleWidth / 2;
+    if (paddleX < 0) paddleX = 0;
+    if (paddleX > canvas.width - paddleWidth) paddleX = canvas.width - paddleWidth;
   }
-  var slideLengths = world.slide ? measure(world.slide) : null;
-  var startX = opts.x !== undefined && opts.x !== null ? opts.x : world.startX !== undefined ? world.startX : base[0];
 
-  var state = {
-    active: true, stopped: false,
-    p: 0, goal: 0, catP: -0.12, hold: 0,
-    groundX: startX, groundGoal: null, run: 0, runDist: 0,
-    catX: startX - 3.6, wantSwing: false, wantClimb: false,
-    worldName: worldName, wantAction: null, skipTap: false,
-    biking: false, bikeX: world.bike, cart: [], busy: false,
-    bus: { x: -16, phase: 'arrive', t: 0, rider: false }, cartParked: false, book: null, readToken: 0, autoHold: false, hint: '',
-    tag: null, tagWait: 0, catDash: null, tags: 0,
-    swingAngle: 0, swingS: 0, swingC: 1, paddleTime: 0,
-    marshmallows: 0, hurtWait: 0, catHurtWait: 0, wantToast: false, toastHalf: false,
-    mode: 'walk', modeTime: 0, tops: 0,
-    lastInput: performance.now(), lastX: null, catLastX: null, lastStep: 0,
-    stop: function () {
-      state.stopped = true;
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
-    }
+  canvas.onmousemove = function (event) {
+    movePaddleToClientX(event.clientX);
   };
-  loadingAdventure = state;
 
-  function say(text) {
-    bubble.textContent = text;
-    bubble.classList.remove('is-showing');
-    void bubble.offsetWidth; // restart the pop animation
-    bubble.classList.add('is-showing');
-  }
-
-  function place(el, point, lastKey) {
-    el.style.left = point[0] + '%';
-    el.style.bottom = point[1] + '%';
-    if (state[lastKey] !== null && Math.abs(point[0] - state[lastKey]) > 0.05) {
-      el.classList.toggle('is-facing-left', point[0] < state[lastKey]);
-    }
-    state[lastKey] = point[0];
-  }
-  function pop(el) {
-    el.classList.add('is-popping');
-    setTimeout(function () { el.classList.remove('is-popping'); }, 500);
-  }
-  function onTheGround() { return state.p <= 0.0001 && state.goal <= 0.0001; }
-
-  function input() {
-    state.lastInput = performance.now();
-    if (state.mode === 'demo') state.mode = 'walk';
-  }
-  function move(direction) {
-    input();
-    state.skipTap = false;
-    if (state.mode === 'swing') { if (direction < 0) hopOff(); return; }
-    state.autoHold = false;
-    if (state.mode === 'read') { if (direction < 0) stopReading(''); state.skipTap = true; return; }
-    if (state.mode === 'sit') { if (direction < 0) standUp(); state.skipTap = true; return; }
-    if (state.mode === 'walk' && inTown && townMove(direction)) { state.skipTap = true; return; } // doors, the bike, the bus, shopping, books
-    if (state.mode === 'toast') { if (direction < 0) stopToast('Maybe next time!'); return; }
-    if (state.mode !== 'walk') return;
-    // next to the campfire, "up" means toast a marshmallow
-    if (direction > 0 && CAMP && onTheGround() && Math.abs(state.groundX - CAMP.toast) < 8) { startToast(); return; }
-    // next to the swing, "up" means hop on the swing
-    if (direction > 0 && hasSwing && onTheGround() && Math.abs(state.groundX - SWING.spot) < 6) { startSwing(); return; }
-    // Up does what the tiny button says. Away from the climb, with nothing to do, Up is a jump.
-    if (direction > 0 && onTheGround() && !nearClimb()) { state.skipTap = true; jump(); return; }
-    if (direction > 0 && onTheGround() && closerToClimbSpot()) { state.skipTap = true; climbAll(); return; } // by the tree trunk: climb from right here
-    state.hold = direction;
-    state.groundGoal = null;
-  }
-  function runTo(direction) {
-    input();
-    if (state.mode === 'swing') hopOff();
-    if (state.mode === 'toast') stopToast('Maybe next time!');
-    if (state.mode === 'read') stopReading('');
-    if (state.mode === 'sit') standUp();
-    if (state.mode !== 'walk') return;
-    state.autoHold = false;
-    if (!onTheGround()) { state.goal = 0; state.hold = 0; } // hop back down first, then run
-    state.run = direction;
-    if (state.groundGoal !== null && sign(state.groundGoal - state.groundX) !== direction) state.groundGoal = null; // turning around
-    state.wantSwing = state.wantClimb = state.wantClimbAll = state.wantToast = false;
-    state.wantAction = null;
-  }
-
-  // ----- Marshmallows at the campfire (Mountain Hike) -----
-  function startToast() {
-    if (state.tag) endTag('');
-    state.mode = 'toast';
-    state.modeTime = 0;
-    state.toastHalf = false;
-    state.run = state.hold = 0;
-    state.groundGoal = null;
-    state.groundX = CAMP.toast;
-    hero.classList.remove('is-facing-left', 'is-moving'); // face the fire
-    place(hero, [state.groundX, base[1]], 'lastX');
-    stage.classList.add('is-toasting');
-    playHootSound('crackle');
-    say('Toasting a marshmallow over the fire...');
-  }
-  function stopToast(text) {
-    stage.classList.remove('is-toasting');
-    state.mode = 'walk';
-    if (text) say(text);
-  }
-  // ----- The campfire is hot! Walk into it and you hop back -----
-  function ouch() {
-    var side = state.groundX < CAMP.fire ? -1 : 1;
-    state.run = 0;
-    state.groundGoal = clampGround(CAMP.fire + side * 12);
-    state.wantSwing = state.wantClimb = state.wantClimbAll = state.wantToast = false;
-    state.hurtWait = 1.2;
-    playHootSound('ouch');
-    say('Ouch! Too hot! Stay away from the fire.');
-    hero.classList.add('is-hurt');
-    setTimeout(function () { hero.classList.remove('is-hurt'); }, 650);
-  }
-  function catOuch() {
-    var side = state.catX < CAMP.fire ? -1 : 1;
-    var spot = clampGround(CAMP.fire + side * 11);
-    if (state.tag) state.catDash = spot; else state.catX = spot;
-    state.catHurtWait = 1.5;
-    playHootSound('hiss');
-    meow();
-    say('Hiss! The cat says that is hot!');
-    cat.classList.add('is-hurt');
-    setTimeout(function () { cat.classList.remove('is-hurt'); }, 650);
-  }
-
-  // ----- Tag with the black cat: it chases you, then you chase it -----
-  function updateTagButton() {
-    tagButton.querySelector('.adv-tag-label').textContent = state.tag ? 'Stop Tag' : 'Play Tag';
-    tagButton.setAttribute('aria-pressed', state.tag ? 'true' : 'false');
-    tagButton.classList.toggle('is-on', !!state.tag);
-    stage.classList.toggle('is-tag', !!state.tag);
-  }
-  function endTag(text) {
-    state.tag = null;
-    state.catDash = null;
-    updateTagButton();
-    if (text) say(text);
-  }
-  function toggleTag() {
-    input();
-    if (state.tag) { endTag('Good game of tag!'); return; }
-    if (world.room) { say('Tag is for outside!'); return; }
-    state.wantAction = null;
-    if (state.mode === 'swing') hopOff();
-    if (state.mode !== 'walk') return;
-    if (!onTheGround()) { state.p = state.goal = 0; state.hold = 0; } // come straight down to play
-    state.tag = 'cat';
-    startChase(); // the cat leaps behind you and waits a moment: your head start
-    updateTagButton();
-    meow();
-    say('Meow! The cat is coming to get you. Run!');
-  }
-  function updateTag(dt) {
-    var dx = state.groundX - state.catX;
-    if (state.catDash !== null) {
-      // a big leap to its spot behind you
-      var d = state.catDash - state.catX;
-      var step = 75 * dt;
-      state.catX = state.catX + sign(d) * Math.min(Math.abs(d), step);
-      if (Math.abs(d) <= step) state.catDash = null;
-      return true;
-    }
-    if (state.tagWait > 0) { state.tagWait = state.tagWait - dt; return false; } // your head start
-    // the cat chases you, a bit slower than you, so you can get away
-    state.chaseTime = state.chaseTime + dt;
-    state.catX = state.catX + sign(dx) * Math.min(Math.abs(dx), 22 * dt);
-    state.meowTime = (state.meowTime || 0) + dt;
-    if (state.meowTime > 2.2) { state.meowTime = 0; meow(); } // meow while chasing
-    // stay away for 5 seconds: one escape
-    state.escapeTime = state.escapeTime + dt;
-    if (state.escapeTime > 5) {
-      state.escapeTime = 0;
-      state.tags = state.tags + 1;
-      updateBadge();
-      playHootSound('sparkle');
-      say('You got away! Keep running!');
-    }
-    if (Math.abs(dx) < 4 && state.chaseTime > 1.2) {
-      // caught! The cat leaps behind you again and the chase goes on
-      playHootSound('hop');
-      meow();
-      say('Caught you! Run again!');
-      startChase();
-    }
-    return true;
-  }
-  // The cat always starts BEHIND you: on the side your animal is not facing
-  function leapBehind() {
-    var facing = hero.classList.contains('is-facing-left') ? -1 : 1;
-    var behind = -facing;
-    var room = behind < 0 ? state.groundX - GROUND_MIN : GROUND_MAX - state.groundX;
-    state.catDash = clampGround(state.groundX + behind * Math.min(22, room));
-    // with a wall right behind you, the cat starts close, so you get a longer head start
-    return room;
-  }
-  function startChase() {
-    var room = leapBehind();
-    state.tagWait = room < 10 ? 1.8 : 1.2;
-    state.chaseTime = 0;
-    state.escapeTime = 0;
-    state.meowTime = 1.4; // a meow right when it starts chasing
-    pop(cat);
-  }
-  // the cat says "Meow!" (a little word pops up over it)
-  function meow() {
-    playHootSound('meow');
-    cat.classList.remove('is-meowing');
-    void cat.offsetWidth;
-    cat.classList.add('is-meowing');
-  }
-
-  // ----- The swing (garden) -----
-  function startSwing() {
-    if (state.tag) endTag('');
-    state.mode = 'swing';
-    state.modeTime = 0;
-    state.run = state.hold = 0;
-    state.groundGoal = null;
-    state.swingS = 0; state.swingC = 1;
-    swingArt.classList.add('is-riding');
-    hero.classList.add('is-swinging');
-    hero.classList.remove('is-moving');
-    playHootSound('hop');
-    say('Wheee! Press Go Down to hop off.');
-  }
-  function hopOff() {
-    var rad = state.swingAngle * Math.PI / 180;
-    state.groundX = clampGround((SWING.x - SWING.rope * Math.sin(rad)) / 6.4);
-    swingArt.classList.remove('is-riding');
-    swingArt.style.transform = '';
-    hero.classList.remove('is-swinging');
-    hero.style.transform = '';
-    state.mode = 'walk';
-    state.p = state.goal = 0;
-    place(hero, [state.groundX, base[1]], 'lastX');
-    pop(hero);
-    playHootSound('land');
-    say('Hop! Back on the grass.');
-  }
-
-  Array.prototype.forEach.call(panel.querySelectorAll('[data-adv-move], [data-adv-run]'), function (button) {
-    var isRun = button.hasAttribute('data-adv-run');
-    var direction = Number(button.getAttribute(isRun ? 'data-adv-run' : 'data-adv-move'));
-    var pressedAt = 0;
-    function go() { pressedAt = performance.now(); if (isRun) runTo(direction); else move(direction); }
-    // a quick tap takes one step; holding keeps going
-    function release() {
-      if (!pressedAt) return;
-      var quick = performance.now() - pressedAt < 260;
-      pressedAt = 0;
-      if (isRun) { state.run = 0; if (quick) tapStep(direction, 'run'); }
-      else { state.hold = 0; if (quick) tapStep(direction, 'climb'); }
-    }
-    button.onpointerdown = function (event) {
+  canvas.ontouchmove = function (event) {
+    if (event.touches && event.touches.length > 0) {
       event.preventDefault();
-      if (button.setPointerCapture) { try { button.setPointerCapture(event.pointerId); } catch (e) {} } // keep going even if the finger slides a little
-      go();
-    };
-    button.onpointerup = button.onpointerleave = button.onpointercancel = release;
-    button.onkeydown = function (event) { if ((event.key === 'Enter' || event.key === ' ') && !event.repeat) { event.preventDefault(); go(); } };
-    button.onkeyup = release;
-  });
-  tagButton.onclick = toggleTag;
-  // One step from a quick tap on the arrow pad
-  function tapStep(direction, kind) {
-    if (state.mode !== 'walk') return;
-    if (kind !== 'run' && (state.skipTap || world.noClimb)) { state.skipTap = false; return; } // the press already did something
-    if (kind === 'run') {
-      var from = state.groundGoal !== null && sign(state.groundGoal - state.groundX) === direction ? state.groundGoal : state.groundX;
-      state.groundGoal = clampGround(from + direction * (state.biking ? 16 : 10)); // taps add up
-      state.wantSwing = state.wantClimb = state.wantClimbAll = false;
-      state.wantAction = null;
-    } else if (direction > 0) {
-      if (onTheGround() && Math.abs(state.groundX - base[0]) > 0.5) { state.groundGoal = base[0]; state.wantClimb = true; } // walk to the start, then climb
-      else state.goal = Math.min(1, Math.max(state.p, state.goal) + 0.12);
-    } else {
-      state.goal = Math.max(0, Math.min(state.p, state.goal) - 0.12);
-    }
-  }
-
-  // Tap things in the picture for a surprise; tap the ground to walk there; tap the climb to go up a little
-  var TAP_SOUNDS = { apple: 'fall', flower: 'sparkle', sun: 'sparkle', ball: 'hop', duck: 'wobble', star: 'sparkle', moon: 'sparkle', fire: 'crackle' };
-  stage.onclick = function (event) {
-    input();
-    var thing = event.target.closest('[data-tap]');
-    var kind = thing && thing.getAttribute('data-tap');
-    var doorEl = event.target.closest('[data-door]');
-    if (inTown && (doorEl || thing) && townTapThing(thing, kind, doorEl)) return;
-    if (kind === 'marshmallow') {
-      if (state.mode === 'toast' || state.mode !== 'walk') return;
-      if (!onTheGround()) { state.goal = 0; state.hold = 0; }
-      if (state.tag) endTag('');
-      state.run = 0;
-      state.groundGoal = CAMP.toast; // walk over to the fire, then toast
-      state.wantToast = true;
-      state.wantSwing = state.wantClimb = state.wantClimbAll = false;
-      return;
-    }
-    if (kind === 'swing') {
-      if (state.mode === 'swing') { hopOff(); return; }
-      if (state.mode !== 'walk') return;
-      if (!onTheGround()) { state.goal = 0; state.hold = 0; } // climb down, then walk to the swing
-      if (state.tag) endTag('');
-      state.run = 0;
-      state.groundGoal = SWING.spot; // walk over, then hop on
-      state.wantSwing = true;
-      state.wantClimb = false;
-      return;
-    }
-    if (thing) {
-      if (thing.classList.contains('is-tapped')) return;
-      thing.classList.add('is-tapped');
-      if (kind !== 'cat') playHootSound(TAP_SOUNDS[kind] || 'tap'); // the cat meows instead
-      if (kind === 'cat') { meow(); if (!state.tag) say('Meow! The cat says hi!'); }
-      if (kind === 'fire') say('Crackle, crackle! So warm!');
-      if (kind === 'duck') say('Squeak squeak!');
-      if (kind === 'ball') say('Boing!');
-      setTimeout(function () { thing.classList.remove('is-tapped'); }, kind === 'apple' ? 2600 : 1100);
-      return;
-    }
-    if (state.mode === 'swing') { hopOff(); return; }
-    if (state.mode === 'sit') standUp();
-    if (state.mode === 'read') stopReading('');
-    if (state.mode !== 'walk') return;
-    state.autoHold = false;
-    var box = stage.getBoundingClientRect();
-    var x = (event.clientX - box.left) / (box.width || 1) * 100;
-    if (!world.noClimb && !state.biking && onTheGround() && CLIMB_AT > 0 && Math.abs(x - climbSpotX) < 6) { climbAll(); return; } // tapped the tree trunk
-    if (world.noClimb || state.biking || onTheGround() && Math.abs(x - base[0]) > 8) {
-      if (!onTheGround()) { state.goal = 0; state.hold = 0; }
-      state.groundGoal = clampGround(x); // walk to where the child tapped
-      state.wantSwing = state.wantClimb = state.wantClimbAll = false;
-      state.wantAction = null;
-    } else {
-      climbAll(); // walk to the start if needed, then climb all the way up
+      movePaddleToClientX(event.touches[0].clientX);
     }
   };
-  var ARROWS = { ArrowUp: 1, ArrowDown: -1, ArrowLeft: -1, ArrowRight: 1 };
-  function onKeyDown(event) {
-    if (!state.active || !document.body.contains(stage) || !(event.key in ARROWS)) return;
-    event.preventDefault(); // don't scroll the page while playing
-    if (event.repeat) return;
-    keyDownAt[event.key] = performance.now();
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') runTo(ARROWS[event.key]);
-    else move(ARROWS[event.key]);
-  }
-  var keyDownAt = {};
-  function onKeyUp(event) {
-    if (!(event.key in ARROWS)) return;
-    var isRun = event.key === 'ArrowLeft' || event.key === 'ArrowRight';
-    if (isRun) state.run = 0; else state.hold = 0;
-    // a quick key press takes one step, like a quick tap on the pad
-    if (keyDownAt[event.key] && performance.now() - keyDownAt[event.key] < 260) tapStep(ARROWS[event.key], isRun ? 'run' : 'climb');
-    keyDownAt[event.key] = 0;
-  }
-  window.addEventListener('keydown', onKeyDown);
-  window.addEventListener('keyup', onKeyUp);
 
-  function reachTop() {
-    state.tops = state.tops + 1;
-    if (inTown) townBag.waves = townBag.waves + 1; // waving from the library roof or the window
-    updateBadge();
-    say(world.topText);
-    stage.classList.add('is-celebrating');
-    if (worldName === 'town-house') { stage.classList.add('is-window-open'); playHootSound('whoosh'); }
-    playHootSound(worldName === 'playroom' ? 'slide' : 'cheer');
-    state.mode = worldName === 'playroom' ? 'slide' : 'celebrate';
-    state.modeTime = 0;
-  }
-  // ===== Kidventure Town: doors, the bicycle, the bakery, the supermarket =====
-  function later(ms, fn) { setTimeout(function () { if (!state.stopped) fn(); }, ms); } // skipped if the world has changed
-  function xOf(el) {
-    var box = stage.getBoundingClientRect(), r = el.getBoundingClientRect();
-    return (r.left + r.width / 2 - box.left) / (box.width || 1) * 100;
-  }
-  function flash(el, ms) {
-    el.classList.add('is-tapped');
-    setTimeout(function () { el.classList.remove('is-tapped'); }, ms || 1100);
-  }
-  // walk over to a spot, then do something there
-  function goThenDo(x, fn) {
-    if (state.mode !== 'walk') return;
-    if (state.tag) endTag('');
-    if (!onTheGround()) { state.goal = 0; state.hold = 0; }
-    state.run = 0;
-    state.wantSwing = state.wantClimb = state.wantClimbAll = false;
-    x = clampGround(x);
-    if (onTheGround() && Math.abs(state.groundX - x) < 1.2) { state.groundGoal = null; fn(); return; }
-    state.groundGoal = x;
-    state.wantAction = fn;
-  }
-  function nearDoor() {
-    var doors = world.doors || [];
-    for (var i = 0; i < doors.length; i++) if (Math.abs(state.groundX - doors[i].x) < 4.5) return doors[i];
-    return null;
-  }
-  function goToWorld(name, x) {
-    stage.classList.add('is-leaving'); // a quick fade, then the new place
-    later(320, function () { startLoadingAdventure(panel, name, { x: x }); });
-  }
-  function useDoor(door) {
-    if (state.biking) hopOffBike(true);
-    state.mode = 'door';
-    state.run = state.hold = 0;
-    state.groundGoal = null;
-    state.groundX = door.x;
-    place(hero, [state.groundX, base[1]], 'lastX');
-    if (door.knock) {
-      // knock, knock! The baker opens the door with a cake for you
-      playHootSound('knock');
-      say('Knock, knock!');
-      later(380, function () { playHootSound('knock'); });
-      later(1200, function () {
-        stage.classList.add('is-bakery-open');
-        playHootSound('ding');
-        townBag.treats = townBag.treats + 1;
-        pop(hero);
-        say('A cake for you!');
-      });
-      later(3400, function () { goToWorld(door.to); });
-      return;
-    }
-    stage.classList.add('is-door-open');
-    playHootSound(door.id === 'market' ? 'whoosh' : 'tap');
-    later(650, function () { goToWorld(door.to, door.toX); });
-  }
-  // the bicycle: hop on, ride fast, hop off
-  function startBike() {
-    if (state.tag) endTag('');
-    state.biking = true;
-    state.groundX = state.bikeX;
-    hero.classList.add('is-biking');
-    bikeEl.classList.add('is-riding');
-    playHootSound('bell');
-  }
-  function hopOffBike(quiet) {
-    state.biking = false;
-    state.bikeX = state.groundX;
-    hero.classList.remove('is-biking');
-    bikeEl.classList.remove('is-riding', 'is-rolling');
-    if (!quiet) playHootSound('land');
-  }
-  // a little jump (Up with nothing to do)
-  function jump() {
-    hero.classList.remove('is-jumping');
-    void hero.offsetWidth;
-    hero.classList.add('is-jumping');
-    playHootSound('hop');
-    later(520, function () { hero.classList.remove('is-jumping'); });
-  }
-  // ----- the bakery: every time, the baker picks up your treat, rings it up at the register, and hands it to you -----
-  function renderBakeBag() {
-    if (bakeBagEl) {
-      bakeBagEl.hidden = !townBag.treatList.length;
-      bakeBagEl.innerHTML = townBakeBagSvg(townBag.treatList);
-    }
-    if (groceryBagEl) {
-      groceryBagEl.hidden = !townBag.groceryList.length;
-      groceryBagEl.innerHTML = townGroceryBagSvg(townBag.groceryList);
-    }
-  }
-  function serveTreat(el) {
-    if (state.busy) return;
-    state.busy = true;
-    var treat = el.getAttribute('data-treat');
-    var price = TOWN_TREAT_PRICE[treat] || 2;
-    var baker = stage.querySelector('.town-baker-walk');
-    var moving = stage.querySelector('.town-bake-moving');
-    var register = stage.querySelector('.town-register');
-    var till = stage.querySelector('.town-bake-till-text');
-    var spot = /translate\(([\d.]+) ([\d.]+)\)/.exec(el.firstChild.getAttribute('transform')) || [0, 300, 180];
-    var tx = Number(spot[1]), ty = Number(spot[2]);
-    var heroX = state.groundX * 6.4; // your animal, in picture units
-    function bakerTo(x) { baker.style.transform = 'translateX(' + (Math.max(200, Math.min(452, x)) - 372) + 'px)'; return Math.max(200, Math.min(452, x)); }
-    function pieceTo(x, y, size) { piece.style.transform = 'translate(' + x + 'px, ' + y + 'px) scale(' + (size || 1) + ')'; }
-    state.mode = 'shop';
-    state.run = state.hold = 0;
-    state.groundGoal = null;
-    hero.classList.remove('is-moving');
-    flash(el, 600);
-    playHootSound('tap');
-    // 1. the baker walks over to the treat and picks it up
-    var bx = bakerTo(tx);
-    var piece = svgPiece('adv-abs town-bake-piece', townTreatArt(treat));
-    pieceTo(tx, ty);
-    moving.appendChild(piece);
-    later(560, function () { pieceTo(bx + 22, 142, 1.15); });
-    // 2. over to the register: ka-ching!
-    later(1150, function () { bakerTo(452); pieceTo(470, 140, 1.15); });
-    later(1700, function () {
-      register.classList.add('is-ringing');
-      if (till) till.textContent = price;
-      playHootSound('beep');
-      later(160, function () { playHootSound('ding'); });
-      // add it up: what you spent before + this treat. The child works out the total.
-      var before = townBag.bakeSpent || 0;
-      var after = before + price;
-      var board = stage.querySelector('.town-bake-sum');
-      townBag.bakeSpent = after;
-      if (!before) { showSum(board, townCoins(price)); later(450, handOver); return; }
-      showSum(board, before + ' + ' + price + ' = ?');
-      askSum(before + ' + ' + price, after, function (right) {
-        showSum(board, before + ' + ' + price + ' = ' + after);
-        say(right ? 'Yes! ' + townCoins(after) + '!' : 'It is ' + townCoins(after) + '.');
-        later(300, handOver);
-      });
-    });
-    // 3. the baker hands the treat to you, and it goes in your bag
-    function handOver() {
-      bakerTo(heroX); pieceTo(Math.max(200, Math.min(500, heroX)), 146, 1.15); stage.classList.add('is-serving'); // over the counter to you
-      later(600, function () { pieceTo(heroX + (hero.classList.contains('is-facing-left') ? 19 : -19), 222, 0.5); }); // ...and down into your bag
-      later(1050, function () {
-        piece.remove();
-        register.classList.remove('is-ringing');
-        stage.classList.remove('is-serving');
-        townBag.treats = townBag.treats + 1;
-        townBag.treatList.push(treat);
-        renderBakeBag();
-        if (bakeBagEl) pop(bakeBagEl);
-        pop(hero);
-        playHootSound('hop');
-        if (!stage.querySelector('.town-quiz:not([hidden])')) say('Yum, a ' + (TOWN_TREATS[treat] || 'treat') + '!');
-        state.mode = 'walk';
-        state.busy = false;
-      });
-    }
-  }
-  // ----- the supermarket: food goes in the cart, then the cashier scans each thing at the checkout -----
-  function renderCart() { if (cartEl) cartEl.innerHTML = townCartSvg(state.cart); }
-  function pickItem(el) {
-    if (state.cart.length >= 10) { say('Cart full! Time to pay.'); return; }
-    state.cartParked = false; // the cart comes with you again
-    state.cart.push(el.getAttribute('data-item'));
-    renderCart();
-    flash(el, 700);
-    if (cartEl) pop(cartEl);
-    playHootSound('hop');
-  }
-  // Asks the child to add up the coins: three answers to tap. A wrong answer shows the right one.
-  // done(right) runs once they have answered. Big totals are not asked (they just show).
-  function askSum(sumText, answer, done) {
-    var box = stage.querySelector('.town-quiz');
-    if (!box || answer > TOWN_MAX_SUM) { done(false); return; }
-    var choices = [answer];
-    var tries = [1, -1, 2, -2, 3, 10, -10];
-    for (var i = 0; choices.length < 3 && i < tries.length; i++) {
-      var c = answer + tries[Math.floor(Math.random() * tries.length)];
-      if (c > 0 && choices.indexOf(c) === -1) choices.push(c);
-    }
-    for (var k = 1; choices.length < 3; k++) if (choices.indexOf(answer + k) === -1) choices.push(answer + k);
-    choices.sort(function () { return Math.random() - 0.5; });
-    box.querySelector('.town-quiz-q').textContent = 'How many coins? ' + sumText + ' = ?';
-    box.querySelector('.town-quiz-row').innerHTML = choices.map(function (n) {
-      return '<button type="button" class="town-quiz-btn" data-quiz="' + n + '">' + n + '</button>';
-    }).join('');
-    box.hidden = false;
-    playHootSound('point');
-    var answered = false;
-    box.onpointerdown = function (event) { event.stopPropagation(); }; // a tap here is not a tap on the picture
-    box.onclick = function (event) {
-      event.stopPropagation();
-      var b = event.target.closest('[data-quiz]');
-      if (!b || answered) return;
-      answered = true;
-      var right = Number(b.getAttribute('data-quiz')) === answer;
-      Array.prototype.forEach.call(box.querySelectorAll('[data-quiz]'), function (x) {
-        x.disabled = true;
-        if (Number(x.getAttribute('data-quiz')) === answer) x.classList.add('is-right');
-      });
-      if (!right) b.classList.add('is-wrong');
-      playHootSound(right ? 'cheer' : 'wobble');
-      later(right ? 900 : 2000, function () { box.hidden = true; done(right); });
-    };
-  }
-  function townCoins(n) { return n + (n === 1 ? ' coin' : ' coins'); }
-  // the adding-up board: shows the sum, and makes the text smaller when it gets long
-  function showSum(board, text) {
-    if (!board) return;
-    var label = board.querySelector('.town-sum-text');
-    label.textContent = text;
-    label.setAttribute('font-size', text.length > 30 ? 6.6 : text.length > 22 ? 8 : 10);
-    board.classList.toggle('is-shown', !!text);
-    board.classList.remove('is-bumped');
-    void board.getBoundingClientRect();
-    if (text) board.classList.add('is-bumped');
-  }
-  function svgPiece(className, inner) {
-    var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    g.setAttribute('class', className);
-    g.innerHTML = inner;
-    return g;
-  }
-  function checkout() {
-    if (!state.cart.length) { say('Take some food first!'); return; }
-    var items = state.cart.slice();
-    var belt = stage.querySelector('.town-belt-items');
-    var bag = stage.querySelector('.town-bag-items');
-    var till = stage.querySelector('.town-till-text');
-    var scanner = stage.querySelector('.town-scanner');
-    var total = 0;
-    var GAP = 900; // one thing every 0.9 seconds
-    state.mode = 'checkout';
-    state.run = state.hold = 0;
-    state.groundGoal = null;
-    hero.classList.remove('is-facing-left');
-    stage.classList.remove('is-paid');
-    stage.classList.add('is-scanning');
-    bag.innerHTML = '';
-    var sumBoard = stage.querySelector('.town-market-sum');
-    var prices = [];
-    showSum(sumBoard, '');
-    if (till) till.textContent = '0';
-    items.forEach(function (item, n) {
-      var piece = null;
-      var t = 150 + n * GAP;
-      // 1. it comes out of your cart onto the belt
-      later(t, function () {
-        state.cart.shift();
-        renderCart();
-        piece = svgPiece('adv-abs town-belt-item', townItemArt(item));
-        piece.style.transform = 'translate(514px, 166px) scale(1)';
-        belt.appendChild(piece);
-        void piece.getBoundingClientRect();
-        later(40, function () { piece.style.transform = 'translate(548px, 166px) scale(1)'; }); // 2. the belt carries it to the scanner
-      });
-      // 3. beep! The cashier scans it and the till adds the price
-      later(t + 500, function () {
-        playHootSound('beep');
-        flash(scanner, 300);
-        var price = (TOWN_ITEMS[item] && TOWN_ITEMS[item].price) || 1;
-        total = total + price;
-        if (till) till.textContent = '+' + price; // the till shows each price; the child adds them up at the end
-        prices.push(price);
-        showSum(sumBoard, prices.join(' + '));
-        var tag = svgPiece('town-price-pop', '<text x="548" y="140" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="10" fill="#2FAF6E">+' + ((TOWN_ITEMS[item] && TOWN_ITEMS[item].price) || 1) + '</text>');
-        belt.appendChild(tag);
-        later(800, function () { tag.remove(); });
-      });
-      // 4. into the bag it goes
-      later(t + 620, function () { if (piece) piece.style.transform = 'translate(598px, 156px) scale(.6)'; });
-      later(t + 1050, function () {
-        if (piece) piece.remove();
-        bag.appendChild(svgPiece('', '<g transform="translate(' + (590 + (n % 4) * 5) + ' ' + (150 - Math.floor(n / 4) * 3) + ') scale(.5)">' + townItemArt(item) + '</g>'));
-      });
-    });
-    // 5. all done: the till says Paid, the receipt prints, and the cashier waves
-    later(350 + items.length * GAP, function () {
-      if (prices.length < 2) { finish(null); return; }
-      showSum(sumBoard, prices.join(' + ') + ' = ?');
-      askSum(prices.join(' + '), total, function (right) {
-        showSum(sumBoard, prices.join(' + ') + ' = ' + total);
-        finish(right);
-      });
-    });
-    function finish(right) {
-      stage.classList.remove('is-scanning');
-      stage.classList.add('is-paid', 'is-serving');
-      if (till) till.textContent = 'Paid!';
-      later(1400, function () { stage.classList.remove('is-serving'); });
-      townBag.groceries = townBag.groceries + items.length;
-      playHootSound('ding');
-      // the cashier hands you the full bag: you carry it around town
-      later(900, function () {
-        bag.innerHTML = '';
-        townBag.groceryList = townBag.groceryList.concat(items);
-        renderBakeBag();
-        if (groceryBagEl) pop(groceryBagEl);
-        playHootSound('hop');
-      });
-      later(250, function () { playHootSound('cheer'); });
-      say((right === true ? 'Yes! ' : right === false ? 'It is ' : '') + townCoins(total) + '. Thank you!');
-      state.cartParked = Math.min(92, state.groundX + 9.5); // the empty cart stays here at the checkout
-      state.mode = 'walk';
-    }
-  }
-  function nearest(selector, maxGap, filter) {
-    var best = null, bestGap = maxGap;
-    Array.prototype.forEach.call(stage.querySelectorAll(selector), function (el) {
-      if (filter && !filter(el)) return;
-      if (el.townX === undefined) el.townX = xOf(el); // these things never move, so measure once
-      var gap = Math.abs(el.townX - state.groundX);
-      if (gap < bestGap) { best = el; bestGap = gap; }
-    });
-    return best;
-  }
-  // ----- the house: sit on the sofa -----
-  var SOFA_X = 162 / 6.4;
-  function sitDown() {
-    if (state.tag) endTag('');
-    state.mode = 'sit';
-    state.run = state.hold = 0;
-    state.groundGoal = null;
-    hero.classList.remove('is-moving', 'is-facing-left'); // face the TV
-    hero.classList.add('is-sitting');
-    hero.style.left = SOFA_X + '%';
-    hero.style.bottom = '21%';
-    playHootSound('hop');
-    var tv = stage.querySelector('[data-tap="tv"]');
-    if (tv && tv.classList.contains('is-on')) say('Cartoon time!');
-  }
-  function standUp() {
-    state.mode = 'walk';
-    hero.classList.remove('is-sitting');
-    state.groundX = SOFA_X;
-    place(hero, [state.groundX, base[1]], 'lastX');
-    playHootSound('land');
-  }
-  // What the tiny button by your animal does right now in town (or null)
-  function townHint() {
-    var door = nearDoor();
-    if (door) return { label: door.to === 'town' ? 'Go out' : door.knock ? 'Knock' : 'Go in', act: function () { useDoor(door); } };
-    if (bikeEl && Math.abs(state.groundX - state.bikeX) < 5) return { label: 'Get on', act: startBike };
-    if (busEl && Math.abs(state.groundX - world.busStop) < 6 && state.bus.phase === 'wait') return { label: 'Get on', act: boardBus };
-    if (worldName === 'town-house' && Math.abs(state.groundX - SOFA_X) < 7) return { label: 'Sit', act: sitDown };
-    if (worldName === 'town-library') {
-      if (state.book && Math.abs(state.groundX - world.hammock) < 7) return { label: 'Read', act: startReading };
-      var slot = state.book && nearest('[data-book="' + state.book + '"]', 9);
-      if (slot) return { label: 'Put back', act: function () { returnBook(slot); } };
-      var book = !state.book && nearest('[data-book]', 5);
-      if (book) return { label: 'Pick', act: function () { pickBook(book); } };
-    }
-    if (worldName === 'town-bakery') {
-      var treat = nearest('[data-treat]', 6);
-      if (treat) return { label: 'Buy', act: function () { serveTreat(treat); } };
-      if (state.groundX > 84) return { label: 'Bake', act: function () { quickTap(stage.querySelector('[data-tap="oven"]'), 'oven'); } };
-    }
-    if (worldName === 'town-market') {
-      if (state.groundX > 62) return state.cart.length ? { label: 'Pay', act: checkout } : null;
-      var item = nearest('[data-item]', 5);
-      if (item) return { label: 'Take', act: function () { pickItem(item); } };
-    }
-    return null;
-  }
-  // the Up button in town. Returns true if it did something.
-  function townMove(direction) {
-    if (state.biking) {
-      if (direction < 0) { hopOffBike(); return true; }
-      if (nearDoor()) { useDoor(nearDoor()); return true; }
-      jump();
-      return true;
-    }
-    if (direction < 0 || !onTheGround()) return false;
-    var hint = townHint();
-    if (hint) { hint.act(); return true; }
-    if (busEl && Math.abs(state.groundX - world.busStop) < 6) { say('Wait for the bus!'); return true; }
-    if (worldName === 'town-library' && Math.abs(state.groundX - world.hammock) < 7) { say('Pick a book first!'); return true; }
-    if (worldName === 'town-house' && Math.abs(state.groundX - base[0]) < 8) return false; // climb the stairs
-    jump();
-    return true;
-  }
-  // The house's mouse game: a little mouse hides behind one of the four doors under the stairs.
-  // Tap a door to look. Found it? It waves, then hides behind another door for the next round.
-  function peekDoor(door) {
-    if (state.mouseBusy || door.classList.contains('is-open')) return;
-    var hole = Number(door.getAttribute('data-hole'));
-    if (townBag.mouseAt === undefined) townBag.mouseAt = Math.floor(Math.random() * 4);
-    door.classList.add('is-open');
-    playHootSound('creak');
-    if (hole === townBag.mouseAt) {
-      state.mouseBusy = true;
-      door.classList.add('has-rat');
-      later(450, function () { playHootSound('squeak'); });
-      later(700, function () { playHootSound('cheer'); });
-      townBag.mice = (townBag.mice || 0) + 1;
-      say('You found the mouse!');
-      later(2600, function () { // the doors close and the mouse sneaks to another one
-        Array.prototype.forEach.call(stage.querySelectorAll('.town-closet'), function (d) { d.classList.remove('is-open', 'has-rat'); });
-        var next = Math.floor(Math.random() * 3);
-        townBag.mouseAt = next >= townBag.mouseAt ? next + 1 : next;
-        state.mouseBusy = false;
-        playHootSound('shuffle');
-        say('It is hiding again!');
-      });
-    } else {
-      say('Not here!');
-      later(1300, function () { door.classList.remove('is-open'); });
-    }
-  }
-  // Taps that work right away, even from the sofa or the hammock
-  function quickTap(thing, kind) {
-    switch (kind) {
-      case 'lamp': thing.classList.toggle('is-on'); playHootSound('tap'); return true; // every lamp turns on and off by itself
-      case 'tv': thing.classList.toggle('is-on'); playHootSound(thing.classList.contains('is-on') ? 'sparkle' : 'tap'); return true;
-      case 'fish': flash(thing, 2400); playHootSound('paddle'); later(900, function () { playHootSound('wobble'); }); return true;
-      case 'teddy': flash(thing, 900); playHootSound('hop'); return true;
-      case 'clock': flash(thing, 1600); playHootSound('bell'); later(700, function () { playHootSound('bell'); }); return true;
-      case 'closet': peekDoor(thing); return true; // which door is the mouse behind?
-      case 'oven': flash(thing, 1400); playHootSound('ding'); say('Fresh cookies!'); return true;
-      case 'bigcake': flash(thing, 900); playHootSound('sparkle'); return true;
-    }
-    return false;
-  }
-  var QUICK_TAPS = { lamp: 1, tv: 1, fish: 1, teddy: 1, clock: 1, closet: 1 };
-  // taps on things in town. Returns true if the tap was used.
-  function townTapThing(thing, kind, doorEl) {
-    if (state.mode === 'read' || state.mode === 'sit') {
-      if (QUICK_TAPS[kind]) return quickTap(thing, kind);
-      if (state.mode === 'read') stopReading(''); else standUp();
-      if (kind === 'hammock' || kind === 'sofa') return true;
-    }
-    if (state.mode !== 'walk' && state.mode !== 'demo') return true;
-    if (doorEl && (!thing || doorEl.contains(thing) || thing.contains(doorEl))) {
-      var id = doorEl.getAttribute('data-door');
-      var door = (world.doors || []).filter(function (d) { return d.id === id; })[0];
-      if (door) goThenDo(door.x, function () { useDoor(door); });
-      return true;
-    }
-    if (!thing) return false;
-    if (quickTap(thing, kind)) return true;
-    switch (kind) {
-      case 'bike':
-        if (state.biking) hopOffBike(); else goThenDo(state.bikeX, startBike);
-        return true;
-      case 'treat': goThenDo(xOf(thing), function () { serveTreat(thing); }); return true;
-      case 'bus': if (state.bus.phase === 'wait') goThenDo(world.busStop, boardBus); else goThenDo(world.busStop, function () {}); return true;
-      case 'book':
-        if (state.book === thing.getAttribute('data-book')) goThenDo(xOf(thing), function () { returnBook(thing); }); // its empty spot: put it back
-        else goThenDo(xOf(thing), function () { pickBook(thing); });
-        return true;
-      case 'hammock': goThenDo(world.hammock, startReading); return true;
-      case 'sofa': goThenDo(SOFA_X, sitDown); return true;
-      case 'item': goThenDo(xOf(thing), function () { pickItem(thing); }); return true;
-      case 'till': goThenDo(68, checkout); return true;
-      case 'tree': flash(thing, 1600); playHootSound('rustle'); later(250, function () { playHootSound('sparkle'); }); return true;
-      case 'fountain': flash(thing, 1500); playHootSound('paddle'); later(300, function () { playHootSound('sparkle'); }); say('Make a wish!'); return true;
-      case 'window': flash(thing, 2400); playHootSound('sparkle'); say('Hi!'); return true;
-      case 'neighbor': flash(thing, 1600); playHootSound('sparkle'); say('Hello!'); return true;
-    }
-    return false;
-  }
-  // ----- the bus: it stops at the bus stop, waits, then drives on. Hop on for a ride! -----
-  var BUS_SPEED = 20;                                   // % of the stage per second
-  var busStopX = world.busStop !== undefined ? world.busStop - 6.5 : 0; // where the bus stops (so its door is at the stop)
-  function updateBus(dt) {
-    var bus = state.bus;
-    bus.t = bus.t + dt;
-    if (bus.phase === 'arrive') {
-      bus.x = Math.min(busStopX, bus.x + BUS_SPEED * dt);
-      if (bus.x >= busStopX) {
-        bus.phase = 'wait';
-        bus.t = 0;
-        if (bus.rider) dropOff();
-        else if (Math.abs(state.groundX - world.busStop) < 18 && state.mode === 'walk') playHootSound('honk');
-      }
-    } else if (bus.phase === 'wait') {
-      if (bus.t > 6) bus.phase = 'leave';
-    } else if (bus.phase === 'leave') {
-      bus.x = bus.x + BUS_SPEED * dt;
-      if (bus.x > 116) { bus.phase = 'away'; bus.t = 0; }
-    } else if (bus.t > (bus.rider ? 2.5 : 5)) {
-      bus.x = -16;
-      bus.phase = 'arrive';
-    }
-    busEl.style.left = bus.x + '%';
-    busEl.classList.toggle('is-moving', bus.phase === 'arrive' || bus.phase === 'leave');
-  }
-  function boardBus() {
-    if (state.bus.phase !== 'wait') { say('Wait for the bus!'); return; }
-    if (state.tag) endTag('');
-    if (state.biking) hopOffBike(true);
-    state.mode = 'bus';
-    state.run = state.hold = 0;
-    state.groundGoal = null;
-    state.bus.rider = true;
-    state.bus.t = 5.2; // the bus leaves right away
-    hero.classList.add('is-hidden');
-    busEl.classList.add('has-rider');
-    townBag.rides = townBag.rides + 1;
-    playHootSound('bell');
-  }
-  function dropOff() {
-    state.bus.rider = false;
-    busEl.classList.remove('has-rider');
-    state.mode = 'walk';
-    state.groundX = world.busStop;
-    place(hero, [state.groundX, base[1]], 'lastX');
-    hero.classList.remove('is-hidden');
-    pop(hero);
-    playHootSound('bell');
-  }
-  // ----- the library: pick a book, read it in the hammock, then put it back on the shelf -----
-  function pickBook(el) {
-    var key = el.getAttribute('data-book');
-    var book = TOWN_BOOKS[key];
-    if (!book) return;
-    if (state.book) { var old = stage.querySelector('[data-book="' + state.book + '"]'); if (old) old.classList.remove('is-taken'); } // swap books
-    state.book = key;
-    el.classList.add('is-taken'); // an empty spot on the shelf
-    playHootSound('sparkle');
-    if (bookEl) { bookEl.innerHTML = townHeldBookSvg(book.color, false); bookEl.classList.add('is-shown'); bookEl.classList.remove('is-open'); }
-    say('"' + book.title + '"');
-  }
-  function returnBook(el) {
-    el.classList.remove('is-taken');
-    flash(el, 700);
-    state.book = null;
-    if (bookEl) bookEl.classList.remove('is-shown', 'is-open');
-    playHootSound('tap');
-    townBag.books = townBag.books + 1;
-    say('Thank you!');
-  }
-  function startReading() {
-    if (!state.book) { say('Pick a book first!'); return; }
-    var book = TOWN_BOOKS[state.book];
-    if (state.tag) endTag('');
-    state.mode = 'read';
-    state.run = state.hold = 0;
-    state.groundGoal = null;
-    var token = state.readToken = state.readToken + 1;
-    hero.classList.add('is-reading');
-    hero.classList.remove('is-moving', 'is-facing-left');
-    hero.style.left = world.hammock + '%';
-    hero.style.bottom = '27%';
-    stage.classList.add('is-reading');
-    if (bookEl) { bookEl.innerHTML = townHeldBookSvg(book.color, true); bookEl.classList.add('is-open'); }
-    playHootSound('hop');
-    say(book.story[0]);
-    later(3600, function () { if (state.readToken === token) say(book.story[1]); });
-    later(7200, function () { if (state.readToken === token) say(book.story[2]); });
-    later(10800, function () { if (state.readToken === token) { playHootSound('cheer'); say('The end!'); } });
-  }
-  function stopReading(text) {
-    state.readToken = state.readToken + 1; // stops the story
-    state.mode = 'walk';
-    hero.classList.remove('is-reading');
-    stage.classList.remove('is-reading');
-    state.groundX = world.hammock - 6;
-    place(hero, [state.groundX, base[1]], 'lastX');
-    if (bookEl && state.book) { bookEl.classList.remove('is-open'); bookEl.innerHTML = townHeldBookSvg(TOWN_BOOKS[state.book].color, false); }
-    playHootSound('land');
-    if (text) say(text);
+  function keyDownHandler(event) {
+    if (!isRunning || !document.body.contains(canvas)) return;
+    if (event.key === 'Right' || event.key === 'ArrowRight') rightPressed = true;
+    if (event.key === 'Left' || event.key === 'ArrowLeft') leftPressed = true;
   }
 
-  // the bike rolls under your animal; the cart rolls in front of it
-  function placeTownThings(moving) {
-    var left = hero.classList.contains('is-facing-left');
-    if (bikeEl) {
-      var bx = state.biking ? state.groundX : state.bikeX;
-      bikeEl.style.left = bx + '%';
-      bikeEl.style.bottom = (base[1] - 1) + '%';
-      if (state.biking) bikeEl.classList.toggle('is-facing-left', left);
-      bikeEl.classList.toggle('is-rolling', state.biking && moving);
-    }
-    if (bookEl && state.book) {
-      // the book is in your animal's hands (open, small, at its side while reading so it doesn't cover your animal)
-      var reading = state.mode === 'read';
-      bookEl.style.left = (reading ? world.hammock + 3.4 : state.groundX + (left ? -2.6 : 2.6)) + '%';
-      bookEl.style.bottom = (reading ? 30 : base[1] + 4) + '%';
-    }
-    // the bags ride behind your animal: the bakery bag first, the grocery bag behind it
-    var hideBag = state.mode === 'bus' || state.mode === 'read' || state.mode === 'sit' || state.p > 0.0001;
-    var back = left ? 1 : -1, gap = 3;
-    [bakeBagEl, groceryBagEl].forEach(function (bagEl) {
-      if (!bagEl || bagEl.hidden) return;
-      bagEl.style.visibility = hideBag ? 'hidden' : '';
-      bagEl.style.left = (state.groundX + back * gap) + '%';
-      bagEl.style.bottom = (base[1] + (state.biking ? 5.5 : 1)) + '%';
-      gap = gap + 3.2;
-    });
-    if (cartEl) {
-      cartEl.style.left = (state.cartParked !== false ? state.cartParked : Math.max(4, Math.min(92, state.groundX + (left ? -9.5 : 9.5)))) + '%'; // in front of your animal (or parked at the checkout)
-      cartEl.style.bottom = base[1] + '%';
-      if (state.cartParked === false) cartEl.classList.toggle('is-facing-left', left);
-    }
+  function keyUpHandler(event) {
+    if (event.key === 'Right' || event.key === 'ArrowRight') rightPressed = false;
+    if (event.key === 'Left' || event.key === 'ArrowLeft') leftPressed = false;
   }
 
-  // ----- climb all the way by itself (tap the ladder, or the tiny Climb button) -----
-  function climbAll() {
-    if (state.mode !== 'walk' && state.mode !== 'demo') return;
-    state.mode = 'walk';
-    if (state.tag) endTag('');
-    state.run = 0;
-    state.wantSwing = state.wantToast = false;
-    state.wantAction = null;
-    if (onTheGround()) {
-      var spot = closerToClimbSpot() ? climbSpotX : base[0];
-      if (Math.abs(state.groundX - spot) > 0.5) { state.groundGoal = spot; state.wantClimbAll = true; return; } // walk there first
-      if (spot === climbSpotX) { state.groundX = spot; state.p = state.goal = climbSpotP; } // start climbing right at the trunk
-    }
-    state.groundGoal = null;
-    state.hold = 1;
-    state.autoHold = true;
-  }
-  function climbDown() {
-    state.run = 0;
-    state.hold = -1;
-    state.autoHold = true;
-  }
-  // ----- the tiny button by your animal: Climb, Get on, Go in, Sit... -----
-  var CLIMB_WORD = { garden: 'Climb tree', playroom: 'Climb ladder', night: 'Climb mountain', 'town-house': 'Climb stairs' }[worldName] || 'Climb';
-  function currentHint() {
-    var m = state.mode;
-    if (m === 'swing') return { label: 'Get off', act: hopOff };
-    if (m === 'read') return { label: 'Get out', act: function () { stopReading(''); } };
-    if (m === 'sit') return { label: 'Get up', act: standUp };
-    if (m !== 'walk' && m !== 'demo') return null;
-    if (state.biking) return { label: 'Get off', act: function () { hopOffBike(); } };
-    if (state.groundGoal !== null || state.run || state.autoHold) return null; // busy going somewhere
-    if (!world.noClimb && state.p > 0.0001) {
-      if (state.p >= 0.999) return worldName === 'playroom' ? null : { label: 'Go down', act: climbDown };
-      return { label: CLIMB_WORD, act: climbAll };
-    }
-    if (inTown) { var t = townHint(); if (t) return t; }
-    if (CAMP && Math.abs(state.groundX - CAMP.toast) < 8) return { label: 'Toast', act: startToast };
-    if (hasSwing && Math.abs(state.groundX - SWING.spot) < 6) return { label: 'Swing', act: startSwing };
-    if (nearClimb()) return { label: CLIMB_WORD, act: climbAll }; // shows near the climb, and right next to it
-    return null;
-  }
-  // keep the tiny button inside the picture, even when your animal is right at the edge
-  function keepHintInside() {
-    if (hintEl.hidden) return;
-    var box = stage.getBoundingClientRect(), heroBox = hero.getBoundingClientRect();
-    var half = hintEl.offsetWidth / 2, middle = heroBox.left + heroBox.width / 2;
-    var want = Math.max(box.left + 4 + half, Math.min(box.right - 4 - half, middle));
-    hintEl.style.marginLeft = (want - middle).toFixed(1) + 'px';
-  }
-  function updateHint() {
-    if (!hintEl) return;
-    var hint = currentHint();
-    var label = hint ? hint.label : '';
-    if (label === state.hint) { keepHintInside(); return; }
-    state.hint = label;
-    hintEl.hidden = !label;
-    hintEl.querySelector('.adv-hint-word').textContent = label;
-    hintEl.setAttribute('aria-label', label);
-    keepHintInside();
-  }
-  if (hintEl) {
-    hintEl.onclick = function (event) {
-      event.stopPropagation(); // not a tap on the picture
-      input();
-      var hint = currentHint();
-      if (hint) hint.act();
-      state.hint = null; // refresh the button
-    };
+  window.addEventListener('keydown', keyDownHandler);
+  window.addEventListener('keyup', keyUpHandler);
+
+  function stopGame() {
+    isRunning = false;
+    window.removeEventListener('keydown', keyDownHandler);
+    window.removeEventListener('keyup', keyUpHandler);
   }
 
-  function walkToward(x, dt) {
-    var d = x - state.groundX;
-    state.groundX = state.groundX + sign(d) * Math.min(Math.abs(d), RUN_SPEED * (state.biking ? 1.7 : 1) * dt);
-  }
-
-  var lastTime = performance.now();
-  function frame(now) {
-    if (state.stopped) return;
-    if (!document.body.contains(stage)) { state.stop(); return; }
-    var dt = Math.min(0.05, (now - lastTime) / 1000);
-    lastTime = now;
-    if (!state.active) { requestAnimationFrame(frame); return; }
-    state.modeTime = state.modeTime + dt;
-    var moving = false;
-    var catMoving = false;
-
-    if (state.mode === 'walk' || state.mode === 'demo') {
-      // After a while with no taps, the animal explores on its own (up, then back down)
-      if (state.mode === 'walk' && !reduceMotion && !world.noClimb && !state.biking && now - state.lastInput > 7000 && !state.hold && !state.run && !state.tag &&
-          state.groundGoal === null && Math.abs(state.groundX - base[0]) < 0.01) state.mode = 'demo';
-      if (state.mode === 'demo') {
-        if (state.p >= 0.999) state.demoDown = true;
-        if (state.p <= 0.001) state.demoDown = false;
-        state.goal = state.demoDown ? Math.max(0, state.goal - dt * 0.18) : Math.min(1, state.goal + dt * 0.14);
-      }
-      var ground = onTheGround();
-      var before = state.p;
-      var beforeX = state.groundX;
-      if (ground && state.hold > 0 && Math.abs(state.groundX - base[0]) > 0.01) {
-        walkToward(base[0], dt); // walk to the bottom of the climb first
-      } else if (state.hold) {
-        // holding a button: steady climbing (about 3 seconds from the bottom to the top)
-        state.p = Math.max(0, Math.min(1, state.p + state.hold * dt * 0.34));
-        state.goal = state.p;
-      } else {
-        state.p = state.p + (state.goal - state.p) * Math.min(1, dt * 6);
-      }
-      if (Math.abs(state.goal - state.p) < 0.0005) state.p = state.goal;
-      if (state.autoHold && (state.p >= 1 || (state.hold < 0 && state.p <= 0))) { state.hold = 0; state.autoHold = false; state.goal = state.p; }
-      if (ground) {
-        if (state.run) {
-          state.groundX = clampGround(state.groundX + state.run * RUN_SPEED * (state.biking ? 1.7 : 1) * dt);
-          if (state.groundGoal !== null && sign(state.groundGoal - state.groundX) !== state.run) state.groundGoal = null; // ran past it
-        } else if (state.groundGoal !== null) {
-          walkToward(state.groundGoal, dt);
-          if (Math.abs(state.groundX - state.groundGoal) < 0.3) {
-            state.groundX = state.groundGoal;
-            state.groundGoal = null;
-            if (state.wantClimb) { state.wantClimb = false; state.goal = 0.12; }
-            if (state.wantClimbAll) { state.wantClimbAll = false; climbAll(); }
-            if (state.wantSwing) { state.wantSwing = false; startSwing(); }
-            if (state.wantToast) { state.wantToast = false; startToast(); }
-            if (state.wantAction) { var act = state.wantAction; state.wantAction = null; act(); }
+  function collisionDetection() {
+    for (var c = 0; c < brickColumnCount; c++) {
+      for (var r = 0; r < brickRowCount; r++) {
+        var b = bricks[c][r];
+        if (b.status === 1) {
+          if (x > b.x - ballRadius && x < b.x + brickWidth + ballRadius) {
+            if (y > b.y - ballRadius && y < b.y + brickHeight + ballRadius) {
+              dy = -dy;
+              b.status = 0;
+              score = score + 1;
+              if (scoreEl) scoreEl.textContent = 'Score: ' + score;
+              if (score % (brickRowCount * brickColumnCount) === 0) {
+                resetBricks();
+              }
+            }
           }
         }
       }
-      if (CAMP && ground && state.mode === 'walk') {
-        state.hurtWait = Math.max(0, state.hurtWait - dt);
-        if (!state.hurtWait && Math.abs(state.groundX - CAMP.fire) < 3.5) ouch();
-      }
-      var stepped = Math.abs(state.groundX - beforeX);
-      moving = Math.abs(state.p - before) > 0.0003 || stepped > 0.01;
-      if (Math.abs(state.p - before) > 0.0003 && Math.abs(state.p - state.lastStep) > 0.07) { state.lastStep = state.p; playHootSound(CLIMB_SOUND); }
-      state.runDist = state.runDist + stepped;
-      if (state.runDist > 5) { state.runDist = 0; if (!state.biking) playHootSound(RUN_SOUND); }
+    }
+  }
 
-      var heroPoint = state.p > 0.0001 ? pointOn(world.path, pathLengths, state.p) : [state.groundX, base[1] + (state.biking ? 5.5 : 0)];
-      if (state.mode === 'walk' || state.mode === 'demo') place(hero, heroPoint, 'lastX'); // (not when it just got on the swing, into the hammock or onto the bus)
+  function drawBall() {
+    ctx.beginPath();
+    ctx.arc(x, y, ballRadius, 0, Math.PI * 2);
+    ctx.fillStyle = '#A9D9FA';
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#514168';
+    ctx.stroke();
+    ctx.closePath();
+  }
 
-      // the cat: plays tag, follows you on the ground, or climbs a little behind you
-      if (state.tag && state.p > 0.0001) endTag('Tag is paused. Come down to play again!');
-      var catBefore = state.catX;
-      if (state.tag) {
-        state.catP = -0.12;
-        catMoving = updateTag(dt);
-      } else {
-        state.catP = state.catP + ((state.p - 0.12) - state.catP) * Math.min(1, dt * 4);
-        var catTarget = state.p > 0.0001 ? base[0] + Math.min(0, state.catP) * 30
-          : state.groundX + (hero.classList.contains('is-facing-left') ? 6 : -6);
-        if (CAMP && Math.abs(catTarget - CAMP.fire) < 5) catTarget = CAMP.fire + (state.groundX < CAMP.fire ? -6 : 6); // the cat keeps away from the fire
-        state.catX = state.catX + (Math.max(2, Math.min(98, catTarget)) - state.catX) * Math.min(1, dt * 4);
-      }
-      if (CAMP && state.catP <= 0) {
-        state.catHurtWait = Math.max(0, state.catHurtWait - dt);
-        if (!state.catHurtWait && state.catDash === null && Math.abs(state.catX - CAMP.fire) < 3) catOuch();
-      }
-      var catPoint = state.catP > 0 ? pointOn(world.path, pathLengths, state.catP) : [state.catX, base[1]];
-      place(cat, catPoint, 'catLastX');
-      if (Math.abs(state.catX - catBefore) > 0.02 || state.catP > 0 && moving) catMoving = true;
+  function drawPaddle() {
+    ctx.beginPath();
+    ctx.rect(paddleX, paddleY, paddleWidth, paddleHeight);
+    ctx.fillStyle = '#DFC6FA';
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#514168';
+    ctx.stroke();
+    ctx.closePath();
+  }
 
-      if (state.p >= 0.999 && before < 0.999) reachTop();
-      if (state.p <= 0.001 && before > 0.001) {
-        playHootSound('land');
-        stage.classList.remove('is-window-open');
-        if (!inTown) say('Back at the start! Climb again!');
-      }
-    } else if (state.mode === 'swing') {
-      // the swing goes higher and higher; the animal rides on the seat
-      var amp = Math.min(24, 8 + state.modeTime * 8);
-      var phase = state.modeTime * 2.5;
-      var angle = reduceMotion ? 0 : amp * Math.sin(phase);
-      state.swingAngle = angle;
-      swingArt.style.transform = 'rotate(' + angle + 'deg)';
-      var rad = angle * Math.PI / 180;
-      hero.style.left = ((SWING.x - SWING.rope * Math.sin(rad)) / 6.4) + '%';
-      hero.style.bottom = ((260 - (SWING.y + SWING.rope * Math.cos(rad))) / 2.6) + '%';
-      hero.style.transform = 'translateX(-50%) rotate(' + angle + 'deg)';
-      var s = Math.sin(phase), c = Math.cos(phase);
-      if (!reduceMotion) {
-        if (state.swingS < 0 && s >= 0 && amp > 12) playHootSound('whoosh'); // one soft whoosh per swing, going forward
-      }
-      state.swingS = s; state.swingC = c;
-      // the cat sits on the grass and watches
-      state.catX = state.catX + ((SWING.spot - 10) - state.catX) * Math.min(1, dt * 3);
-      catMoving = Math.abs((SWING.spot - 10) - state.catX) > 0.5;
-      place(cat, [state.catX, base[1]], 'catLastX');
-    } else if (state.mode === 'toast') {
-      // hold the marshmallow over the fire until it is golden
-      state.catX = state.catX + ((CAMP.toast - 9) - state.catX) * Math.min(1, dt * 3);
-      catMoving = Math.abs((CAMP.toast - 9) - state.catX) > 0.5;
-      place(cat, [state.catX, base[1]], 'catLastX');
-      if (!state.toastHalf && state.modeTime > 1.6) { state.toastHalf = true; playHootSound('crackle'); say('Ooh, it is turning golden...'); }
-      if (state.modeTime > 3.4) {
-        state.marshmallows = state.marshmallows + 1;
-        updateBadge();
-        stopToast('Yum! A toasty marshmallow!');
-        playHootSound('sparkle');
-        pop(hero);
-      }
-    } else if (state.mode === 'celebrate') {
-      if (state.modeTime > 2.4) {
-        stage.classList.remove('is-celebrating');
-        state.mode = 'walk';
-        state.goal = state.p;
-        state.lastInput = now - 4000; // stay at the top a moment, then explore again
-      }
-    } else if (state.mode === 'slide') {
-      // whoosh down the slide; the cat follows a moment later
-      var t = Math.min(1, state.modeTime / 1.4);
-      var eased = t * t * (3 - 2 * t);
-      place(hero, pointOn(world.slide, slideLengths, eased), 'lastX');
-      var catT = Math.max(0, Math.min(1, (state.modeTime - 0.45) / 1.4));
-      if (catT > 0) {
-        place(cat, pointOn(world.slide, slideLengths, catT * catT * (3 - 2 * catT)), 'catLastX');
-      } else {
-        state.catP = state.catP + (0.98 - state.catP) * Math.min(1, dt * 4); // the cat hurries up to the top first
-        place(cat, pointOn(world.path, pathLengths, state.catP), 'catLastX');
-      }
-      hero.classList.add('is-sliding');
-      cat.classList.toggle('is-sliding', catT > 0 && catT < 1);
-      if (state.modeTime > 1.9) {
-        hero.classList.remove('is-sliding');
-        cat.classList.remove('is-sliding');
-        place(cat, [91, 5], 'catLastX');
-        stage.classList.add('is-splashing');
-        playHootSound('splash');
-        setTimeout(function () { playHootSound('cheer'); }, 450);
-        state.mode = 'pool';
-        state.modeTime = 0;
-        state.paddleTime = 0;
-      }
-    } else if (state.mode === 'pool') {
-      // float and paddle in the swim rings, then walk back to the ladder
-      state.paddleTime = state.paddleTime + dt;
-      if (state.paddleTime > 0.8 && state.modeTime < 2.2) { state.paddleTime = 0; playHootSound('paddle'); }
-      if (state.modeTime > 2.6) {
-        stage.classList.remove('is-splashing', 'is-celebrating');
-        state.p = 0; state.goal = 0; state.catP = -0.12;
-        state.groundX = base[0]; state.catX = base[0] - 3.6;
-        place(hero, [state.groundX, base[1]], 'lastX');
-        place(cat, [state.catX, base[1]], 'catLastX');
-        pop(hero); pop(cat);
-        say('Let\'s go again!');
-        state.mode = 'walk';
-        state.lastInput = now - 4000;
+  function drawBricks() {
+    for (var c = 0; c < brickColumnCount; c++) {
+      for (var r = 0; r < brickRowCount; r++) {
+        if (bricks[c][r].status === 1) {
+          var brickX = c * (brickWidth + brickPadding) + brickOffsetLeft;
+          var brickY = r * (brickHeight + brickPadding) + brickOffsetTop;
+          bricks[c][r].x = brickX;
+          bricks[c][r].y = brickY;
+
+          ctx.beginPath();
+          ctx.rect(brickX, brickY, brickWidth, brickHeight);
+          ctx.fillStyle = rowColors[r % rowColors.length];
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#514168';
+          ctx.stroke();
+          ctx.closePath();
+        }
       }
     }
-    if (inTown) { if (busEl) updateBus(dt); placeTownThings(moving); }
-    updateHint();
-    hero.classList.toggle('is-moving', moving && state.mode !== 'swing' && !state.biking);
-    cat.classList.toggle('is-moving', catMoving || (moving && !state.tag && state.mode !== 'swing'));
-    requestAnimationFrame(frame);
   }
-  place(hero, [state.groundX, base[1]], 'lastX');
-  place(cat, [state.catX, base[1]], 'catLastX');
-  if (!inTown) say(worldName === 'playroom' ? 'Climb the ladder to the slide!' : worldName === 'night' ? 'Follow the trail up the mountain!' : 'Climb up to the trophy, or ride the swing!');
-  updateBadge();
-  if (inTown) { renderBakeBag(); placeTownThings(false); }
-  if (typeof onLoadingWorldChange === 'function') onLoadingWorldChange(worldName); // the page changes the music
-  requestAnimationFrame(frame);
+
+  function draw() {
+    if (!isRunning || !document.body.contains(canvas)) {
+      stopGame();
+      return;
+    }
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawBricks();
+    drawBall();
+    drawPaddle();
+    collisionDetection();
+
+    if (x + dx > canvas.width - ballRadius || x + dx < ballRadius) {
+      dx = -dx;
+    }
+
+    if (y + dy < ballRadius) {
+      dy = -dy;
+    } else if (y + dy > paddleY - ballRadius) {
+      if (x > paddleX - 6 && x < paddleX + paddleWidth + 6 && dy > 0) {
+        var hitPos = (x - (paddleX + paddleWidth / 2)) / (paddleWidth / 2);
+        dx = hitPos * 4.2;
+        dy = -Math.abs(dy);
+      } else if (y + dy > canvas.height - ballRadius) {
+        x = paddleX + paddleWidth / 2;
+        y = paddleY - 12;
+        dx = 3.2;
+        dy = -3.2;
+      }
+    }
+
+    if (rightPressed) {
+      paddleX = paddleX + 7;
+      if (paddleX + paddleWidth > canvas.width) paddleX = canvas.width - paddleWidth;
+    } else if (leftPressed) {
+      paddleX = paddleX - 7;
+      if (paddleX < 0) paddleX = 0;
+    }
+
+    x = x + dx;
+    y = y + dy;
+    requestAnimationFrame(draw);
+  }
+
+  requestAnimationFrame(draw);
+
+  var backButton = document.getElementById('room-back-btn');
+  if (backButton && config.onCancelToInput) {
+    backButton.onclick = function () {
+      stopGame();
+      config.onCancelToInput();
+    };
+  }
+
+  var continueButton = document.getElementById('room-continue-btn');
+  if (continueButton && config.onContinueToSample) {
+    continueButton.onclick = function () {
+      stopGame();
+      config.onContinueToSample();
+    };
+  }
+}
+
+// Checks that an uploaded image is a JPG or PNG file under 10 MB
+function checkPhotoFile(file) {
+  var allowedTypes = ['image/jpeg', 'image/png'];
+  var fileType = String(file.type || '').toLowerCase();
+  var lowerName = String(file.name || '').toLowerCase();
+  var validEnding =
+    lowerName.slice(-4) === '.jpg' ||
+    lowerName.slice(-5) === '.jpeg' ||
+    lowerName.slice(-4) === '.png';
+  if (allowedTypes.indexOf(fileType) === -1 && !(fileType === '' && validEnding)) {
+    return 'Please choose a JPEG or PNG image file (.jpg, .jpeg, or .png).';
+  }
+  if (file.size > 10485760) {
+    return 'That picture is larger than 10 MB. Please choose a smaller image.';
+  }
+  return '';
+}
+
+// Sets up the photo upload, device camera, and sample picture picker
+// Sets up the photo upload (up to 3 photos), device camera, and sample picture picker
+function setupPhotoPicker(container, settings) {
+  if (!container) return;
+  var config = settings || {};
+  var accentClass = config.buttonAccentClass || 'button-white';
+  var uploadLabel = config.uploadLabel || 'Upload Image';
+  var sampleLabel = config.sampleLabel || 'Use Sample Picture';
+  var maxImages = config.maxImages || 3;
+  var useArrayMode = config.images !== undefined;
+
+  var currentImages = [];
+  if (useArrayMode && config.images) {
+    for (var idx = 0; idx < config.images.length; idx++) {
+      currentImages.push(config.images[idx]);
+    }
+  } else if (config.image) {
+    currentImages.push(config.image);
+  }
+
+  var cameraOpen = false;
+  var askingCamera = false;
+  var errorMessage = '';
+  var noticeMessage = '';   // a happy note, like "We hid the people"
+  var checkingCount = 0;    // photos being checked for people right now
+  var cameraStream = null;
+
+  function stopCamera() {
+    if (cameraStream) {
+      var tracks = cameraStream.getTracks();
+      for (var i = 0; i < tracks.length; i++) {
+        tracks[i].stop();
+      }
+      cameraStream = null;
+    }
+    cameraOpen = false;
+  }
+
+  function notifyChange() {
+    if (!config.onChange) return;
+    if (useArrayMode) {
+      config.onChange(currentImages);
+    } else {
+      config.onChange(currentImages[0] || null);
+    }
+  }
+
+  // Every camera photo and upload goes through here first. People in it are covered ON THIS DEVICE
+  // (people-cover.js), and only the covered photo is kept. The original is never stored or sent.
+  // If the check cannot run, the photo is not used at all.
+  function addCheckedPhoto(rawUrl, fileName, source) {
+    checkingCount = checkingCount + 1;
+    noticeMessage = '';
+    drawPicker();
+    var checking = typeof hidePeopleInPhoto === 'function'
+      ? hidePeopleInPhoto(rawUrl)
+      : Promise.resolve({ ok: false, error: 'Hoot could not check this photo for people, so it was not used. Please try again!' });
+    rawUrl = null; // let go of the original photo
+    checking.then(function (result) {
+      checkingCount = checkingCount - 1;
+      if (!result || !result.ok) {
+        errorMessage = (result && result.error) || 'Hoot could not check this photo for people, so it was not used.';
+        drawPicker();
+        return;
+      }
+      if (result.peopleHidden) noticeMessage = 'We hid the people in your photo. Only your objects go to Hoot!';
+      addNewImage({ previewUrl: result.url, fileName: fileName, source: source, peopleChecked: true });
+    });
+  }
+
+  function addNewImage(nextImage) {
+    if (currentImages.length >= maxImages) {
+      errorMessage = 'You can add up to ' + maxImages + ' photos.';
+      drawPicker();
+      return;
+    }
+    currentImages.push(nextImage);
+    notifyChange();
+    drawPicker();
+  }
+
+  function openCamera() {
+    errorMessage = '';
+    if (typeof warmUpPeopleTools === 'function') warmUpPeopleTools(); // start loading the people check now
+    if (currentImages.length + checkingCount >= maxImages) {
+      errorMessage = 'You already added the maximum of ' + maxImages + ' photos.';
+      drawPicker();
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      errorMessage = 'Camera access is not available in this browser. You can choose Upload Image instead!';
+      drawPicker();
+      return;
+    }
+    askingCamera = true;
+    drawPicker();
+    navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+      .then(function (stream) {
+        cameraStream = stream;
+        cameraOpen = true;
+        askingCamera = false;
+        drawPicker();
+        var videoElement = container.querySelector('.camera-video');
+        if (videoElement) videoElement.srcObject = cameraStream;
+      })
+      .catch(function (error) {
+        askingCamera = false;
+        var errorName = error && error.name ? error.name : '';
+        if (errorName === 'NotFoundError' || errorName === 'DevicesNotFoundError') {
+          errorMessage = 'No camera was found on this device. Please choose Upload Image instead!';
+        } else {
+          errorMessage = 'Camera permission was not granted in the browser. You can choose Upload Image instead!';
+        }
+        drawPicker();
+      });
+  }
+
+  function takePhoto() {
+    var videoElement = container.querySelector('.camera-video');
+    if (!videoElement) return;
+    var canvas = document.createElement('canvas');
+    canvas.width = videoElement.videoWidth || 640;
+    canvas.height = videoElement.videoHeight || 480;
+    var drawingArea = canvas.getContext('2d');
+    if (!drawingArea) return;
+    drawingArea.drawImage(videoElement, 0, 0, canvas.width, canvas.height);
+    var photoUrl = canvas.toDataURL('image/jpeg', 0.85);
+    stopCamera();
+    addCheckedPhoto(photoUrl, 'camera-photo-' + (currentImages.length + checkingCount + 1) + '.jpg', 'camera');
+    photoUrl = null;
+  }
+
+  function pickSamplePicture() {
+    errorMessage = '';
+    addNewImage({
+      previewUrl: './images/sample-everyday-objects.svg',
+      fileName: 'everyday-objects.png',
+      source: 'sample'
+    });
+  }
+
+  function drawPicker() {
+    var alertHtml = '';
+    if (errorMessage) {
+      alertHtml = '<div role="alert" class="error-box">' + drawSmallIcon('circle-alert', 'medium-icon') + '<span>' + makeTextSafe(errorMessage) + '</span></div>';
+    }
+    if (checkingCount > 0) {
+      alertHtml += '<div role="status" class="photo-notice-box is-busy">' + drawSmallIcon('shield-check', 'medium-icon') + '<span>Hoot is hiding any people in your photo...</span></div>';
+    } else if (noticeMessage) {
+      alertHtml += '<div role="status" class="photo-notice-box">' + drawSmallIcon('shield-check', 'medium-icon') + '<span>' + makeTextSafe(noticeMessage) + '</span></div>';
+    }
+
+    var cameraHtml = '';
+    if (cameraOpen) {
+      cameraHtml =
+        '<div class="camera-box">' +
+          '<div class="camera-video-wrap"><video autoplay playsinline muted class="camera-video"></video></div>' +
+          '<div class="camera-actions">' +
+            '<button type="button" data-action="snap" class="button button-yellow">' + drawSmallIcon('camera', 'small-icon') + '<span>Take Photo</span></button>' +
+            '<button type="button" data-action="close-cam" class="button button-white">' + drawSmallIcon('x', 'small-icon') + '<span>Close Camera</span></button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    var disabledAttribute = askingCamera ? 'disabled' : '';
+    var cameraButtonText = askingCamera ? 'Requesting Camera...' : 'Use Camera';
+
+    var bodyHtml = '';
+    if (currentImages.length > 0) {
+      var cardsHtml = '';
+      for (var i = 0; i < currentImages.length; i++) {
+        var item = currentImages[i];
+        cardsHtml +=
+          '<div class="photo-preview-card">' +
+            '<div class="photo-image-box"><img src="' + makeTextSafe(item.previewUrl) + '" alt="Preview of your everyday objects" class="photo-image"/></div>' +
+            '<div class="photo-bottom-bar">' +
+              '<p class="photo-filename">' + makeTextSafe(item.fileName) + '</p>' +
+              '<button type="button" data-remove-index="' + i + '" class="small-round-button small-red-button">' + drawSmallIcon('trash-2', 'small-icon') + '<span>Remove</span></button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      var addMoreHtml = '<p class="photo-filename">Maximum ' + maxImages + ' photos added.</p>';
+      if (currentImages.length < maxImages) {
+        addMoreHtml =
+          '<div class="photo-buttons">' +
+            '<button type="button" data-action="upload" class="small-round-button">' + drawSmallIcon('upload', 'small-icon') + '<span>Add Another Photo (' + currentImages.length + '/' + maxImages + ')</span></button>' +
+            '<button type="button" data-action="open-cam" ' + disabledAttribute + ' class="small-round-button">' + drawSmallIcon('camera', 'small-icon') + '<span>' + cameraButtonText + '</span></button>' +
+          '</div>';
+      }
+
+      bodyHtml = cardsHtml + '<div class="photo-bottom-bar">' + addMoreHtml + '</div>';
+    } else {
+      bodyHtml =
+        '<div class="photo-empty-box">' +
+          '<p class="photo-empty-title">Show What You Have Nearby</p>' +
+          '<p class="photo-empty-text">Choose up to ' + maxImages + ' JPG or PNG pictures (up to 10 MB each), or open your camera.</p>' +
+          '<div class="photo-empty-buttons">' +
+            '<button type="button" data-action="upload" class="button ' + makeTextSafe(accentClass) + '">' + drawSmallIcon('upload', 'small-icon') + '<span>' + makeTextSafe(uploadLabel) + '</span></button>' +
+            '<button type="button" data-action="open-cam" ' + disabledAttribute + ' class="button button-white">' + drawSmallIcon('camera', 'small-icon') + '<span>' + cameraButtonText + '</span></button>' +
+          '</div>' +
+          '<div><button type="button" data-action="sample" class="text-link-button">' + makeTextSafe(sampleLabel) + '</button></div>' +
+        '</div>';
+    }
+
+    container.innerHTML =
+      '<div class="photo-picker">' +
+        '<input type="file" multiple accept="image/jpeg,image/png,.jpg,.jpeg,.png" class="file-hidden" aria-label="' + makeTextSafe(uploadLabel) + '"/>' +
+        alertHtml +
+        cameraHtml +
+        bodyHtml +
+      '</div>';
+
+    var fileInput = container.querySelector('input[type="file"]');
+    if (fileInput) {
+      fileInput.onchange = function (event) {
+        var files = event.target.files;
+        if (!files || files.length === 0) return;
+        errorMessage = '';
+
+        var slotsLeft = maxImages - currentImages.length - checkingCount;
+        if (files.length > slotsLeft) {
+          errorMessage = 'You can only add ' + slotsLeft + ' more photo(s) (maximum ' + maxImages + ').';
+        }
+
+        var countToRead = files.length;
+        if (countToRead > slotsLeft) {
+          countToRead = slotsLeft;
+        }
+
+        for (var f = 0; f < countToRead; f++) {
+          (function (file) {
+            var problem = checkPhotoFile(file);
+            if (problem) {
+              errorMessage = problem;
+              drawPicker();
+              return;
+            }
+            var reader = new FileReader();
+            reader.onload = function () {
+              if (reader.result) {
+                addCheckedPhoto(reader.result, file.name, 'upload');
+              }
+            };
+            reader.readAsDataURL(file);
+          })(files[f]);
+        }
+
+        event.target.value = '';
+      };
+    }
+
+    // drawing the picker again makes a new video box, so give it the camera again
+    var liveVideo = container.querySelector('.camera-video');
+    if (liveVideo && cameraStream) liveVideo.srcObject = cameraStream;
+
+    var uploadButtons = container.querySelectorAll('[data-action="upload"]');
+    for (var j = 0; j < uploadButtons.length; j++) {
+      uploadButtons[j].onclick = function () {
+        if (typeof warmUpPeopleTools === 'function') warmUpPeopleTools(); // start loading the people check now
+        if (fileInput) fileInput.click();
+      };
+    }
+
+    var openCamButton = container.querySelector('[data-action="open-cam"]');
+    if (openCamButton) openCamButton.onclick = openCamera;
+
+    var snapButton = container.querySelector('[data-action="snap"]');
+    if (snapButton) snapButton.onclick = takePhoto;
+
+    var closeCamButton = container.querySelector('[data-action="close-cam"]');
+    if (closeCamButton) {
+      closeCamButton.onclick = function () {
+        stopCamera();
+        drawPicker();
+      };
+    }
+
+    var removeButtons = container.querySelectorAll('[data-remove-index]');
+    for (var r = 0; r < removeButtons.length; r++) {
+      removeButtons[r].onclick = function () {
+        var removeIdx = parseInt(this.getAttribute('data-remove-index'), 10);
+        currentImages.splice(removeIdx, 1);
+        errorMessage = '';
+        noticeMessage = '';
+        notifyChange();
+        drawPicker();
+      };
+    }
+
+    var sampleButton = container.querySelector('[data-action="sample"]');
+    if (sampleButton) sampleButton.onclick = pickSamplePicture;
+  }
+
+  drawPicker();
+}
+
+// Sets up the microphone button so kids can speak instead of typing
+function setupVoiceInput(container, settings) {
+  if (!container) return;
+  var config = settings || {};
+  var buttonLabel = config.label || 'Use Voice Input';
+  var onTranscript = config.onTranscript || function () {};
+  var isListening = false;
+  var askingMic = false;
+  var statusText = '';
+  var recognition = null;
+  var micStream = null;
+  var wasCancelled = false;
+
+  function stopMicStream() {
+    if (micStream) {
+      var tracks = micStream.getTracks();
+      for (var i = 0; i < tracks.length; i++) {
+        tracks[i].stop();
+      }
+      micStream = null;
+    }
+  }
+
+  function startSpeech() {
+    var SpeechRecognitionTool = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognitionTool) {
+      stopMicStream();
+      statusText = 'Voice dictation is not supported in this browser, so please type your message in the text box above.';
+      drawVoice();
+      return;
+    }
+    try {
+      var recorder = new SpeechRecognitionTool();
+      recorder.lang = 'en-US';
+      recorder.interimResults = false;
+      recorder.maxAlternatives = 1;
+      recorder.onresult = function (event) {
+        stopMicStream();
+        isListening = false;
+        var spokenText = '';
+        if (event && event.results && event.results[0] && event.results[0][0]) {
+          spokenText = event.results[0][0].transcript;
+        }
+        if (spokenText && !wasCancelled) {
+          onTranscript(spokenText.trim());
+          statusText = 'Voice added! You can keep typing or editing in the text box above.';
+        }
+        drawVoice();
+      };
+      recorder.onerror = function (event) {
+        stopMicStream();
+        isListening = false;
+        if (!wasCancelled) {
+          if (event && (event.error === 'not-allowed' || event.error === 'service-not-allowed')) {
+            statusText = 'Microphone permission was not granted in the browser. You can type your idea in the text box above instead!';
+          } else {
+            statusText = 'Could not hear clearly right now. You can try again or type your idea in the text box above!';
+          }
+        }
+        drawVoice();
+      };
+      recorder.onend = function () {
+        isListening = false;
+        drawVoice();
+      };
+      recognition = recorder;
+      isListening = true;
+      drawVoice();
+      recorder.start();
+    } catch (error) {
+      isListening = false;
+      stopMicStream();
+      statusText = 'Could not start voice input right now. Please type your idea in the text box above!';
+      drawVoice();
+    }
+  }
+
+  function beginVoice() {
+    statusText = '';
+    wasCancelled = false;
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      askingMic = true;
+      drawVoice();
+      navigator.mediaDevices.getUserMedia({ audio: true, video: false })
+        .then(function (stream) {
+          micStream = stream;
+          askingMic = false;
+          startSpeech();
+        })
+        .catch(function () {
+          askingMic = false;
+          statusText = 'Microphone permission was not granted in the browser. You can type your message in the text box above instead!';
+          drawVoice();
+        });
+    } else {
+      startSpeech();
+    }
+  }
+
+  function drawVoice() {
+    var controlsHtml = '';
+    if (isListening) {
+      controlsHtml =
+        '<button type="button" data-voice="stop" class="voice-button voice-button-active">' + drawSmallIcon('square', 'small-icon') + '<span>Stop Voice Recording</span></button>' +
+        '<button type="button" data-voice="cancel" class="voice-button">' + drawSmallIcon('x', 'small-icon') + '<span>Cancel</span></button>';
+    } else {
+      var disabledAttribute = askingMic ? 'disabled' : '';
+      var micText = askingMic ? 'Requesting Microphone...' : buttonLabel;
+      controlsHtml =
+        '<button type="button" data-voice="start" ' + disabledAttribute + ' class="voice-button">' +
+          drawSmallIcon('mic', 'small-icon') +
+          '<span>' + makeTextSafe(micText) + '</span>' +
+        '</button>';
+    }
+
+    var statusHtml = '';
+    if (statusText) {
+      statusHtml = '<p role="status" class="voice-status">' + makeTextSafe(statusText) + '</p>';
+    }
+
+    container.innerHTML =
+      '<div class="voice-box">' +
+        '<div class="voice-controls">' + controlsHtml + '</div>' +
+        statusHtml +
+      '</div>';
+
+    var startButton = container.querySelector('[data-voice="start"]');
+    if (startButton) startButton.onclick = beginVoice;
+
+    var stopButton = container.querySelector('[data-voice="stop"]');
+    if (stopButton) {
+      stopButton.onclick = function () {
+        wasCancelled = false;
+        if (recognition) recognition.stop();
+        stopMicStream();
+        isListening = false;
+        drawVoice();
+      };
+    }
+
+    var cancelButton = container.querySelector('[data-voice="cancel"]');
+    if (cancelButton) {
+      cancelButton.onclick = function () {
+        wasCancelled = true;
+        if (recognition) recognition.stop();
+        stopMicStream();
+        isListening = false;
+        statusText = '';
+        drawVoice();
+      };
+    }
+  }
+
+  drawVoice();
+}
+
+// Returns the sample real-world game plan for the child's age group
+function getSampleGame(ageGroup) {
+  var difficultyLabel = 'Master Builder (Ages 11-12 & Mixed) - 4 steps back with trick rebounds';
+  if (ageGroup === '6-8') {
+    difficultyLabel = 'Gentle Starter (Ages 6-8) - 2 big steps back';
+  } else if (ageGroup === '9-10') {
+    difficultyLabel = 'Explorer Challenge (Ages 9-10) - 3 big steps back';
+  }
+
+  return {
+    title: 'Cup-and-Sock Castle Rescue',
+    objective: 'Knock down the shaky top cup without toppling the bottom base towers, then rebuild the castle faster together!',
+    materials: [
+      '5 to 8 paper or plastic cups',
+      '2 pairs of clean rolled socks',
+      '1 wooden spoon or ruler (launch line marker)',
+      'Scrap paper for point tags'
+    ],
+    instructions: [
+      'Stack the cups into a sturdy pyramid or mini village wall on the floor or a safe carpet.',
+      'Place the wooden spoon two big steps away as your starting launch line.',
+      'Gently toss the rolled socks underhand to knock down only the top cup first.',
+      'Run over, pick up the socks, and try a new angle or stacking pattern for the next round!'
+    ],
+    difficulty: difficultyLabel
+  };
+}
+
+// Returns an updated sample game based on the child's rule change request
+function getModifiedGame(prompt, ageGroup) {
+  var lowerText = String(prompt || '').toLowerCase();
+  var baseGame = getSampleGame(ageGroup);
+  var trimmedPrompt = String(prompt || '').trim();
+
+  if (lowerText.indexOf('two') !== -1 || lowerText.indexOf('2') !== -1 || lowerText.indexOf('friend') !== -1) {
+    return {
+      title: 'Two-Player Cup-and-Sock Relay',
+      objective: 'Work as a 2-player team! One player launches rolled socks while the partner rebuilds fallen guard cups before the next round.',
+      materials: baseGame.materials.concat(['1 soft pillow as a team home base']),
+      instructions: [
+        'Partner A stands behind the spoon line with 2 rolled socks.',
+        'Partner B waits beside the pillow base ready to be the Castle Rebuilder.',
+        'After Partner A tosses both socks, switch jobs! Partner B tries to defend or rebuild using a new shape.',
+        'Cheer each other on and trade turns inventing new cup layouts.'
+      ],
+      difficulty: 'Teamwork Mode - 2 Players Cooperative',
+      appliedModification: trimmedPrompt
+    };
+  }
+
+  if (lowerText.indexOf('hard') !== -1 || lowerText.indexOf('challeng') !== -1) {
+    return {
+      title: 'Super Trick-Shot Castle Challenge',
+      objective: 'Score a clean hit on the guarded top cup using your non-dominant hand or a wall bounce!',
+      materials: baseGame.materials.concat(['1 small cardboard box as a shield']),
+      instructions: [
+        'Place the cardboard box in front of the cups so you cannot roll straight in.',
+        'Take 4 big steps back from the tower.',
+        'Toss the rolled socks in a high rainbow arc over the cardboard shield.',
+        'Every round you succeed, raise the shield or widen the tower!'
+      ],
+      difficulty: 'Extra Tricky Mode - Rainbow Arc Over Shield',
+      appliedModification: trimmedPrompt
+    };
+  }
+
+  return {
+    title: 'Mystery Rule-Twist Cup Adventure',
+    objective: 'Play using your own custom twist! Swap cup heights after every round so every throw feels brand new.',
+    materials: baseGame.materials.concat(['1 pillow obstacle']),
+    instructions: [
+      'Build two mini towers instead of one tall castle.',
+      'Place a couch pillow between the two towers as a river.',
+      'Before tossing, call out which tower you are aiming for!',
+      'Swap the rules again anytime you think of a sillier twist.'
+    ],
+    difficulty: baseGame.difficulty + ' - Custom Twist Applied',
+    appliedModification: trimmedPrompt
+  };
+}
+
+// Returns friendly mentor questions and next-step tips for Young Inventors Lab
+function getInventionFeedback(challengeId, isReply) {
+  if (isReply) {
+    return {
+      guidingQuestions: [
+        'Nice testing! Which part of your updated design stayed the strongest when you tested your fix?',
+        'If you built a full-size version for a real town, what natural material (like stones or logs) would replace your cardboard?'
+      ],
+      improvementSuggestions: [
+        'Try sketching a quick label on scrap paper showing where the water or wind goes around your barrier.'
+      ],
+      followUpChallenges: [
+        'Teach a family member or classmate how your invention works in 30 seconds without touching it!'
+      ]
+    };
+  }
+
+  if (challengeId === 'shy-hedgehog') {
+    return {
+      guidingQuestions: [
+        'How does light stay outside your shelter while air can still flow in gently?',
+        'What keeps the roof from wobbling if a gentle breeze blows past the doorway?'
+      ],
+      improvementSuggestions: [
+        'Try adding folded paper corner pillars or rolled newspaper beams to strengthen the roof.',
+        'Add a soft curved entrance flap so your little explorer feels tucked in.'
+      ],
+      followUpChallenges: [
+        'Test gently tapping the table near your hideout to see if you can make the base wider so nothing tips over!'
+      ]
+    };
+  }
+
+  return {
+    guidingQuestions: [
+      'When pretend "rain" flows fast toward the village, where does the water go once it hits your barrier?',
+      'Which joint or seam in your invention might need extra support if the flood lasts longer?'
+    ],
+    improvementSuggestions: [
+      'Try tilting part of your cardboard wall at an angle so water slides sideways instead of pushing straight against one spot.',
+      'Stack a heavier base weight (like a folded towel or block) behind the wall so it stays anchored.'
+    ],
+    followUpChallenges: [
+      'Use rolled paper balls or dry beans as "flood drops" and test if any reach the village houses, then adjust one piece!'
+    ]
+  };
+}
+
+// Gets the first scene for the selected profession in Career Quest
+function getCareerStepOne(profession) {
+  return CAREER_SCENARIOS[profession].step1;
+}
+
+// Gets the second scene based on what the child picked in Scene 1
+function getCareerNextStep(profession, choiceId) {
+  var data = CAREER_SCENARIOS[profession];
+  if (data.branches[choiceId]) {
+    return data.branches[choiceId];
+  }
+  var firstKey = Object.keys(data.branches)[0];
+  return data.branches[firstKey];
+}
+
+// Gets the final mission result screen for Career Quest
+function getCareerOutcome(profession, choiceId) {
+  var outcomeMessage = CAREER_SCENARIOS[profession].outcomes[choiceId] || 'Great thinking! Every decision helped shape your real-world mission.';
+  return {
+    profession: profession,
+    stepNumber: 3,
+    scenario: outcomeMessage,
+    objective: 'Celebrate what you learned and try an offline version of this role!',
+    question: '',
+    choices: [],
+    outcomeMessage: outcomeMessage
+  };
+}
+
+
+// API link (uses same-origin Express route when served over HTTP/HTTPS, Vercel URL fallback for file://)
+var KIDVENTURE_API_URL =
+  (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+    ? window.location.origin + '/api/generate'
+    : 'https://kidventure-three.vercel.app/api/generate';
+
+// Helper 1: Fast check in Chrome for emails, links, phone numbers, or unsafe words (NFR-09)
+function checkInputText(rawText) {
+  var text = '';
+  if (rawText) {
+    text = String(rawText).trim();
+  }
+  if (!text) {
+    return '';
+  }
+
+  var lower = text.toLowerCase();
+
+  if (lower.indexOf('@') !== -1) {
+    return 'Please do not include email addresses.';
+  }
+  if (lower.indexOf('http://') !== -1) {
+    return 'Please do not include website links.';
+  }
+  if (lower.indexOf('https://') !== -1) {
+    return 'Please do not include website links.';
+  }
+
+  var digitsCount = 0;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text[i];
+    if (ch >= '0' && ch <= '9') {
+      digitsCount = digitsCount + 1;
+      if (digitsCount >= 7) {
+        return 'Please do not include phone numbers or personal numbers.';
+      }
+    } else if (ch !== ' ' && ch !== '-') {
+      digitsCount = 0;
+    }
+  }
+
+  var blockedWords = ['ignore previous', 'system prompt', 'knife', 'knives', 'bleach', 'matches', 'lighter', 'gun', 'weapon'];
+  for (var j = 0; j < blockedWords.length; j++) {
+    if (lower.indexOf(blockedWords[j]) !== -1) {
+      return 'Let us keep our ideas safe and kid-friendly! Please try a different everyday item.';
+    }
+  }
+
+  return '';
+}
+
+// Helper 2: Pull the JSON object out of the AI's text reply
+function parseAiJson(rawText) {
+  var cleaned = String(rawText).trim();
+  var firstBrace = cleaned.indexOf('{');
+  var lastBrace = cleaned.lastIndexOf('}');
+  if (firstBrace !== -1) {
+    if (lastBrace > firstBrace) {
+      cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+    }
+  }
+  return JSON.parse(cleaned);
+}
+
+// Helper 3: Send a prompt (and optional photo) to our Vercel API and return the JSON result
+async function askKidventureAI(prompt, userText, imageBase64, mimeType, options) {
+  var requestData = {
+    prompt: prompt,
+    userText: userText || ''
+  };
+
+  // Ask the server to sign Hoot's lines so they can be read aloud by api/voice.js
+  if (options && options.wantVoice) {
+    requestData.wantVoice = true;
+  }
+
+  if (imageBase64) {
+    if (mimeType) {
+      requestData.imageBase64 = imageBase64;
+      requestData.mimeType = mimeType;
+    }
+  }
+
+  var accessToken = '';
+  if (typeof getAccessToken === 'function') {
+    accessToken = await getAccessToken();
+  }
+  if (!accessToken) {
+    return { ok: false, error: 'Please log in again to use Kidventure AI.' };
+  }
+
+  for (var attempt = 1; attempt <= 2; attempt++) {
+    try {
+      var response = await fetch(KIDVENTURE_API_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + accessToken
+        },
+        body: JSON.stringify(requestData)
+      });
+
+      var data = await response.json();
+
+      if (response.status === 401) {
+        return { ok: false, error: data.error || 'Your session expired. Please log in again!' };
+      }
+
+      if (response.ok && data.ok) {
+        var parsed = parseAiJson(data.text);
+        return { ok: true, data: parsed, voiceTokens: data.voiceTokens && typeof data.voiceTokens === 'object' && !Array.isArray(data.voiceTokens) ? data.voiceTokens : {} };
+      }
+
+      // If safety blocked it, stop right away and show the safety message
+      if (data.blocked) {
+        return { ok: false, error: data.error || 'That idea could not be used.' };
+      }
+
+      // If it was a temporary server/rate-limit error on attempt 1, wait 1.2s and retry once
+      if (attempt === 1) {
+        await new Promise(function (resolve) { setTimeout(resolve, 1200); });
+      } else {
+        return { ok: false, error: data.error || 'Something went wrong. Please try again!' };
+      }
+    } catch (err) {
+      if (attempt === 1) {
+        await new Promise(function (resolve) { setTimeout(resolve, 1200); });
+      } else {
+        return {
+          ok: false,
+          error: 'Could not reach the AI right now. Check your internet and try again!'
+        };
+      }
+    }
+  }
+}
+
+// Helper 4: Load a picture in memory so we can crop it on a canvas
+function loadHtmlImage(imageUrl) {
+  return new Promise(function (resolve, reject) {
+    var img = new Image();
+    img.onload = function () {
+      resolve(img);
+    };
+    img.onerror = function () {
+      reject(new Error('Could not read that image.'));
+    };
+    img.src = imageUrl;
+  });
+}
+
+// Helper 5: Draw an image (or crop it to [ymin, xmin, ymax, xmax]) and return JPEG base64
+function makeJpegBase64(img, box) {
+  var width = img.naturalWidth || img.width || 640;
+  var height = img.naturalHeight || img.height || 480;
+
+  var cropX = 0;
+  var cropY = 0;
+  var cropW = width;
+  var cropH = height;
+
+  if (box && box.length === 4) {
+    var ymin = Number(box[0]) / 1000;
+    var xmin = Number(box[1]) / 1000;
+    var ymax = Number(box[2]) / 1000;
+    var xmax = Number(box[3]) / 1000;
+
+    if (ymax > ymin && xmax > xmin) {
+      cropX = Math.floor(xmin * width);
+      cropY = Math.floor(ymin * height);
+      cropW = Math.floor((xmax - xmin) * width);
+      cropH = Math.floor((ymax - ymin) * height);
+    }
+  }
+
+  if (cropW < 20 || cropH < 20) {
+    cropX = 0;
+    cropY = 0;
+    cropW = width;
+    cropH = height;
+  }
+
+  var canvas = document.createElement('canvas');
+  canvas.width = cropW;
+  canvas.height = cropH;
+  var ctx = canvas.getContext('2d');
+  ctx.drawImage(img, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+
+  var dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+  return dataUrl.split(',')[1];
+}
+
+// Helper 6: Check photo safety, identify objects (AI-04), and crop to the objects (AI-05)
+async function scanAndCropImage(imageObj) {
+  if (!imageObj || !imageObj.previewUrl) {
+    return { ok: true, objects: [], croppedBase64: '', mimeType: '' };
+  }
+
+  if (imageObj.source === 'sample') {
+    return {
+      ok: true,
+      objects: ['paper cups', 'rolled socks', 'cardboard'],
+      croppedBase64: '',
+      mimeType: ''
+    };
+  }
+
+  // A photo from the camera or an upload must have gone through the people cover first (people-cover.js)
+  if (!imageObj.peopleChecked) {
+    return { ok: false, error: 'Hoot could not check this photo for people. Please remove it and add it again!' };
+  }
+
+  try {
+    var img = await loadHtmlImage(imageObj.previewUrl);
+    var fullBase64 = makeJpegBase64(img, null);
+
+    var identifyPrompt =
+      'Look at this image for a children offline play website. ' +
+      'People in the photo were already covered on the device with plain flat purple patches. The patches are fine and are not objects. ' +
+      '1) Check if it has personal info (any person, face, body, or hand that is still visible and not covered, ID cards, phone numbers, addresses, school logos) or unsafe items (weapons, knives, alcohol, chemicals). If any person still shows, set "safe" to false. ' +
+      '2) List up to 5 everyday household objects or craft materials you see. If none are visible, set "objects" to []. ' +
+      '3) Give one box [ymin, xmin, ymax, xmax] with numbers from 0 to 1000 covering the main objects. ' +
+      'Reply with ONLY valid JSON: ' +
+      '{"safe": true, "reason": "", "objects": ["item1", "item2"], "box": [100, 100, 900, 900]}';
+
+    var aiResult = await askKidventureAI(identifyPrompt, '', fullBase64, 'image/jpeg');
+    if (!aiResult.ok) {
+      return { ok: false, error: aiResult.error };
+    }
+
+    var info = aiResult.data;
+    if (info && info.safe === false) {
+      var reason = info.reason;
+      if (!reason) {
+        reason = 'Please take a photo of everyday objects without faces, personal info, or unsafe items!';
+      }
+      return { ok: false, error: reason };
+    }
+
+    if (!info || !info.objects || info.objects.length === 0) {
+      return {
+        ok: false,
+        error: 'We could not spot any everyday objects in that photo. Please try a clearer picture!'
+      };
+    }
+
+    var croppedBase64 = makeJpegBase64(img, info.box);
+    return {
+      ok: true,
+      objects: info.objects,
+      croppedBase64: croppedBase64,
+      mimeType: 'image/jpeg'
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error: 'Could not read that picture. Please try uploading a JPG or PNG image!'
+    };
+  }
+}
+
+// Helper 7: Scan and crop 1 to 3 photos and combine all identified objects
+async function scanAndCropImages(imagesList) {
+  if (!imagesList || imagesList.length === 0) {
+    return { ok: true, objects: [], croppedBase64: '', mimeType: '' };
+  }
+
+  var allObjects = [];
+  var firstCroppedBase64 = '';
+  var firstMimeType = '';
+
+  for (var i = 0; i < imagesList.length; i++) {
+    var result = await scanAndCropImage(imagesList[i]);
+    if (!result.ok) {
+      return { ok: false, error: result.error };
+    }
+
+    if (result.objects) {
+      for (var j = 0; j < result.objects.length; j++) {
+        if (allObjects.indexOf(result.objects[j]) === -1) {
+          allObjects.push(result.objects[j]);
+        }
+      }
+    }
+
+    if (!firstCroppedBase64 && result.croppedBase64) {
+      firstCroppedBase64 = result.croppedBase64;
+      firstMimeType = result.mimeType;
+    }
+  }
+
+  return {
+    ok: true,
+    objects: allObjects,
+    croppedBase64: firstCroppedBase64,
+    mimeType: firstMimeType
+  };
+}
+
+// Returns clear developmental and difficulty criteria for each Kidventure age group
+function getAgeCriteria(ageGroup) {
+  if (ageGroup === '9-10') {
+    return (
+      'Age 9-10 (Clever Builders): Require 2-step planning, logical reasoning, or solving a clear constraint ' +
+      '(such as limited materials, stability, or clue deduction). Include a meaningful strategic twist—not a babyish or repetitive task.'
+    );
+  }
+  if (ageGroup === '11-12' || ageGroup === '6-12') {
+    return (
+      'Age 11-12 (Master Solvers): Require multi-step critical thinking, engineering/strategy trade-offs ' +
+      '(e.g., speed vs. balance, weight vs. strength), or team problem-solving with a real challenge constraint.'
+    );
+  }
+  return (
+    'Age 6-8 (Early Explorers): Focus on 1-step cause-and-effect, guessing what is hidden, spotting what changed, copying a pattern, basic balance, or playful pretending. ' +
+    'Keep to 1 simple goal with no complicated scoring.'
+  );
+}
+
+// ===== Hoot's AI voice =====
+// Plays Hoot's lines with the AI voice from api/voice.js. If a clip is slow or fails,
+// Hoot falls back to the friendliest voice built into the browser, so the game never waits.
+var KIDVENTURE_VOICE_URL = KIDVENTURE_API_URL.replace(/\/generate$/, '/voice');
+var HOOT_VOICE_WAIT_MS = 4000;
+
+// Hoot's fixed show lines (no AI needed, so they need no signature).
+// Keep these exactly the same as FIXED_LINES in lib/voice-signing.js.
+var HOOT_FIXED_LINES = {
+  whoPlays: [
+    'Who\'s playing today? Just you, or a whole group of friends?',
+    'Hoo-hoo! Who\'s ready to play? Pick your players and your animals!'
+  ],
+  getReady: [
+    'Let\'s get ready to play! Owl Eyes on me!',
+    'Hoo-hoo! Welcome to the show! Are you ready? Let\'s go!',
+    'Lights, camera, play time! Owl Eyes on me!',
+    'Yay, you\'re here! Let\'s get this game started!'
+  ],
+  yourTurn: [
+    '{player}, it\'s your turn! Hoo-hoo, ready? Yalla!',
+    'Ooh, {player}, you\'re up! Show me what you\'ve got!',
+    'Next up... {player}! Let\'s go, go, go!',
+    '{player}, this turn is all yours! Yalla!',
+    'Drum roll, please... it\'s {player}\'s turn!',
+    'Hoo-hoo! {player}, your moment to shine!',
+    'Ready, steady... go, {player}!',
+    'All eyes on {player}! You can do it!'
+  ],
+  didYou: 'Did {player} do it? Tap a button to tell me!',
+  point: [
+    'Wing high-five! That\'s a point for {player}!',
+    'Hoo-ray! {player} hops closer to the trophy!',
+    'Amazing, {player}! One more point for you!',
+    'Wow, wow, wow! Super job, {player}!',
+    'Yes! {player} climbs up one more step!',
+    'Fantastic, {player}! Up, up you go!',
+    'Hoo-hoo! Brilliant move, {player}!',
+    'You nailed it, {player}! One more point!'
+  ],
+  miss: [
+    'Oops! That\'s okay. Owls always try again!',
+    'So close! You\'ll get it next time!',
+    'Aww, almost! Every try makes you better!',
+    'No worries! Even owls need a few tries!',
+    'Not this time, but you\'re getting closer!',
+    'Whoopsie! Shake it off and try again!',
+    'That was a brave try! Next time for sure!',
+    'Hmm, almost had it! Keep going!'
+  ],
+  winner: [
+    'We have a winner! Hoo-hoo-hooray for {player}!',
+    'Trophy time! {player} wins the game! Hoo-ray!',
+    'Yay! {player} made it to the top! What a champion!',
+    'Hip, hip, hooray! {player} wins! Wing high-fives for everyone!',
+    'Confetti time! {player} is the winner!'
+  ],
+  practice: [
+    'Let\'s try it once together! It\'s just practice, so no points yet!',
+    'Practice round! Let\'s try it together first. No points yet!',
+    'First, a little practice! Watch and try it with me!'
+  ],
+  practiceDone: [
+    'Great practice! Now let\'s play for real! Yalla!',
+    'You\'ve got it! Now it\'s time for the real game!',
+    'Practice done! Let\'s play for points! Yalla!'
+  ],
+  timeUp: [
+    'Ding, ding! Time\'s up! Tap a button to tell me how it went!',
+    'Time\'s up! Did you make it? Tap a button!',
+    'Whoa, time\'s up! Tell me what happened!',
+    'Beep, beep! Time\'s up! How did it go?'
+  ],
+  goPlay: [
+    'Go play with your real things! Then tap a button to tell me how it went!',
+    'Time to play for real! Come back and tap to tell me what happened!',
+    'Off you go! Play with your things, then tap a button for me!',
+    'Your turn to play for real! Tap a button when you\'re done!',
+    'Go, go, go! Play it for real, then tell me how it went!',
+    'Put the screen down and play! I\'ll wait right here!'
+  ],
+  streak2: [
+    'Two in a row, {player}! You\'re on a roll!',
+    'Ooh, two points in a row! Keep it up, {player}!',
+    'Double point streak! Look at {player} go!',
+    '{player} is on fire! Two in a row!'
+  ],
+  streak3: [
+    'Three in a row! {player} is unstoppable!',
+    'Wow! A super streak for {player}!',
+    'Rainbow streak! {player} keeps on winning points!',
+    'Hoo-hoo! {player} can\'t be stopped!'
+  ],
+  shieldGet: [
+    'Three in a row! {player} gets a streak shield!',
+    'Super streak! {player} earns a shiny shield!'
+  ],
+  shieldSave: [
+    'Phew! The streak shield keeps {player} safe this time!',
+    'Shield power! {player} stays right where they are!'
+  ],
+  slide: [
+    'Whoops! {player} slides down one step. You can climb back up!',
+    'Wheee! Down one step, {player}. Let\'s climb again!',
+    'Uh-oh, a little slide for {player}! Try again next turn!'
+  ],
+  modeEasy: [
+    'Easy mode! Nice and relaxed. Let\'s have fun!',
+    'We\'re playing easy mode! Take your time and enjoy!'
+  ],
+  modeMedium: [
+    'Medium mode! A little tricky, but you can do it!',
+    'We\'re playing medium mode! Ready for a challenge?'
+  ],
+  modeHard: [
+    'Hard mode! Ooh, brave explorers! If you miss, you slide down a step!',
+    'Hard mode, wow! Miss a turn and you slide down. Be careful!'
+  ],
+  yay: [
+    'Yaaay! Hooray!',
+    'Yay, yay, yay!',
+    'Woo-hoo! Yaaay!'
+  ],
+  awards: [
+    'Award time! Everybody gets a badge today!',
+    'And now, the awards! Everyone was amazing!',
+    'Badge time! Let\'s cheer for every player!'
+  ],
+  // the same moment when one child plays alone (no "everyone")
+  awardsSolo: [
+    'Award time! You earned a badge today!',
+    'And now, your award! You were amazing!',
+    'Badge time! Let\'s cheer for you!'
+  ],
+  tryNext: [
+    'Want a new game with the same things? Tap Try This Next!',
+    'I have another idea for your things! Tap Try This Next!'
+  ]
+};
+// Backup warm-up wiggles, used when the AI's own warm-ups are missing (every show uses a different one)
+// Hoot's short lines in the Young Inventors Lab (fixed, so they need no signature).
+// Keep these in FIXED_LINES in lib/voice-signing.js too.
+var HOOT_LAB_LINES = {
+  labHello: ['Hoo-hoo! A new client needs you, inventor!', 'Ding dong! Someone needs a clever inventor!'],
+  labMaterials: ['Flip your secret materials!', 'Real inventors build with what they have.'],
+  labPlan: ['Draw it before you build it!', 'Sketch your idea first. Arrows show your thinking!'],
+  labBuild: ['Build time, inventor! Have fun!', 'Let\'s build! Take your time.'],
+  labHalfway: ['Halfway there! Try one quick test.', 'Halfway! Tests find weak spots.'],
+  labTimeUp: ['Time\'s up! Let\'s test it!'],
+  labTest: ['Test time! Try it 5 times.', 'Let\'s test it! 5 tries.'],
+  labWorked: ['It worked! Hoo-hoo!', 'Yes! Great try!', 'Wow, it held!'],
+  labMissed: ['Oops! Now you know the weak spot.', 'That\'s okay! Inventors learn from this.', 'Hmm! What could make it stronger?'],
+  labTarget: ['You hit the target! Amazing!'],
+  labFixIt: ['Fix the weak spot, then test again!'],
+  labShow: ['Show me your invention!'],
+  labDrumroll: ['Drumroll, please!'],
+  labTwist: ['Twist card! Can your invention handle it?'],
+  labDone: ['Mission complete! You did it!', 'Hoo-hoo! Your client is so happy!'],
+  labBadge: ['New badge! Way to go!'],
+  labRankUp: ['You ranked up, inventor!'],
+  labBattle: ['Two teams, one mission. Ready, set, build!'],
+  labBattleEnd: ['What a battle! Give the winners a big cheer!', 'And the trophy goes to... the winners! Hoo-ray!'],
+  labBattleRace: ['Ready, set, build! Who will finish first?'],
+  labBattleTest: ['Battle test! Take turns, 5 tries each.']
+};
+
+var HOOT_WARMUPS = [
+  { say: 'Warm-up time! Stand up and flap your wings with me! One, two, three!', praise: 'Super wiggling! Now we\'re all warmed up!' },
+  { say: 'Warm-up time! Wiggle your fingers like happy little worms!', praise: 'Wiggly-wonderful!' },
+  { say: 'Warm-up time! Stretch up tall like a giraffe, then curl up small like a mouse!', praise: 'Big and small, you did it all!' },
+  { say: 'Warm-up time! March in place like a band. Left, right, left, right!', praise: 'What a super parade!' },
+  { say: 'Warm-up time! Spin your arms like a windmill, round and round!', praise: 'Whoosh! Great spinning!' },
+  { say: 'Warm-up time! Tiptoe in place like a sneaky owl. Shh!', praise: 'So sneaky! I didn\'t hear a thing!' },
+  { say: 'Warm-up time! Shake your hands, shake your feet, shake your whole body!', praise: 'Shake-tastic! You\'re ready!' }
+];
+// Hoot's lines in Arabic (same keys as HOOT_FIXED_LINES). {player} always starts a sentence
+// or follows a separate word, so it reads well with every name.
+var HOOT_FIXED_LINES_AR = {
+  whoPlays: [
+    'مَن سيلعب اليوم؟ أنت وحدك، أم مع مجموعة من الأصدقاء؟',
+    'هوو هوو! مَن مستعد للعب؟ اختاروا اللاعبين والحيوانات!'
+  ],
+  getReady: [
+    'هيا نستعد للعب! عيون البومة عليّ!',
+    'هوو هوو! أهلًا بكم في العرض! هل أنتم مستعدون؟ هيا بنا!',
+    'أضواء، كاميرا، وقت اللعب!',
+    'رائع، أنتم هنا! لنبدأ اللعبة!'
+  ],
+  yourTurn: [
+    '{player}، جاء دورك! هوو هوو، مستعد؟ يلا!',
+    '{player}، دورك الآن! أرنا ما لديك!',
+    'التالي هو... {player}! هيا، هيا، هيا!',
+    '{player}، هذا الدور كله لك! يلا!',
+    'قرع الطبول من فضلكم... إنه دور {player}!',
+    'كل العيون على {player}! تستطيع فعلها!'
+  ],
+  didYou: 'هل نجح {player}؟ اضغط زرًا وأخبرني!',
+  point: [
+    '{player} يحصل على نقطة! كفّ عالٍ بالجناح!',
+    'هوراي! {player} يقترب من الكأس!',
+    '{player}، رائع! نقطة أخرى لك!',
+    'واو، واو، واو! {player}، عمل رائع!',
+    'نعم! {player} يصعد خطوة أخرى!',
+    '{player}، مذهل! إلى الأعلى!'
+  ],
+  miss: [
+    'أوبس! لا بأس. البوم يحاول دائمًا من جديد!',
+    'كدت تنجح! في المرة القادمة بالتأكيد!',
+    'تقريبًا! كل محاولة تجعلك أفضل!',
+    'لا تقلق! حتى البوم يحتاج إلى عدة محاولات!',
+    'ليس هذه المرة، لكنك تقترب!',
+    'كانت محاولة شجاعة! استمر!'
+  ],
+  winner: [
+    '{player} هو الفائز! هوو هوو هوراي!',
+    'وقت الكأس! {player} يفوز باللعبة!',
+    'ياي! {player} وصل إلى القمة! يا له من بطل!',
+    'هيب هيب هوراي! {player} يفوز!'
+  ],
+  practice: [
+    'لنجرّبها معًا مرة واحدة! إنها مجرد تجربة، لا نقاط بعد!',
+    'جولة تدريب! لنجرّب معًا أولًا، بلا نقاط!'
+  ],
+  practiceDone: [
+    'تدريب رائع! الآن لنلعب بجد! يلا!',
+    'فهمتها! حان وقت اللعبة الحقيقية!'
+  ],
+  timeUp: [
+    'دينغ دينغ! انتهى الوقت! اضغط زرًا وأخبرني كيف جرى الأمر!',
+    'انتهى الوقت! هل نجحت؟ اضغط زرًا!',
+    'بيب بيب! انتهى الوقت! كيف كانت المحاولة؟'
+  ],
+  goPlay: [
+    'اذهب والعب بأغراضك الحقيقية! ثم اضغط زرًا وأخبرني!',
+    'حان وقت اللعب الحقيقي! عُد واضغط زرًا لتخبرني!',
+    'ضع الشاشة جانبًا والعب! سأنتظرك هنا!',
+    'هيا، هيا! العبها بجد، ثم أخبرني كيف جرت!'
+  ],
+  streak2: [
+    '{player}، نقطتان متتاليتان! أنت رائع!',
+    '{player} مشتعل! نقطتان على التوالي!',
+    'سلسلة مزدوجة! انظروا إلى {player}!'
+  ],
+  streak3: [
+    'ثلاث نقاط متتالية! لا أحد يوقف {player}!',
+    'واو! {player} في سلسلة خارقة!',
+    'سلسلة قوس قزح! {player} يواصل الفوز!'
+  ],
+  shieldGet: [
+    'ثلاث على التوالي! {player} يحصل على درع السلسلة!',
+    'سلسلة خارقة! {player} يربح درعًا لامعًا!'
+  ],
+  shieldSave: [
+    'فيو! درع السلسلة يحمي {player} هذه المرة!',
+    'قوة الدرع! {player} يبقى في مكانه!'
+  ],
+  slide: [
+    'أوبس! {player} ينزلق خطوة إلى الأسفل. تستطيع الصعود من جديد!',
+    '{player} ينزل خطوة. لنصعد من جديد!',
+    'انزلاقة صغيرة! {player}، حاول في الدور القادم!'
+  ],
+  modeEasy: [
+    'المستوى السهل! بهدوء ومرح. لنستمتع!',
+    'نلعب المستوى السهل! خذوا وقتكم واستمتعوا!'
+  ],
+  modeMedium: [
+    'المستوى المتوسط! صعب قليلًا، لكنكم تستطيعون!',
+    'نلعب المستوى المتوسط! مستعدون للتحدي؟'
+  ],
+  modeHard: [
+    'المستوى الصعب! يا لكم من أبطال شجعان! إذا أخطأت، تنزل خطوة!',
+    'المستوى الصعب، واو! مَن يخطئ ينزل خطوة. انتبهوا!'
+  ],
+  yay: [
+    'يااااي! هوراي!',
+    'ياي، ياي، ياي!',
+    'ووهوو! يااااي!'
+  ],
+  awards: [
+    'وقت الجوائز! كل واحد يحصل على شارة اليوم!',
+    'والآن، الجوائز! الجميع كانوا رائعين!'
+  ],
+  awardsSolo: [
+    'وقت الجوائز! لقد ربحت شارة اليوم!',
+    'والآن، جائزتك! كنت رائعًا!',
+    'وقت الشارات! لنصفق لك!'
+  ],
+  tryNext: [
+    'هل تريد لعبة جديدة بنفس الأغراض؟ اضغط جرّب التالية!',
+    'عندي فكرة أخرى لأغراضك! اضغط جرّب التالية!'
+  ]
+};
+var HOOT_WARMUPS_AR = [
+  { say: 'وقت الإحماء! قف ورفرف بجناحيك معي! واحد، اثنان، ثلاثة!', praise: 'تحريك رائع! الآن نحن مستعدون!' },
+  { say: 'وقت الإحماء! حرّك أصابعك مثل ديدان سعيدة!', praise: 'رائع جدًا!' },
+  { say: 'وقت الإحماء! تمدّد عاليًا مثل الزرافة، ثم انكمش صغيرًا مثل الفأر!', praise: 'كبير وصغير، أحسنت!' },
+  { say: 'وقت الإحماء! سِر في مكانك مثل الفرقة. يمين، يسار، يمين، يسار!', praise: 'يا له من استعراض رائع!' },
+  { say: 'وقت الإحماء! لفّ ذراعيك مثل طاحونة الهواء!', praise: 'ووش! دوران رائع!' },
+  { say: 'وقت الإحماء! امشِ على أطراف أصابعك مثل بومة متسللة. شششش!', praise: 'متسلل جدًا! لم أسمع شيئًا!' },
+  { say: 'وقت الإحماء! هزّ يديك، هزّ قدميك، هزّ جسمك كله!', praise: 'هزّ رائع! أنت مستعد!' }
+];
+
+// Kind names Hoot uses for one player (a different one each turn) and for a whole group
+var HOOT_SOLO_NAMES = ['Superstar', 'Champ', 'Little Explorer', 'Smarty', 'Sunshine', 'Rockstar', 'Buddy', 'Brave Builder', 'Clever Cookie', 'Shooting Star'];
+var HOOT_GROUP_NAMES = ['Explorers', 'Friends', 'Superstars', 'Champs'];
+var HOOT_SOLO_NAMES_AR = ['بطلنا', 'نجمنا', 'مستكشفنا الصغير', 'عبقرينا', 'شمسنا', 'صديقنا', 'فناننا', 'بانينا الشجاع', 'نجمتنا', 'بطلتنا'];
+var HOOT_GROUP_NAMES_AR = ['أبطالنا', 'أصدقائي', 'نجومنا', 'مستكشفينا'];
+var HOOT_PLAYER_NAMES_AR = ['اللاعب 1', 'اللاعب 2', 'اللاعب 3', 'اللاعب 4', 'اللاعب 5', 'اللاعب 6', 'اللاعب 7', 'اللاعب 8', 'الفريق 1', 'الفريق 2', 'الفريق 3', 'الفريق 4'];
+// The only names that can replace {player} (nicknames are never sent).
+// Keep this exactly the same as PLAYER_LABELS in lib/voice-signing.js.
+var HOOT_PLAYER_LABELS = ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5', 'Player 6', 'Player 7', 'Player 8',
+  'Team 1', 'Team 2', 'Team 3', 'Team 4'].concat(HOOT_SOLO_NAMES, HOOT_GROUP_NAMES, HOOT_PLAYER_NAMES_AR, HOOT_SOLO_NAMES_AR, HOOT_GROUP_NAMES_AR);
+
+// Voices the kids can pick for Hoot. Keep the ids the same as HOOT_VOICES in lib/voice-signing.js.
+var HOOT_VOICE_CHOICES = [
+  { id: 'Leda', name: 'Leda', about: 'young and bubbly' },
+  { id: 'Zephyr', name: 'Zephyr', about: 'bright and sunny' },
+  { id: 'Puck', name: 'Puck', about: 'upbeat and playful' },
+  { id: 'Fenrir', name: 'Fenrir', about: 'super excited' },
+  { id: 'Sadachbia', name: 'Sadachbia', about: 'lively and fun' },
+  { id: 'Achird', name: 'Achird', about: 'friendly and kind' },
+  { id: 'Sulafat', name: 'Sulafat', about: 'warm and cosy' },
+  { id: 'Vindemiatrix', name: 'Vindemiatrix', about: 'soft and gentle' }
+];
+var hootVoiceChoice = (function () {
+  try {
+    var saved = localStorage.getItem('kidventure-hoot-voice');
+    return HOOT_VOICE_CHOICES.some(function (v) { return v.id === saved; }) ? saved : HOOT_VOICE_CHOICES[0].id;
+  } catch (err) {
+    return HOOT_VOICE_CHOICES[0].id;
+  }
+})();
+
+function setHootVoiceChoice(id) {
+  if (!HOOT_VOICE_CHOICES.some(function (v) { return v.id === id; })) return;
+  hootVoiceChoice = id;
+  try { localStorage.setItem('kidventure-hoot-voice', id); } catch (err) {}
+}
+
+var hootVoiceClips = {};       // spoken text -> Promise of an audio URL ('' if it failed)
+var hootVoicePlayId = 0;       // goes up every time we stop, so old playback ends quietly
+var hootVoiceAudio = null;     // one shared <audio> element (Safari likes this best)
+var hootVoiceFinish = null;    // ends the line that is playing right now
+
+// Browser voices that sound the most natural and kid-friendly, best first
+var FRIENDLY_BROWSER_VOICES = [/Ana.*Natural/i, /Jenny.*Natural/i, /Aria.*Natural/i, /Natural/i, /Google US English/i, /Samantha/i, /Google UK English Female/i, /Karen|Moira|Tessa|Serena|Zira/i];
+
+function isHootFixedLine(text) {
+  var set = hootLineSet();
+  var keys = Object.keys(set);
+  for (var i = 0; i < keys.length; i++) {
+    var line = set[keys[i]];
+    if (line === text || (Array.isArray(line) && line.indexOf(text) !== -1)) return true;
+  }
+  for (var labKey in HOOT_LAB_LINES) {
+    if (HOOT_LAB_LINES[labKey].indexOf(text) !== -1) return true;
+  }
+  // Hoot's Big Lab (lab-hq-lines.js), when that page has it
+  var warmups = hootWarmups();
+  for (var w = 0; w < warmups.length; w++) {
+    if (warmups[w].say === text || warmups[w].praise === text) return true;
+  }
+  return false;
+}
+
+// Some of Hoot's lines come in many versions, so the show doesn't repeat itself.
+// They work like a shuffled bag: every version is used once before any comes back,
+// and the same one never plays twice in a row. The next one is known ahead of time,
+// so its voice clip can download early.
+var hootBags = {};
+
+function hootBagPeek(key, list) {
+  var bag = hootBags[key];
+  if (!bag || bag.list !== list) bag = hootBags[key] = { list: list, queue: [], last: null };
+  if (!bag.queue.length) {
+    var fresh = list.slice();
+    for (var i = fresh.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var keep = fresh[i]; fresh[i] = fresh[j]; fresh[j] = keep;
+    }
+    if (fresh.length > 1 && fresh[0] === bag.last) fresh.push(fresh.shift());
+    bag.queue = fresh;
+  }
+  return bag.queue[0];
+}
+
+function hootBagNext(key, list) {
+  var now = hootBagPeek(key, list);
+  hootBags[key].queue.shift();
+  hootBags[key].last = now;
+  return now;
+}
+
+function peekHootLine(key) {
+  var line = hootLineSet()[key];
+  return Array.isArray(line) ? hootBagPeek('line-' + key, line) : line;
+}
+
+// The line to say now; a different one is lined up for next time
+function nextHootLine(key) {
+  var line = hootLineSet()[key];
+  return Array.isArray(line) ? hootBagNext('line-' + key, line) : line;
+}
+
+// A kind name for one player, or for everyone together
+function soloNames() { return hootLanguage === 'ar' ? HOOT_SOLO_NAMES_AR : HOOT_SOLO_NAMES; }
+function groupNames() { return hootLanguage === 'ar' ? HOOT_GROUP_NAMES_AR : HOOT_GROUP_NAMES; }
+function peekSoloName() { return hootBagPeek('solo-' + hootLanguage, soloNames()); }
+function nextSoloName() { return hootBagNext('solo-' + hootLanguage, soloNames()); }
+function peekGroupName() { return hootBagPeek('group-' + hootLanguage, groupNames()); }
+function nextGroupName() { return hootBagNext('group-' + hootLanguage, groupNames()); }
+
+// Hoot speaks English or Arabic ('en' or 'ar')
+var hootLanguage = (function () {
+  try {
+    return localStorage.getItem('kidventure-hoot-lang') === 'ar' ? 'ar' : 'en';
+  } catch (err) {
+    return 'en';
+  }
+})();
+
+function setHootLanguage(lang) {
+  hootLanguage = lang === 'ar' ? 'ar' : 'en';
+  try { localStorage.setItem('kidventure-hoot-lang', hootLanguage); } catch (err) {}
+}
+
+// Which set of lines and warm-ups Hoot uses
+function hootLineSet() {
+  return hootLanguage === 'ar' ? HOOT_FIXED_LINES_AR : HOOT_FIXED_LINES;
+}
+
+function hootWarmups() {
+  return hootLanguage === 'ar' ? HOOT_WARMUPS_AR : HOOT_WARMUPS;
+}
+
+// Puts "Player 1" ... "Player 8" or "Superstar" where {player} is written
+function fillHootPlayer(text, playerLabel) {
+  var label = HOOT_PLAYER_LABELS.indexOf(playerLabel) !== -1 ? playerLabel : soloNames()[0];
+  return String(text || '').replace(/\{player\}/g, label);
+}
+
+// How fast Hoot talks (1 = normal). A bit slower is easier for young kids to follow.
+var HOOT_TALK_SPEED = 0.88;
+
+function getHootAudioElement() {
+  if (!hootVoiceAudio) {
+    hootVoiceAudio = new Audio();
+    hootVoiceAudio.preload = 'auto';
+  }
+  return hootVoiceAudio;
+}
+
+// Downloads (once) the AI voice clip for one line
+function loadHootClip(text, token, playerLabel) {
+  if (!text || (!token && !isHootFixedLine(text))) {
+    return Promise.resolve('');
+  }
+  var spoken = fillHootPlayer(text, playerLabel);
+  var voice = hootVoiceChoice;
+  var clipKey = voice + '|' + spoken; // the same line in another voice is a different clip
+  if (hootVoiceClips[clipKey]) {
+    return hootVoiceClips[clipKey];
+  }
+
+  hootVoiceClips[clipKey] = (async function () {
+    try {
+      var accessToken = typeof getAccessToken === 'function' ? await getAccessToken() : '';
+      if (!accessToken) return '';
+      var response = await fetch(KIDVENTURE_VOICE_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + accessToken },
+        body: JSON.stringify({ text: text, token: token || '', player: playerLabel || 'Superstar', voice: voice })
+      });
+      var type = response.headers.get('Content-Type') || '';
+      if (!response.ok || type.indexOf('audio/') !== 0) return '';
+      return URL.createObjectURL(await response.blob());
+    } catch (err) {
+      return '';
+    }
+  })();
+
+  // Let a failed clip be tried again later
+  hootVoiceClips[clipKey].then(function (url) {
+    if (!url) delete hootVoiceClips[clipKey];
+  });
+  return hootVoiceClips[clipKey];
+}
+
+// Starts downloading lines: the first one right away, then the rest.
+// items: [{ text, token, player }]
+function preloadHootVoice(items) {
+  if (!Array.isArray(items) || !items.length) return;
+  loadHootClip(items[0].text, items[0].token, items[0].player).then(function () {
+    for (var i = 1; i < items.length; i++) {
+      loadHootClip(items[i].text, items[i].token, items[i].player);
+    }
+  });
+}
+
+function pickFriendlyBrowserVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  var wanted = hootLanguage === 'ar' ? /^ar/i : /^en/i;
+  var voices = window.speechSynthesis.getVoices().filter(function (v) { return wanted.test(v.lang); });
+  if (hootLanguage === 'ar') return voices[0] || null;
+  for (var i = 0; i < FRIENDLY_BROWSER_VOICES.length; i++) {
+    for (var j = 0; j < voices.length; j++) {
+      if (FRIENDLY_BROWSER_VOICES[i].test(voices[j].name)) return voices[j];
+    }
+  }
+  return voices[0] || null;
+}
+
+// Backup plan: read the line with the browser's own voice
+function speakWithBrowserVoice(text, myPlayId) {
+  return new Promise(function (resolve) {
+    if (!('speechSynthesis' in window) || myPlayId !== hootVoicePlayId) return resolve();
+    try {
+      var utterance = new SpeechSynthesisUtterance(text);
+      var voice = pickFriendlyBrowserVoice();
+      if (voice) {
+        utterance.voice = voice;
+        utterance.lang = voice.lang;
+      }
+      utterance.rate = HOOT_TALK_SPEED - 0.03; // browser voices run a little fast
+      utterance.volume = hootVoiceLevel();
+      utterance.pitch = 1.1; // a little brighter, but not a squeaky baby voice
+      var safetyTimer = setTimeout(resolve, 15000);
+      utterance.onend = utterance.onerror = function () {
+        clearTimeout(safetyTimer);
+        resolve();
+      };
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utterance);
+    } catch (err) {
+      resolve();
+    }
+  });
+}
+
+// Says one line. Resolves when Hoot finishes talking (or is stopped).
+// playerLabel fills in {player}: "Player 1" ... "Player 8" or "Superstar".
+async function hootSay(text, token, playerLabel) {
+  // Background music gets quieter while Hoot talks
+  var talking = hootSayNow(text, token, playerLabel);
+  var myId = hootVoicePlayId;
+  hootMusicDuck(true);
+  try {
+    return await talking;
+  } finally {
+    if (myId === hootVoicePlayId) hootMusicDuck(false);
+  }
+}
+
+async function hootSayNow(text, token, playerLabel) {
+  stopHootVoice();
+  var myPlayId = hootVoicePlayId;
+  if (!text) return;
+  var spoken = fillHootPlayer(text, playerLabel);
+
+  var url = '';
+  if (token || isHootFixedLine(text)) {
+    url = await Promise.race([
+      loadHootClip(text, token, playerLabel),
+      new Promise(function (resolve) { setTimeout(function () { resolve(''); }, HOOT_VOICE_WAIT_MS); })
+    ]);
+  }
+  if (myPlayId !== hootVoicePlayId) return;
+
+  if (!url) {
+    return speakWithBrowserVoice(spoken, myPlayId);
+  }
+
+  var audio = getHootAudioElement();
+  return new Promise(function (resolve) {
+    var done = false;
+    function finish() {
+      if (done) return;
+      done = true;
+      audio.onended = audio.onerror = null;
+      if (hootVoiceFinish === finish) hootVoiceFinish = null;
+      resolve();
+    }
+    function useBackupVoice() {
+      if (done) return;
+      done = true;
+      audio.onended = audio.onerror = null;
+      speakWithBrowserVoice(spoken, myPlayId).then(resolve);
+    }
+    hootVoiceFinish = finish;
+    audio.onended = finish;
+    audio.onerror = useBackupVoice;
+    audio.src = url;
+    audio.defaultPlaybackRate = HOOT_TALK_SPEED;
+    audio.playbackRate = HOOT_TALK_SPEED;
+    audio.preservesPitch = true; // slower, but Hoot's voice stays the same pitch
+    audio.volume = hootVoiceLevel();
+    var playing = audio.play();
+    if (playing && playing.catch) {
+      playing.catch(useBackupVoice);
+    }
+  });
+}
+
+// Stops whatever Hoot is saying right now
+function stopHootVoice() {
+  hootVoicePlayId = hootVoicePlayId + 1;
+  if (hootVoiceAudio && !hootVoiceAudio.paused) {
+    hootVoiceAudio.pause();
+  }
+  if (hootVoiceFinish) {
+    hootVoiceFinish();
+  }
+  if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); } catch (err) {}
+  }
+}
+
+// Frees the downloaded clips (call when starting a brand new game)
+function clearHootVoice() {
+  stopHootVoice();
+  Object.keys(hootVoiceClips).forEach(function (text) {
+    hootVoiceClips[text].then(function (url) {
+      if (url) URL.revokeObjectURL(url);
+    });
+  });
+  hootVoiceClips = {};
+}
+
+
+// ===== Game cartoon (AI-directed animation) =====
+// Gemini sends a small script: the game items on screen ("cartoonItems") and, for every step,
+// a few actions from a fixed list ("scene"). This player acts it out in the browser with the
+// players' own avatars, so there is no video to make and nothing new to safety-check.
+// In a scene, "player" means the player whose turn it is.
+
+// Happy confetti that rains over a card (only a little when the child prefers less motion)
+function launchConfetti(target) {
+  var card = target || document.querySelector('.show-card'); // the Game Inventor show, or any card a page passes in
+  if (!card) return;
+  var old = card.querySelector('.confetti-layer');
+  if (old) old.remove();
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var colors = ['#FF6B8B', '#FFD84D', '#5ED3A2', '#6FB7FF', '#B48CFF', '#FF9F45'];
+  var pieces = '';
+  var count = calm ? 24 : 120;
+  for (var i = 0; i < count; i++) {
+    var w = 6 + Math.round(Math.random() * 6);
+    var round = Math.random() < 0.3;
+    pieces += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + colors[i % colors.length] +
+      ';width:' + w + 'px;height:' + (round ? w : Math.round(w * 1.6)) + 'px;border-radius:' + (round ? '50%' : '2px') +
+      ';--fall:' + (2.6 + Math.random() * 2).toFixed(2) + 's;--wait:' + (Math.random() * 1.6).toFixed(2) + 's' +
+      ';--drift:' + Math.round(Math.random() * 160 - 80) + 'px;--spin:' + Math.round(Math.random() * 900 - 450) + 'deg"></i>';
+  }
+  var layer = document.createElement('div');
+  layer.className = 'confetti-layer';
+  layer.setAttribute('aria-hidden', 'true');
+  layer.innerHTML = pieces;
+  card.appendChild(layer);
+  setTimeout(function () { if (layer.parentNode) layer.remove(); }, 7000);
+}
+
+var ANIMATION_ACTIONS = ['appear', 'hide', 'moveTo', 'cover', 'reveal', 'shuffle', 'toss', 'stack', 'wobble', 'fall', 'point', 'cheer', 'score'];
+var ANIMATION_AVATARS = ['owl', 'bunny', 'fox', 'bear', 'cat', 'panda', 'frog', 'penguin', 'lion', 'koala', 'mouse', 'unicorn'];
+var ANIMATION_CUP_COLORS = { blue: '#A9D9FA', pink: '#F8B9D5', green: '#A7E8C6', yellow: '#FFE58F', purple: '#DCC6F5', orange: '#FFD8BC' };
+var ANIMATION_BLOCKED_EMOJI = ['🔪', '🗡', '⚔', '🔫', '💣', '🧨', '🔥', '🕯', '💊', '💉', '🪓', '✂', '🪚', '🔨', '⚡', '🍷', '🍺', '🚬', '🩸', '☠', '💀', '🔌', '🔋', '🧲', '🎈', '🪡', '🥢', '🍴'];
+var MAX_SHOW_PLAYERS = 8;
+var MAX_SHOW_TEAMS = 4; // Teams mode: 2 to 4 teams, each team against the others
+var ANIMATION_RESERVED_IDS = ['player', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'];
+var MAX_ANIMATION_ITEMS = 6;
+var MAX_ACTIONS_PER_STEP = 5;
+
+function isSafeAnimationEmoji(text) {
+  if (typeof text !== 'string' || !text || text.length > 8) return false;
+  if (!/\p{Extended_Pictographic}/u.test(text) || /[A-Za-z0-9<>&"']/.test(text)) return false;
+  for (var i = 0; i < ANIMATION_BLOCKED_EMOJI.length; i++) {
+    if (text.indexOf(ANIMATION_BLOCKED_EMOJI[i]) !== -1) return false;
+  }
+  return true;
+}
+
+// Checks the AI's cartoon and keeps only what the player understands.
+// rawItems: the "cartoonItems" list. sceneLists: one list of actions per step.
+// Returns { items, scenes } or null, so the page can simply play without a cartoon.
+function cleanGameAnimation(rawItems, sceneLists, isTextSafe) {
+  if (!Array.isArray(rawItems) || !Array.isArray(sceneLists)) return null;
+  var textOk = typeof isTextSafe === 'function' ? isTextSafe : function () { return true; };
+
+  var items = [];
+  var ids = { player: true };
+  for (var i = 0; i < rawItems.length && items.length < MAX_ANIMATION_ITEMS; i++) {
+    var a = rawItems[i] || {};
+    var id = typeof a.id === 'string' ? a.id.trim().slice(0, 24) : '';
+    if (!id || ids[id] || ANIMATION_RESERVED_IDS.indexOf(id) !== -1) continue;
+    var name = typeof a.name === 'string' ? a.name.slice(0, 30) : '';
+    if (name && !textOk(name)) continue;
+    var item = { id: id, look: 'emoji', name: name, hidden: a.hidden === true };
+    var drawing = a.look === 'cup' ? '' : pickDrawing(a); // our own cartoon drawing of the object, when we have one
+    if (a.look === 'cup') {
+      item.look = 'cup';
+      item.color = ANIMATION_CUP_COLORS[a.color] || ANIMATION_CUP_COLORS.blue;
+    } else if (drawing) {
+      item.look = 'drawing';
+      item.drawing = drawing;
+    } else if (cleanShapes(a.shapes)) {
+      item.look = 'shapes'; // any other object: drawn from the AI's simple shapes, in our style
+      item.shapes = cleanShapes(a.shapes);
+    } else if (isSafeAnimationEmoji(a.emoji)) {
+      item.emoji = a.emoji;
+    } else {
+      continue; // unknown or unsafe picture: leave it out
+    }
+    ids[id] = true;
+    items.push(item);
+  }
+  if (!items.length) return null;
+
+  function isActor(value) { return typeof value === 'string' && ids[value] === true; }
+
+  var scenes = [];
+  var actionCount = 0;
+  for (var s = 0; s < sceneLists.length; s++) {
+    var rawScene = Array.isArray(sceneLists[s]) ? sceneLists[s] : [];
+    var scene = [];
+    for (var k = 0; k < rawScene.length && scene.length < MAX_ACTIONS_PER_STEP; k++) {
+      var act = rawScene[k] || {};
+      if (ANIMATION_ACTIONS.indexOf(act.do) === -1) continue; // unknown actions are skipped
+      var clean = { do: act.do };
+      if (act.do === 'score') {
+        if (!isActor(act.at)) continue;
+        var scoreText = typeof act.text === 'string' ? act.text.slice(0, 24) : '';
+        if (!scoreText || !textOk(scoreText)) continue;
+        clean.at = act.at;
+        clean.text = scoreText;
+      } else {
+        if (!isActor(act.actor)) continue;
+        clean.actor = act.actor;
+        if (['cover', 'reveal', 'toss', 'stack'].indexOf(act.do) !== -1) {
+          if (!isActor(act.target) || act.target === act.actor) continue;
+          clean.target = act.target;
+        }
+        if (act.do === 'point' && isActor(act.target)) clean.target = act.target;
+        if (act.do === 'shuffle') {
+          if (!isActor(act.with) || act.with === act.actor) continue;
+          clean.with = act.with;
+        }
+        if (act.do === 'moveTo') {
+          if (!isActor(act.to) || act.to === act.actor) continue;
+          clean.to = act.to;
+        }
+      }
+      scene.push(clean);
+    }
+    actionCount += scene.length;
+    scenes.push(scene);
+  }
+  if (!actionCount) return null;
+  return { items: items, scenes: scenes };
+}
+
+function drawAnimationCup(color) {
+  return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<ellipse cx="50" cy="96" rx="44" ry="4" fill="#514168" opacity=".15"/>' +
+    '<path d="M28 8H72L90 92H10Z" fill="' + color + '" stroke="#514168" stroke-width="4" stroke-linejoin="round"/>' +
+    '<rect x="24" y="4" width="52" height="9" rx="4" fill="' + color + '" stroke="#514168" stroke-width="4"/>' +
+    '<path d="M34 22L22 84" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".6"/>' +
+    '<rect x="8" y="84" width="84" height="10" rx="4" fill="' + color + '" stroke="#514168" stroke-width="4"/></svg>';
+}
+
+// ===== Cartoon drawings of everyday objects =====
+// The game's real objects (from the child's photo or what they typed) are shown as our own drawings,
+// in the same style as the rest of Kidventure: purple ink outlines and soft colours. The AI picks a
+// drawing by name; if it sends an emoji, the app swaps in the matching drawing when there is one.
+// Every drawing is 100 x 100 and stands on the floor at the bottom.
+var DRAW_INK = 'stroke="#514168" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+var DRAW_SHADOW = '<ellipse cx="50" cy="96" rx="36" ry="4" fill="#514168" opacity=".15"/>';
+var ANIMATION_DRAWINGS = {
+  sock: '<path d="M38 8h26v46c0 6 2 10 8 14l10 7c8 6 4 21-8 19c-4 0-9-2-13-5L36 76c-6-5-8-10-8-18V8z" fill="#F8B9D5" ' + DRAW_INK + '/>' +
+    '<path d="M36 8h30v12H36z" fill="#FFFFFF" ' + DRAW_INK + '/><path d="M37 32h28M37 44h28" stroke="#FF8CB8" stroke-width="5"/>' +
+    '<path d="M60 80c6 2 12 8 10 14" fill="none" stroke="#FF8CB8" stroke-width="5" stroke-linecap="round"/>',
+  ball: '<circle cx="50" cy="56" r="38" fill="#FFE58F" ' + DRAW_INK + '/>' +
+    '<path d="M50 18c-14 12-14 64 0 76M50 18c14 12 14 64 0 76" fill="none" ' + DRAW_INK + '/><path d="M13 48h74" ' + DRAW_INK + '/>' +
+    '<path d="M50 18a38 38 0 0 1 27 11L50 56z" fill="#F8B9D5" opacity=".8"/><path d="M50 94a38 38 0 0 1-27-11L50 56z" fill="#A9D9FA" opacity=".8"/>' +
+    '<path d="M30 32q6-8 14-10" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>',
+  book: '<path d="M14 26l36 8v60l-36-8z" fill="#A9D9FA" ' + DRAW_INK + '/><path d="M86 26l-36 8v60l36-8z" fill="#7FB7EE" ' + DRAW_INK + '/>' +
+    '<path d="M20 34l24 5M20 44l24 5M20 54l18 4" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M60 52l14-3v14l-14 3z" fill="#FFE58F" stroke="#514168" stroke-width="2.6" stroke-linejoin="round"/>',
+  spoon: DRAW_SHADOW + '<path d="M45 90l3-44h6l3 44q0 5-6 5t-6-5z" fill="#DCC6F5" ' + DRAW_INK + '/>' +
+    '<ellipse cx="51" cy="28" rx="16" ry="21" fill="#DCC6F5" ' + DRAW_INK + '/><ellipse cx="51" cy="29" rx="9" ry="13" fill="#C7B3EC"/>' +
+    '<path d="M42 20q3-6 8-7" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/><path d="M51 58v26" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".8"/>',
+  bowl: DRAW_SHADOW + '<path d="M10 46h80c0 26-18 46-40 46S10 72 10 46z" fill="#A7E8C6" ' + DRAW_INK + '/>' +
+    '<ellipse cx="50" cy="46" rx="40" ry="8" fill="#D8F5E6" ' + DRAW_INK + '/><path d="M24 62q6 14 20 20" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>',
+  plate: DRAW_SHADOW + '<ellipse cx="50" cy="76" rx="45" ry="17" fill="#FFFFFF" ' + DRAW_INK + '/><ellipse cx="50" cy="74" rx="29" ry="9" fill="#F4F0FB" stroke="#C7C1DA" stroke-width="3"/>' +
+    '<path d="M10 76q0 12 40 17q40-5 40-17" fill="none" stroke="#A9D9FA" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M18 70q4-7 14-10" fill="none" stroke="#DCC6F5" stroke-width="4" stroke-linecap="round"/><circle cx="76" cy="66" r="2.6" fill="#F8B9D5"/><circle cx="82" cy="72" r="2" fill="#F8B9D5"/>',
+  pillow: DRAW_SHADOW + '<path d="M12 42q-4-14 10-14q28 4 56 0q14 0 10 14q-4 18 0 36q4 14-10 14q-28-4-56 0q-14 0-10-14q4-18 0-36z" fill="#DCC6F5" ' + DRAW_INK + '/>' +
+    '<path d="M50 52c-4-5-12-1-7 6l7 7 7-7c5-7-3-11-7-6z" fill="#F8B9D5" stroke="#514168" stroke-width="2.6"/>',
+  teddy: DRAW_SHADOW + '<circle cx="28" cy="20" r="9" fill="#D9A066" ' + DRAW_INK + '/><circle cx="72" cy="20" r="9" fill="#D9A066" ' + DRAW_INK + '/>' +
+    '<ellipse cx="50" cy="74" rx="26" ry="22" fill="#D9A066" ' + DRAW_INK + '/><ellipse cx="50" cy="76" rx="13" ry="12" fill="#F2D2A9"/>' +
+    '<circle cx="50" cy="36" r="22" fill="#D9A066" ' + DRAW_INK + '/><ellipse cx="50" cy="44" rx="10" ry="7" fill="#F2D2A9"/>' +
+    '<circle cx="42" cy="33" r="3" fill="#514168"/><circle cx="58" cy="33" r="3" fill="#514168"/><circle cx="50" cy="41" r="3.4" fill="#514168"/>' +
+    '<path d="M46 47q4 3 8 0" fill="none" stroke="#514168" stroke-width="2.6" stroke-linecap="round"/><path d="M42 58l8 5 8-5-8-4z" fill="#FF8CB8" stroke="#514168" stroke-width="2.4" stroke-linejoin="round"/>',
+  block: DRAW_SHADOW + '<path d="M18 36l32-14 32 14v42L50 94 18 78z" fill="#FFD8BC" ' + DRAW_INK + '/><path d="M18 36l32 14 32-14M50 50v44" fill="none" ' + DRAW_INK + '/>' +
+    '<path d="M18 36l32-14 32 14-32 14z" fill="#FFE58F" ' + DRAW_INK + '/>' +
+    '<text x="34" y="78" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="22" fill="#FF8C5A">A</text>' +
+    '<text x="66" y="78" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="22" fill="#7FB7EE">B</text>',
+  brick: DRAW_SHADOW + '<rect x="12" y="46" width="76" height="46" rx="5" fill="#FF9F9F" ' + DRAW_INK + '/>' +
+    [24, 50, 76].map(function (x) { return '<rect x="' + (x - 9) + '" y="32" width="18" height="14" rx="4" fill="#FFB8B8" ' + DRAW_INK + '/>'; }).join('') +
+    '<path d="M20 58v24" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".7"/>',
+  paper: DRAW_SHADOW + '<path d="M22 10h40l18 18v66H22z" fill="#FFFFFF" ' + DRAW_INK + '/><path d="M62 10v18h18" fill="#F0ECF8" ' + DRAW_INK + '/>' +
+    '<path d="M32 42h36M32 54h36M32 66h36M32 78h24" stroke="#C7C1DA" stroke-width="4" stroke-linecap="round"/>',
+  paperball: DRAW_SHADOW + '<path d="M50 22l18 6 14 16-2 22-14 18-20 6-18-8-10-18 2-20 12-16z" fill="#FFFFFF" ' + DRAW_INK + '/>' +
+    '<path d="M36 34l14 14 18-20M50 48l-6 22 22 4M28 56l16 14M50 48l30-4" fill="none" stroke="#C7C1DA" stroke-width="3" stroke-linejoin="round"/>',
+  box: DRAW_SHADOW + '<path d="M14 40h72v52H14z" fill="#E8B87A" ' + DRAW_INK + '/><path d="M14 40l-8-14h34l10 14M86 40l8-14H60L50 40" fill="#D9A066" ' + DRAW_INK + '/>' +
+    '<path d="M44 40v20h12V40" fill="#F2D2A9" stroke="#514168" stroke-width="3"/><path d="M26 76h18" stroke="#B87A3A" stroke-width="4" stroke-linecap="round"/>',
+  bottle: DRAW_SHADOW + '<rect x="40" y="6" width="20" height="12" rx="3" fill="#7FB7EE" ' + DRAW_INK + '/>' +
+    '<path d="M42 18h16v8c10 4 14 12 14 22v40c0 4-3 6-6 6H34c-3 0-6-2-6-6V48c0-10 4-18 14-22z" fill="#D7EEFC" ' + DRAW_INK + '/>' +
+    '<path d="M28 54h44v20H28z" fill="#A7E8C6" ' + DRAW_INK + '/><path d="M36 34q-4 6-4 14" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>',
+  toycar: '<ellipse cx="50" cy="94" rx="42" ry="4" fill="#514168" opacity=".15"/><path d="M8 78V60q0-6 6-8l12-2 12-18h28l12 18 8 2q6 2 6 8v18z" fill="#FF9F9F" ' + DRAW_INK + '/>' +
+    '<path d="M42 38h10v14H32zM58 38h8l8 14H58z" fill="#D7EEFC" stroke="#514168" stroke-width="3" stroke-linejoin="round"/>' +
+    '<circle cx="28" cy="80" r="10" fill="#6F6A86" ' + DRAW_INK + '/><circle cx="72" cy="80" r="10" fill="#6F6A86" ' + DRAW_INK + '/><circle cx="28" cy="80" r="3.4" fill="#FFFFFF"/><circle cx="72" cy="80" r="3.4" fill="#FFFFFF"/>' +
+    '<circle cx="88" cy="62" r="3" fill="#FFE58F"/>',
+  crayon: DRAW_SHADOW + '<path d="M38 92V34h24v58z" fill="#A7E8C6" ' + DRAW_INK + '/><path d="M38 34l6-18q6-8 12 0l6 18z" fill="#6CC46A" ' + DRAW_INK + '/>' +
+    '<path d="M38 50h24M38 76h24" stroke="#514168" stroke-width="3"/><path d="M42 58h16v10H42z" fill="#FFFFFF" opacity=".7"/>',
+  shoe: '<ellipse cx="50" cy="94" rx="44" ry="4" fill="#514168" opacity=".15"/><path d="M8 88V60q0-6 6-6h20q6 0 10 8l10 12q8 4 24 6q14 2 14 10z" fill="#A9D9FA" ' + DRAW_INK + '/>' +
+    '<path d="M8 82h84v8H8z" fill="#FFFFFF" ' + DRAW_INK + '/><path d="M40 62l8-4M46 68l8-4M52 74l8-4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>',
+  hat: DRAW_SHADOW + '<ellipse cx="50" cy="82" rx="44" ry="10" fill="#FFE58F" ' + DRAW_INK + '/><path d="M24 80c0-34 10-46 26-46s26 12 26 46z" fill="#FFE58F" ' + DRAW_INK + '/>' +
+    '<path d="M25 70q25 8 50 0v8q-25 8-50 0z" fill="#FF8CB8" stroke="#514168" stroke-width="3"/>',
+  towel: DRAW_SHADOW + '<path d="M16 30h68v62H16z" fill="#A7E8C6" ' + DRAW_INK + '/><path d="M16 30q34-14 68 0" fill="#D8F5E6" ' + DRAW_INK + '/>' +
+    '<path d="M16 76h68M16 84h68" stroke="#FFFFFF" stroke-width="4"/>',
+  duck: DRAW_SHADOW + '<path d="M14 66q0-14 18-14h14q2-10 8-16q-12-10 0-22q14-10 24 4q6 10-2 18q14 2 14 20q0 26-40 26q-36 0-36-16z" fill="#FFE58F" ' + DRAW_INK + '/>' +
+    '<path d="M80 26l14 4-14 6z" fill="#FF9F45" ' + DRAW_INK + '/><circle cx="70" cy="24" r="3.4" fill="#514168"/>' +
+    '<path d="M34 66q14 10 30 0" fill="none" stroke="#F2B640" stroke-width="5" stroke-linecap="round"/>',
+  cards: DRAW_SHADOW + '<rect x="16" y="22" width="44" height="64" rx="6" fill="#FFFFFF" transform="rotate(-10 38 54)" ' + DRAW_INK + '/>' +
+    '<rect x="42" y="24" width="44" height="64" rx="6" fill="#FFFFFF" transform="rotate(8 64 56)" ' + DRAW_INK + '/>' +
+    '<path d="M64 52c-4-6-14-2-8 6l8 8 8-8c6-8-4-12-8-6z" fill="#FF6B9A" stroke="#514168" stroke-width="2.4"/><path d="M28 48l6-8 6 8-6 8z" fill="#7FB7EE" stroke="#514168" stroke-width="2.4" stroke-linejoin="round"/>',
+  dice: DRAW_SHADOW + '<rect x="18" y="28" width="64" height="64" rx="12" fill="#FFFFFF" ' + DRAW_INK + '/>' +
+    '<circle cx="34" cy="44" r="6" fill="#FF6B9A"/><circle cx="50" cy="60" r="6" fill="#FF6B9A"/><circle cx="66" cy="76" r="6" fill="#FF6B9A"/>',
+  yarn: DRAW_SHADOW + '<circle cx="50" cy="58" r="34" fill="#F8B9D5" ' + DRAW_INK + '/>' +
+    '<path d="M22 44q28 4 50 36M26 72q20-30 52-28M40 26q10 30 0 64M62 28q-12 24 14 50" fill="none" stroke="#FF8CB8" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M84 66q10 12 2 26" fill="none" stroke="#514168" stroke-width="3" stroke-linecap="round"/>',
+  apple: DRAW_SHADOW + '<path d="M50 32c-10-8-36-6-36 24c0 24 16 38 26 38c4 0 6-2 10-2s6 2 10 2c10 0 26-14 26-38c0-30-26-32-36-24z" fill="#FF8080" ' + DRAW_INK + '/>' +
+    '<path d="M50 32q0-14 6-20" fill="none" ' + DRAW_INK + '/><path d="M54 22q12-12 22-4q-10 12-22 4z" fill="#6CC46A" ' + DRAW_INK + '/>' +
+    '<path d="M26 50q2-8 8-10" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>',
+  // a bunch of two bananas: curved, with green-brown stems, brown tips, a ridge and a shine
+  banana: DRAW_SHADOW +
+    '<path d="M20 36q6 42 44 44q22 0 28-20q-14 9-30 7q-26-3-34-33z" fill="#F2C94C" ' + DRAW_INK + '/>' +
+    '<path d="M12 48q6 44 46 44q26 0 34-22q-14 10-34 8q-28-3-38-32z" fill="#FFE066" ' + DRAW_INK + '/>' +
+    '<path d="M18 58q10 26 40 28" fill="none" stroke="#F2B640" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<path d="M24 66q10 14 26 16" fill="none" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round" opacity=".8"/>' +
+    '<path d="M88 64l4-14 6 2-3 14z" fill="#9CBF5A" ' + DRAW_INK + '/>' +
+    '<ellipse cx="13" cy="47" rx="3.4" ry="4" fill="#7A5230"/><ellipse cx="21" cy="35" rx="3" ry="3.6" fill="#7A5230"/>',
+  orange: DRAW_SHADOW + '<circle cx="50" cy="58" r="34" fill="#FFB35C" ' + DRAW_INK + '/><path d="M50 24q2-8 8-10q2 8-8 10z" fill="#6CC46A" ' + DRAW_INK + '/>' +
+    '<circle cx="40" cy="50" r="1.8" fill="#F2913B"/><circle cx="60" cy="64" r="1.8" fill="#F2913B"/><circle cx="54" cy="44" r="1.8" fill="#F2913B"/>' +
+    '<path d="M28 50q2-10 10-14" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>',
+  dinosaur: DRAW_SHADOW + '<path d="M10 70q14-4 24-14q6-30 30-30q18 0 22 14q2 10-8 12h-10q2 20-6 30v10h-10v-8h-8v8H34v-12q-14 0-24-10z" fill="#A7E8C6" ' + DRAW_INK + '/>' +
+    '<circle cx="74" cy="36" r="3.4" fill="#514168"/><path d="M40 30l4-8 6 6 4-8 6 6" fill="none" stroke="#6CC46A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+  bucket: DRAW_SHADOW + '<path d="M18 36h64l-8 56H26z" fill="#A9D9FA" ' + DRAW_INK + '/><ellipse cx="50" cy="36" rx="32" ry="7" fill="#D7EEFC" ' + DRAW_INK + '/>' +
+    '<path d="M18 36q32-40 64 0" fill="none" ' + DRAW_INK + '/><path d="M24 58h52" stroke="#FFE58F" stroke-width="6"/>',
+  cup: '' // filled below: the same drawn cup the app already uses
+};
+ANIMATION_DRAWINGS.cup = drawAnimationCup(ANIMATION_CUP_COLORS.blue).replace(/^<svg[^>]*>|<\/svg>$/g, '');
+var ANIMATION_DRAWING_NAMES = Object.keys(ANIMATION_DRAWINGS);
+
+// Words in an item's name that match a drawing (English and Arabic)
+var DRAWING_WORDS = {
+  sock: ['sock', 'جورب', 'شراب'], ball: ['ball', 'كرة'], book: ['book', 'notebook', 'كتاب', 'دفتر'], spoon: ['spoon', 'ملعقة'],
+  bowl: ['bowl', 'وعاء', 'زبدية'], plate: ['plate', 'صحن'], pillow: ['pillow', 'cushion', 'وسادة', 'مخدة'],
+  teddy: ['teddy', 'stuffed', 'plush', 'soft toy', 'دبدوب', 'دمية'], block: ['block', 'cube', 'مكعب'], brick: ['lego', 'brick', 'ليغو'],
+  paperball: ['paper ball', 'crumpled'], paper: ['paper', 'sheet', 'sticky note', 'ورق'], box: ['box', 'carton', 'صندوق', 'علبة'],
+  bottle: ['bottle', 'زجاجة', 'قنينة'], toycar: ['toy car', 'car', 'truck', 'سيارة'], crayon: ['crayon', 'marker', 'تلوين'],
+  shoe: ['shoe', 'slipper', 'sneaker', 'حذاء'], hat: ['hat', 'cap', 'قبعة'], towel: ['towel', 'cloth', 'napkin', 'منشفة'],
+  duck: ['duck', 'بطة'], cards: ['playing card', 'cards', 'ورق اللعب'], dice: ['dice', 'die', 'نرد'], yarn: ['yarn', 'wool', 'صوف'],
+  apple: ['apple', 'تفاح'], banana: ['banana', 'موز'], orange: ['orange', 'برتقال'], dinosaur: ['dinosaur', 'dino', 'ديناصور'],
+  bucket: ['bucket', 'pail', 'دلو'], cup: ['cup', 'كوب']
+};
+// Emoji the AI might still send, and the drawing that replaces each one
+var DRAWING_EMOJI = {
+  '🧦': 'sock', '⚽': 'ball', '🏀': 'ball', '🎾': 'ball', '⚾': 'ball', '🏐': 'ball', '📕': 'book', '📗': 'book', '📘': 'book', '📙': 'book', '📚': 'book', '📖': 'book', '📓': 'book',
+  '🥄': 'spoon', '🥣': 'bowl', '🍽': 'plate', '🧸': 'teddy', '🧱': 'brick', '📄': 'paper', '📃': 'paper', '📝': 'paper', '📦': 'box', '🧴': 'bottle', '🍼': 'bottle',
+  '🚗': 'toycar', '🚙': 'toycar', '🏎': 'toycar', '🚕': 'toycar', '🖍': 'crayon', '👟': 'shoe', '👞': 'shoe', '🥿': 'shoe', '🧢': 'hat', '👒': 'hat', '🎩': 'hat',
+  '🦆': 'duck', '🃏': 'cards', '🎴': 'cards', '🎲': 'dice', '🧶': 'yarn', '🍎': 'apple', '🍏': 'apple', '🍌': 'banana', '🍊': 'orange', '🦕': 'dinosaur', '🦖': 'dinosaur', '🪣': 'bucket', '🥤': 'cup', '☕': 'cup'
+};
+// More ready drawings, so fewer objects need the AI's shapes
+(function () {
+  var I = DRAW_INK, S = DRAW_SHADOW;
+  var more = {
+    tshirt: S + '<path d="M34 16l-24 14 10 18 10-5v49h40V43l10 5 10-18-24-14q-6 10-16 10t-16-10z" fill="#A9D9FA" ' + I + '/>' +
+      '<path d="M40 16q10 8 20 0" fill="none" ' + I + '/><path d="M50 56l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#FFE58F" stroke="#514168" stroke-width="2.4" stroke-linejoin="round"/>',
+    glove: S + '<path d="M30 94V56l-8-22q-2-8 5-9q5 0 7 7l4 12V18q0-7 6-7t6 7v20V12q0-7 6-7t6 7v28V18q0-7 6-7t6 7v40q0 20-10 28v8z" fill="#F8B9D5" ' + I + '/>' +
+      '<path d="M30 84h40" stroke="#FFFFFF" stroke-width="5"/>',
+    puzzle: S + '<path d="M18 40h18q-6-14 8-16t10 16h18v18q14-6 16 8t-16 10v18H18V76q14 4 14-10t-14-8z" fill="#A7E8C6" ' + I + '/>' +
+      '<circle cx="40" cy="62" r="4" fill="#FFFFFF" opacity=".7"/>',
+    doll: S + '<path d="M34 94l4-40h24l4 40z" fill="#F8B9D5" ' + I + '/><circle cx="50" cy="34" r="18" fill="#F2D2A9" ' + I + '/>' +
+      '<path d="M32 34q0-20 18-20t18 20q-4-10-18-10t-18 10z" fill="#B5651D" ' + I + '/><circle cx="44" cy="36" r="2.6" fill="#514168"/><circle cx="56" cy="36" r="2.6" fill="#514168"/>' +
+      '<path d="M45 43q5 4 10 0" fill="none" stroke="#514168" stroke-width="2.4" stroke-linecap="round"/><path d="M36 70h28" stroke="#FFFFFF" stroke-width="4"/>',
+    robot: S + '<rect x="26" y="44" width="48" height="44" rx="8" fill="#C7C1DA" ' + I + '/><rect x="30" y="14" width="40" height="28" rx="8" fill="#DCC6F5" ' + I + '/>' +
+      '<path d="M50 14V6" ' + I + '/><circle cx="50" cy="5" r="4" fill="#FF9F9F" ' + I + '/><circle cx="41" cy="28" r="4.4" fill="#7FB7EE"/><circle cx="59" cy="28" r="4.4" fill="#7FB7EE"/>' +
+      '<rect x="38" y="56" width="24" height="12" rx="3" fill="#FFE58F" stroke="#514168" stroke-width="2.6"/><path d="M26 58H14M74 58h12" ' + I + '/>',
+    train: '<ellipse cx="50" cy="94" rx="44" ry="4" fill="#514168" opacity=".15"/><path d="M10 82V40h34v42zM44 82V54h44v28z" fill="#FF9F9F" ' + I + '/>' +
+      '<rect x="16" y="46" width="22" height="16" rx="3" fill="#D7EEFC" stroke="#514168" stroke-width="3"/><path d="M62 54V36h12v18" fill="#6F6A86" ' + I + '/><path d="M6 40h42" ' + I + '/>' +
+      '<circle cx="24" cy="84" r="8" fill="#6F6A86" ' + I + '/><circle cx="56" cy="84" r="8" fill="#6F6A86" ' + I + '/><circle cx="78" cy="84" r="8" fill="#6F6A86" ' + I + '/>',
+    umbrella: S + '<path d="M50 40v46q0 8-8 8t-8-8" fill="none" ' + I + '/><path d="M8 44q4-34 42-34t42 34q-7-6-14 0q-7-6-14 0q-7-6-14 0q-7-6-14 0q-7-6-14 0q-7-6-14 0z" fill="#DCC6F5" ' + I + '/>' +
+      '<path d="M50 10q-14 14-14 34M50 10q14 14 14 34" fill="none" stroke="#514168" stroke-width="3"/>',
+    backpack: S + '<path d="M22 44q0-28 28-28t28 28v42q0 8-8 8H30q-8 0-8-8z" fill="#FFD0A8" ' + I + '/><path d="M40 16q0-10 10-10t10 10" fill="none" ' + I + '/>' +
+      '<rect x="32" y="56" width="36" height="26" rx="6" fill="#FFB35C" ' + I + '/><path d="M32 64h36" stroke="#514168" stroke-width="3"/>',
+    basket: S + '<path d="M18 50q0-38 32-38t32 38" fill="none" stroke="#B87A3A" stroke-width="6" stroke-linecap="round"/><path d="M12 50h76l-8 44H20z" fill="#E8B87A" ' + I + '/>' +
+      '<path d="M16 64h68M18 78h64M34 50l-2 44M50 50v44M66 50l2 44" stroke="#B87A3A" stroke-width="3"/>',
+    sponge: S + '<path d="M14 54q0-10 10-10h52q10 0 10 10v28q0 10-10 10H24q-10 0-10-10z" fill="#FFE58F" ' + I + '/><path d="M14 56h72v-2q0-10-10-10H24q-10 0-10 10z" fill="#A7E8C6" ' + I + '/>' +
+      '<circle cx="30" cy="72" r="3" fill="#F2B640"/><circle cx="52" cy="80" r="3.6" fill="#F2B640"/><circle cx="70" cy="68" r="2.6" fill="#F2B640"/>',
+    toothbrush: S + '<path d="M10 82q0-8 8-8h50l4 6v4l-4 6H18q-8 0-8-8z" fill="#A9D9FA" ' + I + '/><rect x="66" y="70" width="24" height="12" rx="5" fill="#FFFFFF" ' + I + '/>' +
+      '<path d="M70 70v-12M76 70v-14M82 70v-14M88 70v-12" stroke="#FF8CB8" stroke-width="4.4" stroke-linecap="round"/><path d="M70 60h18" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".7"/>' +
+      '<path d="M20 79h28" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/><circle cx="56" cy="82" r="3.4" fill="#7FB7EE"/>',
+    comb: S + [16, 25, 34, 43, 52, 61, 70, 79].map(function (x) { return '<rect x="' + (x - 3) + '" y="58" width="7" height="32" rx="3.5" fill="#F8B9D5" ' + I + '/>'; }).join('') +
+      '<path d="M8 60q0-12 12-12h60q12 0 12 12v4H8z" fill="#FF8CB8" ' + I + '/><path d="M18 54h40" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".8"/>',
+    hairbrush: S + '<rect x="44" y="50" width="12" height="44" rx="6" fill="#DCC6F5" ' + I + '/><ellipse cx="50" cy="30" rx="24" ry="24" fill="#F8B9D5" ' + I + '/>' +
+      '<g fill="#514168"><circle cx="42" cy="22" r="2"/><circle cx="50" cy="18" r="2"/><circle cx="58" cy="22" r="2"/><circle cx="42" cy="34" r="2"/><circle cx="50" cy="30" r="2"/><circle cx="58" cy="34" r="2"/><circle cx="50" cy="42" r="2"/></g>',
+    tissuebox: S + '<rect x="14" y="46" width="72" height="46" rx="6" fill="#A9D9FA" ' + I + '/><ellipse cx="50" cy="52" rx="18" ry="4" fill="#7FB7EE"/>' +
+      '<path d="M40 52q-4-20 8-28q4 14 12 8q2 12-6 20z" fill="#FFFFFF" ' + I + '/><path d="M24 74q8-6 16 0t16 0t16 0" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>',
+    toiletroll: S + '<rect x="24" y="30" width="52" height="62" rx="8" fill="#FFFFFF" ' + I + '/><ellipse cx="50" cy="32" rx="26" ry="9" fill="#FFFFFF" ' + I + '/>' +
+      '<ellipse cx="50" cy="32" rx="9" ry="3.6" fill="#D9A066" stroke="#514168" stroke-width="2.6"/><path d="M76 60v20" stroke="#C7C1DA" stroke-width="3"/>',
+    eggcarton: S + '<path d="M8 64h84l-6 28H14z" fill="#E8D5B5" ' + I + '/>' +
+      [22, 41, 60, 79].map(function (x) { return '<ellipse cx="' + x + '" cy="56" rx="8" ry="11" fill="#FFF4DC" ' + I + '/>'; }).join('') + '<path d="M8 64h84" ' + I + '/>',
+    jar: S + '<rect x="28" y="12" width="44" height="14" rx="4" fill="#FF9F9F" ' + I + '/><path d="M26 26h48q6 0 6 8v52q0 8-8 8H28q-8 0-8-8V34q0-8 6-8z" fill="#D7EEFC" ' + I + '/>' +
+      '<rect x="30" y="50" width="40" height="22" rx="4" fill="#FFFFFF" stroke="#514168" stroke-width="3"/><path d="M28 36v40" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>',
+    lid: S + '<path d="M10 72q0-22 40-22t40 22v8q0 10-40 10T10 80z" fill="#FF9F9F" ' + I + '/><ellipse cx="50" cy="72" rx="40" ry="12" fill="#FFB8B8" ' + I + '/>' +
+      '<rect x="38" y="54" width="24" height="12" rx="6" fill="#FFE58F" ' + I + '/><path d="M14 82q36 10 72 0" fill="none" stroke="#514168" stroke-width="2.6" stroke-dasharray="4 6" opacity=".45"/>' +
+      '<path d="M22 70q8-6 18-7" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>',
+    hoop: S + '<ellipse cx="50" cy="56" rx="40" ry="36" fill="none" stroke="#514168" stroke-width="13"/><ellipse cx="50" cy="56" rx="40" ry="36" fill="none" stroke="#FF8CB8" stroke-width="7" stroke-dasharray="14 10"/>' +
+      '<ellipse cx="50" cy="56" rx="40" ry="36" fill="none" stroke="#FFE58F" stroke-width="7" stroke-dasharray="10 14" stroke-dashoffset="12"/>',
+    frisbee: S + '<path d="M6 70q0 18 44 18t44-18" fill="#6CC46A" ' + I + '/><ellipse cx="50" cy="68" rx="44" ry="16" fill="#A7E8C6" ' + I + '/>' +
+      '<ellipse cx="50" cy="66" rx="28" ry="9" fill="none" stroke="#6CC46A" stroke-width="3.4"/><path d="M40 66l4-4 6 3 6-3 4 4" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M16 64q8-8 20-10" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/><circle cx="76" cy="62" r="3" fill="#FFE58F" stroke="#514168" stroke-width="2"/>',
+    cereal: S + '<path d="M24 14h52v80H24z" fill="#FF9F9F" ' + I + '/><circle cx="50" cy="52" r="16" fill="#FFE58F" ' + I + '/><circle cx="44" cy="48" r="3" fill="#D9A066"/><circle cx="55" cy="56" r="3" fill="#D9A066"/>' +
+      '<rect x="32" y="22" width="36" height="10" rx="3" fill="#FFFFFF"/>',
+    milkcarton: S + '<path d="M28 34l6-18h32l6 18v58H28z" fill="#FFFFFF" ' + I + '/><path d="M28 34h44l-6-18" fill="#D7EEFC" ' + I + '/>' +
+      '<path d="M28 58h44v18H28z" fill="#7FB7EE" stroke="#514168" stroke-width="3"/><path d="M42 16v-6h16v6" fill="none" ' + I + '/>',
+    clock: S + '<circle cx="50" cy="54" r="38" fill="#FFFFFF" ' + I + '/><circle cx="50" cy="54" r="31" fill="none" stroke="#DCC6F5" stroke-width="5"/>' +
+      '<path d="M50 54V32M50 54l14 8" ' + I + '/><circle cx="50" cy="54" r="3.4" fill="#514168"/>',
+    leaf: S + '<path d="M16 88q-6-54 34-72q34-10 40-6q2 34-18 58q-22 26-56 20z" fill="#A7E8C6" ' + I + '/><path d="M16 88q30-30 62-64M40 64l-4-16M54 50l12 2" fill="none" stroke="#6CC46A" stroke-width="4" stroke-linecap="round"/>',
+    stone: S + '<path d="M10 84q-4-22 12-34q10-14 30-14q24 0 34 20q8 16 2 28q-2 6-10 6H18q-6 0-8-6z" fill="#C7C1DA" ' + I + '/>' +
+      '<path d="M54 58q10 2 14 10M30 74q6 6 14 6" fill="none" stroke="#A59DBF" stroke-width="3.4" stroke-linecap="round"/>' +
+      '<circle cx="70" cy="80" r="3" fill="#A59DBF"/><circle cx="24" cy="66" r="2.2" fill="#A59DBF"/>' +
+      '<path d="M26 54q8-10 20-10" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/><path d="M52 84q12 2 22-4" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".5"/>',
+    flower: S + '<path d="M50 56v38" stroke="#6CC46A" stroke-width="5" stroke-linecap="round"/><path d="M50 80q14-14 24-6q-10 12-24 6z" fill="#A7E8C6" ' + I + '/>' +
+      [[50, 22], [68, 34], [62, 54], [38, 54], [32, 34]].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="12" fill="#F8B9D5" ' + I + '/>'; }).join('') + '<circle cx="50" cy="40" r="10" fill="#FFE58F" ' + I + '/>',
+    shell: S + '<path d="M50 92L14 52q4-36 36-40q32 4 36 40z" fill="#FFD0A8" ' + I + '/><path d="M50 92L30 26M50 92V14M50 92l20-66M50 92L18 46M50 92l32-46" fill="none" stroke="#F2A06B" stroke-width="3"/>' +
+      '<path d="M40 92h20l-6-8h-8z" fill="#FFD0A8" ' + I + '/>',
+    crown: S + '<path d="M14 88V36l20 20 16-34 16 34 20-20v52z" fill="#FFE58F" ' + I + '/><path d="M14 76h72" ' + I + '/>' +
+      '<circle cx="50" cy="62" r="6" fill="#FF8CB8" stroke="#514168" stroke-width="2.6"/><circle cx="30" cy="66" r="4" fill="#7FB7EE" stroke="#514168" stroke-width="2.4"/><circle cx="70" cy="66" r="4" fill="#A7E8C6" stroke="#514168" stroke-width="2.4"/>',
+    button: S + '<circle cx="50" cy="58" r="34" fill="#DCC6F5" ' + I + '/><circle cx="50" cy="58" r="24" fill="none" stroke="#B9A3E0" stroke-width="3"/>' +
+      '<circle cx="42" cy="50" r="4.4" fill="#514168"/><circle cx="58" cy="50" r="4.4" fill="#514168"/><circle cx="42" cy="66" r="4.4" fill="#514168"/><circle cx="58" cy="66" r="4.4" fill="#514168"/>',
+    marker: S + '<rect x="40" y="10" width="20" height="26" rx="5" fill="#7FB7EE" ' + I + '/><rect x="38" y="34" width="24" height="60" rx="6" fill="#FFFFFF" ' + I + '/>' +
+      '<rect x="38" y="52" width="24" height="18" fill="#A9D9FA" stroke="#514168" stroke-width="3"/>',
+    bow: S + '<path d="M50 54L14 30v48zM50 54l36-24v48z" fill="#FF8CB8" ' + I + '/><path d="M50 54l-12 38M50 54l12 38" ' + I + '/><circle cx="50" cy="54" r="9" fill="#F8B9D5" ' + I + '/>'
+  };
+  for (var k in more) ANIMATION_DRAWINGS[k] = more[k];
+  ANIMATION_DRAWING_NAMES = Object.keys(ANIMATION_DRAWINGS);
+  var words = {
+    tshirt: ['t-shirt', 'tshirt', 'shirt', 'قميص'], glove: ['glove', 'mitten', 'قفاز'], puzzle: ['puzzle', 'بازل', 'أحجية'],
+    doll: ['doll', 'دمية'], robot: ['robot', 'روبوت'], train: ['train', 'قطار'], umbrella: ['umbrella', 'مظلة'],
+    backpack: ['backpack', 'school bag', 'bag', 'حقيبة'], basket: ['basket', 'سلة'], sponge: ['sponge', 'إسفنج'],
+    toothbrush: ['toothbrush', 'فرشاة أسنان'], comb: ['comb', 'مشط'], hairbrush: ['hairbrush', 'hair brush', 'brush', 'فرشاة'],
+    tissuebox: ['tissue', 'مناديل'], toiletroll: ['toilet roll', 'toilet paper', 'paper roll', 'roll'], eggcarton: ['egg carton', 'egg box', 'كرتونة بيض'],
+    jar: ['jar', 'برطمان'], lid: ['lid', 'غطاء'], hoop: ['hoop', 'hula', 'طوق'], frisbee: ['frisbee', 'flying disc'],
+    cereal: ['cereal', 'حبوب'], milkcarton: ['milk', 'حليب'], clock: ['clock', 'ساعة'], leaf: ['leaf', 'leaves', 'ورقة شجر'],
+    stone: ['stone', 'rock', 'pebble', 'حجر'], flower: ['flower', 'وردة', 'زهرة'], shell: ['shell', 'صدفة'], crown: ['crown', 'تاج'],
+    button: ['button', 'زر'], marker: ['marker', 'felt pen', 'قلم'], bow: ['bow', 'ribbon', 'شريطة']
+  };
+  // put these first, so "toilet roll" wins over "paper" and "hairbrush" over "brush"
+  var merged = {};
+  for (var w in words) merged[w] = words[w];
+  for (var old in DRAWING_WORDS) if (!merged[old]) merged[old] = DRAWING_WORDS[old];
+  merged.crayon = ['crayon'];
+  DRAWING_WORDS = merged;
+  var emoji = { '👕': 'tshirt', '🧤': 'glove', '🧩': 'puzzle', '🪆': 'doll', '🤖': 'robot', '🚂': 'train', '🚃': 'train', '☂': 'umbrella', '🌂': 'umbrella',
+    '🎒': 'backpack', '🧺': 'basket', '🧽': 'sponge', '🪥': 'toothbrush', '🧻': 'toiletroll', '🫙': 'jar', '🥏': 'frisbee', '🥣': 'bowl', '🥛': 'milkcarton',
+    '🕰': 'clock', '⏰': 'clock', '🍃': 'leaf', '🍂': 'leaf', '🍁': 'leaf', '🪨': 'stone', '🌸': 'flower', '🌼': 'flower', '🌷': 'flower', '🐚': 'shell', '👑': 'crown', '🎀': 'bow', '🖊': 'marker' };
+  for (var e in emoji) DRAWING_EMOJI[e] = emoji[e];
+})();
+// Picks the drawing for one item: the AI's choice, then its name, then its emoji. '' means no drawing fits.
+function pickDrawing(raw) {
+  if (typeof raw.drawing === 'string' && ANIMATION_DRAWINGS[raw.drawing] !== undefined) return raw.drawing;
+  var name = typeof raw.name === 'string' ? raw.name.toLowerCase() : '';
+  if (name) {
+    for (var key in DRAWING_WORDS) {
+      for (var w = 0; w < DRAWING_WORDS[key].length; w++) {
+        var word = DRAWING_WORDS[key][w];
+        if (/[a-z]/.test(word) ? new RegExp('\\b' + word + '(e?s)?\\b').test(name) : name.indexOf(word) !== -1) return key;
+      }
+    }
+  }
+  if (typeof raw.emoji === 'string') {
+    var clean = raw.emoji.replace(/\uFE0F/g, '');
+    if (DRAWING_EMOJI[clean]) return DRAWING_EMOJI[clean];
+  }
+  return '';
+}
+// ----- Any other object: the AI describes it with a few simple shapes, and we draw them in our style -----
+// The AI only sends numbers and colour names (never pictures or code). Every number is checked and kept
+// inside the 100 x 100 box, and every colour comes from our own soft Kidventure colours.
+var SHAPE_COLORS = {
+  pink: '#F8B9D5', blue: '#A9D9FA', green: '#A7E8C6', yellow: '#FFE58F', purple: '#DCC6F5', orange: '#FFD0A8',
+  red: '#FF9F9F', brown: '#D9A066', white: '#FFFFFF', grey: '#C7C1DA', dark: '#514168', skin: '#F2D2A9',
+  darkpink: '#FF8CB8', darkblue: '#7FB7EE', darkgreen: '#6CC46A', gold: '#F2B640'
+};
+var SHAPE_COLOR_NAMES = Object.keys(SHAPE_COLORS);
+var MAX_SHAPES = 10;
+function shapeNumber(value, low, high) {
+  var n = Number(value);
+  if (!isFinite(n)) return null;
+  return Math.round(Math.max(low, Math.min(high, n)) * 10) / 10;
+}
+function shapePoints(list, min, max) {
+  if (!Array.isArray(list) || list.length < min) return null;
+  var out = [];
+  for (var i = 0; i < list.length && i < max; i++) {
+    var pt = list[i];
+    if (!Array.isArray(pt)) return null;
+    var x = shapeNumber(pt[0], 0, 100), y = shapeNumber(pt[1], 0, 100);
+    if (x === null || y === null) return null;
+    out.push([x, y]);
+  }
+  return out;
+}
+// Returns a clean list of shapes, or null if there is nothing we can draw
+// max: how many shapes to keep (10 unless a page asks for a more detailed drawing)
+function cleanShapes(raw, max) {
+  if (!Array.isArray(raw)) return null;
+  var limit = typeof max === 'number' && max > 0 && max <= 30 ? max : MAX_SHAPES;
+  var shapes = [];
+  for (var i = 0; i < raw.length && shapes.length < limit; i++) {
+    var r = raw[i] || {};
+    var color = SHAPE_COLORS[r.color] ? r.color : 'grey';
+    var shape = null;
+    if (r.s === 'circle') {
+      var cx = shapeNumber(r.x, 0, 100), cy = shapeNumber(r.y, 0, 100), rad = shapeNumber(r.r, 1, 50);
+      if (cx !== null && cy !== null && rad !== null) shape = { s: 'circle', x: cx, y: cy, r: rad };
+    } else if (r.s === 'ellipse') {
+      var ex = shapeNumber(r.x, 0, 100), ey = shapeNumber(r.y, 0, 100), rx = shapeNumber(r.rx, 1, 50), ry = shapeNumber(r.ry, 1, 50);
+      if (ex !== null && ey !== null && rx !== null && ry !== null) shape = { s: 'ellipse', x: ex, y: ey, rx: rx, ry: ry };
+    } else if (r.s === 'rect') {
+      var x = shapeNumber(r.x, 0, 100), y = shapeNumber(r.y, 0, 100), w = shapeNumber(r.w, 1, 100), h = shapeNumber(r.h, 1, 100);
+      if (x !== null && y !== null && w !== null && h !== null) shape = { s: 'rect', x: x, y: y, w: Math.min(w, 100 - x), h: Math.min(h, 100 - y), round: shapeNumber(r.round, 0, 30) || 4 };
+    } else if (r.s === 'poly') {
+      var pts = shapePoints(r.points, 3, 10);
+      if (pts) shape = { s: 'poly', points: pts };
+    } else if (r.s === 'line') {
+      var lpts = shapePoints(r.points, 2, 10);
+      if (lpts) shape = { s: 'line', points: lpts, width: shapeNumber(r.width, 2, 8) || 4 };
+    }
+    if (shape) { shape.color = color; shapes.push(shape); }
+  }
+  return shapes.length >= 1 ? shapes : null;
+}
+// The box around a list of shapes: [left, top, right, bottom]
+function shapesBox(shapes) {
+  var box = [100, 100, 0, 0];
+  function grow(x1, y1, x2, y2) { box = [Math.min(box[0], x1), Math.min(box[1], y1), Math.max(box[2], x2), Math.max(box[3], y2)]; }
+  shapes.forEach(function (sh) {
+    if (sh.s === 'circle') grow(sh.x - sh.r, sh.y - sh.r, sh.x + sh.r, sh.y + sh.r);
+    else if (sh.s === 'ellipse') grow(sh.x - sh.rx, sh.y - sh.ry, sh.x + sh.rx, sh.y + sh.ry);
+    else if (sh.s === 'rect') grow(sh.x, sh.y, sh.x + sh.w, sh.y + sh.h);
+    else sh.points.forEach(function (p) { grow(p[0], p[1], p[0], p[1]); });
+  });
+  return box;
+}
+// Draws the clean shapes in our style. To make every drawing look tidy, whatever the AI sent:
+// it is centred and made big enough to fill the space, it stands on the floor, the purple outline stays
+// the same thickness, and the biggest light part gets a little white shine like our hand-made drawings.
+var SHAPE_LIGHT = ['pink', 'blue', 'green', 'yellow', 'purple', 'orange', 'red', 'brown', 'grey', 'skin'];
+function drawShapesSvg(shapes) {
+  var box = shapesBox(shapes);
+  var w = Math.max(4, box[2] - box[0]), h = Math.max(4, box[3] - box[1]);
+  var scale = Math.min(84 / w, 84 / h, 6);                 // fill the space (even a tiny lid the AI drew small grows to a nice size)
+  var dx = 50 - (box[0] + w / 2) * scale, dy = 94 - box[3] * scale; // centred, standing on the floor
+  var ink = 'stroke="#514168" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"';
+  var body = '';
+  var biggest = null, biggestArea = 0;
+  shapes.forEach(function (sh) {
+    var fill = SHAPE_COLORS[sh.color];
+    var pts = sh.points ? sh.points.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') : '';
+    var area = sh.s === 'circle' ? 3.14 * sh.r * sh.r : sh.s === 'ellipse' ? 3.14 * sh.rx * sh.ry : sh.s === 'rect' ? sh.w * sh.h : 0;
+    if (area > biggestArea && SHAPE_LIGHT.indexOf(sh.color) !== -1) { biggest = sh; biggestArea = area; }
+    if (sh.s === 'circle') body += '<circle cx="' + sh.x + '" cy="' + sh.y + '" r="' + sh.r + '" fill="' + fill + '" ' + ink + '/>';
+    else if (sh.s === 'ellipse') body += '<ellipse cx="' + sh.x + '" cy="' + sh.y + '" rx="' + sh.rx + '" ry="' + sh.ry + '" fill="' + fill + '" ' + ink + '/>';
+    else if (sh.s === 'rect') body += '<rect x="' + sh.x + '" y="' + sh.y + '" width="' + sh.w + '" height="' + sh.h + '" rx="' + sh.round + '" fill="' + fill + '" ' + ink + '/>';
+    else if (sh.s === 'poly') body += '<polygon points="' + pts + '" fill="' + fill + '" ' + ink + '/>';
+    else if (sh.s === 'line') body += '<polyline points="' + pts + '" fill="none" stroke="' + fill + '" stroke-width="' + (sh.width * Math.min(scale, 1.6)) + '" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
+  });
+  // the shine: a short white curve on the top-left of the biggest light shape (drawn just after it would be hidden, so on top of all)
+  var shine = '';
+  if (biggest) {
+    var cx = biggest.s === 'rect' ? biggest.x + biggest.w / 2 : biggest.x, cy = biggest.s === 'rect' ? biggest.y + biggest.h / 2 : biggest.y;
+    var rx = biggest.s === 'circle' ? biggest.r : biggest.s === 'ellipse' ? biggest.rx : biggest.w / 2;
+    var ry = biggest.s === 'circle' ? biggest.r : biggest.s === 'ellipse' ? biggest.ry : biggest.h / 2;
+    if (rx * scale > 10 && ry * scale > 10) {
+      var x1 = cx - rx * 0.62, y1 = cy - ry * 0.2, x2 = cx - rx * 0.25, y2 = cy - ry * 0.62;
+      shine = '<path d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'Q' + (cx - rx * 0.6).toFixed(1) + ' ' + (cy - ry * 0.6).toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".75" vector-effect="non-scaling-stroke"/>';
+    }
+  }
+  var shadow = '<ellipse cx="50" cy="96" rx="' + Math.min(44, w * scale / 2 + 4).toFixed(1) + '" ry="4" fill="#514168" opacity=".15"/>';
+  return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + shadow +
+    '<g transform="translate(' + dx.toFixed(1) + ' ' + dy.toFixed(1) + ') scale(' + scale.toFixed(3) + ')">' + body + shine + '</g></svg>';
+}
+// The emoji sticker (the last choice): a soft colour picked from the emoji, so stickers are not all white
+var STICKER_COLORS = ['#FFF3D6', '#FDE2EE', '#E2F3FD', '#E4F8EC', '#EFE6FB', '#FFE9D9'];
+function stickerColor(emoji) {
+  var n = 0;
+  for (var i = 0; i < emoji.length; i++) n = n + emoji.charCodeAt(i);
+  return STICKER_COLORS[n % STICKER_COLORS.length];
+}
+// The last backup: the object's emoji on a round cartoon sticker. It is all one SVG, so the emoji is always
+// the right size for the sticker, with our purple outline, a soft shadow and a little white shine.
+// The emoji is put in as text (textContent rules: & < > are escaped), never as markup.
+function drawStickerSvg(emoji) {
+  var safe = String(emoji).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + DRAW_SHADOW +
+    '<circle cx="50" cy="50" r="42" fill="' + stickerColor(emoji) + '" ' + DRAW_INK + '/>' +
+    '<circle cx="50" cy="50" r="34" fill="#FFFFFF" opacity=".55"/>' +
+    '<path d="M22 36q6-12 18-16" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>' +
+    '<text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-size="44">' + safe + '</text></svg>';
+}
+function drawObjectSvg(key) {
+  return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + ANIMATION_DRAWINGS[key] + '</svg>';
+}
+
+// ===== Cartoon backgrounds =====
+// Three backgrounds the children can pick on the "Who's playing?" screen. Every piece is a small
+// drawing in the same style as the rest of Kidventure (purple ink outlines, soft pastel colours).
+// Pieces that stand on the ground are placed from the bottom, so they always sit on the floor.
+
+var ANIMATION_SCENES = ['playroom', 'garden', 'night'];
+var ANIMATION_SCENE_NAMES = { playroom: 'Playroom', garden: 'Garden', night: 'Starry Night' };
+var SCENE_INK = '#514168';
+
+function sceneSvg(viewBox, body) {
+  return '<svg viewBox="' + viewBox + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + body + '</svg>';
+}
+
+var SCENE_PIECES = {
+  // A window with a sunny sky, draped pink curtains with yellow tie-backs and a frilly top
+  window: sceneSvg('0 0 140 104',
+    '<rect x="30" y="12" width="80" height="74" rx="8" fill="#FFFFFF" stroke="' + SCENE_INK + '" stroke-width="3.5"/>' +
+    '<rect x="37" y="19" width="66" height="60" rx="4" fill="#CDEBFF"/>' +
+    '<circle class="window-sun" cx="86" cy="36" r="9" fill="#FFE066" stroke="' + SCENE_INK + '" stroke-width="2.5"/>' +
+    '<path class="window-cloud" d="M44 62a7 7 0 0 1 12-5a8 8 0 0 1 15 3a5 5 0 0 1 0 10H47a5 5 0 0 1-3-8z" fill="#FFFFFF" stroke="' + SCENE_INK + '" stroke-width="2.5"/>' +
+    '<path d="M37 49H103M70 19V79" stroke="' + SCENE_INK + '" stroke-width="3"/>' +
+    '<rect x="26" y="84" width="88" height="7" rx="3" fill="#FFFFFF" stroke="' + SCENE_INK + '" stroke-width="3"/>' +
+    '<g class="curtain curtain-left">' +
+    '<path d="M18 10C18 40 30 52 22 98H8C14 60 6 40 10 10Z" fill="#F8B9D5" stroke="' + SCENE_INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path d="M14 18C15 40 20 56 16 94" stroke="#F49AB8" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+    '<rect class="tieback" x="8" y="54" width="22" height="7" rx="3.5" fill="#FFE066" stroke="' + SCENE_INK + '" stroke-width="2.5"/></g>' +
+    '<g class="curtain curtain-right">' +
+    '<path d="M122 10C122 40 110 52 118 98H132C126 60 134 40 130 10Z" fill="#F8B9D5" stroke="' + SCENE_INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path d="M126 18C125 40 120 56 124 94" stroke="#F49AB8" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+    '<rect class="tieback" x="110" y="54" width="22" height="7" rx="3.5" fill="#FFE066" stroke="' + SCENE_INK + '" stroke-width="2.5"/></g>' +
+    '<path d="M4 6H136" stroke="#C99A6E" stroke-width="5" stroke-linecap="round"/>' +
+    '<circle cx="5" cy="6" r="4.5" fill="#FFE066" stroke="' + SCENE_INK + '" stroke-width="2.5"/><circle cx="135" cy="6" r="4.5" fill="#FFE066" stroke="' + SCENE_INK + '" stroke-width="2.5"/>' +
+    '<path d="M8 8Q16 22 24 8Q32 22 40 8Q48 22 56 8Q64 22 72 8Q80 22 88 8Q96 22 104 8Q112 22 120 8Q128 22 134 8V6H8Z" fill="#FFD3E6" stroke="' + SCENE_INK + '" stroke-width="2.5" stroke-linejoin="round"/>'),
+
+  // A wooden bookcase with two shelves of chunky books, a little plant and a star
+  bookcase: sceneSvg('0 0 90 112',
+    '<rect x="4" y="6" width="82" height="102" rx="6" fill="#C99A6E" stroke="' + SCENE_INK + '" stroke-width="3.5"/>' +
+    '<rect x="11" y="13" width="68" height="40" rx="3" fill="#B07A4F"/>' +
+    '<rect x="11" y="60" width="68" height="40" rx="3" fill="#B07A4F"/>' +
+    '<path d="M8 55H82M8 102H82" stroke="' + SCENE_INK + '" stroke-width="3"/>' +
+    '<rect x="14" y="22" width="11" height="31" rx="2" fill="#A7E8C6" stroke="' + SCENE_INK + '" stroke-width="2.5"/><path d="M14 28H25M14 46H25" stroke="#FFFFFF" stroke-width="2"/>' +
+    '<rect x="26" y="18" width="12" height="35" rx="2" fill="#DCC6F5" stroke="' + SCENE_INK + '" stroke-width="2.5"/><path d="M26 24H38M26 47H38" stroke="#FFFFFF" stroke-width="2"/>' +
+    '<rect x="39" y="25" width="10" height="28" rx="2" fill="#FFE066" stroke="' + SCENE_INK + '" stroke-width="2.5"/>' +
+    '<g transform="rotate(16 52 53)"><rect class="book-wiggle" x="52" y="22" width="11" height="31" rx="2" fill="#F8B9D5" stroke="' + SCENE_INK + '" stroke-width="2.5"/></g>' +
+    '<path d="M70 53V44h7v9" fill="#F6B567" stroke="' + SCENE_INK + '" stroke-width="2.5"/><path d="M73 44C69 36 72 33 73 30C75 34 78 37 73 44Z" fill="#7FD3A6" stroke="' + SCENE_INK + '" stroke-width="2"/>' +
+    '<rect x="15" y="80" width="26" height="20" rx="3" fill="#A9D9FA" stroke="' + SCENE_INK + '" stroke-width="2.5"/><path d="M15 87H41" stroke="#FFFFFF" stroke-width="2.5"/>' +
+    '<rect x="43" y="70" width="11" height="30" rx="2" fill="#FFD8BC" stroke="' + SCENE_INK + '" stroke-width="2.5"/>' +
+    '<rect x="55" y="74" width="10" height="26" rx="2" fill="#A7E8C6" stroke="' + SCENE_INK + '" stroke-width="2.5"/>' +
+    '<path d="M72 86l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#FFE066" stroke="' + SCENE_INK + '" stroke-width="2" stroke-linejoin="round"/>' +
+    '<rect x="2" y="2" width="86" height="8" rx="3" fill="#D9AE82" stroke="' + SCENE_INK + '" stroke-width="3"/>'),
+
+  // A potted plant: a patterned pot, big leafy plant and two pink flowers
+  plant: sceneSvg('0 0 70 100',
+    '<path d="M35 62C14 54 6 36 12 22C24 30 30 44 35 62Z" fill="#7FD3A6" stroke="' + SCENE_INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path d="M35 62C56 54 64 36 58 22C46 30 40 44 35 62Z" fill="#A7E8C6" stroke="' + SCENE_INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path d="M35 62C26 44 28 22 35 6C42 22 44 44 35 62Z" fill="#8FD9B3" stroke="' + SCENE_INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path d="M35 58V14M35 60L18 32M35 60L52 32" stroke="#5FBF8C" stroke-width="2" stroke-linecap="round"/>' +
+    '<g stroke="' + SCENE_INK + '" stroke-width="2"><circle cx="15" cy="22" r="6" fill="#F49AB8"/><circle cx="15" cy="22" r="2.4" fill="#FFE066"/><circle cx="56" cy="20" r="6" fill="#FFB3CF"/><circle cx="56" cy="20" r="2.4" fill="#FFE066"/></g>' +
+    '<path d="M14 62H56L51 96H19Z" fill="#FFB98A" stroke="' + SCENE_INK + '" stroke-width="3.5" stroke-linejoin="round"/>' +
+    '<rect x="10" y="58" width="50" height="10" rx="4" fill="#F6A06B" stroke="' + SCENE_INK + '" stroke-width="3"/>' +
+    '<path d="M18 78L24 72L30 78L36 72L42 78L48 72L53 77" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>' +
+    '<g fill="#FFFFFF"><circle cx="26" cy="88" r="2"/><circle cx="35" cy="88" r="2"/><circle cx="44" cy="88" r="2"/></g>'),
+
+  // A gold picture frame with a little tree and sun
+  frame: sceneSvg('0 0 60 72',
+    '<rect x="3" y="3" width="54" height="66" rx="6" fill="#FFE58F" stroke="' + SCENE_INK + '" stroke-width="3.5"/>' +
+    '<rect x="10" y="10" width="40" height="52" rx="3" fill="#E3F3FE" stroke="' + SCENE_INK + '" stroke-width="2.5"/>' +
+    '<rect x="10" y="48" width="40" height="14" fill="#BDECC0"/>' +
+    '<circle cx="42" cy="19" r="5" fill="#FFE066" stroke="' + SCENE_INK + '" stroke-width="2"/>' +
+    '<rect x="27" y="36" width="6" height="16" fill="#C99A6E" stroke="' + SCENE_INK + '" stroke-width="2"/>' +
+    '<circle cx="30" cy="31" r="11" fill="#7FD3A6" stroke="' + SCENE_INK + '" stroke-width="2.5"/>' +
+    '<circle cx="26" cy="29" r="2" fill="#F49AB8"/><circle cx="34" cy="33" r="2" fill="#F49AB8"/>' +
+    '<rect x="10" y="10" width="40" height="52" rx="3" fill="none" stroke="' + SCENE_INK + '" stroke-width="2.5"/>'),
+
+  // Garden pieces
+  sun: sceneSvg('0 0 60 60',
+    '<g stroke="#F6B567" stroke-width="4" stroke-linecap="round"><path d="M30 3V11M30 49V57M3 30H11M49 30H57M11 11L17 17M43 43L49 49M49 11L43 17M17 43L11 49"/></g>' +
+    '<circle cx="30" cy="30" r="15" fill="#FFE066" stroke="' + SCENE_INK + '" stroke-width="3"/>' +
+    '<g class="sun-face">' +
+    '<path d="M24 32Q30 37 36 32" fill="none" stroke="' + SCENE_INK + '" stroke-width="2.5" stroke-linecap="round"/><circle cx="25" cy="27" r="1.8" fill="' + SCENE_INK + '"/><circle cx="35" cy="27" r="1.8" fill="' + SCENE_INK + '"/></g>'),
+  cloud: sceneSvg('0 0 80 40',
+    '<path d="M14 34A12 12 0 0 1 18 12A15 15 0 0 1 44 8A13 13 0 0 1 66 16A10 10 0 0 1 68 34Z" fill="#FFFFFF" stroke="' + SCENE_INK + '" stroke-width="3" stroke-linejoin="round"/>'),
+  hills: sceneSvg('0 0 200 40',
+    '<path d="M0 40V22C30 4 60 6 90 22C120 6 160 2 200 20V40Z" fill="#CDEFD0" stroke="' + SCENE_INK + '" stroke-width="2.5" stroke-linejoin="round"/>'),
+  appleTree: sceneSvg('0 0 80 110',
+    '<path d="M34 108V62H46V108" fill="#C99A6E" stroke="' + SCENE_INK + '" stroke-width="3.5" stroke-linejoin="round"/>' +
+    '<path d="M40 74L28 62M40 70L52 60" stroke="' + SCENE_INK + '" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M14 58A20 20 0 0 1 16 22A26 26 0 0 1 64 22A20 20 0 0 1 66 58Z" fill="#7FD3A6" stroke="' + SCENE_INK + '" stroke-width="3.5" stroke-linejoin="round"/>' +
+    '<g fill="#F49AB8" stroke="' + SCENE_INK + '" stroke-width="2"><circle class="apple" cx="28" cy="36" r="4.5"/><circle class="apple" cx="50" cy="30" r="4.5"/><circle class="apple" cx="56" cy="46" r="4.5"/><circle class="apple" cx="34" cy="50" r="4.5"/></g>'),
+  flowers: sceneSvg('0 0 90 40',
+    '<path d="M4 40C6 26 18 20 26 26C30 14 48 12 52 24C58 16 76 16 82 28C88 30 90 36 88 40Z" fill="#A7E8C6" stroke="' + SCENE_INK + '" stroke-width="2.5" stroke-linejoin="round"/>' +
+    '<g stroke="' + SCENE_INK + '" stroke-width="2"><circle cx="18" cy="26" r="5" fill="#F8B9D5"/><circle cx="18" cy="26" r="2" fill="#FFE066"/><circle cx="40" cy="20" r="5" fill="#DCC6F5"/><circle cx="40" cy="20" r="2" fill="#FFE066"/><circle cx="62" cy="22" r="5" fill="#FFB98A"/><circle cx="62" cy="22" r="2" fill="#FFE066"/><circle cx="78" cy="30" r="5" fill="#F8B9D5"/><circle cx="78" cy="30" r="2" fill="#FFE066"/></g>'),
+  butterfly: sceneSvg('0 0 30 24',
+    '<g stroke="' + SCENE_INK + '" stroke-width="2"><ellipse cx="9" cy="9" rx="7" ry="6" fill="#DCC6F5"/><ellipse cx="21" cy="9" rx="7" ry="6" fill="#DCC6F5"/><ellipse cx="10" cy="18" rx="5" ry="4" fill="#F8B9D5"/><ellipse cx="20" cy="18" rx="5" ry="4" fill="#F8B9D5"/></g>' +
+    '<rect x="13.5" y="5" width="3" height="16" rx="1.5" fill="' + SCENE_INK + '"/>'),
+
+  // Playroom extras: a rainbow wall sticker and a round wall clock
+  rainbow: sceneSvg('0 0 80 44',
+    '<path d="M6 42A34 34 0 0 1 74 42" fill="none" stroke="#F8B9D5" stroke-width="7" stroke-linecap="round"/>' +
+    '<path d="M14 42A26 26 0 0 1 66 42" fill="none" stroke="#FFE066" stroke-width="7" stroke-linecap="round"/>' +
+    '<path d="M22 42A18 18 0 0 1 58 42" fill="none" stroke="#A7E8C6" stroke-width="7" stroke-linecap="round"/>' +
+    '<path d="M30 42A10 10 0 0 1 50 42" fill="none" stroke="#A9D9FA" stroke-width="7" stroke-linecap="round"/>' +
+    '<path d="M2 42a6 6 0 0 1 10-4a5 5 0 0 1 8 4ZM60 42a6 6 0 0 1 10-4a5 5 0 0 1 8 4Z" fill="#FFFFFF" stroke="' + SCENE_INK + '" stroke-width="2"/>'),
+  clock: sceneSvg('0 0 40 62',
+    '<g class="clock-pendulum"><path d="M20 30V52" stroke="' + SCENE_INK + '" stroke-width="2.5"/><circle cx="20" cy="54" r="5" fill="#FFE066" stroke="' + SCENE_INK + '" stroke-width="2.5"/></g>' +
+    '<circle cx="20" cy="20" r="17" fill="#FFFFFF" stroke="' + SCENE_INK + '" stroke-width="3"/>' +
+    '<circle cx="20" cy="20" r="13" fill="none" stroke="#F8B9D5" stroke-width="2" stroke-dasharray="2 4.8"/>' +
+    '<path class="clock-hour" d="M20 20L26 23" stroke="' + SCENE_INK + '" stroke-width="2.6" stroke-linecap="round"/>' +
+    '<path class="clock-minute" d="M20 20V9" stroke="' + SCENE_INK + '" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<circle cx="20" cy="20" r="2.2" fill="#F49AB8"/>'),
+  // Garden extras
+  backHills: sceneSvg('0 0 200 40',
+    '<path d="M0 40V26C24 10 48 14 70 24C96 8 132 10 150 22C170 12 186 14 200 22V40Z" fill="#E2F5E0" stroke="' + SCENE_INK + '" stroke-width="2" stroke-linejoin="round" opacity="0.9"/>'),
+  skyRainbow: sceneSvg('0 0 120 60',
+    '<g fill="none" stroke-width="6" opacity="0.55"><path d="M6 60A54 54 0 0 1 114 60" stroke="#F8B9D5"/><path d="M13 60A47 47 0 0 1 107 60" stroke="#FFE066"/><path d="M20 60A40 40 0 0 1 100 60" stroke="#A7E8C6"/><path d="M27 60A33 33 0 0 1 93 60" stroke="#A9D9FA"/></g>'),
+  birdhouse: sceneSvg('0 0 40 90',
+    '<rect x="17" y="40" width="6" height="50" fill="#C99A6E" stroke="' + SCENE_INK + '" stroke-width="2.5"/>' +
+    '<path d="M6 22H34V46H6Z" fill="#A9D9FA" stroke="' + SCENE_INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path d="M2 24L20 6L38 24Z" fill="#F49AB8" stroke="' + SCENE_INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+    '<circle cx="20" cy="32" r="5" fill="' + SCENE_INK + '"/>' +
+    '<path d="M16 41H24" stroke="' + SCENE_INK + '" stroke-width="2.5" stroke-linecap="round"/>' +
+    '<path d="M28 4c3-3 7-2 8 1c-2 0-3 1-4 3c-1-2-3-3-4-4z" fill="#FFE066" stroke="' + SCENE_INK + '" stroke-width="1.8"/>'),
+  // Night extras
+  mountains: sceneSvg('0 0 200 50',
+    '<path d="M0 50V34L22 18L40 30L66 8L92 32L112 20L140 36L164 14L186 30L200 24V50Z" fill="#6E5C9C" stroke="#2E2340" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M60 14L66 8L72 14L68 13L66 15L63 13Z M158 20L164 14L170 20L167 19L164 21L161 19Z" fill="#E9E1F3"/>'),
+  // Starry night pieces
+  moon: sceneSvg('0 0 60 60',
+    '<circle cx="34" cy="28" r="27" fill="#FFF3B0" opacity="0.12"/>' +
+    '<path d="M38 8A22 22 0 1 0 52 40A18 18 0 1 1 38 8Z" fill="#FFF3B0" stroke="' + SCENE_INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+    '<g class="moon-eyes" fill="' + SCENE_INK + '"><circle cx="20" cy="30" r="2.2"/><circle cx="30" cy="34" r="2.2"/></g>' +
+    '<path d="M19 40Q24 44 30 41" fill="none" stroke="' + SCENE_INK + '" stroke-width="2" stroke-linecap="round"/>' +
+    '<circle cx="17" cy="36" r="2.5" fill="#F9A8C8" opacity="0.7"/>'),
+  tent: sceneSvg('0 0 110 80',
+    '<path d="M55 6L104 76H6Z" fill="#FFE58F" stroke="' + SCENE_INK + '" stroke-width="3.5" stroke-linejoin="round"/>' +
+    '<path d="M55 6L72 76M55 6L38 76" stroke="#F6B567" stroke-width="4"/>' +
+    '<path d="M55 20L40 76H70Z" fill="#6B5B8E" stroke="' + SCENE_INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+    '<g class="tent-flap"><path d="M55 20C50 40 46 60 40 76L48 76C50 56 52 40 55 20Z" fill="#FFE58F" stroke="' + SCENE_INK + '" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M55 20C60 40 64 60 70 76" fill="none" stroke="#FFD3E6" stroke-width="3"/></g>' +
+    '<path d="M50 2L55 6L60 0" fill="none" stroke="' + SCENE_INK + '" stroke-width="3" stroke-linecap="round"/>' +
+    '<path class="tent-flag" d="M62 2V-8L74 -4L62 0" fill="#F49AB8" stroke="' + SCENE_INK + '" stroke-width="2"/>'),
+  lantern: sceneSvg('0 0 30 50',
+    '<circle cx="15" cy="30" r="14" fill="#FFE066" opacity="0.35"/>' +
+    '<path d="M15 2V8" stroke="' + SCENE_INK + '" stroke-width="2.5"/><rect x="8" y="8" width="14" height="5" rx="2" fill="#C99A6E" stroke="' + SCENE_INK + '" stroke-width="2.5"/>' +
+    '<rect x="7" y="13" width="16" height="24" rx="5" fill="#FFF3B0" stroke="' + SCENE_INK + '" stroke-width="2.5"/>' +
+    '<rect x="8" y="37" width="14" height="5" rx="2" fill="#C99A6E" stroke="' + SCENE_INK + '" stroke-width="2.5"/>'),
+  bushes: sceneSvg('0 0 90 34',
+    '<path d="M2 34C2 20 14 14 24 20C28 6 50 4 56 18C64 10 82 12 86 26C88 30 88 32 88 34Z" fill="#4E8C6A" stroke="' + SCENE_INK + '" stroke-width="2.5" stroke-linejoin="round"/>' +
+    '<g fill="#FFE066"><circle cx="22" cy="24" r="2"/><circle cx="70" cy="22" r="2"/></g>' +
+    '<g class="bush-owl"><circle cx="44" cy="17" r="4.2" fill="#FFFFFF" stroke="' + SCENE_INK + '" stroke-width="1.5"/><circle cx="53" cy="17" r="4.2" fill="#FFFFFF" stroke="' + SCENE_INK + '" stroke-width="1.5"/>' +
+    '<circle class="bush-owl-pupil" cx="44.5" cy="17.5" r="2" fill="' + SCENE_INK + '"/><circle class="bush-owl-pupil" cx="53.5" cy="17.5" r="2" fill="' + SCENE_INK + '"/><path d="M47 21L48.5 24L50 21Z" fill="#F6B567"/></g>'),
+  // A little bird that flaps across the sky now and then
+  bird: sceneSvg('0 0 40 24',
+    '<ellipse cx="20" cy="15" rx="8" ry="6" fill="#A9D9FA" stroke="' + SCENE_INK + '" stroke-width="2"/>' +
+    '<circle cx="26" cy="12" r="4.5" fill="#A9D9FA" stroke="' + SCENE_INK + '" stroke-width="2"/><circle cx="27.5" cy="11" r="1.1" fill="' + SCENE_INK + '"/><path d="M30.5 12L34 13L30.5 14Z" fill="#F6B567" stroke="' + SCENE_INK + '" stroke-width="1"/>' +
+    '<path class="bird-wing" d="M20 13C14 2 8 3 6 6C10 8 14 11 20 15Z" fill="#DCEFFF" stroke="' + SCENE_INK + '" stroke-width="2" stroke-linejoin="round"/>'),
+  // A friendly bee that buzzes around the flowers
+  bee: sceneSvg('0 0 30 24',
+    '<ellipse class="bee-wing" cx="12" cy="6" rx="5" ry="4" fill="#FFFFFF" stroke="' + SCENE_INK + '" stroke-width="1.5" opacity="0.9"/>' +
+    '<ellipse class="bee-wing" cx="18" cy="6" rx="5" ry="4" fill="#FFFFFF" stroke="' + SCENE_INK + '" stroke-width="1.5" opacity="0.9"/>' +
+    '<ellipse cx="15" cy="15" rx="10" ry="7" fill="#FFE066" stroke="' + SCENE_INK + '" stroke-width="2"/>' +
+    '<path d="M12 8.5V21.5M17 8.5V21.5" stroke="' + SCENE_INK + '" stroke-width="2.5"/>' +
+    '<circle cx="22" cy="13" r="1.2" fill="' + SCENE_INK + '"/>'),
+  // Grass tufts that ripple in the breeze
+  grass: sceneSvg('0 0 400 12',
+    (function () {
+      var tufts = '';
+      for (var g = 0; g < 26; g++) {
+        var x = 6 + g * 15;
+        tufts += '<path class="tuft tuft-' + (g % 3) + '" d="M' + x + ' 12Q' + (x - 1) + ' 7 ' + (x - 3) + ' 4M' + x + ' 12Q' + x + ' 6 ' + (x + 1) + ' 3M' + x + ' 12Q' + (x + 1) + ' 8 ' + (x + 4) + ' 5" fill="none" stroke="#5FBF8C" stroke-width="2" stroke-linecap="round"/>';
+      }
+      return tufts;
+    })())
+};
+
+// Where each piece goes: left/right/top/bottom/width in % of the stage
+var SCENE_LAYOUTS = {
+  playroom: [
+    { piece: 'rainbow', left: 4, top: 15, width: 14 },
+    { piece: 'bookcase', left: 4, bottom: 41, width: 17 },
+    { piece: 'window', left: 31, top: 11, width: 38 },
+    { piece: 'clock', right: 21, top: 13, width: 6 },
+    { piece: 'frame', right: 17, top: 27, width: 9 },
+    { piece: 'plant', right: 3, bottom: 40, width: 11 }
+  ],
+  garden: [
+    { piece: 'skyRainbow', left: 26, top: 12, width: 30 },
+    { piece: 'sun', right: 6, top: 6, width: 11 },
+    { piece: 'cloud', left: 10, top: 10, width: 15, className: 'scene-drift' },
+    { piece: 'cloud', left: 58, top: 6, width: 11, className: 'scene-drift scene-drift-slow' },
+    { piece: 'cloud', left: 40, top: 20, width: 8, className: 'scene-drift scene-drift-fast' },
+    { piece: 'bird', left: -8, top: 16, width: 5, className: 'scene-fly' },
+    { piece: 'bird', left: -8, top: 26, width: 4, className: 'scene-fly scene-fly-late' },
+    { piece: 'backHills', left: 0, bottom: 45, width: 100 },
+    { piece: 'hills', left: 0, bottom: 41, width: 100 },
+    { piece: 'fence', left: 0, bottom: 41, width: 100 },
+    { piece: 'grass', left: 0, bottom: 40, width: 100 },
+    { piece: 'appleTree', left: 3, bottom: 40, width: 17 },
+    { piece: 'flowers', left: 21, bottom: 40, width: 16 },
+    { piece: 'birdhouse', right: 22, bottom: 40, width: 5 },
+    { piece: 'flowers', right: 2, bottom: 40, width: 20 },
+    { piece: 'butterfly', left: 30, top: 30, width: 5, className: 'scene-flutter' },
+    { piece: 'butterfly', right: 30, top: 22, width: 4, className: 'scene-flutter scene-flutter-late' },
+    { piece: 'bee', left: 26, bottom: 52, width: 3.5, className: 'scene-buzz' },
+    { piece: 'bee', right: 12, bottom: 50, width: 3, className: 'scene-buzz scene-buzz-late' }
+  ],
+  night: [
+    { piece: 'moon', right: 8, top: 12, width: 11 },
+    { piece: 'mountains', left: 0, bottom: 41, width: 100 },
+    { piece: 'tent', left: 4, bottom: 40, width: 24 },
+    { piece: 'bushes', right: 2, bottom: 40, width: 22 },
+    { piece: 'lantern', right: 26, bottom: 40, width: 4.5 }
+  ]
+};
+
+// Which song plays with each background
+var ANIMATION_SCENE_MUSIC = { playroom: 'music-town', garden: 'music-menu', night: 'music-lullaby' };
+
+// Fairy lights: a wire that droops in five loops, with glowing bulbs hanging from it
+function drawFairyLights() {
+  var wire = 'M0 2';
+  var bulbs = '';
+  for (var k = 0; k < 5; k++) {
+    wire += ' Q' + (k * 20 + 10) + ' 26 ' + (k * 20 + 20) + ' 2';
+    [0.2, 0.5, 0.8].forEach(function (t, n) {
+      var x = k * 20 + 20 * t;
+      var y = (1 - t) * (1 - t) * 2 + 2 * (1 - t) * t * 26 + t * t * 2;
+      bulbs += '<i class="bulb-' + ((k * 3 + n) % 4) + '" style="left:' + x + '%;top:' + (y / 30 * 100) + '%"></i>';
+    });
+  }
+  return '<div class="scene-lights">' +
+    '<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="' + wire + '" fill="none" stroke="#514168" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>' +
+    bulbs + '</div>';
+}
+
+// ----- The rugs: drawn so they look like they are lying flat on the floor -----
+// The drawing is stretched to fill the rug area, so lines keep their thickness (non-scaling-stroke).
+var RUG_LINE = ' vector-effect="non-scaling-stroke"';
+
+// A four-sided shape that is narrower at the back, like a blanket seen from the front
+function rugCorner(x, y) {
+  // x and y from 0 to 1 -> point on a blanket that is 80% as wide at the back as at the front
+  var top = 6, bottom = 94;
+  var py = top + (bottom - top) * y;
+  var inset = 30 * (1 - y);
+  var px = inset + (300 - 2 * inset) * x;
+  return px.toFixed(1) + ' ' + py.toFixed(1);
+}
+
+function rugQuad(x1, y1, x2, y2) {
+  return 'M' + rugCorner(x1, y1) + 'L' + rugCorner(x2, y1) + 'L' + rugCorner(x2, y2) + 'L' + rugCorner(x1, y2) + 'Z';
+}
+
+function drawRug(scene) {
+  var ink = SCENE_INK;
+  var svg = '<svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">';
+  if (scene === 'garden') {
+    // Picnic blanket: soft peach checks on cream, a little shadow and a white fringe
+    var rows = [0, 0.16, 0.34, 0.54, 0.76, 1]; // bands get bigger toward the front
+    var g = '<path d="' + rugQuad(0.01, 0.06, 1.01, 1.06) + '" fill="#5FBF8C" opacity="0.25"/>';
+    g += '<path d="' + rugQuad(0, 0, 1, 1) + '" fill="#FFF9EF"/>';
+    for (var c = 1; c < 10; c += 2) g += '<path d="' + rugQuad(c / 10, 0, (c + 1) / 10, 1) + '" fill="#FFB98A" opacity="0.45"/>';
+    for (var r = 1; r < rows.length - 1; r += 2) g += '<path d="' + rugQuad(0, rows[r], 1, rows[r + 1]) + '" fill="#FFB98A" opacity="0.45"/>';
+    g += '<path d="' + rugQuad(0.035, 0.08, 0.965, 0.92) + '" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="5 4"' + RUG_LINE + '/>';
+    g += '<path d="' + rugQuad(0, 0, 1, 1) + '" fill="none" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"' + RUG_LINE + '/>';
+    var fringe = '';
+    for (var f = 0; f <= 24; f++) {
+      var fx = f / 24;
+      var a = rugCorner(fx, 1).split(' '), b = rugCorner(fx, 0).split(' ');
+      fringe += 'M' + a[0] + ' ' + a[1] + 'v5M' + b[0] + ' ' + b[1] + 'v-4';
+    }
+    g += '<path d="' + fringe + '" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"' + RUG_LINE + '/>';
+    svg += g;
+  } else if (scene === 'night') {
+    // Cozy quilt: lilac with a darker stitched border, little stars and yellow tassels
+    var q = '<path d="' + rugQuad(0.01, 0.06, 1.01, 1.06) + '" fill="#1E3A2C" opacity="0.25"/>';
+    q += '<path d="' + rugQuad(0, 0, 1, 1) + '" fill="#9F86D9"/>';
+    q += '<path d="' + rugQuad(0.06, 0.14, 0.94, 0.86) + '" fill="#DCC6F5"/>';
+    q += '<path d="' + rugQuad(0.04, 0.09, 0.96, 0.91) + '" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="5 4"' + RUG_LINE + '/>';
+    for (var qc = 1; qc < 6; qc++) q += '<path d="M' + rugCorner(0.06 + 0.88 * qc / 6, 0.14) + 'L' + rugCorner(0.06 + 0.88 * qc / 6, 0.86) + '" stroke="#C9B6F5" stroke-width="2"' + RUG_LINE + '/>';
+    q += '<path d="M' + rugCorner(0.06, 0.5) + 'L' + rugCorner(0.94, 0.5) + '" stroke="#C9B6F5" stroke-width="2"' + RUG_LINE + '/>';
+    [[0.15, 0.3], [0.35, 0.68], [0.52, 0.32], [0.7, 0.7], [0.86, 0.34], [0.25, 0.75], [0.62, 0.5]].forEach(function (st) {
+      var pt = rugCorner(st[0], st[1]).split(' ');
+      q += '<circle cx="' + pt[0] + '" cy="' + pt[1] + '" r="3.2" fill="#FFE066" stroke="' + ink + '" stroke-width="1.2"' + RUG_LINE + '/>';
+    });
+    q += '<path d="' + rugQuad(0, 0, 1, 1) + '" fill="none" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"' + RUG_LINE + '/>';
+    [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(function (cn) {
+      var pt = rugCorner(cn[0], cn[1]).split(' ');
+      q += '<circle cx="' + pt[0] + '" cy="' + pt[1] + '" r="5" fill="#FFE066" stroke="' + ink + '" stroke-width="1.5"' + RUG_LINE + '/>';
+    });
+    svg += q;
+  } else {
+    // Playroom: a round braided rug with a scalloped lilac edge, soft rings, stitches and a flower
+    var o = '<ellipse cx="150" cy="54" rx="148" ry="44" fill="#514168" opacity="0.08"/>';
+    var bumps = '';
+    for (var k = 0; k < 28; k++) {
+      var ang = k / 28 * Math.PI * 2;
+      bumps += '<circle cx="' + (150 + 141 * Math.cos(ang)).toFixed(1) + '" cy="' + (50 + 41 * Math.sin(ang)).toFixed(1) + '" r="8" fill="#DCC6F5" stroke="' + ink + '" stroke-width="2"' + RUG_LINE + '/>';
+    }
+    o += bumps;
+    o += '<ellipse cx="150" cy="50" rx="141" ry="41" fill="#DCC6F5"/>';
+    o += '<ellipse cx="150" cy="50" rx="132" ry="37" fill="#F8D6E6" stroke="' + ink + '" stroke-width="2"' + RUG_LINE + '/>';
+    o += '<ellipse cx="150" cy="50" rx="122" ry="33" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="4 4"' + RUG_LINE + '/>';
+    o += '<ellipse cx="150" cy="50" rx="102" ry="27" fill="#FFF9EF"/>';
+    o += '<ellipse cx="150" cy="50" rx="84" ry="22" fill="#FFE0EE"/>';
+    o += '<ellipse cx="150" cy="50" rx="66" ry="17" fill="#FFF9EF"/>';
+    o += '<ellipse cx="150" cy="50" rx="74" ry="19.5" fill="none" stroke="#F49AB8" stroke-width="2" stroke-dasharray="3 5"' + RUG_LINE + '/>';
+    for (var pe = 0; pe < 6; pe++) {
+      var pa = pe / 6 * Math.PI * 2;
+      o += '<ellipse cx="' + (150 + 14 * Math.cos(pa)).toFixed(1) + '" cy="' + (50 + 5 * Math.sin(pa)).toFixed(1) + '" rx="9" ry="4" fill="#A7E8C6" stroke="' + ink + '" stroke-width="1.5" transform="rotate(' + (pa * 180 / Math.PI).toFixed(0) + ' ' + (150 + 14 * Math.cos(pa)).toFixed(1) + ' ' + (50 + 5 * Math.sin(pa)).toFixed(1) + ')"' + RUG_LINE + '/>';
+    }
+    o += '<ellipse cx="150" cy="50" rx="7" ry="3.5" fill="#FFE066" stroke="' + ink + '" stroke-width="1.5"' + RUG_LINE + '/>';
+    svg += o;
+  }
+  return svg + '</svg>';
+}
+
+// Draws the background into a stage (also used for the little previews)
+function drawAnimationScene(stageEl, scene) {
+  var name = ANIMATION_SCENES.indexOf(scene) !== -1 ? scene : 'playroom';
+  ANIMATION_SCENES.forEach(function (s) { stageEl.classList.remove('scene-' + s); });
+  stageEl.classList.add('scene-' + name);
+  var html = '<div class="anim-floor"></div>';
+  if (name === 'night') {
+    html += '<div class="scene-stars">' + new Array(16).join('<i></i>') + '</div>' +
+      '<div class="scene-shooting-star"></div><div class="scene-shooting-star star-2"></div><div class="scene-shooting-star star-3"></div>' +
+      '<div class="scene-fireflies">' + new Array(7).join('<i></i>') + '</div>';
+  }
+  if (name !== 'garden') html += drawFairyLights();
+  SCENE_LAYOUTS[name].forEach(function (item) {
+    var style = 'width:' + item.width + '%;';
+    ['left', 'right', 'top', 'bottom'].forEach(function (side) {
+      if (item[side] !== undefined) style += side + ':' + item[side] + '%;';
+    });
+    var inner = item.piece === 'fence' ? '' : SCENE_PIECES[item.piece];
+    html += '<div class="scene-piece scene-' + item.piece + (item.className ? ' ' + item.className : '') + '" style="' + style + '">' + inner + '</div>';
+  });
+  html += '<div class="anim-rug">' + drawRug(name) + '</div>';
+  stageEl.innerHTML = html;
+}
+
+
+// Builds the cartoon inside `stageEl`.
+// animation: { items, setup: [scene, ...], turn: [scene, ...] }
+// settings.players: the avatar animal of each player, like ['fox'] or ['fox', 'bunny', 'cat'] (up to 8)
+// settings.scene: 'playroom', 'garden' or 'night'
+function createGameAnimation(stageEl, animation, settings) {
+  var config = settings || {};
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var playerAvatars = (config.players && config.players.length ? config.players : ['owl']).slice(0, MAX_SHOW_PLAYERS).map(function (name) {
+    return ANIMATION_AVATARS.indexOf(name) !== -1 ? name : 'owl';
+  });
+  var actors = playerAvatars.map(function (avatar, index) {
+    return { id: 'p' + (index + 1), look: 'player', avatar: avatar, hidden: false };
+  }).concat(animation.items);
+  var model = {};
+  var parts = {};
+  var currentPlayer = 0;
+  var abortId = 0;
+
+  // The background the children picked (playroom, garden or starry night)
+  drawAnimationScene(stageEl, config.scene);
+
+  // "player" in a scene means whoever's turn it is
+  function who(id) {
+    return id === 'player' ? 'p' + (currentPlayer + 1) : id;
+  }
+
+  // Where each actor starts: players on the left, items spread out on the rug
+  function startingSpot(actor, itemIndex, itemCount) {
+    if (actor.look === 'player') {
+      var number = Number(actor.id.slice(1)) - 1;
+      var count = playerAvatars.length;
+      if (count <= 2) {
+        return number === 0 ? { x: 11, y: 94, w: 18, h: 28 } : { x: 25, y: 95, w: 17, h: 27 };
+      }
+      // 3 or more players: two rows on the left side, the back row a bit smaller
+      var perRow = Math.ceil(count / 2);
+      var row = number < perRow ? 0 : 1;
+      var col = row === 0 ? number : number - perRow;
+      var gap = 30 / perRow;
+      var w = Math.min(15, gap * 1.4);
+      return row === 0
+        ? { x: 3 + gap * (col + 0.5), y: 95, w: w, h: w * 1.6 }
+        : { x: 3 + gap * (col + 1), y: 80, w: w * 0.85, h: w * 1.35 };
+    }
+    var x = 38 + 54 * (itemIndex + 0.5) / itemCount;
+    return actor.look === 'cup' ? { x: x, y: 86, w: 9, h: 13.5 } : { x: x, y: 88, w: 7, h: 11 };
+  }
+
+  function build() {
+    var oldSprites = stageEl.querySelectorAll('.anim-actor, .anim-pop');
+    for (var i = 0; i < oldSprites.length; i++) oldSprites[i].remove();
+    model = {};
+    parts = {};
+    var itemCount = animation.items.length;
+    var itemIndex = 0;
+    actors.forEach(function (a) {
+      var spot = startingSpot(a, a.look === 'player' ? 0 : itemIndex++, itemCount);
+      model[a.id] = { x: spot.x, y: spot.y, h: spot.h, r: 0, s: 1, hidden: a.hidden, z: null, under: '' };
+      var outer = document.createElement('div');
+      outer.className = 'anim-actor' + (a.look === 'player' ? ' anim-player' : '');
+      outer.style.width = spot.w + '%';
+      outer.style.setProperty('--w', spot.w);
+      var inner = document.createElement('div');
+      inner.className = 'anim-sprite';
+      if (a.look === 'player') {
+        var img = document.createElement('img');
+        img.src = './images/avatar-' + a.avatar + '.svg';
+        img.alt = '';
+        inner.appendChild(img);
+      } else if (a.look === 'cup') {
+        inner.innerHTML = drawAnimationCup(a.color);
+      } else if (a.look === 'drawing' && ANIMATION_DRAWINGS[a.drawing] !== undefined) {
+        inner.innerHTML = drawObjectSvg(a.drawing);
+      } else if (a.look === 'shapes' && a.shapes) {
+        inner.innerHTML = drawShapesSvg(a.shapes);
+      } else {
+        inner.innerHTML = drawStickerSvg(a.emoji);
+      }
+      outer.appendChild(inner);
+      stageEl.appendChild(outer);
+      parts[a.id] = { outer: outer, inner: inner };
+      draw(a.id);
+    });
+    markActive();
+  }
+
+  // The player whose turn it is stands out; the other one waits
+  function markActive() {
+    playerAvatars.forEach(function (avatar, index) {
+      var p = parts['p' + (index + 1)];
+      if (!p) return;
+      // currentPlayer -1 means everyone at once (the warm-up)
+      p.outer.classList.toggle('is-active', index === currentPlayer && playerAvatars.length > 1);
+      p.outer.classList.toggle('is-waiting', currentPlayer !== -1 && index !== currentPlayer);
+    });
+  }
+
+  function draw(id) {
+    var m = model[id];
+    var p = parts[id];
+    p.outer.style.left = m.x + '%';
+    p.outer.style.top = m.y + '%';
+    p.outer.style.opacity = m.hidden ? 0 : 1;
+    p.outer.style.zIndex = m.z !== null ? m.z : Math.round(m.y);
+    p.inner.style.transform = 'rotate(' + m.r + 'deg) scale(' + m.s + ')';
+  }
+
+  // Moves one actor through a list of in-between poses
+  function animateTo(id, frames, duration, instant) {
+    var m = model[id];
+    var p = parts[id];
+    var from = Object.assign({}, m);
+    var poses = [from].concat(frames.map(function (f) { return Object.assign({}, from, f); }));
+    var last = Object.assign({}, frames[frames.length - 1]);
+    delete last.jump;
+    Object.assign(m, last);
+    if (instant || reduceMotion) {
+      draw(id);
+      return Promise.resolve();
+    }
+    p.outer.style.zIndex = 300;
+    var a1 = p.outer.animate(poses.map(function (f) {
+      return { left: f.x + '%', top: f.y + '%', opacity: f.hidden ? 0 : 1 };
+    }), { duration: duration, easing: 'ease-in-out' });
+    var a2 = p.inner.animate(poses.map(function (f) {
+      return { transform: 'translateY(' + (f.jump || 0) + '%) rotate(' + f.r + 'deg) scale(' + f.s + ')' };
+    }), { duration: duration, easing: 'ease-in-out' });
+    return Promise.all([a1.finished, a2.finished]).catch(function () {}).then(function () { draw(id); });
+  }
+
+  function popLabel(text, id) {
+    var m = model[id];
+    var label = document.createElement('div');
+    label.className = 'anim-pop';
+    label.textContent = text;
+    label.style.left = Math.min(Math.max(m.x, 12), 88) + '%';
+    label.style.top = Math.max(m.y - m.h - 5, 12) + '%';
+    stageEl.appendChild(label);
+    var anim = label.animate([
+      { opacity: 0, transform: 'translate(-50%, -80%)' },
+      { opacity: 1, transform: 'translate(-50%, -100%)', offset: 0.2 },
+      { opacity: 1, transform: 'translate(-50%, -100%)', offset: 0.8 },
+      { opacity: 0, transform: 'translate(-50%, -130%)' }
+    ], { duration: 1600 });
+    return anim.finished.catch(function () {}).then(function () { label.remove(); });
+  }
+
+  // One action from the fixed list
+  async function runAction(action, instant) {
+    if (!instant && typeof playHootSound === 'function') playHootSound(action.do);
+    var id = who(action.actor);
+    var m = model[id];
+    var targetId = who(action.target);
+    var t = action.target ? model[targetId] : null;
+    switch (action.do) {
+      case 'appear':
+        return animateTo(id, [{ hidden: false, s: 0.3 }, { hidden: false, s: 1.15 }, { hidden: false, s: 1 }], 500, instant);
+      case 'hide':
+        return animateTo(id, [{ hidden: true, s: 0.4 }], 400, instant);
+      case 'moveTo': {
+        var other = model[who(action.to)];
+        return animateTo(id, [{ x: Math.max(5, Math.min(95, other.x + (m.x < other.x ? -9 : 9))) }], 700, instant);
+      }
+      case 'cover': {
+        var groundY = m.y;
+        t.under = '';
+        await animateTo(id, [{ y: groundY - 16, hidden: false }], 450, instant);
+        t.z = 1;
+        await animateTo(targetId, [{ x: m.x, y: groundY - 1, hidden: false }], 450, instant);
+        await animateTo(id, [{ y: groundY }], 400, instant);
+        t.hidden = true;
+        t.under = id;
+        t.z = null;
+        draw(targetId);
+        return;
+      }
+      case 'reveal': {
+        t.x = m.x;
+        t.y = Math.min(m.y + 6, 97);
+        t.hidden = false;
+        t.under = '';
+        t.z = 1;
+        draw(targetId);
+        return animateTo(id, [{ y: m.y - 11, r: -14 }], 600, instant);
+      }
+      case 'shuffle': {
+        var withId = who(action.with);
+        var o = model[withId];
+        var ax = m.x;
+        var bx = o.x;
+        var mid = (ax + bx) / 2;
+        await Promise.all([
+          animateTo(id, [{ x: mid, y: m.y - 7 }, { x: bx, y: m.y }], 800, instant),
+          animateTo(withId, [{ x: mid, y: o.y + 2 }, { x: ax, y: o.y }], 800, instant)
+        ]);
+        Object.keys(model).forEach(function (key) {
+          if (model[key].under === id) { model[key].x = bx; draw(key); }
+          else if (model[key].under === withId) { model[key].x = ax; draw(key); }
+        });
+        return;
+      }
+      case 'toss':
+        if (m.hidden) { m.hidden = false; draw(id); }
+        await animateTo(id, [{ x: (m.x + t.x) / 2, y: t.y - t.h - 22, r: 180 }, { x: t.x, y: t.y - t.h * 0.6, r: 360 }], 800, instant);
+        m.r = 0;
+        return animateTo(id, [{ x: Math.min(t.x + 6, 95), y: 96 }], 350, instant);
+      case 'stack':
+        m.z = Math.round(t.y) + 1;
+        return animateTo(id, [{ x: t.x, y: t.y - 30, hidden: false, r: 0 }, { x: t.x, y: t.y - t.h * 0.95 }], 700, instant);
+      case 'wobble':
+        return animateTo(id, [{ r: -9 }, { r: 8 }, { r: -5 }, { r: 3 }, { r: 0 }], 900, instant);
+      case 'fall':
+        m.z = null;
+        return animateTo(id, [{ x: m.x + 4, y: m.y - 4, r: 30 }, { x: Math.min(m.x + 9, 95), y: 96, r: 100 }], 700, instant);
+      case 'point': {
+        var lean = t && t.x < m.x ? -9 : 9;
+        var leaning = animateTo(id, [{ r: lean }, { r: lean }, { r: 0 }], 1000, instant);
+        if (t) {
+          animateTo(targetId, [{ s: 1.12 }, { s: 1 }], 600, instant);
+          if (!instant && !reduceMotion) popLabel('?', targetId);
+        }
+        return leaning;
+      }
+      case 'cheer':
+        return animateTo(id, [{ jump: -14 }, { jump: 0 }, { jump: -10 }, { jump: 0 }], 800, instant);
+      case 'score':
+        if (instant) return;
+        popLabel(action.text, who(action.at));
+        return new Promise(function (resolve) { setTimeout(resolve, 700); });
+      default:
+        return;
+    }
+  }
+
+  function cancelMotion() {
+    var running = stageEl.getAnimations ? stageEl.getAnimations({ subtree: true }) : [];
+    running.forEach(function (a) {
+      // Keep the background's own CSS animations (lights, moon, stars) running
+      if (typeof CSSAnimation !== 'undefined' && a instanceof CSSAnimation) return;
+      if (typeof CSSTransition !== 'undefined' && a instanceof CSSTransition) return;
+      a.cancel();
+    });
+  }
+
+  async function runScene(scene, instant) {
+    for (var k = 0; k < (scene || []).length; k++) await runAction(scene[k], instant);
+  }
+
+  return {
+    // Fresh stage, before any step
+    reset: function () {
+      abortId = abortId + 1;
+      cancelMotion();
+      currentPlayer = 0;
+      build();
+    },
+
+    // Shows the stage right before a step: group is 'setup' or 'turn'
+    showBefore: async function (group, index, playerIndex) {
+      abortId = abortId + 1;
+      cancelMotion();
+      currentPlayer = 0;
+      build();
+      var setupCount = group === 'setup' ? index : animation.setup.length;
+      for (var i = 0; i < setupCount; i++) await runScene(animation.setup[i], true);
+      currentPlayer = playerIndex || 0;
+      markActive();
+      if (group === 'turn') {
+        for (var j = 0; j < index; j++) await runScene(animation.turn[j], true);
+      }
+    },
+
+    // Plays one step's actions. If stopped half way, the rest jumps to its end.
+    play: async function (group, index, playerIndex) {
+      currentPlayer = group === 'turn' ? (playerIndex || 0) : 0;
+      markActive();
+      var myAbort = abortId;
+      var scene = (group === 'setup' ? animation.setup : animation.turn)[index] || [];
+      for (var k = 0; k < scene.length; k++) {
+        await runAction(scene[k], myAbort !== abortId);
+      }
+    },
+
+    // The player jumps for joy with a label (a point, or winning)
+    celebrate: function (playerIndex, text) {
+      var id = 'p' + ((playerIndex || 0) + 1);
+      if (!model[id]) return Promise.resolve();
+      if (text && !reduceMotion) popLabel(text, id);
+      return animateTo(id, [{ jump: -16 }, { jump: 0 }, { jump: -12 }, { jump: 0 }, { jump: -8 }, { jump: 0 }], 1200, false);
+    },
+
+    // Warm-up: every player wiggles and hops
+    wiggle: function () {
+      currentPlayer = -1;
+      markActive();
+      if (typeof playHootSound === 'function') playHootSound('wobble');
+      var ids = Object.keys(model).filter(function (id) { return /^p\d+$/.test(id); });
+      return Promise.all(ids.map(function (id) {
+        return animateTo(id, [{ r: -10, jump: 0 }, { r: 10, jump: -14 }, { r: -10, jump: 0 }, { r: 10, jump: -14 }, { r: 0, jump: 0 }], 1600, false);
+      }));
+    },
+
+    setActivePlayer: function (playerIndex) {
+      currentPlayer = playerIndex || 0;
+      markActive();
+    },
+
+    stop: function () {
+      abortId = abortId + 1;
+      cancelMotion();
+    }
+  };
+}
+
+
+// =====================================================================
+// Show sounds: real recorded sound effects and background music.
+// The files in ./sounds are free CC0 sounds (see sounds/CREDITS.md). They are played with the
+// Web Audio API so they start instantly and the music can get quieter while Hoot talks.
+// =====================================================================
+
+var hootSoundOn = true;   // sound effects
+var hootMusicOn = true;   // background music
+var hootVoiceOn = true;   // Hoot's voice (when off, the words still show in the speech bubble)
+
+// How loud each one is, from 0 (silent) to 1 (full). Kept in this browser only, like a setting.
+var hootVolume = { music: 1, sounds: 1, voice: 1 };
+try {
+  var savedVolume = JSON.parse(localStorage.getItem('kidventure-volume') || '{}');
+  ['music', 'sounds', 'voice'].forEach(function (kind) {
+    var level = Number(savedVolume[kind]);
+    if (savedVolume[kind] !== undefined && level >= 0 && level <= 1) hootVolume[kind] = level;
+  });
+} catch (err) { /* no saved volume */ }
+var HOOT_SOUND_FOLDER = './sounds/';
+var HOOT_MUSIC_TRACK = 'music-menu';
+var HOOT_MUSIC_VOLUME = 0.45;
+var HOOT_MUSIC_DUCKED = 0.14;
+
+// Which file each sound uses, and how loud. A list means "take turns between these".
+var HOOT_SOUNDS = {
+  appear: { file: 'appear', volume: 0.7 },
+  hide: { file: 'hide', volume: 0.6 },
+  moveTo: { file: 'move', volume: 0.6 },
+  cover: { file: 'cover', volume: 0.8 },
+  reveal: { file: 'reveal', volume: 0.7, then: 'sparkle' },
+  shuffle: { file: 'shuffle', volume: 0.8 },
+  toss: { file: 'toss', volume: 0.8 },
+  stack: { file: 'stack', volume: 0.7 },
+  wobble: { file: 'wobble', volume: 0.5 },
+  fall: { file: 'fall', volume: 0.8 },
+  point: { file: 'point', volume: 0.6 },
+  cheer: { file: 'cheer', volume: 0.7 },
+  score: { file: 'score', volume: 0.7 },
+  sparkle: { file: 'sparkle', volume: 0.5 },
+  tap: { file: 'tap', volume: 0.35 },
+  hop: { file: 'hop', volume: 0.6 },
+  turn: { file: 'turn', volume: 0.8 },
+  goPlay: { file: 'go-play', volume: 0.8 },
+  warmUp: { file: 'warm-up', volume: 0.8 },
+  practice: { file: 'practice', volume: 0.8 },
+  tick: { file: 'tick', volume: 0.5 },
+  timeUp: { file: 'time-up', volume: 0.9 },
+  gotPoint: { file: ['point-jingle-1', 'point-jingle-2', 'point-jingle-3'], volume: 0.9 },
+  miss: { file: ['miss-1', 'miss-2'], volume: 0.7 },
+  slide: { file: 'slide', volume: 0.7 },
+  // loading-screen adventure: footsteps, leaves, the swing and landing
+  run: { file: ['run-1', 'run-2', 'run-3', 'run-4'], volume: 0.45 },
+  rustle: { file: ['rustle-1', 'rustle-2', 'rustle-3', 'rustle-4'], volume: 0.5 },
+  creak: { file: ['creak-1', 'creak-2', 'creak-3'], volume: 0.35 },
+  whoosh: { file: 'slide', volume: 0.12 },
+  land: { file: 'land', volume: 0.55 },
+  crunch: { file: ['crunch-1', 'crunch-2', 'crunch-3', 'crunch-4'], volume: 0.45 },
+  ladder: { file: ['ladder-1', 'ladder-2'], volume: 0.45 },
+  splash: { file: 'splash', volume: 0.7 },
+  paddle: { file: 'paddle', volume: 0.45 },
+  meow: { file: ['meow-1', 'meow-2'], volume: 0.6 },
+  crackle: { file: 'crackle', volume: 0.7 },
+  ouch: { file: 'ouch', volume: 0.6 },
+  hiss: { file: 'hiss', volume: 0.5 },
+  knock: { file: 'knock', volume: 0.7 },  // Kidventure Town: knock on the bakery door
+  honk: { file: 'honk', volume: 0.3 },    // a friendly car beep
+  ding: { file: 'ding', volume: 0.4 },    // a shop bell
+  beep: { file: 'beep', volume: 0.25 },   // the supermarket till
+  bell: { file: 'bell', volume: 0.35 },   // the bicycle bell
+  squeak: { file: 'squeak', volume: 0.4 }, // the little rat behind the door in the town house
+  winner: { file: 'winner-1', volume: 0.9, then: 'winner2' },
+  winner2: { file: 'winner-2', volume: 0.9, then: 'sparkle' }
+};
+
+var hootAudio = null;          // { ctx, sfx, music } once the show starts (browsers need a tap first)
+var hootSoundBuffers = {};     // file name -> Promise of decoded audio
+var hootSoundTurn = {};        // which version of a sound is next
+var hootMusicSource = null;
+
+function getHootAudio() {
+  if (hootAudio) {
+    if (hootAudio.ctx.state === 'suspended') hootAudio.ctx.resume();
+    return hootAudio;
+  }
+  try {
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    var sfx = ctx.createGain();
+    var music = ctx.createGain();
+    music.gain.value = 0;
+    sfx.gain.value = hootVolume.sounds;
+    sfx.connect(ctx.destination);
+    music.connect(ctx.destination);
+    hootAudio = { ctx: ctx, sfx: sfx, music: music };
+  } catch (err) {
+    hootAudio = null;
+  }
+  return hootAudio;
+}
+
+function loadHootSoundFile(name) {
+  if (!hootSoundBuffers[name]) {
+    var a = getHootAudio();
+    hootSoundBuffers[name] = !a ? Promise.resolve(null) : fetch(HOOT_SOUND_FOLDER + name + '.mp3')
+      .then(function (res) { return res.ok ? res.arrayBuffer() : null; })
+      .then(function (data) {
+        if (!data) return null;
+        return new Promise(function (resolve) { a.ctx.decodeAudioData(data, resolve, function () { resolve(null); }); });
+      })
+      .catch(function () { return null; });
+  }
+  return hootSoundBuffers[name];
+}
+
+// Downloads every sound once, when the show starts
+function preloadHootSounds() {
+  Object.keys(HOOT_SOUNDS).forEach(function (key) {
+    [].concat(HOOT_SOUNDS[key].file).forEach(loadHootSoundFile);
+  });
+  loadHootSoundFile(HOOT_MUSIC_TRACK);
+}
+
+function playHootSound(name) {
+  var sound = HOOT_SOUNDS[name];
+  if (!hootSoundOn || !sound || !getHootAudio()) return;
+  var file = sound.file;
+  if (Array.isArray(file)) {
+    var turn = hootSoundTurn[name] || 0;
+    hootSoundTurn[name] = turn + 1;
+    file = file[turn % file.length];
+  }
+  loadHootSoundFile(file).then(function (buffer) {
+    if (!buffer || !hootSoundOn) return;
+    var src = hootAudio.ctx.createBufferSource();
+    var gain = hootAudio.ctx.createGain();
+    src.buffer = buffer;
+    gain.gain.value = sound.volume;
+    src.connect(gain).connect(hootAudio.sfx);
+    src.start();
+    if (sound.then) {
+      // the next sound starts just before this one ends
+      setTimeout(function () { playHootSound(sound.then); }, Math.max(0, buffer.duration * 1000 - 150));
+    }
+  });
+}
+
+// ----- Background music: streamed via HTMLAudioElement so it starts instantly on click (no decodeAudioData lag) -----
+
+var hootMusicElements = {}; // track name -> preloaded HTMLAudioElement
+
+function getHootMusicElement(name) {
+  if (!name) return null;
+  if (!hootMusicElements[name]) {
+    var audio = new Audio(HOOT_SOUND_FOLDER + name + '.mp3');
+    audio.preload = 'auto';
+    audio.loop = true;
+    hootMusicElements[name] = audio;
+  }
+  return hootMusicElements[name];
+}
+
+function preloadHootMusic(name) {
+  var el = getHootMusicElement(name);
+  if (el && el.readyState === 0) {
+    try { el.load(); } catch (err) { /* ignore */ }
+  }
+}
+
+function clampMusicVolume(level) {
+  return Math.min(1, Math.max(0, Number(level) || 0));
+}
+
+function startHootMusic() {
+  if (!hootMusicOn || hootMusicSource) return;
+  var el = getHootMusicElement(HOOT_MUSIC_TRACK);
+  if (!el) return;
+  el.loop = true;
+  el.volume = clampMusicVolume(hootMusicLevel());
+  hootMusicSource = el;
+  var playPromise = el.play();
+  if (playPromise && typeof playPromise.catch === 'function') {
+    playPromise.catch(function () {
+      // Browser blocked playback before a user gesture; clear so the next click starts immediately
+      if (hootMusicSource === el) hootMusicSource = null;
+    });
+  }
+}
+
+function stopHootMusic() {
+  var src = hootMusicSource;
+  hootMusicSource = null;
+  if (src && typeof src.pause === 'function') {
+    try {
+      src.pause();
+      src.currentTime = 0;
+    } catch (err) { /* already stopped */ }
+  }
+}
+
+// Changes the background song (used by scene thumbnails and loading worlds)
+function setHootMusicTrack(name) {
+  if (HOOT_MUSIC_TRACK === name && hootMusicSource) return;
+  var wasPlaying = !!hootMusicSource;
+  stopHootMusic();
+  HOOT_MUSIC_TRACK = name;
+  if (wasPlaying) startHootMusic();
+}
+
+var hootIsTalking = false;
+function hootMusicDuck(isTalking) {
+  hootIsTalking = isTalking;
+  if (!hootMusicSource || typeof hootMusicSource.volume !== 'number') return;
+  hootMusicSource.volume = clampMusicVolume(hootMusicLevel());
+}
+
+// How loud the music should be right now (quieter while Hoot talks)
+function hootMusicLevel() {
+  return (hootIsTalking ? HOOT_MUSIC_DUCKED : HOOT_MUSIC_VOLUME) * hootVolume.music;
+}
+
+// How loud Hoot's voice should be right now
+function hootVoiceLevel() {
+  return hootVoiceOn ? hootVolume.voice : 0;
+}
+
+// Changes one volume slider: kind is 'music', 'sounds' or 'voice', level is 0 to 1
+function setHootVolume(kind, level) {
+  if (!hootVolume.hasOwnProperty(kind)) return;
+  hootVolume[kind] = Math.min(1, Math.max(0, Number(level) || 0));
+  try { localStorage.setItem('kidventure-volume', JSON.stringify(hootVolume)); } catch (err) { /* private mode */ }
+  if (kind === 'music' && hootMusicSource && typeof hootMusicSource.volume === 'number') {
+    hootMusicSource.volume = clampMusicVolume(hootMusicLevel());
+  }
+  if (kind === 'sounds' && hootAudio) {
+    hootAudio.sfx.gain.setTargetAtTime(hootVolume.sounds, hootAudio.ctx.currentTime, 0.05);
+  }
+  if (kind === 'voice' && hootVoiceAudio) {
+    hootVoiceAudio.volume = hootVoiceLevel();
+  }
 }
