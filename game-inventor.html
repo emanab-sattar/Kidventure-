@@ -1329,6 +1329,17 @@
       runGameAI();
     }
 
+    // Removes {player} placeholders from written How to Play rules so no curly braces appear
+    function formatRuleText(raw) {
+      var t = String(raw || '');
+      t = t.replace(/\{player\},\s*it['’]s your turn[!.]?\s*/gi, '');
+      t = t.replace(/^\s*\{player\}\s*,?\s*/i, 'On your turn, ');
+      t = t.replace(/\{player\}['’]s/gi, 'the player\'s');
+      t = t.replace(/\{player\}/gi, 'the player');
+      t = t.replace(/\s{2,}/g, ' ').trim();
+      return t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
+    }
+
     // Hoot reads one step from the game plan (the speaker button next to it)
     async function readStepAloud(group, index) {
       stopShow();
@@ -1340,7 +1351,8 @@
       for (var i = 0; i < rows.length; i++) rows[i].classList.remove('is-speaking');
       if (row) row.closest('li').classList.add('is-speaking');
       var myPlay = hootVoicePlayId;
-      await sayLine(step.hoot.say || step.text, 0);
+      var stepLine = step.hoot.say || formatRuleText(step.text);
+      await sayLine(stepLine, 0);
       if (step.hoot.ask && hootVoicePlayId === myPlay + 1) await sayLine(step.hoot.ask, 0);
       if (row) row.closest('li').classList.remove('is-speaking');
     }
@@ -1512,7 +1524,7 @@
         'Every step has "text" (the written rule) and "hoot" with 4 beats: "say" (Hoot explains the step, warm and excited), ' +
         '"ask" (a short question or call to action for the child, like "Can you point to it?" or "Count with me: one, two, three!"), ' +
         '"pause" (2 to 5 seconds for the child to answer or act), and "praise" (always positive, like "Great looking!"). ' +
-        'In turn steps you may write {player} where the player\'s name goes, like "{player}, it\'s your turn!". Never use {player} in setup. ' +
+        'In "hoot.say" on turn steps you may write {player} where the player\'s name goes, like "{player}, it\'s your turn!". Never use {player} in "text" (the written How to Play rules) or in setup. ' +
         'Hoot\'s own moves: "Owl Eyes!" (look closely), "Wing high-five!" (celebrate) and "Yalla!" (let\'s go). Use them sometimes. ' +
         'Count out loud together, repeat key words, and invite small movements like flapping wings or standing up. ' +
         'Every Hoot line is under 20 words. Never mention TV shows, cartoon characters, or their catchphrases. ' +
@@ -1531,7 +1543,7 @@
         'For ANY other item, draw it yourself with simple shapes: "look": "shapes" and "shapes": a list of 2 to 10 shapes on a 100 by 100 canvas (x goes right, y goes down), with the item standing on the floor at y = 94, filling most of the canvas. ' +
         'Shapes: {"s": "circle", "x", "y", "r"}, {"s": "ellipse", "x", "y", "rx", "ry"}, {"s": "rect", "x", "y", "w", "h", "round"}, {"s": "poly", "points": [[x, y], ...] (3 to 10 points)}, {"s": "line", "points": [[x, y], ...], "width": 2 to 8}. ' +
         'Every shape has a "color" from: ' + SHAPE_COLOR_NAMES.join(', ') + '. ' +
-        'HOW TO DRAW IT WELL: use 3 to 8 shapes. First the main body: big, in a light colour that matches the real object. Then 1 to 3 parts (handle, lid, cap, legs). Last, small details on top in a darker colour (dark, darkpink, darkblue, darkgreen, gold): stripes, a label, a button. ' +
+        'HOW TO DRAW IT WELL: carefully match each real object\'s silhouette, proportions, and colors from the photo or notes. Use 3 to 8 shapes. First the main body: big, in a light colour that matches the real object. Then 1 to 3 recognizable parts (handle, lid, cap, legs, spout, buttons). Last, small details on top in a darker colour (dark, darkpink, darkblue, darkgreen, gold): stripes, a label, a button. ' +
         'Keep it simple and cute, like a flat sticker for kids, with no text. Example, a mug: [{"s": "rect", "x": 24, "y": 36, "w": 44, "h": 56, "round": 8, "color": "blue"}, {"s": "line", "points": [[68, 50], [82, 54], [82, 72], [68, 76]], "width": 7, "color": "darkblue"}, {"s": "line", "points": [[30, 56], [62, 56]], "width": 4, "color": "white"}]. ' +
         'Example, a toy rocket: [{"s": "rect", "x": 38, "y": 24, "w": 24, "h": 52, "round": 12, "color": "white"}, {"s": "poly", "points": [[38, 30], [50, 8], [62, 30]], "color": "red"}, {"s": "poly", "points": [[38, 60], [26, 82], [38, 76]], "color": "red"}, {"s": "poly", "points": [[62, 60], [74, 82], [62, 76]], "color": "red"}, {"s": "circle", "x": 50, "y": 44, "r": 7, "color": "blue"}]. ' +
         'Also give every item ONE "emoji" that looks like it, as a backup. ' +
@@ -1601,6 +1613,7 @@
           'You are Hoot, a creative game designer for children aged ' + ageGroup + '. ' +
           SAFETY_RULES +
           'Create ONE original, offline, real-world game using ONLY these items: ' + objectsText + '. ' +
+          'Stay strictly accurate to what is actually shown or named: never misidentify, swap, or invent items that are not there, and match every rule to each item\'s real size, shape, and behavior. ' +
           'You do not have to use every item, but never use anything that is not listed. ' +
           'Also allowed: floor space, the players\' hands, bodies, and voices, and a parent, friend, or sibling. ' +
           'Paper can be folded, crumpled, or torn by hand, but NEVER cut. ' +
@@ -1918,7 +1931,7 @@
         var drawStepRows = function (list, group) {
           var rows = '';
           for (var j = 0; j < list.length; j++) {
-            rows += '<li><span class="step-badge">' + (j + 1) + '</span><span>' + makeTextSafe(list[j].text) + '</span>' +
+            rows += '<li><span class="step-badge">' + (j + 1) + '</span><span>' + makeTextSafe(formatRuleText(list[j].text)) + '</span>' +
               '<button type="button" class="step-say-button" data-say-group="' + group + '" data-say-step="' + j + '" aria-label="Hear Hoot read this step">' + drawSmallIcon('volume-2', 'small-icon') + '</button></li>';
           }
           return rows;
