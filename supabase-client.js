@@ -1,7 +1,10 @@
 // Single shared Supabase client for Kidventure (publishable key is safe in browser with RLS)
 var SUPABASE_URL = 'https://mejwruamslcvlqlphuhb.supabase.co';
 var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_vCWQ__JvmbL5_wc2SzLvqQ_jGOSsr1K';
-var KIDVENTURE_API_BASE = 'https://kidventure-three.vercel.app';
+var KIDVENTURE_API_BASE =
+  (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+    ? window.location.origin
+    : 'https://kidventure-three.vercel.app';
 
 var supabaseClient = null;
 if (window.supabase && typeof window.supabase.createClient === 'function') {
