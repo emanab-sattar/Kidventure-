@@ -16,11 +16,14 @@ var PEOPLE_LOAD_WAIT_MS = 60000;      // the first time, the models are about 20
 var PEOPLE_MAX_SIDE = 1600;           // big photos are made smaller first (faster, and enough to see objects)
 var PEOPLE_TOO_MUCH = 0.6;            // if people fill more than this part of the photo, it is a photo of people
 
-// Detection tuning (reduces false hits on standalone objects like shoes/toys)
-var PERSON_BOX_THRESHOLD = 0.5;       // EfficientDet-Lite0 min confidence for "person" (was 0.3)
-var FACE_BOX_THRESHOLD = 0.65;        // BlazeFace min confidence for a face (was 0.6)
-var DEEPLAB_WHOLE_MIN_RATIO = 0.02;   // 2% of whole photo (was 0.2%)
-var DEEPLAB_TILE_MIN_RATIO = 0.03;    // 3% of a zoomed tile (was 0.2%)
+// Detection tuning (reduces false hits on standalone objects like socks, shoes, and toys)
+var PERSON_BOX_THRESHOLD = 0.62;      // EfficientDet-Lite0 min confidence for "person" on the whole photo
+var TILE_PERSON_THRESHOLD = 0.72;     // Stricter threshold on zoomed-in tiles where surrounding context is cropped out
+var TILE_HIGH_CONF_PERSON = 0.78;     // A tile-only person box with no DeepLab backing must be at least this confident
+var FACE_BOX_THRESHOLD = 0.78;        // BlazeFace min confidence for a face (prevents stripes/patterns from triggering)
+var TILE_HIGH_CONF_FACE = 0.85;       // A tile-only face box with no DeepLab backing must be at least this confident
+var DEEPLAB_WHOLE_MIN_RATIO = 0.02;   // 2% of whole photo
+var DEEPLAB_TILE_MIN_RATIO = 0.05;    // 5% of a zoomed tile
 var REQUIRE_DETECTOR_FOR_DEEPLAB = true; // Only apply DeepLab pixel mask when EfficientDet or BlazeFace also confirms a person/face
 var DEBUG_PEOPLE_COVER = false;       // Set to true temporarily to see which model fired in DevTools Console
 
@@ -98,32 +101,36 @@ function peopleLookAt(tools, source, region, found) {
   view.getContext('2d').drawImage(source, region.x, region.y, region.w, region.h, 0, 0, view.width, view.height);
 
   // 1. whole people and 2. faces, turned back into whole-photo pixels
-  var regionHasPersonBox = false;
+  var tileBoxes = [];
   function keep(list, pad, tag) {
     list.forEach(function (d) {
       var box = d.boundingBox;
       if (!box) return;
-      regionHasPersonBox = true;
+      var score = d.categories && d.categories[0] ? d.categories[0].score : 0;
+      if (!region.whole && tag === 'OBJECT' && score < TILE_PERSON_THRESHOLD) return;
       if (DEBUG_PEOPLE_COVER) {
-        var score = d.categories && d.categories[0] ? d.categories[0].score : null;
         console.log('[people-cover]', tag, { whole: region.whole, score: score, box: box, region: region });
       }
-      found.boxes.push({
+      tileBoxes.push({
         x: region.x + box.originX / zoom,
         y: region.y + box.originY / zoom,
         w: box.width / zoom,
         h: box.height / zoom,
         pad: pad,
-        whole: region.whole
+        whole: region.whole,
+        kind: tag,
+        score: score
       });
     });
   }
-  keep(tools.detector.detect(view).detections || [], 0.08, 'OBJECT');
-  keep(tools.faces.detect(view).detections || [], 0.35, 'FACE');
+  keep(tools.detector.detect(view).detections || [], 0.05, 'OBJECT');
+  keep(tools.faces.detect(view).detections || [], 0.22, 'FACE');
 
-  // 3. person pixels from DeepLab v3 (saved first, then kept only if confirmed when REQUIRE_DETECTOR_FOR_DEEPLAB is true)
+  // 3. person pixels from DeepLab v3 (saved first, then checked alongside detector boxes)
   var segResult = tools.segmenter.segment(view);
   var mask = segResult.categoryMask;
+  var deepLabConfirmed = false;
+  var pendingLayer = null;
   if (mask) {
     var labels = mask.getAsUint8Array();
     var layer = document.createElement('canvas');
@@ -147,25 +154,43 @@ function peopleLookAt(tools, source, region, found) {
     var ratio = labels.length > 0 ? count / labels.length : 0;
     var minRatio = region.whole ? DEEPLAB_WHOLE_MIN_RATIO : DEEPLAB_TILE_MIN_RATIO;
     if (ratio > minRatio) {
+      deepLabConfirmed = true;
       if (DEBUG_PEOPLE_COVER) {
         console.log('[people-cover] DEEPLAB', {
           whole: region.whole,
           pct: (ratio * 100).toFixed(2) + '%',
-          confirmedByBox: regionHasPersonBox,
+          regionBoxes: tileBoxes.length,
           region: region
         });
       }
       layerCtx.putImageData(pixels, 0, 0);
-      found.pendingLayers.push({
+      pendingLayer = {
         layer: layer,
         region: region,
-        regionHasPersonBox: regionHasPersonBox,
+        regionHasPersonBox: false,
         pixelArea: ratio * region.w * region.h
-      });
+      };
     }
     if (mask.close) mask.close();
   }
   if (segResult.close) segResult.close();
+
+  // Keep whole-photo boxes immediately; on zoomed-in tiles, require strong confidence OR DeepLab agreement
+  // so cropped everyday objects (like socks or plush toys) do not get covered with a purple box.
+  var keptInRegion = 0;
+  tileBoxes.forEach(function (entry) {
+    var highEnough = entry.kind === 'FACE' ? entry.score >= TILE_HIGH_CONF_FACE : entry.score >= TILE_HIGH_CONF_PERSON;
+    if (region.whole || deepLabConfirmed || highEnough) {
+      found.boxes.push(entry);
+      keptInRegion++;
+    } else if (DEBUG_PEOPLE_COVER) {
+      console.log('[people-cover] IGNORED weak tile hit', entry);
+    }
+  });
+  if (pendingLayer) {
+    pendingLayer.regionHasPersonBox = keptInRegion > 0;
+    found.pendingLayers.push(pendingLayer);
+  }
 }
 
 // The regions to look at: the whole photo, plus 4 overlapping quadrants (2 by 2),
