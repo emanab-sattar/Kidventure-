@@ -2235,15 +2235,15 @@ function launchConfetti(target) {
     var round = Math.random() < 0.3;
     pieces += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + colors[i % colors.length] +
       ';width:' + w + 'px;height:' + (round ? w : Math.round(w * 1.6)) + 'px;border-radius:' + (round ? '50%' : '2px') +
-      ';--fall:' + (2.6 + Math.random() * 2).toFixed(2) + 's;--wait:' + (Math.random() * 1.6).toFixed(2) + 's' +
-      ';--drift:' + Math.round(Math.random() * 160 - 80) + 'px;--spin:' + Math.round(Math.random() * 900 - 450) + 'deg"></i>';
+      ';--fall:' + (1.4 + Math.random() * 0.8).toFixed(2) + 's;--wait:' + (Math.random() * 0.45).toFixed(2) + 's' +
+      ';--drift:' + Math.round(Math.random() * 140 - 70) + 'px;--spin:' + Math.round(Math.random() * 720 - 360) + 'deg"></i>';
   }
   var layer = document.createElement('div');
   layer.className = 'confetti-layer';
   layer.setAttribute('aria-hidden', 'true');
   layer.innerHTML = pieces;
   card.appendChild(layer);
-  setTimeout(function () { if (layer.parentNode) layer.remove(); }, 7000);
+  setTimeout(function () { if (layer.parentNode) layer.remove(); }, 2800);
 }
 
 var ANIMATION_ACTIONS = ['appear', 'hide', 'moveTo', 'cover', 'reveal', 'shuffle', 'toss', 'stack', 'wobble', 'fall', 'point', 'cheer', 'score'];
@@ -2443,13 +2443,22 @@ var ANIMATION_DRAWINGS = {
     '<circle cx="74" cy="36" r="3.4" fill="#514168"/><path d="M40 30l4-8 6 6 4-8 6 6" fill="none" stroke="#6CC46A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
   bucket: DRAW_SHADOW + '<path d="M18 36h64l-8 56H26z" fill="#A9D9FA" ' + DRAW_INK + '/><ellipse cx="50" cy="36" rx="32" ry="7" fill="#D7EEFC" ' + DRAW_INK + '/>' +
     '<path d="M18 36q32-40 64 0" fill="none" ' + DRAW_INK + '/><path d="M24 58h52" stroke="#FFE58F" stroke-width="6"/>',
+  mug: DRAW_SHADOW +
+    '<path d="M68 38h10q16 0 16 18t-16 18H68" fill="none" stroke="#514168" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M68 38h10q16 0 16 18t-16 18H68" fill="none" stroke="#A9D9FA" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M18 26h50v50q0 16-16 16H34q-16 0-16-16z" fill="#A9D9FA" ' + DRAW_INK + '/>' +
+    '<ellipse cx="43" cy="26" rx="25" ry="7" fill="#FFFFFF" ' + DRAW_INK + '/>' +
+    '<ellipse cx="43" cy="27" rx="19" ry="4" fill="#9E6A43"/>' +
+    '<path d="M19 52h48" stroke="#FFFFFF" stroke-width="5" opacity=".75"/>' +
+    '<path d="M28 38v36" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity=".65"/>',
   cup: '' // filled below: the same drawn cup the app already uses
 };
 ANIMATION_DRAWINGS.cup = drawAnimationCup(ANIMATION_CUP_COLORS.blue).replace(/^<svg[^>]*>|<\/svg>$/g, '');
 var ANIMATION_DRAWING_NAMES = Object.keys(ANIMATION_DRAWINGS);
 
-// Words in an item's name that match a drawing (English and Arabic)
+// Words in an item's name that match a drawing (English and Arabic). More specific names (like mug) come first.
 var DRAWING_WORDS = {
+  mug: ['mug', 'coffee cup', 'tea cup', 'teacup'],
   sock: ['sock', 'جورب', 'شراب'], ball: ['ball', 'كرة'], book: ['book', 'notebook', 'كتاب', 'دفتر'], spoon: ['spoon', 'ملعقة'],
   bowl: ['bowl', 'وعاء', 'زبدية'], plate: ['plate', 'صحن'], pillow: ['pillow', 'cushion', 'وسادة', 'مخدة'],
   teddy: ['teddy', 'stuffed', 'plush', 'soft toy', 'دبدوب', 'دمية'], block: ['block', 'cube', 'مكعب'], brick: ['lego', 'brick', 'ليغو'],
@@ -2465,7 +2474,7 @@ var DRAWING_EMOJI = {
   '🧦': 'sock', '⚽': 'ball', '🏀': 'ball', '🎾': 'ball', '⚾': 'ball', '🏐': 'ball', '📕': 'book', '📗': 'book', '📘': 'book', '📙': 'book', '📚': 'book', '📖': 'book', '📓': 'book',
   '🥄': 'spoon', '🥣': 'bowl', '🍽': 'plate', '🧸': 'teddy', '🧱': 'brick', '📄': 'paper', '📃': 'paper', '📝': 'paper', '📦': 'box', '🧴': 'bottle', '🍼': 'bottle',
   '🚗': 'toycar', '🚙': 'toycar', '🏎': 'toycar', '🚕': 'toycar', '🖍': 'crayon', '👟': 'shoe', '👞': 'shoe', '🥿': 'shoe', '🧢': 'hat', '👒': 'hat', '🎩': 'hat',
-  '🦆': 'duck', '🃏': 'cards', '🎴': 'cards', '🎲': 'dice', '🧶': 'yarn', '🍎': 'apple', '🍏': 'apple', '🍌': 'banana', '🍊': 'orange', '🦕': 'dinosaur', '🦖': 'dinosaur', '🪣': 'bucket', '🥤': 'cup', '☕': 'cup'
+  '🦆': 'duck', '🃏': 'cards', '🎴': 'cards', '🎲': 'dice', '🧶': 'yarn', '🍎': 'apple', '🍏': 'apple', '🍌': 'banana', '🍊': 'orange', '🦕': 'dinosaur', '🦖': 'dinosaur', '🪣': 'bucket', '🥤': 'cup', '☕': 'mug'
 };
 // More ready drawings, so fewer objects need the AI's shapes
 (function () {
