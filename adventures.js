@@ -1342,7 +1342,9 @@ async function askKidventureAI(prompt, userText, imageBase64, mimeType, options)
     requestData.wantVoice = true;
   }
 
-  if (imageBase64) {
+  if (options && Array.isArray(options.images) && options.images.length > 0) {
+    requestData.images = options.images.slice(0, 3);
+  } else if (imageBase64) {
     if (mimeType) {
       requestData.imageBase64 = imageBase64;
       requestData.mimeType = mimeType;
@@ -1368,19 +1370,29 @@ async function askKidventureAI(prompt, userText, imageBase64, mimeType, options)
         body: JSON.stringify(requestData)
       });
 
-      var data = await response.json();
-
-      if (response.status === 401) {
-        return { ok: false, error: data.error || 'Your session expired. Please log in again!' };
+      var rawBody = await response.text();
+      if (response.status === 413) {
+        return { ok: false, error: 'Those pictures are a bit too big together. Try fewer or smaller photos!' };
       }
 
-      if (response.ok && data.ok) {
+      var data = null;
+      try {
+        data = rawBody ? JSON.parse(rawBody) : {};
+      } catch (parseErr) {
+        data = null;
+      }
+
+      if (response.status === 401) {
+        return { ok: false, error: (data && data.error) || 'Your session expired. Please log in again!' };
+      }
+
+      if (response.ok && data && data.ok) {
         var parsed = parseAiJson(data.text);
         return { ok: true, data: parsed, voiceTokens: data.voiceTokens && typeof data.voiceTokens === 'object' && !Array.isArray(data.voiceTokens) ? data.voiceTokens : {} };
       }
 
       // If safety blocked it, stop right away and show the safety message
-      if (data.blocked) {
+      if (data && data.blocked) {
         return { ok: false, error: data.error || 'That idea could not be used.' };
       }
 
@@ -1388,7 +1400,7 @@ async function askKidventureAI(prompt, userText, imageBase64, mimeType, options)
       if (attempt === 1) {
         await new Promise(function (resolve) { setTimeout(resolve, 1200); });
       } else {
-        return { ok: false, error: data.error || 'Something went wrong. Please try again!' };
+        return { ok: false, error: (data && data.error) || 'Something went wrong. Please try again!' };
       }
     } catch (err) {
       if (attempt === 1) {
@@ -1434,10 +1446,17 @@ function makeJpegBase64(img, box) {
     var xmax = Number(box[3]) / 1000;
 
     if (ymax > ymin && xmax > xmin) {
-      cropX = Math.floor(xmin * width);
-      cropY = Math.floor(ymin * height);
-      cropW = Math.floor((xmax - xmin) * width);
-      cropH = Math.floor((ymax - ymin) * height);
+      // Add 12% padding so nearby parts of an object are never sliced off
+      var padY = (ymax - ymin) * 0.12;
+      var padX = (xmax - xmin) * 0.12;
+      var pYmin = Math.max(0, ymin - padY);
+      var pXmin = Math.max(0, xmin - padX);
+      var pYmax = Math.min(1, ymax + padY);
+      var pXmax = Math.min(1, xmax + padX);
+      cropX = Math.floor(pXmin * width);
+      cropY = Math.floor(pYmin * height);
+      cropW = Math.floor((pXmax - pXmin) * width);
+      cropH = Math.floor((pYmax - pYmin) * height);
     }
   }
 
@@ -1448,13 +1467,19 @@ function makeJpegBase64(img, box) {
     cropH = height;
   }
 
-  var canvas = document.createElement('canvas');
-  canvas.width = cropW;
-  canvas.height = cropH;
-  var ctx = canvas.getContext('2d');
-  ctx.drawImage(img, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+  var MAX_AI_IMAGE_DIM = 960;
+  var maxSide = Math.max(cropW, cropH);
+  var scale = maxSide > MAX_AI_IMAGE_DIM ? MAX_AI_IMAGE_DIM / maxSide : 1;
+  var outW = Math.max(1, Math.round(cropW * scale));
+  var outH = Math.max(1, Math.round(cropH * scale));
 
-  var dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+  var canvas = document.createElement('canvas');
+  canvas.width = outW;
+  canvas.height = outH;
+  var ctx = canvas.getContext('2d');
+  ctx.drawImage(img, cropX, cropY, cropW, cropH, 0, 0, outW, outH);
+
+  var dataUrl = canvas.toDataURL('image/jpeg', 0.8);
   return dataUrl.split(',')[1];
 }
 
@@ -1483,13 +1508,13 @@ async function scanAndCropImage(imageObj) {
     var fullBase64 = makeJpegBase64(img, null);
 
     var identifyPrompt =
-      'Look at this image for a children offline play website. ' +
-      'People in the photo were already covered on the device with plain flat purple patches. The patches are fine and are not objects. ' +
+      'Look carefully at this image for a children offline play website. ' +
+      'People in the photo were already covered on the device with plain flat purple patches. The patches are fine and are NOT objects. ' +
       '1) Check if it has personal info (any person, face, body, or hand that is still visible and not covered, ID cards, phone numbers, addresses, school logos) or unsafe items (weapons, knives, alcohol, chemicals). If any person still shows, set "safe" to false. ' +
-      '2) List up to 5 everyday household objects or craft materials you see. If none are visible, set "objects" to []. ' +
-      '3) Give one box [ymin, xmin, ymax, xmax] with numbers from 0 to 1000 covering the main objects. ' +
+      '2) List up to 5 EXACT everyday household objects, toys, or craft materials clearly visible in the photo (use specific short names like "red plastic cup" or "wooden block", never guess items that are not there). If none are visible, set "objects" to []. ' +
+      '3) Give one box [ymin, xmin, ymax, xmax] with numbers from 0 to 1000 covering ALL of the main objects. ' +
       'Reply with ONLY valid JSON: ' +
-      '{"safe": true, "reason": "", "objects": ["item1", "item2"], "box": [100, 100, 900, 900]}';
+      '{"safe": true, "reason": "", "objects": ["exact item 1", "exact item 2"], "box": [100, 100, 900, 900]}';
 
     var aiResult = await askKidventureAI(identifyPrompt, '', fullBase64, 'image/jpeg');
     if (!aiResult.ok) {
@@ -1535,6 +1560,7 @@ async function scanAndCropImages(imagesList) {
   }
 
   var allObjects = [];
+  var allImages = [];
   var firstCroppedBase64 = '';
   var firstBox = null;
   var firstMimeType = '';
@@ -1553,16 +1579,20 @@ async function scanAndCropImages(imagesList) {
       }
     }
 
-    if (!firstCroppedBase64 && result.croppedBase64) {
-      firstCroppedBase64 = result.croppedBase64;
-      firstBox = result.box || null;
-      firstMimeType = result.mimeType;
+    if (result.croppedBase64 && result.mimeType) {
+      allImages.push({ data: result.croppedBase64, mimeType: result.mimeType });
+      if (!firstCroppedBase64) {
+        firstCroppedBase64 = result.croppedBase64;
+        firstBox = result.box || null;
+        firstMimeType = result.mimeType;
+      }
     }
   }
 
   return {
     ok: true,
     objects: allObjects,
+    images: allImages,
     croppedBase64: firstCroppedBase64,
     firstBox: firstBox,
     mimeType: firstMimeType
@@ -4439,7 +4469,7 @@ var DRAWING_EMOJI = {
     sharpener: ['pencil sharpener', 'sharpener'],
     binder: ['ring binder', 'binder'],
     rug: ['throw rug', 'area rug', 'rug'],
-    trashcan: ['trash can', 'wastebasket', 'waste basket', 'bin'],
+    trashcan: ['trash can', 'trash bin', 'wastebasket', 'waste basket', 'garbage can'],
     dollhouse: ['dollhouse', 'doll house', 'playhouse'],
     waterbottle: ['water bottle', 'sippy bottle'],
     spraybottle: ['spray bottle', 'squirt bottle'],
@@ -4537,7 +4567,7 @@ var DRAWING_EMOJI = {
     compass: ['compass', 'بوصلة'],
     globe: ['globe', 'كرة أرضية'],
     beanbag: ['bean bag', 'beanbag'],
-    clothespin: ['clothes pin', 'clothespin', 'clothes peg', 'peg'],
+    clothespin: ['clothes pin', 'clothespin', 'clothes peg', 'wooden peg'],
     sunglasses: ['sun glasses', 'sunglasses', 'نظارة شمسية'],
     glasses: ['reading glasses', 'eyeglasses', 'glasses', 'نظارة'],
     airplane: ['paper airplane', 'airplane', 'aeroplane', 'plane', 'طائرة'],
@@ -4585,11 +4615,11 @@ var DRAWING_EMOJI = {
     ring: ['stacking ring', 'stacking rings', 'ring'],
     tshirt: ['t-shirt', 'tshirt', 'shirt', 'قميص'], glove: ['glove', 'mitten', 'قفاز'], puzzle: ['puzzle', 'بازل', 'أحجية'],
     doll: ['doll', 'دمية'], robot: ['robot', 'روبوت'], train: ['train', 'قطار'], umbrella: ['umbrella', 'مظلة'],
-    backpack: ['backpack', 'school bag', 'bag', 'حقيبة'], basket: ['basket', 'سلة'], sponge: ['sponge', 'إسفنج'],
+    backpack: ['backpack', 'school bag', 'book bag', 'حقيبة'], basket: ['basket', 'سلة'], sponge: ['sponge', 'إسفنج'],
     toothbrush: ['toothbrush', 'فرشاة أسنان'], comb: ['comb', 'مشط'], hairbrush: ['hairbrush', 'hair brush', 'brush', 'فرشاة'],
-    tissuebox: ['tissue', 'مناديل'], toiletroll: ['toilet roll', 'toilet paper', 'paper roll', 'roll'], eggcarton: ['egg carton', 'egg box', 'كرتونة بيض'],
+    tissuebox: ['tissue', 'مناديل'], toiletroll: ['toilet roll', 'toilet paper', 'toilet paper roll', 'paper roll'], eggcarton: ['egg carton', 'egg box', 'كرتونة بيض'],
     jar: ['jar', 'برطمان'], lid: ['lid', 'غطاء'], hoop: ['hoop', 'hula', 'طوق'],
-    cereal: ['cereal', 'حبوب'], milkcarton: ['milk', 'حليب'], clock: ['clock', 'ساعة'], leaf: ['leaf', 'leaves', 'ورقة شجر'],
+    cereal: ['cereal', 'حبوب'], milkcarton: ['milk carton', 'milk jug', 'milk', 'حليب'], clock: ['clock', 'ساعة'], leaf: ['leaf', 'leaves', 'ورقة شجر'],
     stone: ['stone', 'rock', 'pebble', 'حجر'], flower: ['flower', 'وردة', 'زهرة'], shell: ['shell', 'صدفة'], crown: ['crown', 'تاج'],
     button: ['button', 'زر'], marker: ['marker', 'felt pen', 'قلم'], bow: ['bow', 'ribbon', 'شريطة'],
     castle: ['sand castle', 'toy castle', 'castle'],
@@ -4704,6 +4734,7 @@ var DRAWING_EMOJI = {
   for (var w in words) merged[w] = words[w];
   for (var old in DRAWING_WORDS) if (!merged[old]) merged[old] = DRAWING_WORDS[old];
   merged.crayon = ['crayon'];
+  merged.cup = ['paper cup', 'plastic cup', 'foam cup', 'cup', 'كوب'];
   DRAWING_WORDS = merged;
   var emoji = {
     '🛹': 'skateboard', '🛴': 'scooter', '🚲': 'bike', '⚽': 'soccerball', '🏀': 'basketball', '🏈': 'football', '🎾': 'tennisball', '🏸': 'racket',
@@ -4734,19 +4765,55 @@ var DRAWING_EMOJI = {
   };
   for (var e in emoji) DRAWING_EMOJI[e] = emoji[e];
 })();
-// Picks the drawing for one item: the AI's choice, then its name, then its emoji. '' means no drawing fits.
-function pickDrawing(raw) {
-  if (typeof raw.drawing === 'string' && ANIMATION_DRAWINGS[raw.drawing] !== undefined) return raw.drawing;
-  var name = typeof raw.name === 'string' ? raw.name.toLowerCase() : '';
-  if (name) {
-    for (var key in DRAWING_WORDS) {
-      for (var w = 0; w < DRAWING_WORDS[key].length; w++) {
-        var word = DRAWING_WORDS[key][w];
-        if (/[a-z]/.test(word) ? new RegExp('\\b' + word + '(e?s)?\\b').test(name) : name.indexOf(word) !== -1) return key;
+// Picks the drawing for one item: matches its name by longest whole-word phrase first.
+// Only trusts the AI's drawing label if the name is empty or matches that drawing's words/key.
+function findDrawingByName(name) {
+  if (!name) return '';
+  var bestKey = '';
+  var bestLen = 0;
+  for (var key in DRAWING_WORDS) {
+    var list = DRAWING_WORDS[key];
+    for (var w = 0; w < list.length; w++) {
+      var word = list[w];
+      var hit = false;
+      if (/[a-z]/.test(word)) {
+        var escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        hit = new RegExp('\\b' + escaped + '(e?s)?\\b').test(name);
+      } else {
+        hit = name.indexOf(word) !== -1;
+      }
+      if (hit && word.length > bestLen) {
+        bestLen = word.length;
+        bestKey = key;
       }
     }
   }
-  if (typeof raw.emoji === 'string') {
+  return bestKey;
+}
+function nameMatchesDrawing(name, key) {
+  if (!name || !key) return false;
+  var keyLow = key.toLowerCase();
+  if (new RegExp('\\b' + keyLow.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(e?s)?\\b').test(name)) return true;
+  var list = DRAWING_WORDS[key];
+  if (!list) return false;
+  for (var w = 0; w < list.length; w++) {
+    var word = list[w];
+    var hit = /[a-z]/.test(word)
+      ? new RegExp('\\b' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(e?s)?\\b').test(name)
+      : name.indexOf(word) !== -1;
+    if (hit) return true;
+  }
+  return false;
+}
+function pickDrawing(raw) {
+  var name = typeof raw.name === 'string' ? raw.name.toLowerCase().trim() : '';
+  var byName = findDrawingByName(name);
+  if (byName && ANIMATION_DRAWINGS[byName] !== undefined) return byName;
+  if (typeof raw.drawing === 'string' && ANIMATION_DRAWINGS[raw.drawing] !== undefined) {
+    if (!name || nameMatchesDrawing(name, raw.drawing)) return raw.drawing;
+    return '';
+  }
+  if (!name && typeof raw.emoji === 'string') {
     var clean = raw.emoji.replace(/\uFE0F/g, '');
     if (DRAWING_EMOJI[clean]) return DRAWING_EMOJI[clean];
   }
@@ -5363,6 +5430,7 @@ function createGameAnimation(stageEl, animation, settings) {
 
   function popLabel(text, id) {
     var m = model[id];
+    if (!m) return Promise.resolve();
     var label = document.createElement('div');
     label.className = 'anim-pop';
     label.textContent = text;
@@ -5380,11 +5448,13 @@ function createGameAnimation(stageEl, animation, settings) {
 
   // One action from the fixed list
   async function runAction(action, instant) {
+    if (!action) return;
     if (!instant && typeof playHootSound === 'function') playHootSound(action.do);
     var id = who(action.actor);
-    var m = model[id];
+    var m = id ? model[id] : null;
     var targetId = who(action.target);
-    var t = action.target ? model[targetId] : null;
+    var t = targetId ? model[targetId] : null;
+    if (action.do !== 'score' && !m) return;
     switch (action.do) {
       case 'appear':
         return animateTo(id, [{ hidden: false, s: 0.3 }, { hidden: false, s: 1.15 }, { hidden: false, s: 1 }], 500, instant);
@@ -5392,9 +5462,11 @@ function createGameAnimation(stageEl, animation, settings) {
         return animateTo(id, [{ hidden: true, s: 0.4 }], 400, instant);
       case 'moveTo': {
         var other = model[who(action.to)];
+        if (!other) return;
         return animateTo(id, [{ x: Math.max(5, Math.min(95, other.x + (m.x < other.x ? -9 : 9))) }], 700, instant);
       }
       case 'cover': {
+        if (!t) return;
         var groundY = m.y;
         t.under = '';
         await animateTo(id, [{ y: groundY - 16, hidden: false }], 450, instant);
@@ -5408,6 +5480,7 @@ function createGameAnimation(stageEl, animation, settings) {
         return;
       }
       case 'reveal': {
+        if (!t) return;
         t.x = m.x;
         t.y = Math.min(m.y + 6, 97);
         t.hidden = false;
@@ -5419,6 +5492,7 @@ function createGameAnimation(stageEl, animation, settings) {
       case 'shuffle': {
         var withId = who(action.with);
         var o = model[withId];
+        if (!o) return;
         var ax = m.x;
         var bx = o.x;
         var mid = (ax + bx) / 2;
@@ -5433,11 +5507,13 @@ function createGameAnimation(stageEl, animation, settings) {
         return;
       }
       case 'toss':
+        if (!t) return;
         if (m.hidden) { m.hidden = false; draw(id); }
         await animateTo(id, [{ x: (m.x + t.x) / 2, y: t.y - t.h - 22, r: 180 }, { x: t.x, y: t.y - t.h * 0.6, r: 360 }], 800, instant);
         m.r = 0;
         return animateTo(id, [{ x: Math.min(t.x + 6, 95), y: 96 }], 350, instant);
       case 'stack':
+        if (!t) return;
         m.z = Math.round(t.y) + 1;
         return animateTo(id, [{ x: t.x, y: t.y - 30, hidden: false, r: 0 }, { x: t.x, y: t.y - t.h * 0.95 }], 700, instant);
       case 'wobble':
