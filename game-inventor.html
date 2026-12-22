@@ -322,20 +322,65 @@
         .concat(plan.turn.map(function (s) { return 'On your turn: ' + s.text; }))
         .concat(harder ? ['Make it harder: ' + harder] : []);
 
-      // Only keep cartoon items that are actually named in the game's materials, objective, or steps
-      var gameCorpus = [plan.objective || ''].concat(plan.materials || [])
+      // Only keep cartoon items that are actually named in the game's materials (or game text if materials is empty)
+      var genericWords = {
+        red: 1, blue: 1, pink: 1, green: 1, yellow: 1, purple: 1, orange: 1, brown: 1,
+        white: 1, black: 1, grey: 1, gray: 1, big: 1, small: 1, tiny: 1, mini: 1, little: 1,
+        large: 1, old: 1, new: 1, soft: 1, hard: 1, fuzzy: 1, striped: 1, toy: 1, play: 1,
+        paper: 1, plastic: 1, wooden: 1, wood: 1, metal: 1, foam: 1, cloth: 1, fabric: 1,
+        empty: 1, clean: 1, dry: 1, wet: 1, round: 1, flat: 1, long: 1, short: 1, piece: 1,
+        set: 1, pair: 1, item: 1, thing: 1, object: 1, game: 1, color: 1, colour: 1,
+        the: 1, and: 1, for: 1, with: 1, your: 1, one: 1, two: 1, three: 1
+      };
+      var materialsText = (plan.materials || []).join(' ').toLowerCase();
+      var stepsText = [plan.objective || '']
         .concat(setup.map(function (s) { return s.text || ''; }))
         .concat(turn.map(function (s) { return s.text || ''; }))
+        .concat((plan.soloTurn || []).map(function (t) { return String(t || ''); }))
         .join(' ').toLowerCase();
+      var matchCorpus = stepsText.trim() ? stepsText : materialsText;
+      function hasWholeWord(text, word) {
+        if (/^[a-z0-9-]+$/.test(word)) {
+          var esc = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          return new RegExp('\\b' + esc + '(e?s)?\\b').test(text);
+        }
+        return text.indexOf(word) !== -1;
+      }
       var usedCartoonItems = Array.isArray(raw.cartoonItems)
         ? raw.cartoonItems.filter(function (item) {
             if (!item || typeof item.name !== 'string') return false;
-            var words = item.name.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(function (w) { return w.length >= 3; });
-            if (!words.length) return false;
-            return words.some(function (w) {
-              var stem = w.replace(/(es|s)$/, '');
-              return gameCorpus.indexOf(w) !== -1 || (stem.length >= 3 && gameCorpus.indexOf(stem) !== -1);
+            var allWords = item.name.toLowerCase().replace(/[^\w\u0600-\u06FF\s-]/g, ' ').split(/\s+/).filter(function (w) { return w.length >= 2; });
+            if (!allWords.length) return false;
+            var keyWords = allWords.filter(function (w) { return w.length >= 3 && !genericWords[w]; });
+            var checkWords = keyWords.length ? keyWords : allWords.filter(function (w) { return !genericWords[w]; });
+            if (!checkWords.length) checkWords = allWords;
+            var matchedWords = checkWords.some(function (w) {
+              var stem = /^[a-z]+$/.test(w) ? w.replace(/(es|s)$/, '') : w;
+              return hasWholeWord(matchCorpus, w) || (stem.length >= 3 && hasWholeWord(matchCorpus, stem));
             });
+            if (matchedWords) return true;
+            // Also check EN/AR synonyms from DRAWING_WORDS or cup words when game text is in Arabic
+            var drawingKey = item.look === 'cup'
+              ? 'cup'
+              : (typeof findDrawingByName === 'function' ? findDrawingByName(item.name.toLowerCase().trim()) : '') || (typeof item.drawing === 'string' ? item.drawing : '');
+            var aliases = [];
+            if (drawingKey && typeof DRAWING_WORDS !== 'undefined' && DRAWING_WORDS[drawingKey]) {
+              aliases = aliases.concat(DRAWING_WORDS[drawingKey]);
+            }
+            if (item.look === 'cup') {
+              aliases = aliases.concat(['cup', 'كوب', 'أكواب', 'اكواب', 'كأس']);
+            }
+            if (aliases.some(function (alias) { return hasWholeWord(matchCorpus, alias.toLowerCase()); })) {
+              return true;
+            }
+            // If game text is purely Arabic and item.name is English with no drawing alias, do not drop custom shapes
+            var corpusHasArabic = /[\u0600-\u06FF]/.test(matchCorpus);
+            var corpusHasLatin = /[a-z]/i.test(matchCorpus);
+            var nameOnlyLatin = !/[\u0600-\u06FF]/.test(item.name);
+            if (corpusHasArabic && !corpusHasLatin && nameOnlyLatin && !drawingKey) {
+              return true;
+            }
+            return false;
           })
         : [];
       var cartoon = cleanGameAnimation(
@@ -1642,34 +1687,60 @@
         '"timer" is how many seconds a player gets on their turn (10 to 60) ONLY if the game is a race against time, like "find it before time runs out". Otherwise "timer" is 0. If there is a timer, the turn steps must say how long it is. ' +
         '"makeItHarder" is one short twist the child can change or invent. "finale" is Hoot\'s short celebration when someone wins. ';
 
-      // Send only drawing names that match the game's objects so the prompt stays short and focused
+      // Send only drawing names that genuinely match the game's objects so unrelated items are never suggested
       function pickRelevantDrawingNames(hintText) {
         var low = String(hintText || '').toLowerCase();
-        var words = low.split(/[^a-z0-9]+/).filter(function (w) { return w.length >= 3; });
+        var promptGenericWords = {
+          red: 1, blue: 1, pink: 1, green: 1, yellow: 1, purple: 1, orange: 1, brown: 1,
+          white: 1, black: 1, grey: 1, gray: 1, big: 1, small: 1, tiny: 1, mini: 1, little: 1,
+          large: 1, old: 1, new: 1, soft: 1, hard: 1, fuzzy: 1, striped: 1, toy: 1, play: 1,
+          paper: 1, plastic: 1, wooden: 1, wood: 1, metal: 1, foam: 1, cloth: 1, fabric: 1,
+          empty: 1, clean: 1, dry: 1, wet: 1, round: 1, flat: 1, long: 1, short: 1, piece: 1,
+          set: 1, pair: 1, item: 1, thing: 1, object: 1, game: 1, color: 1, colour: 1,
+          the: 1, and: 1, for: 1, with: 1, your: 1, one: 1, two: 1, three: 1, have: 1, rolled: 1
+        };
+        var words = low.split(/[^a-z0-9]+/).filter(function (w) { return w.length >= 3 && !promptGenericWords[w]; });
         var matched = [];
         for (var di = 0; di < ANIMATION_DRAWING_NAMES.length; di++) {
           var dName = ANIMATION_DRAWING_NAMES[di];
           var dLow = dName.toLowerCase();
-          var hit = low.indexOf(dLow) !== -1;
+          var hit = new RegExp('\\b' + dLow + '(e?s)?\\b').test(low);
+          if (!hit && typeof DRAWING_WORDS !== 'undefined' && DRAWING_WORDS[dName]) {
+            var aliasList = DRAWING_WORDS[dName];
+            for (var ai = 0; ai < aliasList.length; ai++) {
+              var alias = String(aliasList[ai] || '').toLowerCase();
+              if (!alias) continue;
+              if (/[a-z]/.test(alias)) {
+                var escAlias = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                if (new RegExp('\\b' + escAlias + '(e?s)?\\b').test(low)) { hit = true; break; }
+              } else if (low.indexOf(alias) !== -1) {
+                hit = true; break;
+              }
+            }
+          }
           if (!hit) {
             for (var wi = 0; wi < words.length; wi++) {
-              if (dLow.indexOf(words[wi]) !== -1 || words[wi].indexOf(dLow) !== -1) { hit = true; break; }
+              var wStem = words[wi].replace(/(es|s)$/, '');
+              if (dLow === words[wi] || dLow === wStem) { hit = true; break; }
             }
           }
           if (hit && matched.length < 40) matched.push(dName);
         }
-        return matched.length ? matched : ANIMATION_DRAWING_NAMES.slice(0, 30);
+        return matched;
       }
 
       // A short cartoon for every step, acted out in the browser by createGameAnimation()
       function buildCartoonRule(hintText) {
         var drawingList = pickRelevantDrawingNames(hintText);
+        var drawingRule = drawingList.length
+          ? 'If one of these ready drawings fits an item, use "look": "drawing" and "drawing": its name: ' + drawingList.join(', ') + '. '
+          : '';
         return (
           'CARTOON: every step also has "scene": 2 to 4 actions that ACT OUT what the step actually says on the rug (never just items sitting still!). ' +
           '"cartoonItems" lists up to 6 REAL physical game items from THIS game only (the app adds the players itself). ' +
           'Do NOT invent abstract icons or any object that was not uploaded or listed in "materials". ' +
           'If an item is a cup, use "look": "cup" with a "color" (blue, pink, green, yellow, purple, or orange). ' +
-          'If one of these ready drawings fits an item, use "look": "drawing" and "drawing": its name: ' + drawingList.join(', ') + '. ' +
+          drawingRule +
           'For ANY other item, draw it yourself with simple shapes: "look": "shapes" and "shapes": a list of 2 to 10 shapes on a 100 by 100 canvas (x goes right, y goes down), with the item standing on the floor at y = 94, filling most of the canvas. ' +
           'Shapes: {"s": "circle", "x", "y", "r"}, {"s": "ellipse", "x", "y", "rx", "ry"}, {"s": "rect", "x", "y", "w", "h", "round"}, {"s": "poly", "points": [[x, y], ...] (3 to 10 points)}, {"s": "line", "points": [[x, y], ...], "width": 2 to 8}. ' +
           'Every shape has a "color" from: ' + SHAPE_COLOR_NAMES.join(', ') + '. ' +
@@ -1677,7 +1748,7 @@
           'Keep it simple and cute, like a flat storybook sticker for kids, with no text. ' +
           'Also give every item ONE "emoji" that looks like it, as a backup. ' +
           'Give each item a short unique "id" and a "name". Add "hidden": true if it appears later. ' +
-          'ONLY include items in "cartoonItems" that are actually named in "materials", "setup", or "turn". ' +
+          'ONLY include items in "cartoonItems" that are ACTUALLY USED in the "setup" or "turn" steps. Never draw an item on the rug if the game rules do not use it. ' +
           'In actions, use "player" for the player whose turn it is. Make the player and items actually move and interact on EVERY turn step! ' +
           'Use ONLY these actions: ' +
           'appear {actor}, hide {actor}, moveTo {actor, to}, cover {actor, target} (actor hides target under it), ' +
@@ -1749,7 +1820,7 @@
           SAFETY_RULES +
           'Create ONE original, offline, real-world game using ONLY these items: ' + objectsText + '. ' +
           'Stay strictly accurate to what is actually shown or named: never misidentify, swap, or invent items that are not there, and match every rule to each item\'s real size, shape, and behavior. ' +
-          'You do not have to use every item, but never use anything that is not listed. ' +
+          'Use ALL of the uploaded or named safe items as real parts of the game whenever possible (if an item truly cannot fit into the rules, leave it out of BOTH "materials" and "cartoonItems"). Never use anything that is not listed. ' +
           'Also allowed: floor space, the players\' hands, bodies, and voices, and a parent, friend, or sibling. ' +
           'Paper can be folded, crumpled, or torn by hand, but NEVER cut. ' +
 
