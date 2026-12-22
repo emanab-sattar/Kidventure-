@@ -1390,13 +1390,18 @@ async function askKidventureAI(prompt, userText, imageBase64, mimeType, options)
       }
 
       if (response.ok && data && data.ok) {
-        var parsed = parseAiJson(data.text);
+        var parsed = null;
+        try {
+          parsed = parseAiJson(data.text);
+        } catch (jsonErr) {
+          return { ok: false, error: 'Hoot sent back a scrambled game. Please try again!' };
+        }
         return { ok: true, data: parsed, voiceTokens: data.voiceTokens && typeof data.voiceTokens === 'object' && !Array.isArray(data.voiceTokens) ? data.voiceTokens : {} };
       }
 
-      // If safety blocked it, stop right away and show the safety message
-      if (data && data.blocked) {
-        return { ok: false, error: data.error || 'That idea could not be used.' };
+      // If safety blocked it or the request/server config cannot succeed on retry, stop right away
+      if ((data && data.blocked) || response.status === 400 || response.status === 403 || (response.status === 500 && data && /not configured/i.test(String(data.error || '')))) {
+        return { ok: false, error: (data && data.error) || 'That idea could not be used.' };
       }
 
       // If it was a temporary server/rate-limit error on attempt 1, wait 1.2s and retry once
