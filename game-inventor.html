@@ -319,8 +319,24 @@
         .concat(plan.turn.map(function (s) { return 'On your turn: ' + s.text; }))
         .concat(harder ? ['Make it harder: ' + harder] : []);
 
+      // Only keep cartoon items that are actually named in the game's materials, objective, or steps
+      var gameCorpus = [plan.objective || ''].concat(plan.materials || [])
+        .concat(setup.map(function (s) { return s.text || ''; }))
+        .concat(turn.map(function (s) { return s.text || ''; }))
+        .join(' ').toLowerCase();
+      var usedCartoonItems = Array.isArray(raw.cartoonItems)
+        ? raw.cartoonItems.filter(function (item) {
+            if (!item || typeof item.name !== 'string') return false;
+            var words = item.name.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(function (w) { return w.length >= 3; });
+            if (!words.length) return false;
+            return words.some(function (w) {
+              var stem = w.replace(/(es|s)$/, '');
+              return gameCorpus.indexOf(w) !== -1 || (stem.length >= 3 && gameCorpus.indexOf(stem) !== -1);
+            });
+          })
+        : [];
       var cartoon = cleanGameAnimation(
-        raw.cartoonItems,
+        usedCartoonItems,
         setup.map(function (s) { return s.scene; }).concat(turn.map(function (s) { return s.scene; })),
         isAnimationTextSafe
       );
@@ -1544,10 +1560,11 @@
         'Shapes: {"s": "circle", "x", "y", "r"}, {"s": "ellipse", "x", "y", "rx", "ry"}, {"s": "rect", "x", "y", "w", "h", "round"}, {"s": "poly", "points": [[x, y], ...] (3 to 10 points)}, {"s": "line", "points": [[x, y], ...], "width": 2 to 8}. ' +
         'Every shape has a "color" from: ' + SHAPE_COLOR_NAMES.join(', ') + '. ' +
         'HOW TO DRAW IT WELL: carefully match each real object\'s silhouette, proportions, and colors from the photo or notes. Use 3 to 8 shapes. First the main body: big, in a light colour that matches the real object. Then 1 to 3 recognizable parts (handle, lid, cap, legs, spout, buttons). Last, small details on top in a darker colour (dark, darkpink, darkblue, darkgreen, gold): stripes, a label, a button. ' +
-        'Keep it simple and cute, like a flat sticker for kids, with no text. Example, a mug: [{"s": "rect", "x": 24, "y": 36, "w": 44, "h": 56, "round": 8, "color": "blue"}, {"s": "line", "points": [[68, 50], [82, 54], [82, 72], [68, 76]], "width": 7, "color": "darkblue"}, {"s": "line", "points": [[30, 56], [62, 56]], "width": 4, "color": "white"}]. ' +
+        'Keep it simple and cute, like a flat sticker for kids, with no text. Example, a mug: [{"s": "line", "points": [[68, 38], [86, 44], [86, 68], [68, 74]], "width": 8, "color": "darkblue"}, {"s": "rect", "x": 18, "y": 26, "w": 50, "h": 64, "round": 12, "color": "blue"}, {"s": "ellipse", "x": 43, "y": 26, "rx": 25, "ry": 7, "color": "white"}, {"s": "ellipse", "x": 43, "y": 27, "rx": 19, "ry": 4, "color": "brown"}, {"s": "line", "points": [[20, 52], [66, 52]], "width": 5, "color": "white"}]. ' +
         'Example, a toy rocket: [{"s": "rect", "x": 38, "y": 24, "w": 24, "h": 52, "round": 12, "color": "white"}, {"s": "poly", "points": [[38, 30], [50, 8], [62, 30]], "color": "red"}, {"s": "poly", "points": [[38, 60], [26, 82], [38, 76]], "color": "red"}, {"s": "poly", "points": [[62, 60], [74, 82], [62, 76]], "color": "red"}, {"s": "circle", "x": 50, "y": 44, "r": 7, "color": "blue"}]. ' +
         'Also give every item ONE "emoji" that looks like it, as a backup. ' +
         'Give each item a short unique "id" and a "name". Add "hidden": true if it appears later. ' +
+        'ONLY include items in "cartoonItems" that are actually named in "materials", "setup", or "turn"—never add an extra item (like a sock or ball) that is not in this game\'s steps! ' +
         'In actions, use "player" for the player whose turn it is. Make the player and items actually move and interact on EVERY turn step! ' +
         'Use ONLY these actions: ' +
         'appear {actor}, hide {actor}, moveTo {actor, to}, cover {actor, target} (actor hides target under it), ' +
@@ -1560,11 +1577,11 @@
       // The JSON shape shared by "create" and "modify"
       var showJsonShape =
         '"goal": {"points": 3, "how": "short phrase saying what earns one point"}, ' +
-        '"warmUps": [{"say": "Warm-up time! Wiggle your fingers like sneaky sock hiders!", "praise": "Super wiggly fingers!"}, {"say": "Warm-up time! Tiptoe in place like a quiet owl!", "praise": "So quiet!"}, 4 more], ' +
+        '"warmUps": [{"say": "Warm-up time! Flap your owl wings three times!", "praise": "Awesome wings!"}, {"say": "Warm-up time! Tiptoe in place like a quiet owl!", "praise": "So quiet!"}, 4 more], ' +
         '"timer": 0, ' +
-        '"cartoonItems": [{"id": "cup1", "look": "cup", "color": "blue", "name": "cup"}, {"id": "sock", "look": "drawing", "drawing": "sock", "emoji": "🧦", "name": "sock", "hidden": true}, {"id": "lid", "look": "shapes", "emoji": "🟡", "name": "jar lid", "shapes": [{"s": "ellipse", "x": 50, "y": 80, "rx": 40, "ry": 14, "color": "yellow"}, {"s": "ellipse", "x": 50, "y": 74, "rx": 30, "ry": 9, "color": "white"}]}], ' +
-        '"setup": [{"text": "Put the cup upside down on the floor.", "hoot": {"say": "Hoo-hoo! First, flip the cup upside down!", "ask": "Can you flip it with me?", "pause": 3, "praise": "Perfect flipping!"}, "scene": [{"do": "appear", "actor": "cup1"}]}], ' +
-        '"turn": [{"text": "Hide the sock under the cup.", "hoot": {"say": "{player}, it\'s your turn to hide the sock!", "ask": "Where will you hide it?", "pause": 3, "praise": "Sneaky! Owl Eyes everyone!"}, "scene": [{"do": "appear", "actor": "sock"}, {"do": "cover", "actor": "cup1", "target": "sock"}]}], ' +
+        '"cartoonItems": [{"id": "item1", "look": "cup", "color": "blue", "name": "cup"}, {"id": "item2", "look": "drawing", "drawing": "paper", "emoji": "📄", "name": "paper card", "hidden": true}], ' +
+        '"setup": [{"text": "Put the cup upside down on the floor.", "hoot": {"say": "Hoo-hoo! First, flip the cup upside down!", "ask": "Can you flip it with me?", "pause": 3, "praise": "Perfect flipping!"}, "scene": [{"do": "appear", "actor": "item1"}]}], ' +
+        '"turn": [{"text": "Hide the paper card under the cup.", "hoot": {"say": "{player}, it\'s your turn to hide the paper card!", "ask": "Where will you hide it?", "pause": 3, "praise": "Sneaky! Owl Eyes everyone!"}, "scene": [{"do": "appear", "actor": "item2"}, {"do": "cover", "actor": "item1", "target": "item2"}]}], ' +
         '"makeItHarder": "1 short twist", ' +
         '"finale": "Wing high-five! What a great game!", ';
 
