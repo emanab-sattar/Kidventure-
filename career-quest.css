@@ -154,196 +154,6 @@
   margin-top: 4px;
 }
 
-/* ---- SCREEN 1B: AGE-GROUP SELECTION ---- */
-.cq-age-header {
-  text-align: center;
-  max-width: 720px;
-  margin: 0 auto 24px;
-}
-
-.cq-age-owl-row {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  padding: 10px 20px 10px 12px;
-  border-radius: 999px;
-  border: 2px solid rgba(81, 65, 104, 0.16);
-  background-color: #FFFFFF;
-  box-shadow: 0 8px 20px -14px rgba(81, 65, 104, 0.18);
-  margin-bottom: 16px;
-}
-
-.cq-age-owl-row img {
-  width: 48px;
-  height: 48px;
-  object-fit: contain;
-  display: block;
-}
-
-.cq-age-owl-row span {
-  font-size: 15px;
-  font-weight: 800;
-  color: #514168;
-  text-align: left;
-}
-
-.cq-age-title {
-  font-family: "Fredoka", "Nunito", sans-serif;
-  font-size: 38px;
-  font-weight: 700;
-  line-height: 1.12;
-  color: #514168;
-}
-
-.cq-age-sub {
-  margin-top: 8px;
-  font-size: 16px;
-  font-weight: 700;
-  color: #625F70;
-}
-
-.cq-age-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 20px;
-  margin-bottom: 20px;
-}
-
-.cq-age-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 24px 22px 22px;
-  border-radius: 32px;
-  border: 2.5px solid rgba(81, 65, 104, 0.18);
-  box-shadow: 0 12px 28px -16px rgba(81, 65, 104, 0.2);
-  cursor: pointer;
-  text-align: center;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-}
-
-.cq-age-card:hover,
-.cq-age-card:focus-visible {
-  transform: translateY(-4px);
-  border-color: #514168;
-  box-shadow: 0 20px 34px -16px rgba(81, 65, 104, 0.26);
-  outline: none;
-}
-
-.cq-age-card.is-recommended {
-  border-color: #514168;
-  box-shadow: 0 0 0 4px rgba(255, 231, 153, 0.55), 0 14px 28px -14px rgba(81, 65, 104, 0.22);
-}
-
-.cq-age-badges {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-bottom: 12px;
-  min-height: 28px;
-}
-
-.cq-age-rec-badge {
-  padding: 4px 12px;
-  border-radius: 999px;
-  border: 1.5px solid #514168;
-  background-color: #FFFFFF;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #514168;
-}
-
-.cq-age-count-pill {
-  padding: 4px 12px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(81, 65, 104, 0.2);
-  font-size: 12px;
-  font-weight: 800;
-  color: #514168;
-}
-
-.cq-age-card-mentors {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  height: 112px;
-  margin: 4px auto 14px;
-  padding: 8px 16px 2px;
-  border-radius: 22px;
-  background-color: rgba(255, 252, 247, 0.88);
-  border: 1.5px solid rgba(81, 65, 104, 0.1);
-}
-
-.cq-age-mini-svg {
-  width: 82px;
-  height: 82px;
-  margin: 0 -10px;
-  display: block;
-}
-
-.cq-age-card-title {
-  font-family: "Fredoka", "Nunito", sans-serif;
-  font-size: 30px;
-  font-weight: 700;
-  color: #514168;
-  line-height: 1.1;
-}
-
-.cq-age-card-headline {
-  font-family: "Fredoka", "Nunito", sans-serif;
-  font-size: 17px;
-  font-weight: 600;
-  color: #514168;
-  margin-top: 6px;
-}
-
-.cq-age-card-desc {
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.45;
-  color: #625F70;
-  margin-top: 8px;
-}
-
-.cq-age-card-footer {
-  margin-top: auto;
-  padding-top: 16px;
-}
-
-.cq-age-card-btn {
-  width: 100%;
-  min-height: 46px;
-  padding: 10px 16px;
-  border-radius: 999px;
-  border: 2px solid #514168;
-  font-family: "Fredoka", "Nunito", sans-serif;
-  font-size: 16px;
-  font-weight: 700;
-  color: #514168;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  box-shadow: 0 3px 0 rgba(81, 65, 104, 0.16);
-}
-
-.cq-age-safety-note {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 12px 18px;
-  border-radius: 18px;
-  border: 1.5px solid rgba(81, 65, 104, 0.15);
-  background-color: #FFFCF7;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 700;
-  color: #625F70;
-}
-
 /* ---- SCREEN 2: PROFESSION SELECTION ---- */
 .cq-select-header {
   text-align: center;
@@ -367,122 +177,292 @@
   color: #625F70;
 }
 
-/* Active age-group summary & Change Age Group control */
-.cq-age-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 18px;
-  margin-bottom: 16px;
-  border-radius: 22px;
-  border: 2px solid rgba(81, 65, 104, 0.15);
-  background-color: #FFFCF7;
+/* The list page: filters on the left, owls on the right */
+.cq-list-page .cq-shell {
+  max-width: 1360px;
 }
 
-.cq-age-toolbar-info {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  font-weight: 800;
-  color: #514168;
+/* The floating Privacy tab would sit on top of the owls here.
+   The same panel still opens from the footer and the phone menu. */
+@media (max-width: 1660px) {
+  .cq-list-page .privacy-side-button {
+    display: none;
+  }
 }
 
-.cq-age-pill-active {
-  padding: 4px 12px;
-  border-radius: 999px;
-  border: 1.5px solid #514168;
-  font-family: "Fredoka", "Nunito", sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  color: #514168;
+/* Tablets: make the top menu fit, so the page is not wider than the screen */
+@media (min-width: 768px) and (max-width: 900px) {
+  .header-inner {
+    gap: 6px;
+    padding: 12px;
+  }
+  .top-links {
+    gap: 2px;
+  }
+  .top-link {
+    padding: 9px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .header-account-area {
+    gap: 6px;
+  }
+  .logout-button {
+    padding: 8px 10px;
+    white-space: nowrap;
+  }
+  .profile-badge-link {
+    max-width: 130px;
+    padding: 6px 10px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
 }
 
-.cq-age-count-text {
-  font-size: 14px;
-  font-weight: 700;
-  color: #625F70;
+.cq-browse-screen {
+  animation: none;
 }
 
-.cq-change-age-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 7px 16px;
-  border-radius: 999px;
-  border: 2px solid #514168;
+.cq-browse {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: 26px;
+  align-items: start;
+}
+
+.cq-side {
+  position: sticky;
+  top: 88px;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  padding: 16px;
+  border-radius: 26px;
+  border: 2px solid rgba(81, 65, 104, 0.14);
   background-color: #FFFFFF;
-  font-family: "Fredoka", "Nunito", sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  color: #514168;
-  cursor: pointer;
-  box-shadow: 0 2px 0 rgba(81, 65, 104, 0.14);
-  transition: transform 0.14s ease, background-color 0.14s ease;
+  box-shadow: 0 10px 26px -12px rgba(81, 65, 104, 0.14);
+  outline: none;
 }
 
-.cq-change-age-btn:hover {
-  transform: translateY(-1px);
-  background-color: #FFF5D6;
-}
-
-.cq-browse-safety-banner {
-  margin-bottom: 16px;
-  padding: 10px 16px;
-  border-radius: 16px;
-  border: 1.5px dashed rgba(81, 65, 104, 0.24);
-  background-color: #FFF9EC;
-  font-size: 13px;
-  font-weight: 700;
-  color: #514168;
+.cq-jobs .cq-select-title {
+  margin: 0 0 20px;
   text-align: center;
 }
 
-/* Category filter row */
+.cq-filter-title {
+  margin: 0 0 10px;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: #514168;
+}
+
+.cq-level-bar,
 .cq-filter-bar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-bottom: 24px;
+  display: grid;
+  gap: 6px;
+}
+
+.cq-level-bar {
+  margin-bottom: 18px;
+}
+
+.cq-level-btn,
+.cq-filter-chip {
+  width: 100%;
+  border-radius: 999px;
+  border: 1px solid rgba(81, 65, 104, 0.22);
+  background-color: #FFFFFF;
+  text-align: left;
+  color: #514168;
+  cursor: pointer;
+  transition: transform 0.16s ease, background-color 0.16s ease;
+}
+
+.cq-level-btn {
+  padding: 7px 16px;
 }
 
 .cq-filter-chip {
-  min-height: 42px;
-  padding: 7px 16px;
-  border-radius: 999px;
-  border: 2px solid rgba(81, 65, 104, 0.16);
-  background-color: #FFFFFF;
-  font-family: "Fredoka", "Nunito", sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  color: #625F70;
-  cursor: pointer;
-  transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 14px;
 }
 
+.cq-level-btn:hover,
 .cq-filter-chip:hover {
   transform: translateY(-1px);
-  background-color: #FFF4DF;
-  color: #514168;
+  background-color: #EFE4FC;
 }
 
+.cq-level-btn.active,
 .cq-filter-chip.active {
   background-color: #FFE58F;
-  border-color: #514168;
-  color: #514168;
   box-shadow: 0 3px 0 rgba(81, 65, 104, 0.16);
 }
 
-/* Extensible responsive profession card grid */
+.cq-level-name,
+.cq-filter-chip {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.cq-level-name {
+  display: block;
+}
+
+.cq-level-note {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #625F70;
+}
+
+/* A small dot in the same colour as that group's owls */
+.cq-kind-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.cq-kind-name {
+  flex: 1;
+}
+
+.cq-filter-count {
+  font-size: 13px;
+  color: #625F70;
+}
+
+/* Only used on small screens, see below */
+.cq-side-shade,
+.cq-side-done,
+.cq-find-bar {
+  display: none;
+}
+
+/* Short laptop screens: a smaller panel, so it fits without scrolling */
+@media (min-width: 901px) and (max-height: 800px) {
+  .cq-browse {
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 24px;
+  }
+  .cq-side {
+    padding: 12px;
+  }
+  .cq-level-note,
+  .cq-filter-bar .cq-filter-count {
+    display: none;
+  }
+  .cq-level-bar {
+    margin-bottom: 12px;
+  }
+  .cq-filter-title {
+    margin-bottom: 6px;
+  }
+  .cq-filter-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cq-filter-chip {
+    padding: 4px 8px;
+    font-size: 14px;
+  }
+  .cq-kind-dot {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+/* Phones and tablets: a "Find a job" button slides the same panel up */
+@media (max-width: 900px) {
+  .cq-browse {
+    display: block;
+  }
+  .cq-side {
+    position: fixed;
+    z-index: 61;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 86%;
+    padding: 20px 18px 0;
+    border-width: 2px 0 0;
+    border-radius: 28px 28px 0 0;
+    visibility: hidden;
+    transform: translateY(100%);
+  }
+  .cq-side.is-open {
+    visibility: visible;
+    transform: none;
+  }
+  body.cq-filters-open {
+    overflow: hidden;
+  }
+  body.cq-filters-open .cq-side-shade {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background-color: rgba(81, 65, 104, 0.45);
+  }
+  .cq-level-bar,
+  .cq-filter-bar {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .cq-filter-chip {
+    min-height: 44px;
+  }
+  .cq-side-done {
+    display: flex;
+    position: sticky;
+    bottom: 0;
+    width: 100%;
+    margin: 16px 0;
+  }
+  .cq-find-bar {
+    display: flex;
+    justify-content: center;
+    position: sticky;
+    bottom: 14px;
+    z-index: 20;
+    margin-top: 20px;
+    pointer-events: none;
+  }
+  .cq-find-bar .button {
+    flex-direction: column;
+    gap: 0;
+    pointer-events: auto;
+  }
+  .cq-find-picked {
+    font-size: 13px;
+    font-weight: 700;
+  }
+}
+
 .cq-career-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(218px, 1fr));
   gap: 18px;
+}
+
+.cq-group-title {
+  grid-column: 1 / -1;
+  margin: 18px 0 0;
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.6rem;
+  font-weight: 600;
+  text-align: left;
+  color: #514168;
+}
+
+.cq-group-title:first-child {
+  margin-top: 0;
 }
 
 .cq-career-card {
@@ -503,53 +483,76 @@
 .cq-career-card:hover,
 .cq-career-card:focus-visible {
   transform: translateY(-4px);
-  border-color: #514168;
   box-shadow: 0 18px 30px -14px rgba(81, 65, 104, 0.24);
   outline: none;
 }
 
+/* Only for children who move with the keyboard, so they can see where they are */
+.cq-career-card:focus-visible {
+  outline: 4px solid #FFE58F;
+  outline-offset: 3px;
+}
+
 .cq-card-art {
   position: relative;
-  height: 164px;
+  height: 218px;
   border-radius: 20px;
   background-color: rgba(255, 252, 247, 0.94);
   border: 1.5px solid rgba(81, 65, 104, 0.1);
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
   padding: 6px;
   margin-bottom: 10px;
 }
 
-.cq-card-palette-dots {
-  position: absolute;
-  left: 8px;
-  top: 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 3px 5px;
-  border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(81, 65, 104, 0.14);
-}
-
-.cq-card-palette-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 999px;
-  border: 1px solid rgba(81, 65, 104, 0.45);
-}
-
 .cq-card-mentor-svg {
-  width: 150px;
-  height: 150px;
+  width: 176px;
+  height: 176px;
   display: block;
   transition: transform 0.2s ease;
 }
 
-.cq-career-card:hover .cq-card-mentor-svg {
-  transform: scale(1.05);
+/* The career owls raise their wings a little when a child points at or tabs to the card */
+.owl-wing,
+.owl-tool {
+  transition: transform 0.28s ease-out;
+}
+
+.owl-wing-left {
+  transform-origin: 72px 132px;
+}
+
+.owl-wing-right {
+  transform-origin: 168px 132px;
+}
+
+.cq-career-card:hover .owl-wing-left,
+.cq-career-card:focus-visible .owl-wing-left {
+  transform: rotate(38deg);
+}
+
+.cq-career-card:hover .owl-wing-right,
+.cq-career-card:focus-visible .owl-wing-right {
+  transform: rotate(-38deg);
+}
+
+/* What the owl is holding goes up with the wing */
+.cq-career-card:hover .owl-tool,
+.cq-career-card:focus-visible .owl-tool {
+  transform: translate(-6px, -12px);
+}
+
+.cq-career-card:hover .owl-tool-right,
+.cq-career-card:focus-visible .owl-tool-right {
+  transform: translate(6px, -12px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .owl-wing,
+  .owl-tool {
+    transition: none;
+  }
 }
 
 .cq-status-tag {
@@ -573,14 +576,6 @@
 
 .cq-status-preview {
   background-color: rgba(255, 252, 247, 0.92);
-  color: #625F70;
-}
-
-.cq-card-category {
-  font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
   color: #625F70;
 }
 
@@ -609,9 +604,10 @@
 .cq-card-btn {
   width: 100%;
   min-height: 44px;
-  padding: 9px 14px;
+  padding: 9px 6px;
   border-radius: 999px;
-  border: 2px solid #514168;
+  border: 2px solid rgba(81, 65, 104, 0.22);
+  background-color: #FFFFFF;
   font-family: "Fredoka", "Nunito", sans-serif;
   font-size: 15px;
   font-weight: 700;
@@ -620,7 +616,39 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  box-shadow: 0 3px 0 rgba(81, 65, 104, 0.16);
+  box-shadow: 0 3px 0 rgba(81, 65, 104, 0.1);
+  transition: background-color 0.16s ease;
+}
+
+.cq-career-card:hover .cq-card-btn {
+  background-color: #EFE4FC;
+}
+
+/* Yellow is only for a job that can be played now */
+.cq-card-btn-ready {
+  border-color: #514168;
+  background-color: #FFE58F;
+}
+
+.cq-career-card:hover .cq-card-btn-ready {
+  background-color: #FFD966;
+}
+
+.cq-card-btn > span {
+  white-space: nowrap;
+}
+
+/* Small phones: keep the button on one line */
+@media (max-width: 640px) {
+  .cq-card-btn {
+    padding: 9px 4px;
+    font-size: 13.5px;
+  }
+
+  .cq-card-btn .small-icon,
+  .cq-card-btn svg {
+    display: none;
+  }
 }
 
 /* ---- SCREEN 3: MEET YOUR MENTOR ---- */
@@ -745,74 +773,6 @@
   margin-top: 4px;
 }
 
-/* ---- PHASE 2: COLLECTION TABS & SCENARIO PICKER ---- */
-.cq-collection-tabs {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-  gap: 10px;
-  margin-bottom: 18px;
-}
-
-.cq-col-tab {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  padding: 12px 16px;
-  border-radius: 20px;
-  border: 2px solid rgba(81, 65, 104, 0.16);
-  background-color: #FFFFFF;
-  text-align: left;
-  cursor: pointer;
-  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
-}
-
-.cq-col-tab:hover {
-  transform: translateY(-2px);
-  border-color: #514168;
-}
-
-.cq-col-tab.active {
-  border-color: #514168;
-  box-shadow: 0 4px 0 rgba(81, 65, 104, 0.16);
-}
-
-.cq-col-tab-head {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-family: "Fredoka", "Nunito", sans-serif;
-  font-size: 16px;
-  font-weight: 700;
-  color: #514168;
-}
-
-.cq-col-count {
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(81, 65, 104, 0.2);
-  background-color: rgba(255, 255, 255, 0.9);
-  font-size: 12px;
-  font-weight: 800;
-  color: #514168;
-}
-
-.cq-col-tab-sub {
-  font-size: 12px;
-  font-weight: 700;
-  color: #625F70;
-}
-
-.cq-collection-note {
-  text-align: center;
-  font-size: 13px;
-  font-weight: 700;
-  color: #625F70;
-  margin-bottom: 14px;
-}
-
 /* ---- PHASE 2: 12-STAGE PROFESSIONAL DAY ENGINE UI ---- */
 
 @media (min-width: 768px) {
@@ -872,11 +832,11 @@
     gap: 12px;
   }
   .cq-card-art {
-    height: 132px;
+    height: 168px;
   }
   .cq-card-mentor-svg {
-    width: 120px;
-    height: 120px;
+    width: 128px;
+    height: 128px;
   }
 }
 

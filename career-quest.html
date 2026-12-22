@@ -51,8 +51,8 @@
       // What the child has picked so far on this page
       var questState = {
         step: 'intro',
-        explorationAgeGroup: '',
-        selectedCollection: '',
+        selectedLevel: 'all',
+        filtersOpen: false, // phones only: is the filter panel showing?
         selectedCategory: 'all',
         selectedCareerId: '',
         profession: '',
@@ -88,48 +88,24 @@
         return '';
       }
 
-      function getRecommendedAgeTier() {
-        var profileAge = getAuthoritativeProfileAge();
-        if (profileAge === '9-10' || profileAge === '11-12') {
-          return profileAge;
-        }
-        return '6-8';
-      }
-
+      // The story level comes from the account age. Mixed-ages accounts get the easiest one.
       function getExplorationAgeTier() {
-        if (questState.explorationAgeGroup === '6-8' || questState.explorationAgeGroup === '9-10' || questState.explorationAgeGroup === '11-12') {
-          return questState.explorationAgeGroup;
-        }
-        return getRecommendedAgeTier();
+        return getEffectiveTierForAge(getAuthoritativeProfileAge());
       }
 
       function getSafetyAgeTier() {
-        var profileAge = getAuthoritativeProfileAge();
-        if (profileAge === '6-8' || profileAge === '9-10' || profileAge === '11-12') {
-          return profileAge;
-        }
-        if (profileAge === '6-12') {
-          return '6-8';
-        }
         return getExplorationAgeTier();
       }
 
-      function getActiveCollectionId() {
-        var c = questState.selectedCollection;
-        if (c === 'everyone' || c === 'broader' || c === 'specialized' || c === 'all') {
-          return c;
-        }
-        return getRecommendedCollectionForAge(getExplorationAgeTier());
-      }
-
       function getCurrentCareer() {
+        var career = null;
         if (questState.selectedCareerId) {
-          return getCareerById(questState.selectedCareerId);
+          career = getCareerById(questState.selectedCareerId);
+        } else if (questState.profession) {
+          career = getCareerByProfession(questState.profession);
         }
-        if (questState.profession) {
-          return getCareerByProfession(questState.profession);
-        }
-        return null;
+        // Never open a career that is hidden for this account's age, even from a typed link
+        return isCareerForAge(career, getAuthoritativeProfileAge()) ? career : null;
       }
 
       // Names shown in My Progress for each way of helping Adam
@@ -185,11 +161,6 @@
               questState.step = 'intro';
               drawCareerPage();
               window.scrollTo(0, 0);
-            } else if (action === 'age') {
-              questState.selectedCategory = 'all';
-              questState.step = 'age';
-              drawCareerPage();
-              window.scrollTo(0, 0);
             } else if (action === 'select') {
               questState.step = 'select';
               drawCareerPage();
@@ -206,8 +177,8 @@
       function drawIntroScreen() {
         var safetyTier = getSafetyAgeTier();
         var introMsg = safetyTier === '6-8'
-          ? "Hello, adventurer! Have you ever wondered what it's like to be a doctor, teacher, chef, or astronaut? Pick your age group and let's explore!"
-          : "Hello, adventurer! Ready to step into real jobs, meet friendly mentors, and try a full day in the life? Choose your age group to begin!";
+          ? "Hello, adventurer! Have you ever wondered what it's like to be a doctor, teacher, chef, or astronaut? Let's explore!"
+          : "Hello, adventurer! Ready to step into real jobs, meet friendly mentors, and try a full day in the life? Let's begin!";
 
         root.innerHTML =
           '<div class="cq-screen">' +
@@ -225,8 +196,8 @@
                   '<h1 class="cq-intro-title">Ready to Explore Real Jobs?</h1>' +
                   '<div class="cq-speech-bubble">' + makeTextSafe(introMsg) + '</div>' +
                   '<div class="cq-intro-actions">' +
-                    '<button type="button" id="cq-start-age-btn" class="button button-yellow button-large">' +
-                      '<span>Choose Your Age Group</span>' +
+                    '<button type="button" id="cq-start-btn" class="button button-yellow button-large">' +
+                      '<span>See the Jobs</span>' +
                       drawSmallIcon('arrow-right', 'small-icon') +
                     '</button>' +
                     '<button type="button" data-nav-action="home" class="button button-white button-large">' +
@@ -247,118 +218,18 @@
           initialMessage: introMsg
         });
 
-        document.getElementById('cq-start-age-btn').onclick = function () {
-          questState.step = 'age';
+        document.getElementById('cq-start-btn').onclick = function () {
+          questState.step = 'select';
           drawCareerPage();
           window.scrollTo(0, 0);
         };
       }
 
-      function drawAgeGroupScreen() {
-        var profileAge = getAuthoritativeProfileAge();
-        var recommendedTier = getRecommendedAgeTier();
-        var previewMentors = {
-          '6-8': ['doctor', 'teacher', 'chef'],
-          '9-10': ['scientist', 'architect', 'marine-biologist'],
-          '11-12': ['robotics-engineer', 'cybersecurity-specialist', 'game-developer']
-        };
-
-        var cardsHtml = '';
-        for (var i = 0; i < CAREER_AGE_GROUPS.length; i++) {
-          var group = CAREER_AGE_GROUPS[i];
-          var colCount = getCollectionCount(group.recommendedCollection);
-          var isRec = group.id === recommendedTier;
-          var recBadgeText = '';
-          if (profileAge === '6-12' && group.id === '6-8') {
-            recBadgeText = 'Starter View';
-          } else if ((profileAge === '6-8' || profileAge === '9-10' || profileAge === '11-12') && isRec) {
-            recBadgeText = 'Recommended for you';
-          }
-
-          var miniHtml = '';
-          var sampleIds = previewMentors[group.id] || [];
-          for (var m = 0; m < sampleIds.length; m++) {
-            var mc = getCareerById(sampleIds[m]);
-            if (mc) {
-              miniHtml += buildMentorSvg(mc.mentor.design, {
-                pose: mc.mentor.design.defaultPose || 'greeting',
-                expression: mc.mentor.design.defaultExpression || 'friendly',
-                className: 'cq-age-mini-svg'
-              });
-            }
-          }
-
-          var btnText = group.id === '6-8'
-            ? 'Open For Everyone (14)'
-            : ('Open ' + (group.id === '9-10' ? 'Broader Set (11)' : 'Specialized Set (9)'));
-
-          cardsHtml +=
-            '<article class="cq-age-card' + (isRec && profileAge ? ' is-recommended' : '') + '" style="background-color:' + makeTextSafe(group.cardBg) + ';" tabindex="0" role="button" data-pick-age="' + makeTextSafe(group.id) + '" aria-label="' + makeTextSafe(group.label + ' — ' + group.headline) + '">' +
-              '<div class="cq-age-badges">' +
-                '<span class="cq-age-count-pill" style="background-color:' + makeTextSafe(group.badgeBg) + ';">' + colCount + (group.id === '6-8' ? ' Shared Careers' : ' New Careers') + '</span>' +
-                (recBadgeText ? '<span class="cq-age-rec-badge">' + makeTextSafe(recBadgeText) + '</span>' : '') +
-              '</div>' +
-              '<div class="cq-age-card-mentors">' + miniHtml + '</div>' +
-              '<h2 class="cq-age-card-title">' + makeTextSafe(group.label) + '</h2>' +
-              '<p class="cq-age-card-headline">' + makeTextSafe(group.headline) + '</p>' +
-              '<p class="cq-age-card-desc">' + makeTextSafe(group.summary) + '</p>' +
-              '<div class="cq-age-card-footer">' +
-                '<span class="cq-age-card-btn" style="background-color:' + makeTextSafe(group.accentBg) + ';">' +
-                  '<span>' + makeTextSafe(btnText) + '</span>' +
-                  drawSmallIcon('arrow-right', 'small-icon') +
-                '</span>' +
-              '</div>' +
-            '</article>';
-        }
-
-        var safetyNote = profileAge
-          ? ('Your account stays set to ' + (profileAge === '6-12' ? 'Mixed ages (6–12)' : 'Ages ' + profileAge) + '. Changing the age group here adapts stories and recommends a collection without changing your profile or safety settings.')
-          : 'Picking an age group adapts adventure complexity and recommends a matching collection. You can always visit For Everyone (14) or All Careers (34)!';
-
-        root.innerHTML =
-          '<div class="cq-screen">' +
-            buildTopBar('Back', 'intro') +
-            '<div class="cq-age-header">' +
-              '<div class="cq-age-owl-row">' +
-                '<img src="./images/hoot-owl.svg" alt="Hoot the Owl" />' +
-                '<span>Hoot asks: Which age-adapted stories would you like to try?</span>' +
-              '</div>' +
-              '<h1 class="cq-age-title">Pick Your Age Group</h1>' +
-              '<p class="cq-age-sub">Each career appears only once—no duplicates! Older collections add new specialized careers.</p>' +
-            '</div>' +
-            '<div class="cq-age-grid">' + cardsHtml + '</div>' +
-            '<p class="cq-age-safety-note">' + makeTextSafe(safetyNote) + '</p>' +
-          '</div>';
-
-        attachNavHandlers();
-
-        var ageCards = root.querySelectorAll('[data-pick-age]');
-        for (var a = 0; a < ageCards.length; a++) {
-          ageCards[a].onclick = function () {
-            var pickedAge = this.getAttribute('data-pick-age');
-            questState.explorationAgeGroup = pickedAge;
-            questState.selectedCollection = getRecommendedCollectionForAge(pickedAge);
-            questState.selectedCategory = 'all';
-            questState.step = 'select';
-            drawCareerPage();
-            window.scrollTo(0, 0);
-          };
-          ageCards[a].onkeydown = function (evt) {
-            if (evt.key === 'Enter' || evt.key === ' ') {
-              evt.preventDefault();
-              this.click();
-            }
-          };
-        }
-      }
-
       function drawSelectionScreen() {
         var profileAge = getAuthoritativeProfileAge();
-        var explorationAge = getExplorationAgeTier();
-        var safetyTier = getSafetyAgeTier();
-        var activeColId = getActiveCollectionId();
-        var activeCol = getCollectionById(activeColId);
-        var availableCareers = getCareersByCollection(activeColId);
+        var storyAge = getExplorationAgeTier();
+        var levels = getLevelsForAge(profileAge);
+        var availableCareers = getCareersForAge(profileAge, questState.selectedLevel);
         var availableCategories = getCategoriesForCareers(availableCareers);
 
         var catCounts = {};
@@ -366,6 +237,7 @@
           var cid = availableCareers[q].categoryId;
           catCounts[cid] = (catCounts[cid] || 0) + 1;
         }
+        // This level has no jobs of the picked kind, so show them all
         if (questState.selectedCategory !== 'all' && !catCounts[questState.selectedCategory]) {
           questState.selectedCategory = 'all';
         }
@@ -377,53 +249,42 @@
           }
         }
 
-        var groupObj = null;
-        for (var g = 0; g < CAREER_AGE_GROUPS.length; g++) {
-          if (CAREER_AGE_GROUPS[g].id === explorationAge) groupObj = CAREER_AGE_GROUPS[g];
-        }
-        var agePillBg = groupObj ? groupObj.accentBg : '#FFE799';
-        var ageLabel = groupObj ? groupObj.label : ('Ages ' + explorationAge);
-
-        var browseSafetyBanner = '';
-        if (profileAge && profileAge !== '6-12' && profileAge !== explorationAge) {
-          browseSafetyBanner =
-            '<div class="cq-browse-safety-banner">' +
-              'Exploring ' + makeTextSafe(ageLabel) + ' adaptations. Your account stays set to Ages ' + makeTextSafe(profileAge) + ' for safety.' +
-            '</div>';
+        // First filter: the level. Only shown when this age has more than one.
+        var levelsHtml = '';
+        if (levels.length > 1) {
+          [{ id: 'all', label: 'All Jobs', note: 'See every job' }].concat(levels).forEach(function (level) {
+            var isPicked = level.id === questState.selectedLevel;
+            levelsHtml +=
+              '<button type="button" data-pick-level="' + makeTextSafe(level.id) + '" aria-pressed="' + isPicked + '" class="cq-level-btn' + (isPicked ? ' active' : '') + '">' +
+                '<span class="cq-level-name">' + makeTextSafe(level.label) + '</span>' +
+                '<span class="cq-level-note">' + makeTextSafe(level.note) + '</span>' +
+              '</button>';
+          });
         }
 
-        var collectionTabsHtml = '';
-        for (var ct = 0; ct < CAREER_COLLECTIONS.length; ct++) {
-          var col = CAREER_COLLECTIONS[ct];
-          var isColActive = col.id === activeColId;
-          var count = getCollectionCount(col.id);
-          collectionTabsHtml +=
-            '<button type="button" data-pick-collection="' + makeTextSafe(col.id) + '" class="cq-col-tab' + (isColActive ? ' active' : '') + '" style="' + (isColActive ? 'background-color:' + makeTextSafe(col.cardBg) + ';' : '') + '">' +
-              '<span class="cq-col-tab-head">' +
-                '<span>' + makeTextSafe(col.label) + '</span>' +
-                '<span class="cq-col-count">' + count + '</span>' +
-              '</span>' +
-              '<span class="cq-col-tab-sub">' + makeTextSafe(col.badge) + '</span>' +
-            '</button>';
-        }
-
+        // Second filter: the kind of job
         var chipsHtml =
-          '<button type="button" data-category-filter="all" class="cq-filter-chip' + (questState.selectedCategory === 'all' ? ' active' : '') + '">' +
-            'All in Collection (' + availableCareers.length + ')' +
+          '<button type="button" data-category-filter="all" aria-pressed="' + (questState.selectedCategory === 'all') + '" class="cq-filter-chip' + (questState.selectedCategory === 'all' ? ' active' : '') + '">' +
+            '<span class="cq-kind-name">All</span><span class="cq-filter-count">' + availableCareers.length + '</span>' +
           '</button>';
         for (var c = 0; c < availableCategories.length; c++) {
           var cat = availableCategories[c];
           var catActive = questState.selectedCategory === cat.id ? ' active' : '';
           chipsHtml +=
-            '<button type="button" data-category-filter="' + makeTextSafe(cat.id) + '" class="cq-filter-chip' + catActive + '">' +
-              makeTextSafe(cat.label) + ' (' + (catCounts[cat.id] || 0) + ')' +
+            '<button type="button" data-category-filter="' + makeTextSafe(cat.id) + '" aria-pressed="' + !!catActive + '" class="cq-filter-chip' + catActive + '">' +
+              '<span class="cq-kind-dot" aria-hidden="true" style="background-color:' + makeTextSafe(cat.bg) + ';"></span>' +
+              '<span class="cq-kind-name">' + makeTextSafe(cat.label) + '</span><span class="cq-filter-count">' + (catCounts[cat.id] || 0) + '</span>' +
             '</button>';
         }
 
+        // A heading only shows when one group is picked. All is one plain list.
         var cardsHtml = '';
+        if (questState.selectedCategory !== 'all' && filteredCareers.length) {
+          cardsHtml = '<h2 class="cq-group-title">' + makeTextSafe(filteredCareers[0].categoryLabel) + '</h2>';
+        }
         for (var i = 0; i < filteredCareers.length; i++) {
           var career = filteredCareers[i];
-          var desc = getCareerDescription(career, safetyTier, explorationAge);
+          var desc = getCareerDescription(career, storyAge);
           var isTeacher = career.id === 'teacher';
           var badgeHtml = isTeacher
             ? '<span class="cq-status-tag cq-status-playable">Room 2B</span>'
@@ -431,34 +292,23 @@
           var btnLabel = isTeacher
             ? ('Meet ' + career.mentor.shortName)
             : ('Preview ' + career.mentor.shortName);
-          var mentorSvg = buildMentorSvg(career.mentor.design, {
+          var mentorSvg = buildCareerOwlSvg(career.mentor.design, {
             pose: career.mentor.design.defaultPose || 'greeting',
             expression: career.mentor.design.defaultExpression || 'friendly',
             className: 'cq-card-mentor-svg',
-            alt: career.mentor.name + ', ' + career.title + ' mentor'
+            alt: career.mentor.name + ', ' + career.title + ' owl'
           });
-
-          var pal = career.palette || {};
-          var dotsHtml = pal.primaryHex
-            ? '<span class="cq-card-palette-dots" title="' + makeTextSafe(pal.primary + ' / ' + pal.secondary + ' / ' + pal.accent) + '" aria-hidden="true">' +
-                '<span class="cq-card-palette-dot" style="background-color:' + makeTextSafe(pal.primaryHex) + ';"></span>' +
-                '<span class="cq-card-palette-dot" style="background-color:' + makeTextSafe(pal.secondaryHex) + ';"></span>' +
-                '<span class="cq-card-palette-dot" style="background-color:' + makeTextSafe(pal.accentHex) + ';"></span>' +
-              '</span>'
-            : '';
 
           cardsHtml +=
             '<article class="cq-career-card" style="background-color:' + makeTextSafe(career.cardBg) + ';border-top-color:' + makeTextSafe(career.accentBar || career.buttonBg) + ';" tabindex="0" role="button" data-pick-career="' + makeTextSafe(career.id) + '" aria-label="' + makeTextSafe(career.title + ' — ' + desc) + '">' +
               '<div class="cq-card-art">' +
-                dotsHtml +
                 badgeHtml +
                 mentorSvg +
               '</div>' +
-              '<p class="cq-card-category">' + makeTextSafe(career.categoryLabel) + '</p>' +
-              '<h2 class="cq-card-title">' + makeTextSafe(career.title) + '</h2>' +
+              '<h3 class="cq-card-title">' + makeTextSafe(career.title) + '</h3>' +
               '<p class="cq-card-tagline">' + makeTextSafe(desc) + '</p>' +
               '<div class="cq-card-footer">' +
-                '<span class="cq-card-btn" style="background-color:' + makeTextSafe(career.buttonBg) + ';">' +
+                '<span class="cq-card-btn' + (isTeacher ? ' cq-card-btn-ready' : '') + '">' +
                   '<span>' + makeTextSafe(btnLabel) + '</span>' +
                   drawSmallIcon('arrow-right', 'small-icon') +
                 '</span>' +
@@ -466,49 +316,105 @@
             '</article>';
         }
 
+        // Phones: the button that opens the panel also says what is picked
+        var pickedNames = [];
+        levels.forEach(function (level) { if (level.id === questState.selectedLevel) pickedNames.push(level.label); });
+        availableCategories.forEach(function (cat) { if (cat.id === questState.selectedCategory) pickedNames.push(cat.label); });
+
+        document.body.classList.add('cq-list-page');
         root.innerHTML =
-          '<div class="cq-screen">' +
-            buildTopBar('Back to Age Groups', 'age') +
-            '<div class="cq-select-header">' +
-              '<p class="small-label">Career Quest</p>' +
-              '<h1 class="cq-select-title">Who will you be today?</h1>' +
-              '<p class="cq-select-sub">Each career lives in one shared collection and adapts its day-in-the-life story to your age group.</p>' +
-            '</div>' +
-            '<div class="cq-age-toolbar">' +
-              '<div class="cq-age-toolbar-info">' +
-                '<span class="cq-age-pill-active" style="background-color:' + makeTextSafe(agePillBg) + ';">Story Mode: ' + makeTextSafe(ageLabel) + '</span>' +
-                '<span class="cq-age-count-text">Showing ' + filteredCareers.length + ' of ' + availableCareers.length + ' unique professions in ' + makeTextSafe(activeCol.label) + '</span>' +
+          '<div class="cq-screen cq-browse-screen">' +
+            buildTopBar('Back', 'intro') +
+            '<div class="cq-browse">' +
+              '<div class="cq-side-shade" data-close-filters></div>' +
+              '<aside class="cq-side" id="cq-side" aria-label="Find a job" tabindex="-1">' +
+                (levelsHtml
+                  ? '<h2 class="cq-filter-title" id="cq-level-title">Pick a level</h2>' +
+                    '<div class="cq-level-bar" role="group" aria-labelledby="cq-level-title">' + levelsHtml + '</div>'
+                  : '') +
+                '<h2 class="cq-filter-title" id="cq-kind-title">Pick what you like</h2>' +
+                '<div class="cq-filter-bar" role="group" aria-labelledby="cq-kind-title">' + chipsHtml + '</div>' +
+                '<button type="button" class="button button-yellow cq-side-done" data-close-filters>' +
+                  'See ' + filteredCareers.length + (filteredCareers.length === 1 ? ' job' : ' jobs') +
+                '</button>' +
+              '</aside>' +
+              '<div class="cq-jobs">' +
+                '<h1 class="cq-select-title">Who will you be today?</h1>' +
+                '<div class="cq-career-grid">' + cardsHtml + '</div>' +
+                '<div class="cq-find-bar">' +
+                  '<button type="button" id="cq-find-btn" class="button button-yellow button-large" aria-controls="cq-side">' +
+                    '<span>Find a job</span>' +
+                    (pickedNames.length ? '<span class="cq-find-picked">' + makeTextSafe(pickedNames.join(', ')) + '</span>' : '') +
+                  '</button>' +
+                '</div>' +
               '</div>' +
-              '<button type="button" data-nav-action="age" class="cq-change-age-btn">' +
-                drawSmallIcon('refresh-cw', 'small-icon') +
-                '<span>Change Age Group</span>' +
-              '</button>' +
             '</div>' +
-            browseSafetyBanner +
-            '<div class="cq-collection-tabs" role="group" aria-label="Career collections">' + collectionTabsHtml + '</div>' +
-            '<p class="cq-collection-note">' + makeTextSafe(activeCol.description) + '</p>' +
-            '<div class="cq-filter-bar" role="group" aria-label="Filter careers by category">' + chipsHtml + '</div>' +
-            '<div class="cq-career-grid">' + cardsHtml + '</div>' +
           '</div>';
 
         attachNavHandlers();
 
-        var colTabs = root.querySelectorAll('[data-pick-collection]');
-        for (var t = 0; t < colTabs.length; t++) {
-          colTabs[t].onclick = function () {
-            questState.selectedCollection = this.getAttribute('data-pick-collection');
-            questState.selectedCategory = 'all';
-            drawSelectionScreen();
-          };
-        }
+        var sidePanel = document.getElementById('cq-side');
+        var findButton = document.getElementById('cq-find-btn');
 
-        var filterChips = root.querySelectorAll('[data-category-filter]');
-        for (var f = 0; f < filterChips.length; f++) {
-          filterChips[f].onclick = function () {
-            questState.selectedCategory = this.getAttribute('data-category-filter');
-            drawSelectionScreen();
-          };
+        // Phones: slide the filter panel up or down. On computers it is always showing.
+        function showFilters(open) {
+          questState.filtersOpen = open;
+          sidePanel.classList.toggle('is-open', open);
+          document.body.classList.toggle('cq-filters-open', open);
+          findButton.setAttribute('aria-expanded', open);
+          if (open) {
+            sidePanel.setAttribute('role', 'dialog');
+            sidePanel.setAttribute('aria-modal', 'true');
+          } else {
+            sidePanel.removeAttribute('role');
+            sidePanel.removeAttribute('aria-modal');
+          }
         }
+        showFilters(questState.filtersOpen);
+        findButton.onclick = function () {
+          showFilters(true);
+          sidePanel.focus({ preventScroll: true });
+        };
+        root.querySelectorAll('[data-close-filters]').forEach(function (closer) {
+          closer.onclick = function () {
+            showFilters(false);
+            findButton.focus({ preventScroll: true });
+          };
+        });
+        sidePanel.onkeydown = function (evt) {
+          if (!questState.filtersOpen) return;
+          if (evt.key === 'Escape') {
+            showFilters(false);
+            findButton.focus({ preventScroll: true });
+          } else if (evt.key === 'Tab') {
+            // Keep the keyboard inside the open panel
+            var panelButtons = sidePanel.querySelectorAll('button');
+            var edge = evt.shiftKey ? panelButtons[0] : panelButtons[panelButtons.length - 1];
+            if (document.activeElement === edge || (evt.shiftKey && document.activeElement === sidePanel)) {
+              evt.preventDefault();
+              panelButtons[evt.shiftKey ? panelButtons.length - 1 : 0].focus();
+            }
+          }
+        };
+
+        // Draw the cards again, and keep the keyboard on the button that was pressed
+        function useFilter(attribute, stateKey) {
+          root.querySelectorAll('[' + attribute + ']').forEach(function (button) {
+            button.onclick = function () {
+              var picked = button.getAttribute(attribute);
+              var panelScroll = sidePanel.scrollTop;
+              questState[stateKey] = picked;
+              drawSelectionScreen();
+              document.getElementById('cq-side').scrollTop = panelScroll;
+              var sameButton = root.querySelector('[' + attribute + '="' + picked + '"]');
+              if (sameButton) sameButton.focus({ preventScroll: true });
+              // Go back up so the first owls in the new list can be seen
+              window.scrollTo({ top: 0, behavior: 'instant' });
+            };
+          });
+        }
+        useFilter('data-pick-level', 'selectedLevel');
+        useFilter('data-category-filter', 'selectedCategory');
 
         var pickCards = root.querySelectorAll('[data-pick-career]');
         for (var p = 0; p < pickCards.length; p++) {
@@ -537,13 +443,11 @@
           drawSelectionScreen();
           return;
         }
-        var explorationAge = getExplorationAgeTier();
-        var profileAge = getAuthoritativeProfileAge();
-        var greeting = getMentorGreeting(career, profileAge || explorationAge, profileAge ? getSafetyAgeTier() : explorationAge);
+        var greeting = getMentorGreeting(career, getExplorationAgeTier());
         var mentor = career.mentor;
 
         if (career.id === 'teacher' && teacherRoom) {
-          var entranceSvg = teacherRoom.renderEntranceSvg(mentor.design, buildMentorSvg);
+          var entranceSvg = teacherRoom.renderEntranceSvg(mentor.design, buildCareerOwlSvg);
           root.innerHTML =
             '<div class="cq-screen tr-screen">' +
               buildTopBar('Back to Careers', 'select') +
@@ -656,10 +560,10 @@
         }
 
         // All other 33 professions display their existing mentor and a simple "Coming soon" message.
-        var mentorSvg = buildMentorSvg(mentor.design, {
+        var mentorSvg = buildCareerOwlSvg(mentor.design, {
           pose: mentor.design.defaultPose || 'greeting',
           expression: mentor.design.defaultExpression || 'friendly',
-          alt: mentor.name + ', ' + career.title + ' mentor'
+          alt: mentor.name + ', ' + career.title + ' owl'
         });
 
         root.innerHTML =
@@ -707,8 +611,8 @@
           questState.teacherRoomState = teacherRoom.createRoomState();
         }
         var roomHtml = teacherRoom.renderFullRoomHtml
-          ? teacherRoom.renderFullRoomHtml(questState.teacherRoomState, career.mentor.design, buildMentorSvg)
-          : teacherRoom.renderClassroomSvg(questState.teacherRoomState, career.mentor.design, buildMentorSvg);
+          ? teacherRoom.renderFullRoomHtml(questState.teacherRoomState, career.mentor.design, buildCareerOwlSvg)
+          : teacherRoom.renderClassroomSvg(questState.teacherRoomState, career.mentor.design, buildCareerOwlSvg);
 
         root.innerHTML =
           '<div class="cq-screen tr-room-screen">' +
@@ -960,8 +864,8 @@
         questState.teacherRoomState.scenarioNotebook = adamScenario.getNotebookPage(as);
 
         var roomHtml = teacherRoom.renderFullRoomHtml
-          ? teacherRoom.renderFullRoomHtml(questState.teacherRoomState, career.mentor.design, buildMentorSvg)
-          : teacherRoom.renderClassroomSvg(questState.teacherRoomState, career.mentor.design, buildMentorSvg);
+          ? teacherRoom.renderFullRoomHtml(questState.teacherRoomState, career.mentor.design, buildCareerOwlSvg)
+          : teacherRoom.renderClassroomSvg(questState.teacherRoomState, career.mentor.design, buildCareerOwlSvg);
 
         root.innerHTML =
           '<div class="cq-screen tr-room-screen">' +
@@ -1497,8 +1401,8 @@
         };
 
         var roomHtml = teacherRoom.renderFullRoomHtml
-          ? teacherRoom.renderFullRoomHtml(questState.teacherRoomState, career.mentor.design, buildMentorSvg)
-          : teacherRoom.renderClassroomSvg(questState.teacherRoomState, career.mentor.design, buildMentorSvg);
+          ? teacherRoom.renderFullRoomHtml(questState.teacherRoomState, career.mentor.design, buildCareerOwlSvg)
+          : teacherRoom.renderClassroomSvg(questState.teacherRoomState, career.mentor.design, buildCareerOwlSvg);
 
         root.innerHTML =
           '<div class="cq-screen tr-room-screen">' +
@@ -1692,10 +1596,12 @@
 
       function drawCareerPage() {
         if (!root) return;
+        // Leaving the list puts the page back to its normal width
+        questState.filtersOpen = false;
+        document.body.classList.remove('cq-filters-open');
+        document.body.classList.remove('cq-list-page');
         if (questState.step === 'intro') {
           drawIntroScreen();
-        } else if (questState.step === 'age') {
-          drawAgeGroupScreen();
         } else if (questState.step === 'select') {
           drawSelectionScreen();
         } else if (questState.step === 'mentor') {
@@ -1723,19 +1629,15 @@
 
         var requestedCareer = urlParams.get('career');
         var requestedStep = urlParams.get('step');
-        var requestedCol = urlParams.get('collection');
-        if (requestedCol === 'everyone' || requestedCol === 'broader' || requestedCol === 'specialized' || requestedCol === 'all') {
-          questState.selectedCollection = requestedCol;
-        }
         if (requestedCareer) {
           var matched = getCareerById(requestedCareer.toLowerCase());
-          if (matched) {
+          if (isCareerForAge(matched, getAuthoritativeProfileAge())) {
             questState.selectedCareerId = matched.id;
             questState.profession = matched.profession;
             questState.step = 'mentor';
+          } else {
+            questState.step = 'select';
           }
-        } else if (requestedStep === 'age') {
-          questState.step = 'age';
         } else if (requestedStep === 'select') {
           questState.step = 'select';
         }

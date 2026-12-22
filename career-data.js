@@ -818,6 +818,208 @@
     );
   }
 
+  // ---------------------------------------------------------------
+  // Career owls. The body, wings, face, feet and branch are the same shapes as
+  // the mascot (images/hoot-owl.svg). Each job only changes the feather colour,
+  // the clothes, the hat, and what the owl holds behind a wing.
+  // To change an owl, edit its entry in CAREER_OWLS.
+  // ---------------------------------------------------------------
+  var RED = '#F2958F', PINK = '#F8B9D5', YELLOW = '#FFE58F', SKY = '#A9D9FA', MINT = '#A7E8C6', PEACH = '#F9BC92';
+  var WOOD = '#EBCBA3', BROWN = '#C99A72', GREY = '#DDE6F0', BLUE = '#9DB4EA', PLUM = '#9C8BC4', WHITE = '#FFFFFF', SOFT = '#FFF8EE';
+  // Each group of jobs has one colour family, for the owls and their cards.
+  // owl: [main, darker for wings and ears]
+  var owlCount = 0;
+
+  function shape(d, fill, width) { return '<path d="' + d + '" fill="' + fill + '" stroke="' + INK + '" stroke-width="' + (width || 3) + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
+  function line(d, width) { return shape(d, 'none', width); }
+  function cord(d, color, width) { return line(d, width + 6) + '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + width + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
+  function band(d, color, width) { return '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="' + (width + 6) + '"/><path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + width + '"/>'; }
+  function dot(x, y, r, fill, width) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + fill + '"' + (width === 0 ? '' : ' stroke="' + INK + '" stroke-width="' + (width || 3) + '"') + '/>'; }
+  function box(x, y, w, h, r, fill, width) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="' + fill + '" stroke="' + INK + '" stroke-width="' + (width || 3) + '"/>'; }
+  function at(x, y, turn, art) { return '<g transform="translate(' + x + ',' + y + ') rotate(' + turn + ')">' + art + '</g>'; }
+
+  // ---- clothes (cut to the body outline)
+  function all(color) { return '<rect x="50" y="80" width="140" height="130" fill="' + color + '"/>'; }
+  function openCoat(color) { return shape('M50 80H94C86 126 88 172 104 212H50Z', color) + shape('M190 80H146C154 126 152 172 136 212H190Z', color); }
+  function vNeck(color) { return all(color) + shape('M100 116L120 148L140 116Z', SOFT); }
+  function overalls(color, shirt) { return all(shirt) + shape('M94 146H146C148 158 158 164 180 166V214H60V166C82 164 92 158 94 146Z', color) + shape('M106 166H134V178C134 185 129 188 120 188C111 188 106 185 106 178Z', SOFT, 2.6); }
+  function apron(color) { return shape('M94 142H146C148 156 158 162 180 164V214H60V164C82 162 92 156 94 142Z', color); }
+  function zip() { return line('M120 130V212'); }
+  function buttons(x, ys, color) { return ys.map(function (y) { return dot(x, y, 3.2, color, 2.2); }).join(''); }
+  function hoodie(color, pocket) { return all(color) + shape('M94 212L101 180H139L146 212Z', pocket) + line('M111 148V162M129 148V162', 6) + '<path d="M111 148V162M129 148V162" stroke="' + SOFT + '" stroke-width="2.6" stroke-linecap="round"/>'; }
+
+  // ---- around the neck
+  function straps(color) { return cord('M96 146L91 124M144 146L149 124', color, 4.5); }
+  function collar(color) { return shape('M78 122C94 134 146 134 162 122C166 134 158 144 144 146C134 147 126 144 120 138C114 144 106 147 96 146C82 144 74 134 78 122Z', color); }
+  function scarf(color) { return shape('M78 122C94 134 146 134 162 122C164 130 156 138 140 142C122 146 98 144 80 136C75 133 76 125 78 122Z', color) + shape('M132 137L142 158C144 162 154 159 152 153L144 134', color); }
+  function stethoscope(color) { return cord('M86 126C86 148 100 158 120 158C140 158 154 148 154 126M120 158V170', color, 5) + dot(120, 180, 11, GREY) + dot(120, 180, 5, WHITE, 2.2); }
+  function tie(color) { return shape('M113 134H127L124 143H116Z', color, 2.6) + shape('M116 143H124L130 170L120 181L110 170Z', color, 2.6); }
+  function bow(color) { return shape('M120 142L103 133V151ZM120 142L137 133V151Z', color, 2.8) + dot(120, 142, 4.5, color, 2.4); }
+
+  // ---- on the head
+  function hardHat(color) { return shape('M66 52C64 24 90 8 120 8C150 8 176 24 174 52Z', color, 3.5) + shape('M107 9H133V44H107Z', SOFT) + shape('M58 50H182C188 50 188 62 182 62H58C52 62 52 50 58 50Z', color, 3.5); }
+  function goggles(color) { return line('M64 50C90 36 150 36 176 50', 8) + box(77, 29, 40, 28, 13, SKY, 3.5) + box(123, 29, 40, 28, 13, SKY, 3.5) + '<path d="M86 39Q90 35 96 35M132 39Q136 35 142 35" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>'; }
+  function glasses(square) { return '<g fill="none" stroke="' + INK + '" stroke-width="5" stroke-linecap="round">' + (square ? '<rect x="77" y="69" width="38" height="36" rx="11"/><rect x="125" y="69" width="38" height="36" rx="11"/>' : '<circle cx="96" cy="87" r="19"/><circle cx="144" cy="87" r="19"/>') + '<path d="M115 84Q120 80 125 84M77 83L64 80M163 83L176 80"/></g>'; }
+  function beret(color) { return shape('M66 48C58 24 88 6 124 8C160 10 182 28 172 44C164 56 142 48 118 50C96 52 72 60 66 48Z', color, 3.5) + shape('M116 9C114 0 124 0 125 9', color); }
+
+  // ---- held things. Drawn behind the wing, so the wing holds them.
+  function pencil(color) { return shape('M-5 -30H5V34H-5Z', color) + shape('M-5 -30L0 -43L5 -30Z', SOFT, 2.6) + shape('M-5 26H5V34H-5Z', PINK, 2.6) + '<path d="M-1.8 -39L0 -43L1.8 -39Z" fill="' + INK + '"/>'; }
+  function book(color) { return box(-19, -24, 38, 48, 4, color) + line('M-11 -24V24', 2.6) + '<path d="M-3 -11H11M-3 -3H7" stroke="' + SOFT + '" stroke-width="4" stroke-linecap="round"/>'; }
+
+  var CAREER_OWLS = {
+    'doctor': { owl: ['#9EDDFA', '#7FC5E6'], wear: openCoat(WHITE), neck: stethoscope(MINT) },
+    'teacher': { owl: ['#FFEEAB', '#EEDA89'], wear: openCoat(MINT), neck: bow(RED), hat: glasses(false), left: at(27, 162, -8, book(RED)), right: at(199, 146, 14, box(-3, -34, 6, 74, 3, WOOD) + dot(0, -36, 5, RED, 2.6)) },
+    'chef': {
+      owl: ['#FED2AF', '#EDB88C'], wear: all(WHITE) + buttons(109, [160, 176, 192], RED) + buttons(131, [160, 176, 192], RED), neck: scarf(RED),
+      hat: shape('M82 34C62 34 62 8 84 8C90 -10 150 -10 156 8C178 8 178 34 158 34L156 54Q120 46 84 54Z', WHITE, 3.5) + line('M106 22V34M134 22V34', 2.6),
+      right: at(200, 140, 14, box(-3, -8, 6, 50, 3, WOOD) + shape('M-4 -8C-16 -20 -13 -42 0 -42C13 -42 16 -20 4 -8Z', GREY) + line('M0 -40V-10M-6 -38C-9 -26 -5 -14 -2 -9M6 -38C9 -26 5 -14 2 -9', 2))
+    },
+    'firefighter': {
+      owl: ['#FFD35C', '#E4B944'], wear: all(RED) + band('M50 164H190M50 186H190', YELLOW, 7) + zip(), neck: collar(YELLOW),
+      hat: shape('M66 54C64 24 90 8 120 8C150 8 176 24 174 54Z', RED, 3.5) + shape('M50 58C58 47 90 49 120 49C150 49 182 47 190 58C192 67 172 65 156 62C138 59 102 59 84 62C68 65 48 67 50 58Z', RED, 3.5) + shape('M120 18L136 23V34C136 44 128 50 120 53C112 50 104 44 104 34V23Z', YELLOW)
+    },
+    'police-officer': {
+      owl: ['#FCF7CA', '#EEE6A5'], wear: all(BLUE) + band('M50 188H190', PLUM, 7) + box(110, 181, 20, 15, 4, YELLOW, 2.6) + shape('M148 152L151.5 159L159 160L153.5 165.500L155 173L148 169L141 173L142.5 165.500L137 160L144.5 159Z', YELLOW, 2.4), neck: collar(BLUE) + tie(PLUM),
+      hat: shape('M70 40C52 32 62 10 120 6C178 10 188 32 170 40Z', BLUE, 3.5) + shape('M72 38H168V50H72Z', PLUM, 3.2) + shape('M74 50H166C160 63 80 63 74 50Z', INK) + shape('M120 14L123.5 21L131 22L125.5 27.500L127 35L120 31L113 35L114.5 27.500L109 22L116.5 21Z', YELLOW, 2.4)
+    },
+    'veterinarian': {
+      owl: ['#B8CEF9', '#97B2E8'], wear: vNeck(YELLOW), neck: stethoscope(PINK),
+      friend: at(212, 172, 0, shape('M-15 32C-17 14 -9 8 0 8C9 8 17 14 15 32Z', WOOD) + shape('M-17 -4C-17 -18 -8 -22 0 -22C8 -22 17 -18 17 -4C17 8 8 12 0 12C-8 12 -17 8 -17 -4Z', SOFT) + shape('M-14 -17C-25 -19 -28 -4 -24 5C-19 8 -15 1 -15 -6ZM14 -17C25 -19 28 -4 24 5C19 8 15 1 15 -6Z', BROWN) + dot(-6, -5, 2.7, INK, 0) + dot(6, -5, 2.7, INK, 0) + '<ellipse cx="0" cy="1" rx="3.6" ry="2.6" fill="' + INK + '"/>' + line('M-4 5Q0 8 4 5', 2))
+    },
+    'engineer': { owl: ['#E3CCB0', '#CCB393'], wear: overalls(SKY, SOFT), neck: straps(SKY), hat: hardHat(YELLOW), left: at(30, 146, -20, box(-9, -36, 18, 74, 4, SKY) + '<path d="M-9 -24H9M-9 26H9" stroke="#FFFFFF" stroke-width="4"/>' + '<ellipse cx="0" cy="-36" rx="9" ry="4.5" fill="' + SOFT + '" stroke="' + INK + '" stroke-width="2.6"/>') },
+    'artist': {
+      owl: ['#FCBFDB', '#ED9CC0'], wear: apron(SKY) + shape('M104 176H136V186C136 193 130 196 120 196C110 196 104 193 104 186Z', SOFT, 2.6) + dot(108, 158, 5, PINK, 0) + dot(131, 163, 4, YELLOW, 0) + dot(152, 180, 5, MINT, 0) + dot(88, 182, 4.5, YELLOW, 0),
+      neck: cord('M96 142L92 124M144 142L148 124', SKY, 4.5), hat: beret(RED),
+      left: at(40, 172, -20, shape('M-26 0C-26 -18 -8 -26 8 -24C26 -22 32 -6 28 8C20 24 -4 28 -16 20C-22 16 -26 10 -26 0Z', WOOD, 3.5) + dot(-15, -6, 5, PINK, 2.2) + dot(-3, -15, 5, YELLOW, 2.2) + dot(-15, 8, 5, MINT, 2.2)),
+      right: at(194, 160, 12, shape('M-3.5 -28H3.500V30H-3.500Z', WOOD) + shape('M-5 -38H5V-27H-5Z', SOFT) + shape('M-6 -38C-9 -48 -2 -54 1 -62C7 -54 9 -46 6 -38Z', SKY))
+    },
+    'astronaut': {
+      owl: ['#FCA094', '#E88375'], wear: all(WHITE) + band('M50 190H190', SKY, 7) + box(101, 160, 38, 18, 6, GREY, 2.6) + dot(110, 169, 3, RED, 0) + dot(120, 169, 3, YELLOW, 0) + dot(130, 169, 3, MINT, 0),
+      hat: '<ellipse cx="120" cy="80" rx="76" ry="66" fill="#A9D9FA" fill-opacity=".14" stroke="' + INK + '" stroke-width="3.5"/><path d="M61 62C67 44 79 34 92 29" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>' + shape('M70 130Q120 154 170 130L172 142Q120 168 68 142Z', PEACH),
+      right: at(203, 146, 8, box(-2.5, -46, 5, 88, 2.5, GREY, 2.6) + shape('M3 -44Q14 -50 27 -43V-22Q14 -28 3 -22Z', RED))
+    },
+    'farmer': {
+      owl: ['#FFB861', '#E59E48'], wear: all(RED) + '<path d="M66 80V210M86 80V210M154 80V210M174 80V210M50 134H190M50 154H190" stroke="#FFF8EE" stroke-width="3.5" opacity=".8"/>' + shape('M94 146H146C148 158 158 164 180 166V214H60V166C82 164 92 158 94 146Z', BLUE) + shape('M106 166H134V178C134 185 129 188 120 188C111 188 106 185 106 178Z', SKY, 2.6), neck: straps(BLUE),
+      hat: '<ellipse cx="120" cy="50" rx="78" ry="14" fill="' + YELLOW + '" stroke="' + INK + '" stroke-width="3.5"/>' + shape('M80 50C82 22 96 10 120 10C144 10 158 22 160 50Q120 58 80 50Z', YELLOW, 3.5) + shape('M80 50L82 38Q120 47 158 38L160 50Q120 58 80 50Z', RED),
+      right: at(202, 150, 12, box(-3, -20, 6, 60, 3, WOOD) + cord('M-12 -44V-30Q-12 -22 0 -22Q12 -22 12 -30V-44M0 -46V-22', GREY, 2.4))
+    },
+    'dentist': {
+      owl: ['#B5E6EE', '#96D0D9'], wear: vNeck(MINT), neck: line('M84 122L92 133M156 122L148 133', 3) + shape('M88 126Q120 136 152 126L148 149Q120 164 92 149Z', WHITE) + '<path d="M97 140Q120 148 143 140M99 148Q120 156 141 148" fill="none" stroke="#B9C6DA" stroke-width="2.6"/>',
+      hat: band('M63 58Q120 26 177 58', MINT, 6) + dot(120, 40, 15, GREY) + dot(120, 40, 4.5, INK, 0),
+      right: at(200, 146, 12, box(-4, -40, 8, 80, 4, PINK) + box(4, -40, 12, 25, 2.5, WHITE, 2.6) + line('M5 -32H15M5 -23H15', 1.8))
+    },
+    'pilot': {
+      owl: ['#DF7C77', '#C4635E'], wear: all(BROWN) + zip() + shape('M80 172H102V186H80ZM138 172H160V186H138Z', '#B98A63', 2.6), neck: collar(SOFT),
+      hat: shape('M60 88C52 50 84 30 120 30C156 30 188 50 180 88C184 104 178 114 171 116C164 110 166 98 167 86C163 64 140 60 120 64C100 60 77 64 73 86C74 98 76 110 69 116C62 114 56 104 60 88Z', BROWN, 3.5) + goggles()
+    },
+    'builder': { owl: ['#D6A985', '#BC906C'], wear: openCoat(PEACH) + '<clipPath id="VEST"><path d="M50 80H94C86 126 88 172 104 212H50ZM190 80H146C154 126 152 172 136 212H190Z"/></clipPath><g clip-path="url(#VEST)">' + band('M50 164H190', YELLOW, 8) + '</g>' + line('M90 146C88 170 94 192 104 212M150 146C152 170 146 192 136 212'), hat: hardHat(PEACH), right: at(200, 146, 14, box(-3.5, -30, 7, 70, 3.5, WOOD) + shape('M-13 -44H10C16 -44 18 -38 20 -33C14 -36 10 -31 6 -29H-13Z', GREY)) },
+    'baker': {
+      owl: ['#FFD499', '#ECBC79'], wear: all(SOFT) + '<path d="M76 80V212M92 80V212M148 80V212M164 80V212" stroke="#F8B9D5" stroke-width="5"/>' + apron(WHITE) + shape('M104 176H136V186C136 193 130 196 120 196C110 196 104 193 104 186Z', PINK, 2.6), neck: cord('M96 142L92 124M144 142L148 124', WHITE, 4.5) + bow(PINK),
+      hat: shape('M74 46C62 26 86 10 120 10C154 10 178 26 166 46Z', WHITE, 3.5) + shape('M74 42H166V55H74Z', PINK),
+      left: at(34, 140, -16, box(-9, -26, 18, 56, 7, WOOD) + box(-4, -39, 8, 13, 4, BROWN, 2.6))
+    },
+    'scientist': { owl: ['#BCEBD5', '#9ED7BC'], wear: openCoat(WHITE), neck: tie(PLUM), hat: goggles(), left: at(25, 160, -8, shape('M-6 -28H6V-10L19 16C21 23 17 26 12 26H-12C-17 26 -21 23 -19 16L-6 -10Z', WHITE) + '<path d="M-11 5H11L16.5 17C18 21 15 23.5 12 23.500H-12C-15 23.5 -18 21 -16.5 17Z" fill="' + MINT + '"/>' + box(-9, -32, 18, 6, 3, GREY, 2.6) + dot(-4, 14, 3, WHITE, 0) + dot(6, 17, 2.3, WHITE, 0) + dot(4, -41, 4, MINT, 2.2) + dot(-5, -50, 3, MINT, 2.2)) },
+    'architect': { owl: ['#D4BCB5', '#BCA29A'], wear: openCoat(BLUE), neck: collar(WHITE), hat: glasses(true), left: at(30, 146, -20, box(-9, -36, 18, 74, 4, SOFT) + '<path d="M-9 -8H9M-9 0H9" stroke="' + SKY + '" stroke-width="4"/><ellipse cx="0" cy="-36" rx="9" ry="4.5" fill="' + SKY + '" stroke="' + INK + '" stroke-width="2.6"/>'), right: at(206, 154, 10, '<path d="M-14 -40V22H24ZM-5 -14V13H11Z" fill="' + YELLOW + '" fill-rule="evenodd" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>') },
+    'mechanical-engineer': {
+      owl: ['#EDE1C9', '#D9C9AB'], wear: overalls(BLUE, SOFT), neck: straps(BLUE),
+      hat: shape('M68 52C66 26 92 10 120 10C148 10 174 26 172 52Z', RED, 3.5) + line('M96 14C88 26 86 38 87 48M144 14C152 26 154 38 153 48', 2.4) + shape('M80 54C92 40 148 40 160 54C164 64 150 66 120 62C90 66 76 64 80 54Z', RED, 3.5) + dot(120, 10, 4, RED, 2.6),
+      right: at(202, 146, 14, shape('M-5 40V-14C-14 -18 -16 -32 -8 -38V-26H8V-38C16 -32 14 -18 5 -14V40C5 45 -5 45 -5 40Z', GREY))
+    },
+    'photographer': {
+      owl: ['#E684AF', '#CD6A95'], wear: openCoat(RED), hat: beret(PLUM),
+      neck: cord('M84 124C84 142 92 152 98 158M156 124C156 142 148 152 142 158', PLUM, 3.5) + box(108, 148, 24, 10, 3, GREY) + box(92, 155, 56, 35, 8, GREY) + dot(120, 172, 12, WHITE) + dot(120, 172, 6.5, SKY, 2.4) + dot(140, 163, 2.6, RED, 0)
+    },
+    'marine-biologist': {
+      owl: ['#90D0BA', '#77B6A1'], wear: all('#7CB9C9') + shape('M50 80H84C78 126 80 172 92 212H50ZM190 80H156C162 126 160 172 148 212H190Z', PLUM) + zip(), neck: collar('#7CB9C9'),
+      hat: cord('M184 92C192 88 190 56 190 12', PEACH, 7) + line('M64 48C90 40 150 40 176 48', 8) + box(76, 27, 88, 32, 15, PLUM, 3.5) + box(83, 33, 74, 20, 9, SKY, 2.6) + '<path d="M92 42Q96 38 104 38" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>',
+      left: at(26, 166, -10, shape('M12 0L26 -13V13Z', PEACH) + shape('M-22 0C-15 -17 8 -17 18 0C8 17 -15 17 -22 0Z', PEACH) + '<path d="M-3 -12Q2 0 -3 12" fill="none" stroke="#FFFFFF" stroke-width="4.5"/>' + dot(-12, -3, 2.7, INK, 0))
+    },
+    'fashion-designer': {
+      owl: ['#F8A5D3', '#E486BA'], wear: all(SKY) + band('M50 190H190', SOFT, 6),
+      neck: cord('M90 126C94 150 92 166 94 184M150 126C146 146 148 156 147 168', YELLOW, 6.5) + line('M90 150H95M90 160H95M90 170H95M145 146H150M145 156H150', 2),
+      hat: shape('M120 32L94 18V48ZM120 32L146 18V48Z', RED, 3.5) + dot(120, 33, 7, RED),
+      right: at(204, 146, 14, dot(-7, 24, 8, 'none', 5) + dot(9, 24, 8, 'none', 5) + shape('M-6 16L6 -36L10 -14L2 18Z', GREY, 2.8) + shape('M8 16L-4 -36L-9 -14L-1 18Z', GREY, 2.8))
+    },
+    'journalist': {
+      owl: ['#FFEA70', '#E7D155'], wear: openCoat(BLUE), neck: tie(RED),
+      hat: '<ellipse cx="120" cy="51" rx="72" ry="11" fill="' + BROWN + '" stroke="' + INK + '" stroke-width="3.5"/>' + shape('M80 50C80 26 88 12 104 12Q120 20 136 12C152 12 160 26 160 50Q120 57 80 50Z', BROWN, 3.5) + shape('M80 50L81 38Q120 46 159 38L160 50Q120 57 80 50Z', INK) + at(145, 32, 10, box(-9, -13, 18, 24, 2, WHITE, 2.6) + line('M-4 -6H4M-4 0H4', 2)),
+      right: at(202, 146, 14, box(-4, -20, 8, 60, 4, PLUM) + dot(0, -30, 13, GREY) + line('M-10 -36L8 -21M-8 -21L10 -36', 1.8) + box(-9, -20, 18, 7, 3, RED, 2.6))
+    },
+    'nurse': {
+      owl: ['#D0E9FB', '#ABD1ED'], wear: vNeck(PINK) + shape('M140 166H160V181Q160 186 155 186H145Q140 186 140 181Z', WHITE, 2.6),
+      hat: shape('M82 50L87 18Q120 10 153 18L158 50Q120 40 82 50Z', WHITE, 3.5) + '<path d="M120 20V38M111 29H129" stroke="#F2958F" stroke-width="6"/>',
+      left: at(26, 162, -8, box(-19, -24, 38, 50, 4, WOOD) + box(-13, -16, 26, 36, 2, WHITE, 2.4) + box(-8, -29, 16, 10, 3, GREY, 2.6) + '<path d="M0 -8V6M-7 -1H7" stroke="#F2958F" stroke-width="5"/>' + line('M-7 13H7', 2))
+    },
+    'product-designer': { owl: ['#FDD3DD', '#EFAEBD'], wear: all(SKY) + band('M50 172H190', SOFT, 9), neck: scarf(RED), right: at(201, 146, 14, pencil(YELLOW)), left: at(26, 162, -8, box(-20, -25, 40, 50, 4, WHITE) + '<path d="M-14 -25V-31M-5 -25V-31M4 -25V-31M13 -25V-31" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/><path d="M-8 2L-4 -12H4L8 2ZM0 2V14M-7 15H7" fill="none" stroke="#7C9CE0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>') },
+    'environmental-scientist': {
+      owl: ['#C0DFA4', '#A6C889'], wear: openCoat(WOOD) + shape('M64 168H84V184H66ZM156 168H176L174 184H156Z', '#D9B486', 2.6), neck: scarf(YELLOW),
+      hat: shape('M76 50C78 22 96 12 120 12C144 12 162 22 164 50Z', WOOD, 3.5) + shape('M76 48C60 52 52 62 58 65C80 58 160 58 182 65C188 62 180 52 164 48Q120 40 76 48Z', WOOD, 3.5),
+      left: at(25, 168, -4, shape('M0 0C-1 -14 0 -20 0 -26', 'none') + shape('M0 -20C-4 -36 -18 -38 -22 -34C-20 -24 -10 -18 0 -20ZM0 -26C2 -42 14 -46 20 -42C19 -32 10 -25 0 -26Z', MINT) + shape('M-15 0H15L11 24H-11Z', PEACH) + box(-18, -5, 36, 9, 3, PEACH))
+    },
+    'pharmacist': { owl: ['#89B8EC', '#6E9FD4'], wear: openCoat(WHITE) + shape('M155 150H162V157H169V164H162V171H155V164H148V157H155Z', MINT, 2.4), neck: bow(MINT), hat: glasses(false), left: at(25, 164, -8, box(-16, -12, 32, 38, 6, PEACH) + box(-18, -26, 36, 14, 4, WHITE) + box(-11, -4, 22, 22, 3, WHITE, 2.4) + '<path d="M0 0V14M-7 7H7" stroke="#6DC295" stroke-width="4.6"/>') },
+    'civil-engineer': { owl: ['#B99A88', '#9F8170'], wear: all(SKY) + shape('M50 80H92C84 126 88 172 104 212H50ZM190 80H148C156 126 152 172 136 212H190Z', YELLOW), neck: tie(BLUE), hat: hardHat(WHITE), friend: at(213, 172, 0, shape('M-6 -28H6L15 22H-15Z', PEACH) + shape('M-9 -11H9L12 4H-12Z', WHITE, 2.6) + box(-22, 21, 44, 9, 3, PEACH)) },
+    'software-engineer': { owl: ['#C9C1F6', '#AB9FE4'], wear: all(MINT) + band('M50 170H190', SOFT, 8), neck: collar(WHITE), hat: glasses(true), left: at(29, 166, -6, box(-23, -24, 44, 32, 4, GREY) + box(-18, -19, 34, 22, 2, '#7F77A8', 2) + '<path d="M-7 -13L-12 -8L-7 -3M5 -13L10 -8L5 -3" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>' + shape('M-25 8H23L28 16H-30Z', GREY)) },
+    'cybersecurity-specialist': {
+      owl: ['#B397D8', '#9A7DC0'], wear: all(YELLOW) + band('M50 172H190', SOFT, 9), neck: collar(WHITE),
+      left: at(29, 166, -6, box(-23, -28, 44, 36, 4, GREY) + box(-18, -23, 34, 26, 2, '#7F77A8', 2) + line('M-6 -9V-13A5 5 0 0 1 4 -13V-9', 2.6) + box(-10, -10, 18, 11, 3, YELLOW, 2.4) + shape('M-25 8H23L28 16H-30Z', GREY)),
+      right: at(207, 152, 6, shape('M0 -30L23 -21V-2C23 15 12 24 0 30C-12 24 -23 15 -23 -2V-21Z', RED, 3.5) + line('M-9 -1L-2 7L11 -9', 9) + '<path d="M-9 -1L-2 7L11 -9" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>')
+    },
+    'robotics-engineer': { owl: ['#E5C9ED', '#CFABD9'], wear: overalls(PEACH, SOFT), neck: straps(PEACH), hat: goggles(), friend: at(214, 172, 0, line('M0 -22V-32') + dot(0, -34, 4, RED, 2.4) + line('M-9 24V30M9 24V30', 7) + box(-14, 4, 28, 21, 5, SKY) + box(-19, -22, 38, 26, 8, GREY) + dot(-7, -9, 4, INK, 0) + dot(7, -9, 4, INK, 0) + dot(0, 14, 4, YELLOW, 2.2)) },
+    'entrepreneur': { owl: ['#F4F39F', '#DFDE81'], wear: all(WHITE) + openCoat('#86C5BB'), neck: collar(WHITE) + tie(RED), left: at(25, 170, -4, line('M-8 -14V-21Q-8 -25 -4 -25H4Q8 -25 8 -21V-14', 4) + box(-22, -14, 44, 34, 5, BROWN) + line('M-22 1H22', 2.6) + box(-5, -4, 10, 10, 2, YELLOW, 2.4)) },
+    'game-developer': {
+      owl: ['#CDA7DD', '#B58CC5'], wear: hoodie(BLUE, SKY), neck: collar(BLUE),
+      hat: cord('M62 82C58 20 182 20 178 82', MINT, 6) + box(50, 72, 19, 34, 9, MINT, 3.5) + box(171, 72, 19, 34, 9, MINT, 3.5) + line('M178 106C174 118 160 121 146 117') + dot(143, 116, 4.5, RED, 2.6),
+      left: at(25, 166, -8, shape('M-14 -14H14C24 -14 28 10 23 17C18 22 13 15 9 9H-9C-13 15 -18 22 -23 17C-28 10 -24 -14 -14 -14Z', WHITE) + line('M-11 -9V3M-17 -3H-5', 4) + dot(10, -6, 3.2, RED, 0) + dot(17, 0, 3.2, SKY, 0) + dot(10, 4, 3.2, MINT, 0))
+    },
+    'aerospace-engineer': {
+      owl: ['#F89472', '#DF7A58'], wear: vNeck(SKY) + band('M50 188H190', SOFT, 6), neck: cord('M94 126L120 158L146 126', YELLOW, 3) + box(110, 157, 20, 24, 3, WHITE, 2.6) + dot(120, 165, 3.6, SKY, 0) + line('M115 174H125', 2),
+      hat: glasses(false),
+      left: at(25, 152, -8, shape('M-6 24Q0 40 6 24Z', YELLOW) + shape('M-11 6L-21 24L-9 22ZM11 6L21 24L9 22Z', RED) + shape('M0 -36C14 -22 15 6 9 24H-9C-15 6 -14 -22 0 -36Z', WHITE) + shape('M0 -36C7 -29 11 -22 12.5 -13H-12.500C-11 -22 -7 -29 0 -36Z', RED) + dot(0, 0, 5.5, SKY, 2.6))
+    },
+    'renewable-energy-engineer': { owl: ['#A1DEA6', '#86C68B'], wear: overalls(SKY, YELLOW), neck: straps(SKY), hat: hardHat(SKY), right: at(206, 144, 4, shape('M-3 -30H3L5 52H-5Z', WHITE) + [0, 120, 240].map(function (a) { return at(0, -34, a, shape('M-2 -3C-8 -14 -5 -26 0 -31C5 -26 6 -14 2 -3Z', WHITE, 2.8)); }).join('') + dot(0, -34, 5, SKY, 2.6)) },
+    'forensic-scientist': {
+      owl: ['#D1E9C9', '#B6D3AB'], wear: openCoat(WOOD), neck: scarf(BLUE),
+      hat: shape('M70 52C68 24 92 10 120 10C148 10 172 24 170 52Z', BROWN, 3.5) + '<path d="M94 15Q86 32 88 49M120 11V49M146 15Q154 32 152 49M73 34Q120 24 167 34" fill="none" stroke="#A97C58" stroke-width="3"/>' + shape('M56 60C72 42 168 42 184 60C176 68 148 62 120 61C92 62 64 68 56 60Z', BROWN, 3.5) + shape('M120 11L106 3V20ZM120 11L134 3V20Z', BROWN, 2.8),
+      right: at(204, 146, 14, box(-3.5, -14, 7, 54, 3.5, BROWN) + '<circle cx="0" cy="-32" r="18" fill="#DDF1FD" stroke="' + INK + '" stroke-width="4.5"/><path d="M-9 -34Q-7 -42 1 -42" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>')
+    }
+  };
+
+  function buildCareerOwlSvg(design, options) {
+    var o = CAREER_OWLS[design && design.owl] || { owl: ['#DCC6F5', '#C5AAE8'], neck: scarf(MINT) };
+    var opts = options || {};
+    var main = o.owl[0], dark = o.owl[1], id = 'career-owl-' + (++owlCount);
+    var body = 'M64 134C64 102 88 86 120 86C152 86 176 102 176 134C176 178 156 206 120 206C84 206 64 178 64 134Z';
+    var cls = opts.className ? ' class="' + esc(opts.className) + '"' : '';
+    var label = opts.alt ? ' role="img" aria-label="' + esc(opts.alt) + '"' : ' aria-hidden="true"';
+    var eye = function (x) { return dot(x, 87, 17, WHITE) + dot(x, 87, 9.5, INK, 0) + dot(x - 4, 83, 3.8, WHITE, 0) + dot(x + 4, 91, 1.8, WHITE, 0); };
+
+    return '<svg viewBox="-4 -14 248 246" fill="none" xmlns="http://www.w3.org/2000/svg"' + cls + label + '>' +
+      '<ellipse cx="120" cy="218" rx="64" ry="10" fill="' + INK + '" fill-opacity="0.1"/>' +
+      '<path d="M26 202C72 194 168 194 214 202" stroke="#D9BEA0" stroke-width="7" stroke-linecap="round"/>' +
+      (o.left ? '<g class="owl-tool owl-tool-left">' + o.left + '</g>' : '') +
+      (o.right ? '<g class="owl-tool owl-tool-right">' + o.right + '</g>' : '') +
+      '<g class="owl-wing owl-wing-left">' + shape('M62 128C42 138 38 172 58 186C70 194 82 182 82 162C82 146 74 132 62 128Z', dark, 3.5) + '</g>' +
+      '<g class="owl-wing owl-wing-right">' + shape('M178 128C198 138 202 172 182 186C170 194 158 182 158 162C158 146 166 132 178 128Z', dark, 3.5) + '</g>' +
+      '<path d="' + body + '" fill="' + main + '"/>' +
+      '<path d="M82 144C82 126 98 118 120 118C142 118 158 126 158 144C158 176 144 198 120 198C96 198 82 176 82 144Z" fill="' + SOFT + '"/>' +
+      '<path d="M102 156C106 162 112 162 116 156M124 156C128 162 134 162 138 156M112 172C116 178 124 178 128 172" stroke="#DFCBB8" stroke-width="3" stroke-linecap="round"/>' +
+      (o.wear ? '<clipPath id="' + id + '"><path d="' + body + '"/></clipPath><g clip-path="url(#' + id + ')">' + o.wear.replace(/VEST/g, id + '-vest') + '</g>' : '') +
+      line(body, 3.5) +
+      shape('M94 203C90 210 86 214 91 216C96 218 100 212 102 206M102 206C103 213 105 217 109 216C113 215 111 209 109 204', '#F4BA7E') +
+      shape('M146 203C150 210 154 214 149 216C144 218 140 212 138 206M138 206C137 213 135 217 131 216C127 215 129 209 131 204', '#F4BA7E') +
+      (o.neck || '') +
+      shape('M66 64C58 46 66 36 84 48C89 51 92 56 94 60', dark, 3.5) + shape('M174 64C182 46 174 36 156 48C151 51 148 56 146 60', dark, 3.5) +
+      '<ellipse cx="120" cy="86" rx="60" ry="49" fill="' + main + '" stroke="' + INK + '" stroke-width="3.5"/>' +
+      '<path d="M72 86C72 64 90 54 108 62C115 65 120 71 120 71C120 71 125 65 132 62C150 54 168 64 168 86C168 109 148 124 120 124C92 124 72 109 72 86Z" fill="#FFF6EA"/>' +
+      '<ellipse cx="81" cy="103" rx="9" ry="5.5" fill="#FFD6E7"/><ellipse cx="159" cy="103" rx="9" ry="5.5" fill="#FFD6E7"/>' +
+      eye(96) + eye(144) +
+      shape('M113 96C116 93 124 93 127 96C129 99 124 108 120 109C116 108 111 99 113 96Z', '#F6BD7A', 2.8) +
+      (o.hat || '') + (o.friend || '') +
+    '</svg>';
+  }
+  global.buildCareerOwlSvg = buildCareerOwlSvg;
+
+
   global.KIDVENTURE_MENTOR_POSES = [
     'greeting', 'speaking', 'thinking', 'pointing',
     'listening', 'concern', 'celebrating', 'demonstrating'
@@ -842,134 +1044,62 @@
 //
 // Add future professions by appending ONE entry to CAREER_LIBRARY.
 
+// The three levels of jobs. Each career's "collectionId" says which level it is in.
 var CAREER_COLLECTIONS = [
-  {
-    "id": "everyone",
-    "label": "For Everyone",
-    "shortLabel": "For Everyone",
-    "badge": "Common Collection",
-    "recommendedFor": "All ages",
-    "total": 14,
-    "cardBg": "#FFF5D6",
-    "accentBg": "#FFE799",
-    "badgeBg": "#C8E3A3",
-    "description": "14 familiar community careers open to every explorer, with age-adapted adventures."
-  },
-  {
-    "id": "broader",
-    "label": "Broader Exploration",
-    "shortLabel": "Ages 9–10 Set",
-    "badge": "Recommended for Ages 9–10",
-    "recommendedFor": "9-10",
-    "total": 11,
-    "cardBg": "#E3F2FA",
-    "accentBg": "#B9DDF5",
-    "badgeBg": "#F9BC92",
-    "description": "11 additional science, design, media, and care careers (no duplicates from For Everyone)."
-  },
-  {
-    "id": "specialized",
-    "label": "Specialized Exploration",
-    "shortLabel": "Ages 11–12 Set",
-    "badge": "Recommended for Ages 11–12",
-    "recommendedFor": "11-12",
-    "total": 9,
-    "cardBg": "#EFE6FA",
-    "accentBg": "#CDB6EE",
-    "badgeBg": "#A4E0CA",
-    "description": "9 additional engineering, tech, innovation, and science careers (no duplicates)."
-  },
-  {
-    "id": "all",
-    "label": "All Careers",
-    "shortLabel": "All Careers",
-    "badge": "Complete Library",
-    "recommendedFor": "all",
-    "total": 34,
-    "cardBg": "#E3F5E9",
-    "accentBg": "#A4E0CA",
-    "badgeBg": "#FFE799",
-    "description": "All 34 unique Kidventure professions in one place, each with its own mentor."
-  }
+  { "id": "everyone", "label": "Everyday Jobs", "note": "Jobs you see around you" },
+  { "id": "broader", "label": "Explorer Jobs", "note": "More jobs to discover" },
+  { "id": "specialized", "label": "Expert Jobs", "note": "Jobs with special skills" }
 ];
 
-var CAREER_AGE_GROUPS = [
-  {
-    "id": "6-8",
-    "label": "Ages 6–8",
-    "shortLabel": "6–8",
-    "total": 14,
-    "recommendedCollection": "everyone",
-    "headline": "Everyday Helpers & Curious Starters",
-    "summary": "Recommends the For Everyone collection (14 shared careers), with gentler choices, short stories, and friendly guidance.",
-    "cardBg": "#FFF5D6",
-    "accentBg": "#FFE799",
-    "badgeBg": "#C8E3A3",
-    "owlTip": "Short, cozy adventures with 1 clear focus at a time!"
-  },
-  {
-    "id": "9-10",
-    "label": "Ages 9–10",
-    "shortLabel": "9–10",
-    "total": 11,
-    "recommendedCollection": "broader",
-    "headline": "Explorers, Makers & Problem Solvers",
-    "summary": "Recommends Broader Exploration (11 additional careers), plus full access to For Everyone with richer trade-offs.",
-    "cardBg": "#E3F2FA",
-    "accentBg": "#B9DDF5",
-    "badgeBg": "#F9BC92",
-    "owlTip": "Balanced choices that compare two clues or needs!"
-  },
-  {
-    "id": "11-12",
-    "label": "Ages 11–12",
-    "shortLabel": "11–12",
-    "total": 9,
-    "recommendedCollection": "specialized",
-    "headline": "Innovators, Engineers & Future Leaders",
-    "summary": "Recommends Specialized Exploration (9 additional careers), plus all shared careers with multi-step reasoning.",
-    "cardBg": "#EFE6FA",
-    "accentBg": "#CDB6EE",
-    "badgeBg": "#A4E0CA",
-    "owlTip": "Deeper planning with team, resource, and follow-through choices!"
-  }
-];
+// Which levels each account age can see. The age is chosen when the account is made.
+// "6-12" is the mixed-ages (teacher) account.
+var CAREER_LEVELS_BY_AGE = {
+  "6-8": ["everyone"],
+  "9-10": ["everyone", "broader"],
+  "11-12": ["everyone", "broader", "specialized"],
+  "6-12": ["everyone", "broader", "specialized"]
+};
 
 var CAREER_CATEGORIES = [
   {
-    "id": "helping-people",
-    "label": "Helping People",
-    "bg": "#FDE8F2"
+    "id": "health",
+    "label": "Health",
+    "bg": "#8CCBF5"
   },
   {
-    "id": "science-exploration",
-    "label": "Science & Exploration",
-    "bg": "#EFE4FC"
+    "id": "food",
+    "label": "Food",
+    "bg": "#FBB565"
   },
   {
-    "id": "building-technology",
-    "label": "Building & Technology",
-    "bg": "#E3F3FE"
+    "id": "community",
+    "label": "Community",
+    "bg": "#FADB5F"
   },
   {
-    "id": "art-design",
-    "label": "Art & Design",
-    "bg": "#FFEBE0"
+    "id": "building",
+    "label": "Building",
+    "bg": "#BF9A76"
   },
   {
-    "id": "food-nature",
-    "label": "Food & Nature",
-    "bg": "#E2F8EC"
+    "id": "art",
+    "label": "Art",
+    "bg": "#F49AC1"
   },
   {
-    "id": "community-services",
-    "label": "Community & Services",
-    "bg": "#FFF7D6"
+    "id": "science",
+    "label": "Science",
+    "bg": "#8FD3A0"
   },
   {
-    "id": "business-innovation",
-    "label": "Business & Innovation",
-    "bg": "#F6ECE1"
+    "id": "flying",
+    "label": "Flying",
+    "bg": "#EE8B80"
+  },
+  {
+    "id": "computers",
+    "label": "Computers",
+    "bg": "#B79BE3"
   }
 ];
 
@@ -978,18 +1108,18 @@ var CAREER_LIBRARY = [
     "id": "doctor",
     "profession": "Doctor",
     "minAge": "6-8",
-    "categoryId": "helping-people",
-    "categoryLabel": "Helping People",
+    "categoryId": "health",
+    "categoryLabel": "Health",
     "title": "Doctor",
     "playable": true,
-    "cardBg": "#FCE5EE",
-    "buttonBg": "#F4A9C1",
+    "cardBg": "#D2F0FE",
+    "buttonBg": "#9EDDFA",
     "sceneSrc": "./images/scene-clinic.svg",
     "sceneAlt": "A sunny pastel doctor clinic with a window, heart sign, shelf, and plant",
     "descriptions": {
-      "6-8": "Help people feel better.",
-      "9-10": "Check in on patients, listen carefully, and help families stay healthy.",
-      "11-12": "Care for patients through listening, teamwork, and healthy habits."
+      "6-8": "Helps sick people feel better.",
+      "9-10": "Helps sick people feel better.",
+      "11-12": "Helps sick people feel better."
     },
     "safetyPolicy": "healthcare-no-diagnosis",
     "scenarios": [],
@@ -1004,6 +1134,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Kind listening helps everyone feel safe!",
       "design": {
+        "owl": "doctor",
         "skin": "#D6A182",
         "hairStyle": "hijab",
         "hairColor": "#87C7B2",
@@ -1026,7 +1157,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#94DDD9",
+    "accentBar": "#7FC5E6",
     "palette": {
       "primary": "Rose",
       "primaryHex": "#F4A9C1",
@@ -1077,18 +1208,18 @@ var CAREER_LIBRARY = [
     "id": "teacher",
     "profession": "Teacher",
     "minAge": "6-8",
-    "categoryId": "helping-people",
-    "categoryLabel": "Helping People",
+    "categoryId": "community",
+    "categoryLabel": "Community",
     "title": "Teacher",
     "playable": false,
-    "cardBg": "#FFF3CE",
-    "buttonBg": "#F7C97E",
+    "cardBg": "#FFF7D9",
+    "buttonBg": "#FFEEAB",
     "sceneSrc": "./images/scene-classroom.svg",
     "sceneAlt": "A warm pastel classroom with a chalkboard, books, and sunny window",
     "descriptions": {
-      "6-8": "Help kids learn new things every day.",
-      "9-10": "Plan fun lessons and help students discover their strengths.",
-      "11-12": "Guide learners, encourage questions, and build a caring classroom community."
+      "6-8": "Helps kids learn new things.",
+      "9-10": "Helps kids learn new things.",
+      "11-12": "Helps kids learn new things."
     },
     "safetyPolicy": "general-safe",
     "scenarios": [],
@@ -1103,6 +1234,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Every question helps us grow smarter!",
       "design": {
+        "owl": "teacher",
         "skin": "#F1CAAE",
         "hairStyle": "bun",
         "hairColor": "#DC9E83",
@@ -1125,7 +1257,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#A4C6A0",
+    "accentBar": "#EEDA89",
     "palette": {
       "primary": "Honey",
       "primaryHex": "#F7C97E",
@@ -1163,18 +1295,18 @@ var CAREER_LIBRARY = [
     "id": "chef",
     "profession": "Chef",
     "minAge": "6-8",
-    "categoryId": "food-nature",
-    "categoryLabel": "Food & Nature",
+    "categoryId": "food",
+    "categoryLabel": "Food",
     "title": "Chef",
     "playable": false,
-    "cardBg": "#FDE7D9",
-    "buttonBg": "#F59E92",
+    "cardBg": "#FFEBDA",
+    "buttonBg": "#FED2AF",
     "sceneSrc": "./images/scene-kitchen.svg",
     "sceneAlt": "A cozy pastel kitchen with utensils, jars, and a sunny window",
     "descriptions": {
-      "6-8": "Cook tasty meals for hungry guests.",
-      "9-10": "Combine fresh ingredients and flavors to create delicious dishes.",
-      "11-12": "Lead a kitchen team, plan balanced menus, and craft memorable meals."
+      "6-8": "Cooks yummy food.",
+      "9-10": "Cooks yummy food.",
+      "11-12": "Cooks yummy food."
     },
     "safetyPolicy": "kitchen-adult-help",
     "scenarios": [],
@@ -1189,6 +1321,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Always ask a grown-up before using the stove!",
       "design": {
+        "owl": "chef",
         "skin": "#E0AE8D",
         "hairStyle": "tuft-crop",
         "hairColor": "#8C6D62",
@@ -1210,7 +1343,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#C8E3A3",
+    "accentBar": "#EDB88C",
     "palette": {
       "primary": "Coral",
       "primaryHex": "#F59E92",
@@ -1248,18 +1381,18 @@ var CAREER_LIBRARY = [
     "id": "firefighter",
     "profession": "Firefighter",
     "minAge": "6-8",
-    "categoryId": "community-services",
-    "categoryLabel": "Community & Services",
+    "categoryId": "community",
+    "categoryLabel": "Community",
     "title": "Firefighter",
     "playable": false,
-    "cardBg": "#F8E1E0",
-    "buttonBg": "#DA8E8B",
+    "cardBg": "#FFEBB6",
+    "buttonBg": "#FFD35C",
     "sceneSrc": "./images/scene-community.svg",
     "sceneAlt": "A bright pastel neighborhood plaza with community buildings and sunshine",
     "descriptions": {
-      "6-8": "Help keep our neighborhood safe.",
-      "9-10": "Work as a team to respond to emergencies and teach fire safety.",
-      "11-12": "Coordinate rescue readiness, community safety awareness, and fast teamwork."
+      "6-8": "Puts out fires and saves people.",
+      "9-10": "Puts out fires and saves people.",
+      "11-12": "Puts out fires and saves people."
     },
     "safetyPolicy": "emergency-awareness-only",
     "scenarios": [],
@@ -1274,6 +1407,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: In an emergency, always get a trusted adult!",
       "design": {
+        "owl": "firefighter",
         "skin": "#CE9779",
         "hairStyle": "ponytail",
         "hairColor": "#7E565E",
@@ -1297,7 +1431,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#FFE799",
+    "accentBar": "#E4B944",
     "palette": {
       "primary": "Dusty Red",
       "primaryHex": "#DA8E8B",
@@ -1335,18 +1469,18 @@ var CAREER_LIBRARY = [
     "id": "police-officer",
     "profession": "Police Officer",
     "minAge": "6-8",
-    "categoryId": "community-services",
-    "categoryLabel": "Community & Services",
+    "categoryId": "community",
+    "categoryLabel": "Community",
     "title": "Police Officer",
     "playable": false,
-    "cardBg": "#DFEAFB",
-    "buttonBg": "#8EAEE8",
+    "cardBg": "#FEFCE6",
+    "buttonBg": "#FCF7CA",
     "sceneSrc": "./images/scene-community.svg",
     "sceneAlt": "A calm pastel neighborhood community plaza",
     "descriptions": {
-      "6-8": "Help neighbors and keep streets safe.",
-      "9-10": "Support the community by listening, solving problems, and guiding traffic safely.",
-      "11-12": "Promote community safety through communication, fairness, and teamwork."
+      "6-8": "Keeps people safe.",
+      "9-10": "Keeps people safe.",
+      "11-12": "Keeps people safe."
     },
     "safetyPolicy": "emergency-awareness-only",
     "scenarios": [],
@@ -1361,6 +1495,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Calm words help solve big problems!",
       "design": {
+        "owl": "police-officer",
         "skin": "#BA886B",
         "hairStyle": "curly-short",
         "hairColor": "#5D698B",
@@ -1382,7 +1517,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#F7C97E",
+    "accentBar": "#EEE6A5",
     "palette": {
       "primary": "Cornflower Blue",
       "primaryHex": "#8EAEE8",
@@ -1420,18 +1555,18 @@ var CAREER_LIBRARY = [
     "id": "veterinarian",
     "profession": "Veterinarian",
     "minAge": "6-8",
-    "categoryId": "helping-people",
-    "categoryLabel": "Helping People",
+    "categoryId": "health",
+    "categoryLabel": "Health",
     "title": "Veterinarian",
     "playable": false,
-    "cardBg": "#E3F5E9",
-    "buttonBg": "#87C7B2",
+    "cardBg": "#DEE9FD",
+    "buttonBg": "#B8CEF9",
     "sceneSrc": "./images/scene-clinic.svg",
     "sceneAlt": "A gentle pastel animal care clinic",
     "descriptions": {
-      "6-8": "Help pets and animals feel happy and well.",
-      "9-10": "Care for pets, check how animals are feeling, and teach families pet care.",
-      "11-12": "Support animal wellness using gentle observation and teamwork with pet owners."
+      "6-8": "Helps sick animals feel better.",
+      "9-10": "Helps sick animals feel better.",
+      "11-12": "Helps sick animals feel better."
     },
     "safetyPolicy": "healthcare-no-diagnosis",
     "scenarios": [],
@@ -1446,6 +1581,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Soft voices make furry friends brave!",
       "design": {
+        "owl": "veterinarian",
         "skin": "#F3CEB4",
         "hairStyle": "braids",
         "hairColor": "#C89270",
@@ -1468,7 +1604,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#F9BC92",
+    "accentBar": "#97B2E8",
     "palette": {
       "primary": "Jade",
       "primaryHex": "#87C7B2",
@@ -1506,18 +1642,18 @@ var CAREER_LIBRARY = [
     "id": "engineer",
     "profession": "Engineer",
     "minAge": "6-8",
-    "categoryId": "building-technology",
-    "categoryLabel": "Building & Technology",
+    "categoryId": "building",
+    "categoryLabel": "Building",
     "title": "Engineer",
     "playable": true,
-    "cardBg": "#FFF1CA",
-    "buttonBg": "#FFE799",
+    "cardBg": "#F3E8DB",
+    "buttonBg": "#E3CCB0",
     "sceneSrc": "./images/scene-workshop.svg",
     "sceneAlt": "A bright pastel engineering workshop with a bridge blueprint and blocks",
     "descriptions": {
-      "6-8": "Design and build clever things that work.",
-      "9-10": "Plan, test, and improve creative solutions to real-world problems.",
-      "11-12": "Apply design thinking and testing to invent reliable structures and tools."
+      "6-8": "Makes things that solve problems.",
+      "9-10": "Makes things that solve problems.",
+      "11-12": "Makes things that solve problems."
     },
     "safetyPolicy": "general-safe",
     "scenarios": [],
@@ -1532,6 +1668,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Great builders love to test and try again!",
       "design": {
+        "owl": "engineer",
         "skin": "#E6B896",
         "hairStyle": "waves",
         "hairColor": "#7E679D",
@@ -1553,7 +1690,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#83B7DA",
+    "accentBar": "#CCB393",
     "palette": {
       "primary": "Butter Yellow",
       "primaryHex": "#FFE799",
@@ -1604,18 +1741,18 @@ var CAREER_LIBRARY = [
     "id": "artist",
     "profession": "Artist",
     "minAge": "6-8",
-    "categoryId": "art-design",
-    "categoryLabel": "Art & Design",
+    "categoryId": "art",
+    "categoryLabel": "Art",
     "title": "Artist",
     "playable": false,
-    "cardBg": "#F7E2F7",
-    "buttonBg": "#D69ED8",
+    "cardBg": "#FEE2EF",
+    "buttonBg": "#FCBFDB",
     "sceneSrc": "./images/scene-studio.svg",
     "sceneAlt": "A colorful pastel art studio with framed prints and an easel",
     "descriptions": {
-      "6-8": "Paint, draw, and share colorful ideas.",
-      "9-10": "Use color, shape, and imagination to tell stories through art.",
-      "11-12": "Create expressive artwork and visual stories using different tools and styles."
+      "6-8": "Paints and draws pictures.",
+      "9-10": "Paints and draws pictures.",
+      "11-12": "Paints and draws pictures."
     },
     "safetyPolicy": "general-safe",
     "scenarios": [],
@@ -1630,6 +1767,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Every color you love belongs in your art!",
       "design": {
+        "owl": "artist",
         "skin": "#F6D3BC",
         "hairStyle": "long-curls",
         "hairColor": "#E097AE",
@@ -1651,7 +1789,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#FFE799",
+    "accentBar": "#ED9CC0",
     "palette": {
       "primary": "Orchid",
       "primaryHex": "#D69ED8",
@@ -1689,18 +1827,18 @@ var CAREER_LIBRARY = [
     "id": "astronaut",
     "profession": "Astronaut",
     "minAge": "6-8",
-    "categoryId": "science-exploration",
-    "categoryLabel": "Science & Exploration",
+    "categoryId": "flying",
+    "categoryLabel": "Flying",
     "title": "Astronaut",
     "playable": true,
-    "cardBg": "#E9E2FB",
-    "buttonBg": "#A8B8EE",
+    "cardBg": "#FFD3CE",
+    "buttonBg": "#FCA094",
     "sceneSrc": "./images/scene-space-station.svg",
     "sceneAlt": "A cozy pastel space station observation deck with planets and stars",
     "descriptions": {
-      "6-8": "Explore space and look at the stars.",
-      "9-10": "Travel to orbit, run experiments, and solve puzzles with your crew.",
-      "11-12": "Work on a space mission team conducting research and solving orbital challenges."
+      "6-8": "Flies to space.",
+      "9-10": "Flies to space.",
+      "11-12": "Flies to space."
     },
     "safetyPolicy": "general-safe",
     "scenarios": [],
@@ -1715,6 +1853,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Teamwork shines bright in space!",
       "design": {
+        "owl": "astronaut",
         "skin": "#AE7A5F",
         "hairStyle": "curly-short",
         "hairColor": "#6B74A8",
@@ -1734,7 +1873,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#F4A9C1",
+    "accentBar": "#E88375",
     "palette": {
       "primary": "Periwinkle",
       "primaryHex": "#A8B8EE",
@@ -1785,18 +1924,18 @@ var CAREER_LIBRARY = [
     "id": "farmer",
     "profession": "Farmer",
     "minAge": "6-8",
-    "categoryId": "food-nature",
-    "categoryLabel": "Food & Nature",
+    "categoryId": "food",
+    "categoryLabel": "Food",
     "title": "Farmer",
     "playable": false,
-    "cardBg": "#EDF4D4",
-    "buttonBg": "#C2C88E",
+    "cardBg": "#FFDFB8",
+    "buttonBg": "#FFB861",
     "sceneSrc": "./images/scene-nature.svg",
     "sceneAlt": "A sunny pastel farm with rolling green hills and a cozy barn",
     "descriptions": {
-      "6-8": "Grow fresh food and care for the land.",
-      "9-10": "Plant crops, watch the weather, and help gardens thrive.",
-      "11-12": "Care for soil, water, and seasonal crops to feed communities sustainably."
+      "6-8": "Grows our food.",
+      "9-10": "Grows our food.",
+      "11-12": "Grows our food."
     },
     "safetyPolicy": "general-safe",
     "scenarios": [],
@@ -1811,6 +1950,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Little seeds grow big with patience!",
       "design": {
+        "owl": "farmer",
         "skin": "#D9A582",
         "hairStyle": "tuft-crop",
         "hairColor": "#9EB37E",
@@ -1832,7 +1972,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#DC9E83",
+    "accentBar": "#E59E48",
     "palette": {
       "primary": "Pale Olive",
       "primaryHex": "#C2C88E",
@@ -1870,18 +2010,18 @@ var CAREER_LIBRARY = [
     "id": "dentist",
     "profession": "Dentist",
     "minAge": "6-8",
-    "categoryId": "helping-people",
-    "categoryLabel": "Helping People",
+    "categoryId": "health",
+    "categoryLabel": "Health",
     "title": "Dentist",
     "playable": false,
-    "cardBg": "#DCF5F3",
-    "buttonBg": "#94DDD9",
+    "cardBg": "#DDF4F8",
+    "buttonBg": "#B5E6EE",
     "sceneSrc": "./images/scene-clinic.svg",
     "sceneAlt": "A bright friendly pastel dental care room",
     "descriptions": {
-      "6-8": "Help keep smiles clean and bright.",
-      "9-10": "Teach healthy brushing habits and care for strong teeth.",
-      "11-12": "Support oral health through friendly education, prevention, and gentle care."
+      "6-8": "Keeps your teeth healthy.",
+      "9-10": "Keeps your teeth healthy.",
+      "11-12": "Keeps your teeth healthy."
     },
     "safetyPolicy": "healthcare-no-diagnosis",
     "scenarios": [],
@@ -1896,6 +2036,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Two minutes of brushing makes smiles sparkle!",
       "design": {
+        "owl": "dentist",
         "skin": "#C99071",
         "hairStyle": "side-swept",
         "hairColor": "#6EA9AA",
@@ -1918,7 +2059,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#CDB6EE",
+    "accentBar": "#96D0D9",
     "palette": {
       "primary": "Aqua",
       "primaryHex": "#94DDD9",
@@ -1956,18 +2097,18 @@ var CAREER_LIBRARY = [
     "id": "pilot",
     "profession": "Pilot",
     "minAge": "6-8",
-    "categoryId": "community-services",
-    "categoryLabel": "Community & Services",
+    "categoryId": "flying",
+    "categoryLabel": "Flying",
     "title": "Pilot",
     "playable": false,
-    "cardBg": "#E0EEFA",
-    "buttonBg": "#83B7DA",
+    "cardBg": "#F2C3C0",
+    "buttonBg": "#DF7C77",
     "sceneSrc": "./images/scene-community.svg",
     "sceneAlt": "A clear sunny pastel sky over a welcoming community",
     "descriptions": {
-      "6-8": "Fly planes safely across the sky.",
-      "9-10": "Check flight maps, weather, and instruments to guide passengers safely.",
-      "11-12": "Navigate routes using checklists, weather awareness, and clear crew communication."
+      "6-8": "Flies planes.",
+      "9-10": "Flies planes.",
+      "11-12": "Flies planes."
     },
     "safetyPolicy": "general-safe",
     "scenarios": [],
@@ -1982,6 +2123,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Every smooth trip starts with a checklist!",
       "design": {
+        "owl": "pilot",
         "skin": "#ECC1A1",
         "hairStyle": "bob",
         "hairColor": "#C99F78",
@@ -2006,7 +2148,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#F7C97E",
+    "accentBar": "#C4635E",
     "palette": {
       "primary": "Ocean Blue",
       "primaryHex": "#83B7DA",
@@ -2044,18 +2186,18 @@ var CAREER_LIBRARY = [
     "id": "builder",
     "profession": "Builder",
     "minAge": "6-8",
-    "categoryId": "building-technology",
-    "categoryLabel": "Building & Technology",
+    "categoryId": "building",
+    "categoryLabel": "Building",
     "title": "Builder",
     "playable": false,
-    "cardBg": "#F7E4D3",
-    "buttonBg": "#DC9E83",
+    "cardBg": "#EED8C7",
+    "buttonBg": "#D6A985",
     "sceneSrc": "./images/scene-workshop.svg",
     "sceneAlt": "A cheerful pastel construction workshop with blocks and blueprints",
     "descriptions": {
-      "6-8": "Build sturdy homes, schools, and parks.",
-      "9-10": "Measure carefully and team up to turn plans into safe buildings.",
-      "11-12": "Follow blueprints, safety steps, and strong materials to construct real spaces."
+      "6-8": "Builds houses and schools.",
+      "9-10": "Builds houses and schools.",
+      "11-12": "Builds houses and schools."
     },
     "safetyPolicy": "general-safe",
     "scenarios": [],
@@ -2070,6 +2212,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Measure twice so your tower stands tall!",
       "design": {
+        "owl": "builder",
         "skin": "#A57258",
         "hairStyle": "tuft-crop",
         "hairColor": "#8D634E",
@@ -2091,7 +2234,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#C8E3A3",
+    "accentBar": "#BC906C",
     "palette": {
       "primary": "Terracotta",
       "primaryHex": "#DC9E83",
@@ -2129,18 +2272,18 @@ var CAREER_LIBRARY = [
     "id": "baker",
     "profession": "Baker",
     "minAge": "6-8",
-    "categoryId": "food-nature",
-    "categoryLabel": "Food & Nature",
+    "categoryId": "food",
+    "categoryLabel": "Food",
     "title": "Baker",
     "playable": false,
-    "cardBg": "#FDE5D7",
-    "buttonBg": "#FBD0B2",
+    "cardBg": "#FFECD1",
+    "buttonBg": "#FFD499",
     "sceneSrc": "./images/scene-kitchen.svg",
     "sceneAlt": "A sweet pastel bakery kitchen with a cake dome and jars",
     "descriptions": {
-      "6-8": "Bake warm bread and joyful treats.",
-      "9-10": "Measure ingredients carefully and decorate tasty cakes and pastries.",
-      "11-12": "Use exact ratios, timing, and creativity to craft fresh baked goods."
+      "6-8": "Bakes bread and cakes.",
+      "9-10": "Bakes bread and cakes.",
+      "11-12": "Bakes bread and cakes."
     },
     "safetyPolicy": "kitchen-adult-help",
     "scenarios": [],
@@ -2155,6 +2298,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Measuring carefully makes treats turn out great!",
       "design": {
+        "owl": "baker",
         "skin": "#F5D4BE",
         "hairStyle": "puffs",
         "hairColor": "#E69AB2",
@@ -2176,7 +2320,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#BD88A8",
+    "accentBar": "#ECBC79",
     "palette": {
       "primary": "Peach",
       "primaryHex": "#FBD0B2",
@@ -2214,18 +2358,18 @@ var CAREER_LIBRARY = [
     "id": "scientist",
     "profession": "Scientist",
     "minAge": "9-10",
-    "categoryId": "science-exploration",
-    "categoryLabel": "Science & Exploration",
+    "categoryId": "science",
+    "categoryLabel": "Science",
     "title": "Scientist",
     "playable": true,
-    "cardBg": "#E0F7EA",
-    "buttonBg": "#A4E0CA",
+    "cardBg": "#E0F7EC",
+    "buttonBg": "#BCEBD5",
     "sceneSrc": "./images/scene-science-lab.svg",
     "sceneAlt": "A cheerful pastel science lab with flasks, atom poster, and microscope",
     "descriptions": {
-      "6-8": "Ask questions and test cool ideas.",
-      "9-10": "Run safe experiments to discover how our world works.",
-      "11-12": "Test hypotheses, collect evidence, and share discoveries carefully."
+      "6-8": "Asks questions and tests ideas.",
+      "9-10": "Asks questions and tests ideas.",
+      "11-12": "Asks questions and tests ideas."
     },
     "safetyPolicy": "lab-safe-observation",
     "scenarios": [],
@@ -2240,6 +2384,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Every curious question is a clue!",
       "design": {
+        "owl": "scientist",
         "skin": "#F5D2BA",
         "hairStyle": "waves",
         "hairColor": "#6EB39C",
@@ -2262,7 +2407,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#D69ED8",
+    "accentBar": "#9ED7BC",
     "palette": {
       "primary": "Seafoam",
       "primaryHex": "#A4E0CA",
@@ -2313,18 +2458,18 @@ var CAREER_LIBRARY = [
     "id": "architect",
     "profession": "Architect",
     "minAge": "9-10",
-    "categoryId": "building-technology",
-    "categoryLabel": "Building & Technology",
+    "categoryId": "building",
+    "categoryLabel": "Building",
     "title": "Architect",
     "playable": false,
-    "cardBg": "#F2E7DA",
-    "buttonBg": "#E5CFB5",
+    "cardBg": "#ECE1DD",
+    "buttonBg": "#D4BCB5",
     "sceneSrc": "./images/scene-workshop.svg",
     "sceneAlt": "A bright design workshop with blueprints and models",
     "descriptions": {
-      "6-8": "Draw plans for cozy homes and parks.",
-      "9-10": "Design spaces that look wonderful and feel comfortable for people.",
-      "11-12": "Balance art, safety, sunlight, and structure when planning real buildings."
+      "6-8": "Draws plans for new buildings.",
+      "9-10": "Draws plans for new buildings.",
+      "11-12": "Draws plans for new buildings."
     },
     "safetyPolicy": "general-safe",
     "scenarios": [],
@@ -2339,6 +2484,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Big spaces start as little sketches!",
       "design": {
+        "owl": "architect",
         "skin": "#EBC3A6",
         "hairStyle": "side-swept",
         "hairColor": "#9B8674",
@@ -2361,7 +2507,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#83B7DA",
+    "accentBar": "#BCA29A",
     "palette": {
       "primary": "Sand Beige",
       "primaryHex": "#E5CFB5",
@@ -2399,18 +2545,18 @@ var CAREER_LIBRARY = [
     "id": "mechanical-engineer",
     "profession": "Mechanical Engineer",
     "minAge": "9-10",
-    "categoryId": "building-technology",
-    "categoryLabel": "Building & Technology",
+    "categoryId": "building",
+    "categoryLabel": "Building",
     "title": "Mechanical Engineer",
     "playable": false,
-    "cardBg": "#E2EFF8",
-    "buttonBg": "#B2CEF0",
+    "cardBg": "#F7F2E7",
+    "buttonBg": "#EDE1C9",
     "sceneSrc": "./images/scene-workshop.svg",
     "sceneAlt": "A pastel mechanical studio with gears and workbenches",
     "descriptions": {
-      "6-8": "Design machines that move and spin.",
-      "9-10": "Build gears, wheels, and moving parts that make machines work smoothly.",
-      "11-12": "Design, test, and improve mechanical systems from bicycles to wind turbines."
+      "6-8": "Makes machines that move.",
+      "9-10": "Makes machines that move.",
+      "11-12": "Makes machines that move."
     },
     "safetyPolicy": "general-safe",
     "scenarios": [],
@@ -2425,6 +2571,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Small gears can move big things!",
       "design": {
+        "owl": "mechanical-engineer",
         "skin": "#D39C7B",
         "hairStyle": "curly-short",
         "hairColor": "#667A94",
@@ -2446,7 +2593,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#F9BC92",
+    "accentBar": "#D9C9AB",
     "palette": {
       "primary": "Powder Blue",
       "primaryHex": "#B2CEF0",
@@ -2484,18 +2631,18 @@ var CAREER_LIBRARY = [
     "id": "photographer",
     "profession": "Photographer",
     "minAge": "9-10",
-    "categoryId": "art-design",
-    "categoryLabel": "Art & Design",
+    "categoryId": "art",
+    "categoryLabel": "Art",
     "title": "Photographer",
     "playable": false,
-    "cardBg": "#FDECE0",
-    "buttonBg": "#F9BC92",
+    "cardBg": "#F5C7DB",
+    "buttonBg": "#E684AF",
     "sceneSrc": "./images/scene-studio.svg",
     "sceneAlt": "A bright pastel photography studio",
     "descriptions": {
-      "6-8": "Take pictures that tell happy stories.",
-      "9-10": "Notice light, angles, and tiny details to capture memorable moments.",
-      "11-12": "Use framing, lighting, and storytelling to share moments from fresh perspectives."
+      "6-8": "Takes great photos.",
+      "9-10": "Takes great photos.",
+      "11-12": "Takes great photos."
     },
     "safetyPolicy": "general-safe",
     "scenarios": [],
@@ -2510,6 +2657,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Always ask before taking someone’s picture!",
       "design": {
+        "owl": "photographer",
         "skin": "#E0AF91",
         "hairStyle": "bob",
         "hairColor": "#A66E64",
@@ -2529,7 +2677,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#C99EB7",
+    "accentBar": "#CD6A95",
     "palette": {
       "primary": "Apricot",
       "primaryHex": "#F9BC92",
@@ -2567,18 +2715,18 @@ var CAREER_LIBRARY = [
     "id": "marine-biologist",
     "profession": "Marine Biologist",
     "minAge": "9-10",
-    "categoryId": "science-exploration",
-    "categoryLabel": "Science & Exploration",
+    "categoryId": "science",
+    "categoryLabel": "Science",
     "title": "Marine Biologist",
     "playable": false,
-    "cardBg": "#DAF2F6",
-    "buttonBg": "#83B7DA",
+    "cardBg": "#CCEAE0",
+    "buttonBg": "#90D0BA",
     "sceneSrc": "./images/scene-nature.svg",
     "sceneAlt": "A serene pastel ocean-inspired nature backdrop",
     "descriptions": {
-      "6-8": "Explore sea creatures and ocean life.",
-      "9-10": "Explore ocean life and protect sea creatures.",
-      "11-12": "Study underwater ecosystems and help protect marine habitats and biodiversity."
+      "6-8": "Learns about sea animals.",
+      "9-10": "Learns about sea animals.",
+      "11-12": "Learns about sea animals."
     },
     "safetyPolicy": "general-safe",
     "scenarios": [],
@@ -2593,6 +2741,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Clean oceans help every sea creature thrive!",
       "design": {
+        "owl": "marine-biologist",
         "skin": "#C89275",
         "hairStyle": "long-curls",
         "hairColor": "#5D9BB3",
@@ -2614,7 +2763,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#F59E92",
+    "accentBar": "#77B6A1",
     "palette": {
       "primary": "Glacier Blue",
       "primaryHex": "#B9DDF5",
@@ -2652,18 +2801,18 @@ var CAREER_LIBRARY = [
     "id": "fashion-designer",
     "profession": "Fashion Designer",
     "minAge": "9-10",
-    "categoryId": "art-design",
-    "categoryLabel": "Art & Design",
+    "categoryId": "art",
+    "categoryLabel": "Art",
     "title": "Fashion Designer",
     "playable": false,
-    "cardBg": "#F4E2EC",
-    "buttonBg": "#C99EB7",
+    "cardBg": "#FDD6EB",
+    "buttonBg": "#F8A5D3",
     "sceneSrc": "./images/scene-studio.svg",
     "sceneAlt": "A bright pastel fashion design studio",
     "descriptions": {
-      "6-8": "Design colorful outfits for people to wear.",
-      "9-10": "Sketch clothes, choose cozy fabrics, and match creative patterns.",
-      "11-12": "Balance comfort, style, and sustainable materials to create wearable designs."
+      "6-8": "Makes new clothes.",
+      "9-10": "Makes new clothes.",
+      "11-12": "Makes new clothes."
     },
     "safetyPolicy": "general-safe",
     "scenarios": [],
@@ -2678,6 +2827,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Great style makes you feel comfy and proud!",
       "design": {
+        "owl": "fashion-designer",
         "skin": "#F3CCB5",
         "hairStyle": "puffs",
         "hairColor": "#9E6A8F",
@@ -2699,7 +2849,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#FFE799",
+    "accentBar": "#E486BA",
     "palette": {
       "primary": "Mauve",
       "primaryHex": "#C99EB7",
@@ -2737,18 +2887,18 @@ var CAREER_LIBRARY = [
     "id": "journalist",
     "profession": "Journalist",
     "minAge": "9-10",
-    "categoryId": "community-services",
-    "categoryLabel": "Community & Services",
+    "categoryId": "community",
+    "categoryLabel": "Community",
     "title": "Journalist",
     "playable": false,
-    "cardBg": "#FBF1D9",
-    "buttonBg": "#DFBE9F",
+    "cardBg": "#FFF5BF",
+    "buttonBg": "#FFEA70",
     "sceneSrc": "./images/scene-community.svg",
     "sceneAlt": "A lively pastel town square where stories happen",
     "descriptions": {
-      "6-8": "Ask questions and share true stories.",
-      "9-10": "Listen to neighbors, check facts, and write stories everyone can understand.",
-      "11-12": "Investigate carefully, verify facts, and communicate true stories clearly."
+      "6-8": "Finds and shares the news.",
+      "9-10": "Finds and shares the news.",
+      "11-12": "Finds and shares the news."
     },
     "safetyPolicy": "general-safe",
     "scenarios": [],
@@ -2763,6 +2913,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Good reporters check the facts first!",
       "design": {
+        "owl": "journalist",
         "skin": "#E6B799",
         "hairStyle": "tuft-crop",
         "hairColor": "#7C6459",
@@ -2788,7 +2939,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#8EAEE8",
+    "accentBar": "#E7D155",
     "palette": {
       "primary": "Biscuit",
       "primaryHex": "#DFBE9F",
@@ -2826,18 +2977,18 @@ var CAREER_LIBRARY = [
     "id": "nurse",
     "profession": "Nurse",
     "minAge": "9-10",
-    "categoryId": "helping-people",
-    "categoryLabel": "Helping People",
+    "categoryId": "health",
+    "categoryLabel": "Health",
     "title": "Nurse",
     "playable": false,
-    "cardBg": "#E3F2FA",
-    "buttonBg": "#B9DDF5",
+    "cardBg": "#E9F5FE",
+    "buttonBg": "#D0E9FB",
     "sceneSrc": "./images/scene-clinic.svg",
     "sceneAlt": "A calm pastel clinic room",
     "descriptions": {
-      "6-8": "Take gentle care of people who need help.",
-      "9-10": "Support patients with kindness, check-ins, and strong teamwork.",
-      "11-12": "Care for patients alongside medical teams using empathy and clear communication."
+      "6-8": "Takes care of sick people.",
+      "9-10": "Takes care of sick people.",
+      "11-12": "Takes care of sick people."
     },
     "safetyPolicy": "healthcare-no-diagnosis",
     "scenarios": [],
@@ -2852,6 +3003,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: A friendly smile helps people feel braver!",
       "design": {
+        "owl": "nurse",
         "skin": "#F1C7AA",
         "hairStyle": "bun",
         "hairColor": "#6E9EC0",
@@ -2874,7 +3026,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#F4A9C1",
+    "accentBar": "#ABD1ED",
     "palette": {
       "primary": "Glacier Blue",
       "primaryHex": "#B9DDF5",
@@ -2912,18 +3064,18 @@ var CAREER_LIBRARY = [
     "id": "product-designer",
     "profession": "Product Designer",
     "minAge": "9-10",
-    "categoryId": "art-design",
-    "categoryLabel": "Art & Design",
+    "categoryId": "art",
+    "categoryLabel": "Art",
     "title": "Product Designer",
     "playable": false,
-    "cardBg": "#EDE5FA",
-    "buttonBg": "#CDB6EE",
+    "cardBg": "#FEEBEF",
+    "buttonBg": "#FDD3DD",
     "sceneSrc": "./images/scene-innovation.svg",
     "sceneAlt": "A creative pastel product design studio",
     "descriptions": {
-      "6-8": "Make everyday things easier and more fun.",
-      "9-10": "Sketch and test toys, backpacks, and tools so people love using them.",
-      "11-12": "Combine empathy, sketching, and testing to design useful everyday products."
+      "6-8": "Makes everyday things better.",
+      "9-10": "Makes everyday things better.",
+      "11-12": "Makes everyday things better."
     },
     "safetyPolicy": "general-safe",
     "scenarios": [],
@@ -2938,6 +3090,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Great design starts with listening!",
       "design": {
+        "owl": "product-designer",
         "skin": "#D9A587",
         "hairStyle": "ponytail",
         "hairColor": "#9E80C7",
@@ -2960,7 +3113,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#F9BC92",
+    "accentBar": "#EFAEBD",
     "palette": {
       "primary": "Lavender",
       "primaryHex": "#CDB6EE",
@@ -2998,18 +3151,18 @@ var CAREER_LIBRARY = [
     "id": "environmental-scientist",
     "profession": "Environmental Scientist",
     "minAge": "9-10",
-    "categoryId": "food-nature",
-    "categoryLabel": "Food & Nature",
+    "categoryId": "science",
+    "categoryLabel": "Science",
     "title": "Environmental Scientist",
     "playable": false,
-    "cardBg": "#E6F1E2",
-    "buttonBg": "#A4C6A0",
+    "cardBg": "#E3F1D6",
+    "buttonBg": "#C0DFA4",
     "sceneSrc": "./images/scene-nature.svg",
     "sceneAlt": "A lush pastel nature park with clean skies and hills",
     "descriptions": {
-      "6-8": "Help keep trees, air, and rivers clean.",
-      "9-10": "Study nature and help communities protect clean air, water, and wildlife.",
-      "11-12": "Use observation and science to solve environmental challenges and protect habitats."
+      "6-8": "Helps keep nature clean.",
+      "9-10": "Helps keep nature clean.",
+      "11-12": "Helps keep nature clean."
     },
     "safetyPolicy": "general-safe",
     "scenarios": [],
@@ -3024,6 +3177,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Small green choices help the whole Earth!",
       "design": {
+        "owl": "environmental-scientist",
         "skin": "#F0C8AC",
         "hairStyle": "braids",
         "hairColor": "#72996E",
@@ -3043,7 +3197,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#F7C97E",
+    "accentBar": "#A6C889",
     "palette": {
       "primary": "Sage Green",
       "primaryHex": "#A4C6A0",
@@ -3081,18 +3235,18 @@ var CAREER_LIBRARY = [
     "id": "pharmacist",
     "profession": "Pharmacist",
     "minAge": "9-10",
-    "categoryId": "helping-people",
-    "categoryLabel": "Helping People",
+    "categoryId": "health",
+    "categoryLabel": "Health",
     "title": "Pharmacist",
     "playable": false,
-    "cardBg": "#E2F2EC",
-    "buttonBg": "#C8E3A3",
+    "cardBg": "#C9DFF7",
+    "buttonBg": "#89B8EC",
     "sceneSrc": "./images/scene-clinic.svg",
     "sceneAlt": "A neat pastel pharmacy and wellness room",
     "descriptions": {
-      "6-8": "Help grown-ups keep medicine safe.",
-      "9-10": "Help families understand safe health routines alongside doctors.",
-      "11-12": "Double-check safety details and guide adults on safe wellness care."
+      "6-8": "Gives people the right medicine.",
+      "9-10": "Gives people the right medicine.",
+      "11-12": "Gives people the right medicine."
     },
     "safetyPolicy": "healthcare-no-medication-advice",
     "scenarios": [],
@@ -3107,6 +3261,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Always ask a trusted grown-up about medicine!",
       "design": {
+        "owl": "pharmacist",
         "skin": "#F2CCB0",
         "hairStyle": "side-swept",
         "hairColor": "#7B9E83",
@@ -3132,7 +3287,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#BD88A8",
+    "accentBar": "#6E9FD4",
     "palette": {
       "primary": "Pistachio",
       "primaryHex": "#C8E3A3",
@@ -3170,18 +3325,18 @@ var CAREER_LIBRARY = [
     "id": "civil-engineer",
     "profession": "Civil Engineer",
     "minAge": "11-12",
-    "categoryId": "building-technology",
-    "categoryLabel": "Building & Technology",
+    "categoryId": "building",
+    "categoryLabel": "Building",
     "title": "Civil Engineer",
     "playable": false,
-    "cardBg": "#EFE5D8",
-    "buttonBg": "#C2C88E",
+    "cardBg": "#E0D1C9",
+    "buttonBg": "#B99A88",
     "sceneSrc": "./images/scene-workshop.svg",
     "sceneAlt": "A pastel engineering studio featuring bridge blueprints",
     "descriptions": {
-      "6-8": "Help plan strong bridges and roads.",
-      "9-10": "Plan safe bridges, parks, and water systems for neighborhoods.",
-      "11-12": "Design safe bridges, roads, and public systems that connect whole cities."
+      "6-8": "Makes strong bridges and roads.",
+      "9-10": "Makes strong bridges and roads.",
+      "11-12": "Makes strong bridges and roads."
     },
     "safetyPolicy": "general-safe",
     "scenarios": [],
@@ -3196,6 +3351,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Great bridges keep communities connected!",
       "design": {
+        "owl": "civil-engineer",
         "skin": "#BC8B70",
         "hairStyle": "tuft-crop",
         "hairColor": "#827264",
@@ -3218,7 +3374,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#DC9E83",
+    "accentBar": "#9F8170",
     "palette": {
       "primary": "Sand Beige",
       "primaryHex": "#E5CFB5",
@@ -3256,18 +3412,18 @@ var CAREER_LIBRARY = [
     "id": "software-engineer",
     "profession": "Software Engineer",
     "minAge": "11-12",
-    "categoryId": "building-technology",
-    "categoryLabel": "Building & Technology",
+    "categoryId": "computers",
+    "categoryLabel": "Computers",
     "title": "Software Engineer",
     "playable": false,
-    "cardBg": "#E1ECFC",
-    "buttonBg": "#8EAEE8",
+    "cardBg": "#E7E2FC",
+    "buttonBg": "#C9C1F6",
     "sceneSrc": "./images/scene-tech-hub.svg",
     "sceneAlt": "A friendly pastel software studio with clean screens and charts",
     "descriptions": {
-      "6-8": "Write instructions that help computers do cool things.",
-      "9-10": "Build helpful apps and programs step by step.",
-      "11-12": "Create apps and programs that solve everyday problems."
+      "6-8": "Makes apps and websites.",
+      "9-10": "Makes apps and websites.",
+      "11-12": "Makes apps and websites."
     },
     "safetyPolicy": "general-safe",
     "scenarios": [],
@@ -3282,6 +3438,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Big programs are built one small step at a time!",
       "design": {
+        "owl": "software-engineer",
         "skin": "#D69E80",
         "hairStyle": "bob",
         "hairColor": "#5E79B5",
@@ -3304,7 +3461,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#A4E0CA",
+    "accentBar": "#AB9FE4",
     "palette": {
       "primary": "Cornflower Blue",
       "primaryHex": "#8EAEE8",
@@ -3342,18 +3499,18 @@ var CAREER_LIBRARY = [
     "id": "cybersecurity-specialist",
     "profession": "Cybersecurity Specialist",
     "minAge": "11-12",
-    "categoryId": "building-technology",
-    "categoryLabel": "Building & Technology",
+    "categoryId": "computers",
+    "categoryLabel": "Computers",
     "title": "Cybersecurity Specialist",
     "playable": false,
-    "cardBg": "#EAE4FA",
-    "buttonBg": "#BBA4DF",
+    "cardBg": "#DDCFEE",
+    "buttonBg": "#B397D8",
     "sceneSrc": "./images/scene-tech-hub.svg",
     "sceneAlt": "A calm pastel digital safety studio",
     "descriptions": {
-      "6-8": "Help keep passwords and devices safe.",
-      "9-10": "Spot sneaky online tricks and protect private information.",
-      "11-12": "Help keep people and information safe online."
+      "6-8": "Keeps computers safe.",
+      "9-10": "Keeps computers safe.",
+      "11-12": "Keeps computers safe."
     },
     "safetyPolicy": "cyber-defensive-safety-only",
     "scenarios": [],
@@ -3368,6 +3525,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Keep your passwords secret and ask an adult if unsure!",
       "design": {
+        "owl": "cybersecurity-specialist",
         "skin": "#CE987C",
         "hairStyle": "hijab",
         "hairColor": "#7E6BA8",
@@ -3390,7 +3548,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#87C7B2",
+    "accentBar": "#9A7DC0",
     "palette": {
       "primary": "Wisteria",
       "primaryHex": "#BBA4DF",
@@ -3428,18 +3586,18 @@ var CAREER_LIBRARY = [
     "id": "robotics-engineer",
     "profession": "Robotics Engineer",
     "minAge": "11-12",
-    "categoryId": "building-technology",
-    "categoryLabel": "Building & Technology",
+    "categoryId": "computers",
+    "categoryLabel": "Computers",
     "title": "Robotics Engineer",
     "playable": false,
-    "cardBg": "#DDF4F1",
-    "buttonBg": "#87C7B2",
+    "cardBg": "#F4E7F7",
+    "buttonBg": "#E5C9ED",
     "sceneSrc": "./images/scene-tech-hub.svg",
     "sceneAlt": "A pastel robotics workshop with friendly sensors and screens",
     "descriptions": {
-      "6-8": "Build friendly helper robots.",
-      "9-10": "Connect motors, sensors, and simple code so robots can help out.",
-      "11-12": "Design, build, and program smart machines that sense and assist in the real world."
+      "6-8": "Builds robots.",
+      "9-10": "Builds robots.",
+      "11-12": "Builds robots."
     },
     "safetyPolicy": "general-safe",
     "scenarios": [],
@@ -3454,6 +3612,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Testing teaches a robot how to improve!",
       "design": {
+        "owl": "robotics-engineer",
         "skin": "#F0C5A7",
         "hairStyle": "curly-short",
         "hairColor": "#5B9E98",
@@ -3475,7 +3634,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#F7C97E",
+    "accentBar": "#CFABD9",
     "palette": {
       "primary": "Aqua",
       "primaryHex": "#94DDD9",
@@ -3513,18 +3672,18 @@ var CAREER_LIBRARY = [
     "id": "entrepreneur",
     "profession": "Entrepreneur",
     "minAge": "11-12",
-    "categoryId": "business-innovation",
-    "categoryLabel": "Business & Innovation",
+    "categoryId": "community",
+    "categoryLabel": "Community",
     "title": "Entrepreneur",
     "playable": false,
-    "cardBg": "#FBEED1",
-    "buttonBg": "#F7C97E",
+    "cardBg": "#FBFAD3",
+    "buttonBg": "#F4F39F",
     "sceneSrc": "./images/scene-innovation.svg",
     "sceneAlt": "A sunny pastel innovation workspace with idea boards",
     "descriptions": {
-      "6-8": "Turn helpful ideas into little projects.",
-      "9-10": "Spot a need, make a smart plan, and share a new idea with others.",
-      "11-12": "Spot community needs, plan creatively, and launch helpful new ideas or businesses."
+      "6-8": "Starts a new business.",
+      "9-10": "Starts a new business.",
+      "11-12": "Starts a new business."
     },
     "safetyPolicy": "general-safe",
     "scenarios": [],
@@ -3539,6 +3698,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Every big idea starts with helping someone!",
       "design": {
+        "owl": "entrepreneur",
         "skin": "#E8BC9F",
         "hairStyle": "ponytail",
         "hairColor": "#A6754B",
@@ -3561,7 +3721,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#BD88A8",
+    "accentBar": "#DFDE81",
     "palette": {
       "primary": "Honey",
       "primaryHex": "#F7C97E",
@@ -3599,18 +3759,18 @@ var CAREER_LIBRARY = [
     "id": "game-developer",
     "profession": "Game Developer",
     "minAge": "11-12",
-    "categoryId": "business-innovation",
-    "categoryLabel": "Business & Innovation",
+    "categoryId": "computers",
+    "categoryLabel": "Computers",
     "title": "Game Developer",
     "playable": false,
-    "cardBg": "#F2E2F7",
-    "buttonBg": "#D69ED8",
+    "cardBg": "#E9D7F0",
+    "buttonBg": "#CDA7DD",
     "sceneSrc": "./images/scene-innovation.svg",
     "sceneAlt": "A cheerful pastel game design studio with sticky notes and bright screens",
     "descriptions": {
-      "6-8": "Imagine fun games, rules, and worlds.",
-      "9-10": "Design characters, rules, and levels that are fair and fun to play.",
-      "11-12": "Combine storytelling, art, rules, and coding to build interactive games."
+      "6-8": "Makes video games.",
+      "9-10": "Makes video games.",
+      "11-12": "Makes video games."
     },
     "safetyPolicy": "general-safe",
     "scenarios": [],
@@ -3625,6 +3785,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: The best games are fun for everyone to try!",
       "design": {
+        "owl": "game-developer",
         "skin": "#C48F73",
         "hairStyle": "tuft-crop",
         "hairColor": "#926CB5",
@@ -3646,7 +3807,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#94DDD9",
+    "accentBar": "#B58CC5",
     "palette": {
       "primary": "Orchid",
       "primaryHex": "#D69ED8",
@@ -3684,18 +3845,18 @@ var CAREER_LIBRARY = [
     "id": "aerospace-engineer",
     "profession": "Aerospace Engineer",
     "minAge": "11-12",
-    "categoryId": "science-exploration",
-    "categoryLabel": "Science & Exploration",
+    "categoryId": "flying",
+    "categoryLabel": "Flying",
     "title": "Aerospace Engineer",
     "playable": false,
-    "cardBg": "#E3E7FC",
-    "buttonBg": "#A8B8EE",
+    "cardBg": "#FDCEBE",
+    "buttonBg": "#F89472",
     "sceneSrc": "./images/scene-space-station.svg",
     "sceneAlt": "A pastel aerospace deck overlooking stars and planets",
     "descriptions": {
-      "6-8": "Design planes and rockets that fly high.",
-      "9-10": "Plan lightweight wings and spacecraft built for air and space.",
-      "11-12": "Design and test aircraft, satellites, and spacecraft for safe flight."
+      "6-8": "Makes planes and rockets.",
+      "9-10": "Makes planes and rockets.",
+      "11-12": "Makes planes and rockets."
     },
     "safetyPolicy": "general-safe",
     "scenarios": [],
@@ -3710,6 +3871,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Aim high and test every wing!",
       "design": {
+        "owl": "aerospace-engineer",
         "skin": "#F3CDB4",
         "hairStyle": "bun",
         "hairColor": "#6775B8",
@@ -3732,7 +3894,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#F59E92",
+    "accentBar": "#DF7A58",
     "palette": {
       "primary": "Periwinkle",
       "primaryHex": "#A8B8EE",
@@ -3770,18 +3932,18 @@ var CAREER_LIBRARY = [
     "id": "renewable-energy-engineer",
     "profession": "Renewable Energy Engineer",
     "minAge": "11-12",
-    "categoryId": "food-nature",
-    "categoryLabel": "Food & Nature",
+    "categoryId": "science",
+    "categoryLabel": "Science",
     "title": "Renewable Energy Engineer",
     "playable": false,
-    "cardBg": "#E3F6E6",
-    "buttonBg": "#A4E0CA",
+    "cardBg": "#D4F1D6",
+    "buttonBg": "#A1DEA6",
     "sceneSrc": "./images/scene-nature.svg",
     "sceneAlt": "A bright pastel hillside with clean skies",
     "descriptions": {
-      "6-8": "Use sun and wind to make clean power.",
-      "9-10": "Design solar panels and wind turbines that power homes cleanly.",
-      "11-12": "Build clean-energy systems using sunlight, wind, and smart engineering."
+      "6-8": "Makes power from sun and wind.",
+      "9-10": "Makes power from sun and wind.",
+      "11-12": "Makes power from sun and wind."
     },
     "safetyPolicy": "general-safe",
     "scenarios": [],
@@ -3796,6 +3958,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Sunshine and wind are nature’s teamwork!",
       "design": {
+        "owl": "renewable-energy-engineer",
         "skin": "#CE9675",
         "hairStyle": "side-swept",
         "hairColor": "#5E9A84",
@@ -3815,7 +3978,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#FFE799",
+    "accentBar": "#86C68B",
     "palette": {
       "primary": "Seafoam",
       "primaryHex": "#A4E0CA",
@@ -3853,18 +4016,18 @@ var CAREER_LIBRARY = [
     "id": "forensic-scientist",
     "profession": "Forensic Scientist",
     "minAge": "11-12",
-    "categoryId": "science-exploration",
-    "categoryLabel": "Science & Exploration",
+    "categoryId": "science",
+    "categoryLabel": "Science",
     "title": "Forensic Scientist",
     "playable": false,
-    "cardBg": "#EFE1EB",
-    "buttonBg": "#BD88A8",
+    "cardBg": "#EAF5E6",
+    "buttonBg": "#D1E9C9",
     "sceneSrc": "./images/scene-science-lab.svg",
     "sceneAlt": "A clean pastel mystery-solving science lab",
     "descriptions": {
-      "6-8": "Look at clues closely like a science detective.",
-      "9-10": "Examine patterns and small clues to help answer puzzling questions.",
-      "11-12": "Use careful observation, evidence, and science to solve real-world mysteries."
+      "6-8": "Studies clues to solve mysteries.",
+      "9-10": "Studies clues to solve mysteries.",
+      "11-12": "Studies clues to solve mysteries."
     },
     "safetyPolicy": "general-safe-no-graphic",
     "scenarios": [],
@@ -3879,6 +4042,7 @@ var CAREER_LIBRARY = [
       },
       "owlCheer": "Hoot says: Tiny details often tell the biggest story!",
       "design": {
+        "owl": "forensic-scientist",
         "skin": "#E6B99B",
         "hairStyle": "braids",
         "hairColor": "#8C5E7B",
@@ -3902,7 +4066,7 @@ var CAREER_LIBRARY = [
         ]
       }
     },
-    "accentBar": "#B9DDF5",
+    "accentBar": "#B6D3AB",
     "palette": {
       "primary": "Mulberry",
       "primaryHex": "#BD88A8",
@@ -3957,36 +4121,22 @@ function getEffectiveTierForAge(ageGroup, explorationTier) {
   return normalized;
 }
 
-function getRecommendedCollectionForAge(ageTier) {
-  if (ageTier === '9-10') return 'broader';
-  if (ageTier === '11-12') return 'specialized';
-  return 'everyone';
+// The levels this age can see, in order
+function getLevelsForAge(ageGroup) {
+  var allowed = CAREER_LEVELS_BY_AGE[normalizeAgeGroup(ageGroup)];
+  return CAREER_COLLECTIONS.filter(function (level) { return allowed.indexOf(level.id) !== -1; });
 }
 
-function getCollectionById(collectionId) {
-  for (var i = 0; i < CAREER_COLLECTIONS.length; i++) {
-    if (CAREER_COLLECTIONS[i].id === collectionId) {
-      return CAREER_COLLECTIONS[i];
-    }
-  }
-  return CAREER_COLLECTIONS[0];
+// Can this age see this career?
+function isCareerForAge(career, ageGroup) {
+  return !!career && CAREER_LEVELS_BY_AGE[normalizeAgeGroup(ageGroup)].indexOf(career.collectionId) !== -1;
 }
 
-function getCareersByCollection(collectionId) {
-  if (!collectionId || collectionId === 'all') {
-    return CAREER_LIBRARY.slice();
-  }
-  var list = [];
-  for (var i = 0; i < CAREER_LIBRARY.length; i++) {
-    if (CAREER_LIBRARY[i].collectionId === collectionId) {
-      list.push(CAREER_LIBRARY[i]);
-    }
-  }
-  return list;
-}
-
-function getCollectionCount(collectionId) {
-  return getCareersByCollection(collectionId).length;
+// Every career this age can see. Give a level id to get only that level.
+function getCareersForAge(ageGroup, levelId) {
+  return CAREER_LIBRARY.filter(function (career) {
+    return isCareerForAge(career, ageGroup) && (!levelId || levelId === 'all' || career.collectionId === levelId);
+  });
 }
 
 function getCategoriesForCareers(careers) {
