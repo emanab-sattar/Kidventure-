@@ -32,8 +32,8 @@ var OWL_MESSAGES = [
 ];
 
 // List of small button and menu icon file names
-var SMALL_ICON_NAMES = ['chevron-down', 
-  'arrow-left', 'arrow-right', 'camera', 'check', 'chevron-left',
+var SMALL_ICON_NAMES = [
+  'chevron-down', 'arrow-left', 'arrow-right', 'camera', 'check', 'chevron-left',
   'circle-alert', 'circle-check', 'circle-question-mark', 'compass',
   'eye-off', 'eye', 'facebook', 'instagram', 'lightbulb', 'lock',
   'log-in', 'log-out', 'mail', 'menu', 'mic', 'pencil', 'phone',
@@ -282,6 +282,17 @@ async function loadAuthContext(forceRefresh) {
 
 // Signs out cleanly from Supabase and clears sessionStorage active profile id
 async function signOutCurrentUser() {
+  var accountId = 'guest';
+  try {
+    if (authStateCache && authStateCache.session && authStateCache.session.user && authStateCache.session.user.id) {
+      accountId = authStateCache.session.user.id;
+    }
+  } catch (e) {}
+  try {
+    if (window.KIDVENTURE_PERSISTENCE && typeof window.KIDVENTURE_PERSISTENCE.clearAccountProgress === 'function') {
+      window.KIDVENTURE_PERSISTENCE.clearAccountProgress(accountId);
+    }
+  } catch (e) {}
   if (supabaseClient) {
     try {
       await supabaseClient.auth.signOut();
@@ -1022,6 +1033,26 @@ function loadHeaderAndFooter(pageName) {
   drawHeader();
   drawFooter();
   drawPrivacyPanel();
+
+  // If a password reset link lands on the wrong page, send the user straight to reset-password.html
+  if (supabaseClient) {
+    var currentPath = String(window.location.pathname || '');
+    var isResetPage = currentPath.indexOf('reset-password.html') !== -1;
+    if (!isResetPage) {
+      var currentHash = String(window.location.hash || '');
+      if (currentHash.indexOf('type=recovery') !== -1) {
+        window.location.replace('./reset-password.html' + currentHash);
+        return;
+      }
+      if (supabaseClient.auth && typeof supabaseClient.auth.onAuthStateChange === 'function') {
+        supabaseClient.auth.onAuthStateChange(function (eventName) {
+          if (eventName === 'PASSWORD_RECOVERY') {
+            window.location.replace('./reset-password.html');
+          }
+        });
+      }
+    }
+  }
 
   // Refresh the header automatically once the Supabase session & active profile finish loading
   if (supabaseClient) {

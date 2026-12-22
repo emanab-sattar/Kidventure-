@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="./styles.css" />
     <link rel="stylesheet" href="./auth.css" />
     <style>select.invalid { border-color: #d62839 !important; background: #fff5f5; } .consent-box.invalid { border-color: #d62839 !important; background: #fff5f5; }</style>
- </head>
+  </head>
   <body>
     <div class="page-wrapper">
       <div id="skip-link"></div>
@@ -271,16 +271,27 @@
               </p>
             </form>
 
-            <!-- Email confirmation step shown after signUp succeeds -->
+            <!-- Email confirmation step shown after signUp succeeds for a brand-new email -->
             <div id="confirm-email-box" class="form-fields center-done-box hidden">
               <div id="confirm-done-icon" class="center-done-icon"></div>
-              <h1 class="center-done-title">Check your email to continue.</h1>
+              <h1 class="center-done-title">Check your email to confirm your account.</h1>
               <p class="center-done-text">
-                If <strong id="confirm-email-address"></strong> does not have an account yet, click the confirmation link we sent to your inbox first.
-                Already registered? Go straight to Log In below.
+                We sent a confirmation link to <strong id="confirm-email-address"></strong>. Click the link in your inbox first, then log in.
               </p>
               <a href="./login.html" class="button button-yellow button-wide">Go to Log In</a>
             </div>
+
+            <!-- Shown immediately when the email already has an account -->
+            <div id="existing-email-box" class="form-fields center-done-box hidden">
+              <div id="existing-email-icon" class="center-done-icon"></div>
+              <h1 class="center-done-title">You Already Have an Account</h1>
+              <p class="center-done-text">
+                <strong id="existing-email-address"></strong> is already registered on Kidventure. Your old password was not changed — log in instead, or reset it if you forgot.
+              </p>
+              <a href="./login.html" class="button button-yellow button-wide">Go to Log In</a>
+              <a href="./forgot-password.html" class="button button-white button-wide">Reset Password</a>
+            </div>
+          </div>
         </section>
       </main>
 
@@ -297,6 +308,7 @@
       document.getElementById('error-icon').innerHTML = drawSmallIcon('circle-alert', 'medium-icon');
       document.getElementById('question-icon').innerHTML = drawSmallIcon('circle-question-mark', 'small-icon');
       document.getElementById('confirm-done-icon').innerHTML = drawSmallIcon('mail', 'large-icon');
+      document.getElementById('existing-email-icon').innerHTML = drawSmallIcon('user-check', 'large-icon');
 
       document.getElementById('open-privacy-btn').onclick = function () {
         openPrivacyPanel();
@@ -408,6 +420,7 @@
         var stepOneForm = document.getElementById('step-one-form');
         var stepTwoForm = document.getElementById('step-two-form');
         var confirmBox = document.getElementById('confirm-email-box');
+        var existingBox = document.getElementById('existing-email-box');
         var stepLabel = document.getElementById('step-label');
         var stepBarTwo = document.getElementById('step-bar-2');
         var roleBadge = document.getElementById('role-badge-text');
@@ -417,6 +430,7 @@
         stepOneForm.classList.add('hidden');
         stepTwoForm.classList.add('hidden');
         confirmBox.classList.add('hidden');
+        existingBox.classList.add('hidden');
 
         if (stepNumber === 1) {
           stepOneForm.classList.remove('hidden');
@@ -436,6 +450,10 @@
             parentFields.classList.add('hidden');
             educatorFields.classList.remove('hidden');
           }
+        } else if (stepNumber === 4) {
+          existingBox.classList.remove('hidden');
+          stepLabel.textContent = 'Account Already Exists';
+          stepBarTwo.className = 'step-bar finished';
         } else {
           confirmBox.classList.remove('hidden');
           stepLabel.textContent = 'Almost Done - Confirm Email';
@@ -597,9 +615,29 @@
           });
 
           if (signUpRes.error) {
+            var rawMsg = String(signUpRes.error.message || '').toLowerCase();
+            if (rawMsg.indexOf('already registered') !== -1 || rawMsg.indexOf('already exists') !== -1) {
+              document.getElementById('existing-email-address').textContent = email;
+              goToStep(4);
+              return;
+            }
             showErrorMessage(getFriendlyAuthError(signUpRes.error, 'Could not create your account. Please try again.'));
             submitBtn.disabled = false;
             submitBtn.textContent = originalLabel;
+            return;
+          }
+
+          // When Email Confirmation is ON in Supabase, an existing email returns no error
+          // and an empty identities array instead of sending another confirmation email.
+          var isExistingEmail = Boolean(
+            signUpRes.data &&
+            signUpRes.data.user &&
+            Array.isArray(signUpRes.data.user.identities) &&
+            signUpRes.data.user.identities.length === 0
+          );
+          if (isExistingEmail) {
+            document.getElementById('existing-email-address').textContent = email;
+            goToStep(4);
             return;
           }
 
