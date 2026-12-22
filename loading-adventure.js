@@ -290,7 +290,7 @@ function drawNightArt() {
     '<rect x="-4" y="232" width="648" height="32" fill="url(#advNightGround)" ' + ADV_LINE + '/>' +
     // pine trees
     [[22, 1], [58, .8], [628, .7]].map(function (p) {
-      return '<g transform="translate(' + p[0] + ' 232) scale(' + p[1] + ')"><path d="M-3 0v-10h6v10z" fill="#8B6A4E" stroke="#514168" stroke-width="1.6"/><path d="M0 -70l18 30h-8l14 22H-24l14-22h-8z" fill="#2F6E57" ' + ADV_LINE + '/></g>';
+      return '<g class="adv-abs" transform="translate(' + p[0] + ' 232) scale(' + p[1] + ')"><path d="M-3 0v-10h6v10z" fill="#8B6A4E" stroke="#514168" stroke-width="1.6"/><path d="M0 -70l18 30h-8l14 22H-24l14-22h-8z" fill="#2F6E57" ' + ADV_LINE + '/></g>';
     }).join('') +
     // the big mountain, its trail and glowing lanterns
     '<path d="M120 232L330 32L540 232z" fill="url(#advPeak)" ' + ADV_LINE + '/>' +
@@ -299,7 +299,7 @@ function drawNightArt() {
     // ridges, rocks and little pines on the slopes
     '<path d="M250 150l18 10M380 110l16 12M420 180l20 8M200 200l14 6" stroke="#514168" stroke-width="1.6" stroke-linecap="round" opacity=".35"/>' +
     [[190, 214, .45], [470, 206, .5], [400, 168, .38], [262, 120, .32]].map(function (t) {
-      return '<g transform="translate(' + t[0] + ' ' + t[1] + ') scale(' + t[2] + ')"><path d="M0 -60l16 28h-7l12 20H-21l12-20h-7z" fill="#3E7D63" stroke="#514168" stroke-width="3"/></g>';
+      return '<g class="adv-abs" transform="translate(' + t[0] + ' ' + t[1] + ') scale(' + t[2] + ')"><path d="M0 -60l16 28h-7l12 20H-21l12-20h-7z" fill="#3E7D63" stroke="#514168" stroke-width="3"/></g>';
     }).join('') +
     [[150, 226, 9], [512, 224, 7], [360, 226, 6]].map(function (r) {
       return '<ellipse cx="' + r[0] + '" cy="' + r[1] + '" rx="' + r[2] + '" ry="' + (r[2] * 0.6).toFixed(1) + '" fill="#9C90C9" stroke="#514168" stroke-width="1.6"/>';
@@ -1191,7 +1191,7 @@ function startLoadingAdventure(panel, worldName, opts) {
       later(t + 620, function () { if (piece) piece.style.transform = 'translate(598px, 156px) scale(.6)'; });
       later(t + 1050, function () {
         if (piece) piece.remove();
-        bag.appendChild(svgPiece('', '<g transform="translate(' + (590 + (n % 4) * 5) + ' ' + (150 - Math.floor(n / 4) * 3) + ') scale(.5)">' + townItemArt(item) + '</g>'));
+        bag.appendChild(svgPiece('', '<g class="adv-abs" transform="translate(' + (590 + (n % 4) * 5) + ' ' + (150 - Math.floor(n / 4) * 3) + ') scale(.5)">' + townItemArt(item) + '</g>'));
       });
     });
     // 5. all done: the till says Paid, the receipt prints, and the cashier waves
