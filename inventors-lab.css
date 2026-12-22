@@ -1977,6 +1977,74 @@
   cursor: not-allowed;
 }
 
+.lab-solo-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 2px dashed rgba(81, 65, 104, 0.14);
+}
+
+.lab-brief-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lab-inventor-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 5px;
+  border-radius: 999px;
+  background-color: #FFF4CC;
+  border: 2px solid #514168;
+  font-size: 13px;
+  font-weight: 800;
+  color: #514168;
+  white-space: nowrap;
+}
+
+.lab-inventor-pill.is-inline {
+  background-color: #FFFFFF;
+}
+
+.lab-inventor-pill img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+}
+
+.lab-hero-you {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 999px;
+  background-color: #FFFFFF;
+  border: 2.5px solid #514168;
+  box-shadow: 0 5px 0 rgba(81, 65, 104, 0.16);
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #514168;
+}
+
+.lab-hero-you img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  display: block;
+}
+
 .lab-vs {
   align-self: center;
   width: 48px;
