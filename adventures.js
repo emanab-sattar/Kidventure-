@@ -1341,6 +1341,9 @@ async function askKidventureAI(prompt, userText, imageBase64, mimeType, options)
   if (options && options.wantVoice) {
     requestData.wantVoice = true;
   }
+  if (options && typeof options.temperature === 'number' && isFinite(options.temperature)) {
+    requestData.temperature = options.temperature;
+  }
 
   if (options && Array.isArray(options.images) && options.images.length > 0) {
     requestData.images = options.images.slice(0, 3);
@@ -1511,12 +1514,15 @@ async function scanAndCropImage(imageObj) {
       'Look carefully at this image for a children offline play website. ' +
       'People in the photo were already covered on the device with plain flat purple patches. The patches are fine and are NOT objects. ' +
       '1) Check if it has personal info (any person, face, body, or hand that is still visible and not covered, ID cards, phone numbers, addresses, school logos) or unsafe items (weapons, knives, alcohol, chemicals). If any person still shows, set "safe" to false. ' +
-      '2) List up to 5 EXACT everyday household objects, toys, or craft materials clearly visible in the photo (use specific short names like "red plastic cup" or "wooden block", never guess items that are not there). If none are visible, set "objects" to []. ' +
-      '3) Give one box [ymin, xmin, ymax, xmax] with numbers from 0 to 1000 covering ALL of the main objects. ' +
+      '2) Be 100% literal and strict: inspect shape, material, surface details, and whole-object context. List up to 5 foreground everyday household objects, toys, or craft materials you can POSITIVELY recognize directly with at least 90% certainty, using specific short names (like "plastic water bottle", "white sneaker", "red paper cup"). ' +
+      'Ignore walls, floors, carpets, tables, shadows, and flat purple patches. ' +
+      'If an object is blurry, dark, cropped, partially covered by a purple patch, or ambiguous, DO NOT guess its name and DO NOT default to generic guesses like "hat", "cap", "ball", "shoe", "bowl", "cup", or "toy"—leave that uncertain object OUT of "objects". ' +
+      'If you cannot directly recognize at least one clear everyday object with high certainty, set "uncertain" to true and "objects" to []. ' +
+      '3) Give one box [ymin, xmin, ymax, xmax] with numbers from 0 to 1000 covering ALL recognized main objects. ' +
       'Reply with ONLY valid JSON: ' +
-      '{"safe": true, "reason": "", "objects": ["exact item 1", "exact item 2"], "box": [100, 100, 900, 900]}';
+      '{"safe": true, "uncertain": false, "reason": "", "objects": ["exact item 1", "exact item 2"], "box": [100, 100, 900, 900]}';
 
-    var aiResult = await askKidventureAI(identifyPrompt, '', fullBase64, 'image/jpeg');
+    var aiResult = await askKidventureAI(identifyPrompt, '', fullBase64, 'image/jpeg', { temperature: 0 });
     if (!aiResult.ok) {
       return { ok: false, error: aiResult.error };
     }
@@ -1530,19 +1536,31 @@ async function scanAndCropImage(imageObj) {
       return { ok: false, error: reason };
     }
 
-    if (!info || !info.objects || info.objects.length === 0) {
+    var vagueNames = /^(unknown|unclear|unrecognizable|object|item|thing|stuff|toy|blur|shadow|background|purple patch|patch)$/i;
+    var cleanedObjects = info && Array.isArray(info.objects)
+      ? info.objects
+          .map(function (obj) { return typeof obj === 'string' ? obj.trim() : ''; })
+          .filter(function (obj) { return obj && obj.length >= 2 && !vagueNames.test(obj); })
+      : [];
+
+    if (!info || info.uncertain === true || cleanedObjects.length === 0) {
       return {
         ok: false,
-        error: 'We could not spot any everyday objects in that photo. Please try a clearer picture!'
+        error: 'Hoot could not clearly recognize the objects in that photo. Please try a clearer, well-lit photo!'
       };
     }
 
-    var croppedBase64 = makeJpegBase64(img, info.box);
+    var validBox = Array.isArray(info.box) && info.box.length === 4 &&
+      (Number(info.box[2]) - Number(info.box[0]) >= 180) &&
+      (Number(info.box[3]) - Number(info.box[1]) >= 180)
+      ? info.box
+      : null;
+    var croppedBase64 = makeJpegBase64(img, validBox);
     return {
       ok: true,
-      objects: info.objects,
+      objects: cleanedObjects,
       croppedBase64: croppedBase64,
-      box: Array.isArray(info.box) && info.box.length === 4 ? info.box : null,
+      box: validBox,
       mimeType: 'image/jpeg'
     };
   } catch (err) {
@@ -2307,9 +2325,10 @@ function isSafeAnimationEmoji(text) {
 // Checks the AI's cartoon and keeps only what the player understands.
 // rawItems: the "cartoonItems" list. sceneLists: one list of actions per step.
 // Returns { items, scenes } or null, so the page can simply play without a cartoon.
-function cleanGameAnimation(rawItems, sceneLists, isTextSafe) {
+function cleanGameAnimation(rawItems, sceneLists, isTextSafe, options) {
   if (!Array.isArray(rawItems) || !Array.isArray(sceneLists)) return null;
   var textOk = typeof isTextSafe === 'function' ? isTextSafe : function () { return true; };
+  var strictDrawingsOnly = !!(options && options.strictDrawingsOnly);
 
   var items = [];
   var ids = { player: true };
@@ -2320,20 +2339,21 @@ function cleanGameAnimation(rawItems, sceneLists, isTextSafe) {
     var name = typeof a.name === 'string' ? a.name.slice(0, 30) : '';
     if (name && !textOk(name)) continue;
     var item = { id: id, look: 'emoji', name: name, hidden: a.hidden === true };
-    var drawing = a.look === 'cup' ? '' : pickDrawing(a); // our own cartoon drawing of the object, when we have one
-    if (a.look === 'cup') {
+    var cupNamedOk = !name || nameMatchesDrawing(name.toLowerCase(), 'cup');
+    var drawing = a.look === 'cup' && cupNamedOk ? '' : pickDrawing(a); // our own cartoon drawing of the object, when we have one
+    if (a.look === 'cup' && cupNamedOk) {
       item.look = 'cup';
       item.color = ANIMATION_CUP_COLORS[a.color] || ANIMATION_CUP_COLORS.blue;
     } else if (drawing) {
       item.look = 'drawing';
       item.drawing = drawing;
-    } else if (cleanShapes(a.shapes)) {
+    } else if (!strictDrawingsOnly && cleanShapes(a.shapes)) {
       item.look = 'shapes'; // any other object: drawn from the AI's simple shapes, in our style
       item.shapes = cleanShapes(a.shapes);
-    } else if (isSafeAnimationEmoji(a.emoji)) {
+    } else if (!strictDrawingsOnly && isSafeAnimationEmoji(a.emoji)) {
       item.emoji = a.emoji;
     } else {
-      continue; // unknown or unsafe picture: leave it out
+      continue; // unknown, unrecognized, or unsafe picture: do not force into a cartoon
     }
     ids[id] = true;
     items.push(item);
@@ -2542,9 +2562,9 @@ var DRAWING_WORDS = {
   sock: ['sock', 'جورب', 'شراب'], ball: ['ball', 'كرة'], book: ['book', 'notebook', 'كتاب', 'دفتر'], spoon: ['spoon', 'ملعقة'],
   bowl: ['bowl', 'وعاء', 'زبدية'], plate: ['plate', 'صحن'], pillow: ['pillow', 'cushion', 'وسادة', 'مخدة'],
   teddy: ['teddy', 'stuffed', 'plush', 'soft toy', 'دبدوب', 'دمية'], block: ['block', 'cube', 'مكعب'], brick: ['lego', 'brick', 'ليغو'],
-  paperball: ['paper ball', 'crumpled'], paper: ['paper', 'sheet', 'sticky note', 'ورق'], box: ['box', 'carton', 'صندوق', 'علبة'],
+  paperball: ['paper ball', 'crumpled'], paper: ['sheet of paper', 'paper', 'sticky note', 'ورق'], box: ['box', 'carton', 'صندوق', 'علبة'],
   bottle: ['bottle', 'زجاجة', 'قنينة'], toycar: ['toy car', 'car', 'truck', 'سيارة'], crayon: ['crayon', 'marker', 'تلوين'],
-  shoe: ['shoe', 'slipper', 'sneaker', 'حذاء'], hat: ['hat', 'cap', 'قبعة'], towel: ['towel', 'cloth', 'napkin', 'منشفة'],
+  shoe: ['shoe', 'slipper', 'sneaker', 'حذاء'], hat: ['top hat', 'sun hat', 'straw hat', 'hat', 'قبعة'], towel: ['dish cloth', 'washcloth', 'towel', 'napkin', 'منشفة'],
   duck: ['duck', 'بطة'], cards: ['playing card', 'cards', 'ورق اللعب'], dice: ['dice', 'die', 'نرد'], yarn: ['yarn', 'wool', 'صوف'],
   apple: ['apple', 'تفاح'], banana: ['banana', 'موز'], orange: ['orange', 'برتقال'], dinosaur: ['dinosaur', 'dino', 'ديناصور'],
   bucket: ['bucket', 'pail', 'دلو'], cup: ['cup', 'كوب']
@@ -4812,10 +4832,6 @@ function pickDrawing(raw) {
   if (typeof raw.drawing === 'string' && ANIMATION_DRAWINGS[raw.drawing] !== undefined) {
     if (!name || nameMatchesDrawing(name, raw.drawing)) return raw.drawing;
     return '';
-  }
-  if (!name && typeof raw.emoji === 'string') {
-    var clean = raw.emoji.replace(/\uFE0F/g, '');
-    if (DRAWING_EMOJI[clean]) return DRAWING_EMOJI[clean];
   }
   return '';
 }
