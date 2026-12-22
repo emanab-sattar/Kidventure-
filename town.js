@@ -552,7 +552,7 @@ function townShine(x, y, len) { // a short white curve, like light on a shiny th
   return '<path d="M' + x + ' ' + y + 'q' + (len * 0.25) + ' ' + (-len * 0.5) + ' ' + len + ' ' + (-len * 0.6) + '" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>';
 }
 function townLeaf(x, y, turn) { // a little green leaf
-  return '<path d="M' + x + ' ' + y + 'q2 -4 6 -3q-2 4 -6 3z" fill="#7BD389" ' + TOWN_INK + ' transform="rotate(' + (turn || 0) + ' ' + x + ' ' + y + ')"/>';
+  return '<path class="adv-abs" d="M' + x + ' ' + y + 'q2 -4 6 -3q-2 4 -6 3z" fill="#7BD389" ' + TOWN_INK + ' transform="rotate(' + (turn || 0) + ' ' + x + ' ' + y + ')"/>';
 }
 function townFruit(x, y, r, fill, leafy) { // a round fruit with a stem, a leaf and a shine
   return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + fill + '" ' + TOWN_INK + '/>' +
@@ -599,7 +599,7 @@ function townItemArt(kind) {
     case 'apples': return townFruit(-6, -5.6, 5.4, '#FF6B6B') + townFruit(6, -5.6, 5.4, '#FF6B6B') + townFruit(0, -14.4, 5.4, '#FF6B6B', true);
     case 'bananas': return '<g class="adv-abs" transform="translate(-13 -25) scale(.26)">' + ANIMATION_DRAWINGS.banana + '</g>'; // the same pretty banana as the game cartoon
     case 'carrots': return [-4.4, 4.4].map(function (x, i) {
-      return '<g transform="rotate(' + (i ? 10 : -10) + ' ' + x + ' 0)"><path d="M' + (x - 2) + ' -21l-1.6 -4M' + x + ' -21v-5M' + (x + 2) + ' -21l1.6 -4" stroke="#6CC46A" stroke-width="2" stroke-linecap="round"/>' +
+      return '<g class="adv-abs" transform="rotate(' + (i ? 10 : -10) + ' ' + x + ' 0)"><path d="M' + (x - 2) + ' -21l-1.6 -4M' + x + ' -21v-5M' + (x + 2) + ' -21l1.6 -4" stroke="#6CC46A" stroke-width="2" stroke-linecap="round"/>' +
         '<path d="M' + (x - 4) + ' -20q4 -2.4 8 0l-3.2 19q-.8 1.6 -1.6 0z" fill="#FF9F45" ' + T + '/>' +
         '<path d="M' + (x - 2.6) + ' -15h2.4M' + (x + 0.4) + ' -10h2M' + (x - 1.8) + ' -6h1.6" stroke="#E07B22" stroke-width="1" stroke-linecap="round"/></g>';
     }).join('');
