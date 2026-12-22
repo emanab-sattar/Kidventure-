@@ -1,0 +1,21 @@
+<svg viewBox="0 0 640 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="640" height="222" fill="#EAF6FE"/>
+  <!-- Soft pastel sun & fluffy clouds -->
+  <circle cx="110" cy="72" r="34" fill="#FFE58F" stroke="#514168" stroke-width="2.8"/>
+  <path d="M408 78C408 66 420 58 434 62C442 46 468 48 474 64C488 64 496 74 494 84H408Z" fill="#FFFFFF" stroke="#514168" stroke-width="2.2"/>
+  <path d="M188 106C188 96 198 90 210 92C216 80 236 82 242 94C254 94 260 102 258 110H188Z" fill="#FFFFFF"/>
+  <!-- Rolling pastel hills -->
+  <path d="M0 198C120 156 250 166 360 202C470 164 560 168 640 196V300H0Z" fill="#C8EBD7" stroke="#514168" stroke-width="2.4" stroke-opacity="0.25"/>
+  <path d="M0 226C160 198 480 198 640 226V300H0Z" fill="#A7E8C6"/>
+  <!-- Gentle pastel barn/greenhouse silhouette left -->
+  <path d="M44 218V166L92 134L140 166V218Z" fill="#FFD8BC" stroke="#514168" stroke-width="2.8" stroke-linejoin="round"/>
+  <rect x="74" y="180" width="36" height="38" rx="8" fill="#FFF8EE" stroke="#514168" stroke-width="2.4"/>
+  <!-- Cute round trees right -->
+  <rect x="526" y="168" width="14" height="48" rx="6" fill="#D9BEA0" stroke="#514168" stroke-width="2.4"/>
+  <circle cx="533" cy="148" r="34" fill="#8CDCB2" stroke="#514168" stroke-width="2.8"/>
+  <circle cx="578" cy="172" r="22" fill="#A7E8C6" stroke="#514168" stroke-width="2.6"/>
+  <!-- Tiny daisies -->
+  <circle cx="176" cy="242" r="6" fill="#FFE58F"/>
+  <circle cx="468" cy="246" r="6" fill="#F8B9D5"/>
+  <ellipse cx="320" cy="262" rx="190" ry="24" fill="#FFFFFF" fill-opacity="0.82" stroke="#FFE58F" stroke-width="4"/>
+</svg>
