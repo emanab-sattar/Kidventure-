@@ -5423,7 +5423,12 @@
 .adv-stage.is-leaving .adv-art,
 .adv-stage.is-leaving .adv-actor,
 .adv-stage.is-leaving .adv-bike,
-.adv-stage.is-leaving .adv-cart { opacity: 0; transition: opacity 0.3s ease; }
+.adv-stage.is-leaving .adv-cart,
+.adv-stage.is-leaving .adv-bus,
+.adv-stage.is-leaving .adv-book,
+.adv-stage.is-leaving .adv-bakebag,
+.adv-stage.is-leaving .adv-grocerybag,
+.adv-stage.is-leaving .adv-bubble { opacity: 0; transition: opacity 0.3s ease; }
 
 /* people wave */
 .adv-art .town-person .person-arm { transform-box: fill-box; transform-origin: 0% 0%; }
@@ -5571,6 +5576,7 @@
 /* the bus */
 .adv-bus {
   position: absolute;
+  left: -16%;
   z-index: 4;
   width: 26%;
   bottom: 0.5%;
