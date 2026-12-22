@@ -398,10 +398,23 @@
         { strictDrawingsOnly: true }
       );
       if (!cartoon) {
-        var fallbackItems = usedCartoonItems.slice(0, 6);
-        if (!fallbackItems.length && Array.isArray(plan.materials) && typeof findDrawingByName === 'function') {
+        function buildFallbackScenes(items) {
+          var firstId = (items[0] && typeof items[0].id === 'string' && items[0].id.trim()) || 'item1';
+          var fbSetup = setup.map(function () {
+            return [{ do: 'appear', actor: firstId }, { do: 'point', actor: 'player', target: firstId }];
+          });
+          var fbTurn = turn.map(function (_, idx) {
+            return idx === turn.length - 1
+              ? [{ do: 'point', actor: 'player', target: firstId }, { do: 'cheer', actor: 'player' }]
+              : [{ do: 'point', actor: 'player', target: firstId }, { do: 'wobble', actor: firstId }];
+          });
+          return fbSetup.concat(fbTurn);
+        }
+        function buildMaterialItems() {
+          var list = [];
+          if (!Array.isArray(plan.materials) || typeof findDrawingByName !== 'function') return list;
           var seenFallback = {};
-          for (var mi = 0; mi < plan.materials.length && fallbackItems.length < 6; mi++) {
+          for (var mi = 0; mi < plan.materials.length && list.length < 6; mi++) {
             var matName = typeof plan.materials[mi] === 'string' ? plan.materials[mi].trim() : '';
             if (!matName || !isAnimationTextSafe(matName)) continue;
             var matLow = matName.toLowerCase();
@@ -411,28 +424,46 @@
             if ((!matDrawing && !isCup) || seenFallback[uniqueKey]) continue;
             seenFallback[uniqueKey] = true;
             if (isCup) {
-              fallbackItems.push({ id: 'item' + (fallbackItems.length + 1), look: 'cup', color: 'blue', name: matName });
+              list.push({ id: 'item' + (list.length + 1), look: 'cup', color: 'blue', name: matName });
             } else {
-              fallbackItems.push({ id: 'item' + (fallbackItems.length + 1), look: 'drawing', drawing: matDrawing, name: matName });
+              list.push({ id: 'item' + (list.length + 1), look: 'drawing', drawing: matDrawing, name: matName });
             }
           }
+          return list;
         }
-        if (fallbackItems.length) {
-          var firstId = (fallbackItems[0] && typeof fallbackItems[0].id === 'string' && fallbackItems[0].id.trim()) || 'item1';
-          var fallbackSetup = setup.map(function () {
-            return [{ do: 'appear', actor: firstId }, { do: 'point', actor: 'player', target: firstId }];
-          });
-          var fallbackTurn = turn.map(function (_, idx) {
-            return idx === turn.length - 1
-              ? [{ do: 'point', actor: 'player', target: firstId }, { do: 'cheer', actor: 'player' }]
-              : [{ do: 'point', actor: 'player', target: firstId }, { do: 'wobble', actor: firstId }];
-          });
+        // Try valid AI-provided items first, normalizing any bad/reserved IDs
+        var normalizedUsed = [];
+        for (var ui = 0; ui < usedCartoonItems.length && normalizedUsed.length < 6; ui++) {
+          var uItem = usedCartoonItems[ui];
+          if (!uItem || typeof uItem !== 'object') continue;
+          var uId = typeof uItem.id === 'string' ? uItem.id.trim() : '';
+          if (!uId || uId === 'player' || (typeof ANIMATION_RESERVED_IDS !== 'undefined' && ANIMATION_RESERVED_IDS.indexOf(uId) !== -1)) {
+            uId = 'item' + (normalizedUsed.length + 1);
+          }
+          normalizedUsed.push({ id: uId, look: uItem.look, drawing: uItem.drawing, color: uItem.color, name: uItem.name, hidden: uItem.hidden });
+        }
+        if (normalizedUsed.length) {
           cartoon = cleanGameAnimation(
-            fallbackItems,
-            fallbackSetup.concat(fallbackTurn),
+            normalizedUsed,
+            buildFallbackScenes(normalizedUsed),
             isAnimationTextSafe,
             { strictDrawingsOnly: true }
           );
+        }
+        // If AI items still didn't yield a valid drawing (e.g. AI listed "floor tile" instead of "white sneaker"), fall back to plan.materials
+        if (!cartoon) {
+          var matItems = buildMaterialItems();
+          if (matItems.length) {
+            cartoon = cleanGameAnimation(
+              matItems,
+              buildFallbackScenes(matItems),
+              isAnimationTextSafe,
+              { strictDrawingsOnly: true }
+            );
+          }
+        }
+        if (!cartoon) {
+          console.warn('[game-inventor] No cartoon animation built', { usedCartoonItems: usedCartoonItems, materials: plan.materials });
         }
       }
       plan.animation = cartoon
