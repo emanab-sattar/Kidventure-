@@ -1342,7 +1342,9 @@ async function askKidventureAI(prompt, userText, imageBase64, mimeType, options)
     requestData.wantVoice = true;
   }
 
-  if (imageBase64) {
+  if (options && Array.isArray(options.images) && options.images.length > 0) {
+    requestData.images = options.images.slice(0, 3);
+  } else if (imageBase64) {
     if (mimeType) {
       requestData.imageBase64 = imageBase64;
       requestData.mimeType = mimeType;
@@ -1434,10 +1436,17 @@ function makeJpegBase64(img, box) {
     var xmax = Number(box[3]) / 1000;
 
     if (ymax > ymin && xmax > xmin) {
-      cropX = Math.floor(xmin * width);
-      cropY = Math.floor(ymin * height);
-      cropW = Math.floor((xmax - xmin) * width);
-      cropH = Math.floor((ymax - ymin) * height);
+      // Add 12% padding so nearby parts of an object are never sliced off
+      var padY = (ymax - ymin) * 0.12;
+      var padX = (xmax - xmin) * 0.12;
+      var pYmin = Math.max(0, ymin - padY);
+      var pXmin = Math.max(0, xmin - padX);
+      var pYmax = Math.min(1, ymax + padY);
+      var pXmax = Math.min(1, xmax + padX);
+      cropX = Math.floor(pXmin * width);
+      cropY = Math.floor(pYmin * height);
+      cropW = Math.floor((pXmax - pXmin) * width);
+      cropH = Math.floor((pYmax - pYmin) * height);
     }
   }
 
@@ -1483,13 +1492,13 @@ async function scanAndCropImage(imageObj) {
     var fullBase64 = makeJpegBase64(img, null);
 
     var identifyPrompt =
-      'Look at this image for a children offline play website. ' +
-      'People in the photo were already covered on the device with plain flat purple patches. The patches are fine and are not objects. ' +
+      'Look carefully at this image for a children offline play website. ' +
+      'People in the photo were already covered on the device with plain flat purple patches. The patches are fine and are NOT objects. ' +
       '1) Check if it has personal info (any person, face, body, or hand that is still visible and not covered, ID cards, phone numbers, addresses, school logos) or unsafe items (weapons, knives, alcohol, chemicals). If any person still shows, set "safe" to false. ' +
-      '2) List up to 5 everyday household objects or craft materials you see. If none are visible, set "objects" to []. ' +
-      '3) Give one box [ymin, xmin, ymax, xmax] with numbers from 0 to 1000 covering the main objects. ' +
+      '2) List up to 5 EXACT everyday household objects, toys, or craft materials clearly visible in the photo (use specific short names like "red plastic cup" or "wooden block", never guess items that are not there). If none are visible, set "objects" to []. ' +
+      '3) Give one box [ymin, xmin, ymax, xmax] with numbers from 0 to 1000 covering ALL of the main objects. ' +
       'Reply with ONLY valid JSON: ' +
-      '{"safe": true, "reason": "", "objects": ["item1", "item2"], "box": [100, 100, 900, 900]}';
+      '{"safe": true, "reason": "", "objects": ["exact item 1", "exact item 2"], "box": [100, 100, 900, 900]}';
 
     var aiResult = await askKidventureAI(identifyPrompt, '', fullBase64, 'image/jpeg');
     if (!aiResult.ok) {
@@ -1535,6 +1544,7 @@ async function scanAndCropImages(imagesList) {
   }
 
   var allObjects = [];
+  var allImages = [];
   var firstCroppedBase64 = '';
   var firstBox = null;
   var firstMimeType = '';
@@ -1553,16 +1563,20 @@ async function scanAndCropImages(imagesList) {
       }
     }
 
-    if (!firstCroppedBase64 && result.croppedBase64) {
-      firstCroppedBase64 = result.croppedBase64;
-      firstBox = result.box || null;
-      firstMimeType = result.mimeType;
+    if (result.croppedBase64 && result.mimeType) {
+      allImages.push({ data: result.croppedBase64, mimeType: result.mimeType });
+      if (!firstCroppedBase64) {
+        firstCroppedBase64 = result.croppedBase64;
+        firstBox = result.box || null;
+        firstMimeType = result.mimeType;
+      }
     }
   }
 
   return {
     ok: true,
     objects: allObjects,
+    images: allImages,
     croppedBase64: firstCroppedBase64,
     firstBox: firstBox,
     mimeType: firstMimeType
