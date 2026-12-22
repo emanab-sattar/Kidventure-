@@ -1517,6 +1517,7 @@ async function scanAndCropImage(imageObj) {
       ok: true,
       objects: info.objects,
       croppedBase64: croppedBase64,
+      box: Array.isArray(info.box) && info.box.length === 4 ? info.box : null,
       mimeType: 'image/jpeg'
     };
   } catch (err) {
@@ -1530,11 +1531,12 @@ async function scanAndCropImage(imageObj) {
 // Helper 7: Scan and crop 1 to 3 photos and combine all identified objects
 async function scanAndCropImages(imagesList) {
   if (!imagesList || imagesList.length === 0) {
-    return { ok: true, objects: [], croppedBase64: '', mimeType: '' };
+    return { ok: true, objects: [], croppedBase64: '', firstBox: null, mimeType: '' };
   }
 
   var allObjects = [];
   var firstCroppedBase64 = '';
+  var firstBox = null;
   var firstMimeType = '';
 
   for (var i = 0; i < imagesList.length; i++) {
@@ -1553,6 +1555,7 @@ async function scanAndCropImages(imagesList) {
 
     if (!firstCroppedBase64 && result.croppedBase64) {
       firstCroppedBase64 = result.croppedBase64;
+      firstBox = result.box || null;
       firstMimeType = result.mimeType;
     }
   }
@@ -1561,6 +1564,7 @@ async function scanAndCropImages(imagesList) {
     ok: true,
     objects: allObjects,
     croppedBase64: firstCroppedBase64,
+    firstBox: firstBox,
     mimeType: firstMimeType
   };
 }
