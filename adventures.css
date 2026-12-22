@@ -1713,25 +1713,25 @@
   min-width: 84px;
 }
 
-/* Lush scalloped leafy treetop behind the nest and trophy */
+/* Lush scalloped leafy treetop overlapping the top of the trunk */
 .climb-lane::before {
   content: "";
   position: absolute;
   top: 0;
   left: 50%;
-  width: 102px;
-  height: 70px;
+  width: 108px;
+  height: 76px;
   transform: translateX(-50%);
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 104 72'%3E%3Cpath d='M16 58C4 58 2 44 12 38C8 24 22 14 34 20C38 6 66 6 70 20C82 14 96 24 92 38C102 44 100 58 88 58Q52 68 16 58Z' fill='%239CE3BD' stroke='%23514168' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M22 50Q52 58 82 48' fill='none' stroke='%237ED4A8' stroke-width='6' stroke-linecap='round' opacity='.65'/%3E%3Ccircle cx='30' cy='28' r='3.2' fill='%23FFE066'/%3E%3Ccircle cx='76' cy='30' r='2.8' fill='%23FF9EC4'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 76'%3E%3Cpath d='M16 62C4 62 2 46 12 40C8 24 22 14 35 20C40 5 68 5 73 20C86 14 100 24 96 40C106 46 104 62 92 62Q54 74 16 62Z' fill='%239CE3BD' stroke='%23514168' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M22 53Q54 62 86 51' fill='none' stroke='%237ED4A8' stroke-width='6' stroke-linecap='round' opacity='.65'/%3E%3Ccircle cx='30' cy='28' r='3.2' fill='%23FFE066'/%3E%3Ccircle cx='78' cy='30' r='2.8' fill='%23FF9EC4'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
 
 .climb-trophy {
   position: relative;
-  z-index: 1;
-  margin-top: 6px;
+  z-index: 2;
+  margin-top: 8px;
   font-size: 34px;
   line-height: 1;
 }
@@ -1745,17 +1745,17 @@
   transition: filter 0.3s, opacity 0.3s;
 }
 
-/* The nest the trophy sits in */
+/* Clean flat wooden branch ledge under the trophy (no semicircle bowl) */
 .climb-trophy::after {
   content: "";
   position: absolute;
   left: 50%;
-  bottom: -12px;
-  width: 50px;
-  height: 14px;
+  bottom: -4px;
+  width: 52px;
+  height: 10px;
   transform: translateX(-50%);
-  border-radius: 0 0 50% 50% / 0 0 100% 100%;
-  background: repeating-linear-gradient(110deg, #B07A4F 0 4px, #8E5E3B 4px 7px);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #D9A773 0%, #B07A4F 100%);
   border: 2px solid #514168;
   z-index: -1;
 }
@@ -1843,14 +1843,15 @@
   }
 }
 
-/* The trunk, with a leaf at every step */
+/* The trunk connects cleanly straight into the leafy canopy above */
 .climb-pole {
   position: relative;
   width: 22px;
   height: 200px;
-  margin: 30px 0 30px;
-  border-radius: 10px 10px 0 0;
+  margin: 12px 0 30px;
+  border-radius: 0;
   border: 3px solid #514168;
+  border-top: 0;
   border-bottom: 0;
   background:
     repeating-linear-gradient(180deg, transparent 0 18px, rgba(81, 65, 104, 0.18) 18px 21px),
@@ -3271,19 +3272,23 @@
   pointer-events: none;
 }
 
+/* Each world gets its own gentle streak-3 halo (no shared spiky yellow star!) */
 .climb-lane.streak-3 .climb-runner::before {
   content: "";
   position: absolute;
   inset: -11px;
   z-index: -1;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cpolygon points='40,2 47,20 66,14 60,33 78,40 60,47 66,66 47,60 40,78 33,60 14,66 20,47 2,40 20,33 14,14 33,20' fill='%23FFE066' stroke='%23514168' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpolygon points='40,12 45,26 59,21 54,35 68,40 54,45 59,59 45,54 40,68 35,54 21,59 26,45 12,40 26,35 21,21 35,26' fill='%23FF9EC4' opacity='.55'/%3E%3C/svg%3E") center / contain no-repeat;
-  animation: streak-spin 4.5s linear infinite;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='31' fill='none' stroke='%237FD3A6' stroke-width='4' stroke-dasharray='10 7' stroke-linecap='round'/%3E%3Ccircle cx='40' cy='8' r='5' fill='%23FF9EC4' stroke='%23514168' stroke-width='1.8'/%3E%3Ccircle cx='72' cy='40' r='5' fill='%23FF9EC4' stroke='%23514168' stroke-width='1.8'/%3E%3Ccircle cx='40' cy='72' r='5' fill='%23FF9EC4' stroke='%23514168' stroke-width='1.8'/%3E%3Ccircle cx='8' cy='40' r='5' fill='%23FF9EC4' stroke='%23514168' stroke-width='1.8'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: streak-spin 5s linear infinite;
   pointer-events: none;
 }
 
-.score-tower.world-slide .climb-lane.streak-3 .climb-runner::before,
+.score-tower.world-slide .climb-lane.streak-3 .climb-runner::before {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='30' fill='none' stroke='%234FC3F7' stroke-width='4' stroke-dasharray='12 8' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='22' r='5.5' fill='%23D6F1FF' stroke='%233A9BD9' stroke-width='2'/%3E%3Ccircle cx='66' cy='24' r='4.2' fill='%23FFFFFF' stroke='%233A9BD9' stroke-width='1.8'/%3E%3Ccircle cx='62' cy='62' r='5' fill='%23D6F1FF' stroke='%233A9BD9' stroke-width='2'/%3E%3Ccircle cx='18' cy='60' r='3.6' fill='%23FFFFFF' stroke='%233A9BD9' stroke-width='1.6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
 .score-tower.world-mountain .climb-lane.streak-3 .climb-runner::before {
-  filter: drop-shadow(0 0 8px rgba(255, 224, 102, 0.85));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='31' fill='none' stroke='%23DCC6F5' stroke-width='3.5' stroke-dasharray='8 8' stroke-linecap='round'/%3E%3Cpath d='M40 4l2.5 5.5L48 12l-5.5 2.5L40 20l-2.5-5.5L32 12l5.5-2.5z' fill='%23FFFFFF' stroke='%23514168' stroke-width='1.4'/%3E%3Cpath d='M68 44l2 4 4 2-4 2-2 4-2-4-4-2 4-2z' fill='%23FFE9A8' stroke='%23514168' stroke-width='1.2'/%3E%3Cpath d='M12 44l2 4 4 2-4 2-2 4-2-4-4-2 4-2z' fill='%23C9EEFF' stroke='%23514168' stroke-width='1.2'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 /* Hard mode: a miss slides the animal down one step */
@@ -3473,7 +3478,7 @@
   border-top: 3px solid #3A9BD9;
 }
 
-/* the deck at the top of the slide */
+/* the deck at the top of the slide (trophy sits directly on it, no brown bowl) */
 .score-tower.world-slide .climb-lane::before {
   top: 44px;
   width: 78px;
@@ -3481,6 +3486,34 @@
   border-radius: 7px;
   background: #FFB347;
   box-shadow: inset 0 -4px 0 #F08A24;
+}
+
+.score-tower.world-slide .climb-trophy::after {
+  display: none;
+}
+
+/* Tree world winner slide: curved green leaf chute + smooth slide down to the grass */
+.show-arena:not(.is-crowd) .score-tower:not(.world-slide):not(.world-mountain) .climb-pole::after {
+  content: "";
+  position: absolute;
+  left: 62%;
+  top: 0;
+  bottom: -4px;
+  width: 44px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 100' preserveAspectRatio='none'%3E%3Cpath d='M4 0C42 18 6 44 30 68S42 92 40 100' fill='none' stroke='%23514168' stroke-width='11' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M4 0C42 18 6 44 30 68S42 92 40 100' fill='none' stroke='%237FD3A6' stroke-width='7' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M4 0C42 18 6 44 30 68S42 92 40 100' fill='none' stroke='%23D6F7E5' stroke-width='2.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.score-tower:not(.world-slide):not(.world-mountain) .climb-lane.is-winner .climb-runner {
+  animation: tree-leaf-slide 1.5s ease-in 1.2s forwards;
+}
+
+@keyframes tree-leaf-slide {
+  0% { bottom: 100%; transform: translate(-50%, 50%) rotate(0); }
+  30% { bottom: 76%; transform: translate(0%, 50%) rotate(12deg); }
+  60% { bottom: 40%; transform: translate(-24%, 50%) rotate(-10deg); }
+  100% { bottom: 0%; transform: translate(12%, 40%) rotate(0); }
 }
 
 /* the ladder */
@@ -3580,11 +3613,11 @@
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 200' preserveAspectRatio='none'%3E%3Cpolygon points='60,2 118,200 2,200' fill='%239A89C6' stroke='%23514168' stroke-width='3' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3Cpolygon points='60,2 118,200 84,200' fill='%23514168' fill-opacity='0.15'/%3E%3Cpolygon points='60,2 76,52 67,45 60,56 52,45 44,52' fill='%23FFFFFF' stroke='%23514168' stroke-width='2' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
 
-/* the zig-zag hiking trail with a snowy rock slide down the right slope */
+/* the zig-zag brown climbing rope with a snowy rock slide down the right slope */
 .score-tower.world-mountain .climb-pole {
   width: 26px;
   border: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='40'%3E%3Cpath d='M13 0L22 13L4 27L13 40' fill='none' stroke='%23FFE9A8' stroke-width='3' stroke-dasharray='5 4' stroke-linecap='round'/%3E%3C/svg%3E") center top / 26px 40px repeat-y;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='40'%3E%3Cpath d='M13 0L22 13L4 27L13 40' fill='none' stroke='%23514168' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M13 0L22 13L4 27L13 40' fill='none' stroke='%23B07A4F' stroke-width='3.6' stroke-dasharray='6 3' stroke-linecap='round'/%3E%3C/svg%3E") center top / 26px 40px repeat-y;
 }
 
 .score-tower.world-mountain .climb-pole::before {
@@ -3617,10 +3650,11 @@
 }
 
 .score-tower.world-mountain .climb-trophy::after {
-  width: 54px;
-  height: 15px;
-  border-radius: 6px 6px 12px 12px;
-  background: linear-gradient(180deg, #FFFFFF 0 42%, #8F87AD 42% 100%);
+  width: 46px;
+  height: 10px;
+  bottom: -3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FFFFFF 0 46%, #8F87AD 46% 100%);
 }
 
 .score-tower.world-mountain .climb-lane.is-winner .climb-runner {
@@ -3693,6 +3727,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .score-tower:not(.world-slide):not(.world-mountain) .climb-lane.is-winner .climb-runner,
   .score-tower.world-slide .climb-lane.is-winner .climb-runner,
   .score-tower.world-slide .climb-lane.is-winner .world-splash::after,
   .score-tower.world-mountain .climb-lane.is-winner .climb-runner,
