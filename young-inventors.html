@@ -126,7 +126,7 @@
       if (!user || !lab.mission || LAB_RESUME_STEPS.indexOf(lab.step) === -1) return;
       lab.resume = {
         v: 1, savedAt: Date.now(), step: lab.step, background: labBackground, bgPicked: lab.bgPicked,
-        battle: lab.battle, teams: lab.teams.map(function (t) { return { animal: t.animal, tries: t.tries.slice() }; }),
+        battle: lab.battle, soloAvatar: currentSoloAvatar(), teams: lab.teams.map(function (t) { return { animal: t.animal, tries: t.tries.slice() }; }),
         planTeam: lab.planTeam, finishOrder: lab.finishOrder.slice(),
         mission: lab.mission, flipped: lab.flipped, planChecks: lab.planChecks, sketched: lab.sketched,
         timerMinutes: lab.timerMinutes, round: lab.round, tries: lab.tries, used: lab.used,
@@ -188,6 +188,7 @@
       return {
         step: step, background: LAB_BACKGROUNDS.indexOf(d.background) !== -1 ? d.background : 'spooky', bgPicked: d.bgPicked === true,
         battle: d.battle === true,
+        soloAvatar: LAB_TEAM_ANIMALS.indexOf(d.soloAvatar) !== -1 ? d.soloAvatar : currentSoloAvatar(),
         teams: [0, 1].map(function (t) {
           var team = (Array.isArray(d.teams) && d.teams[t]) || {};
           return { animal: LAB_TEAM_ANIMALS.indexOf(team.animal) !== -1 ? team.animal : (t ? 'fox' : 'bunny'), tries: triesList(team.tries) };
@@ -210,7 +211,7 @@
       lab.resume = null;
       if (!r) { clearLabResume(user); drawLabPage(); return; }
       resetMission();
-      ['battle', 'teams', 'planTeam', 'finishOrder', 'mission', 'flipped', 'planChecks', 'sketched', 'timerMinutes', 'round', 'tries', 'used',
+      ['battle', 'soloAvatar', 'teams', 'planTeam', 'finishOrder', 'mission', 'flipped', 'planChecks', 'sketched', 'timerMinutes', 'round', 'tries', 'used',
         'hadMiss', 'perfect', 'fixed', 'testedFive', 'twistDone', 'beatClock', 'fixRound', 'review', 'cardName', 'model'].forEach(function (k) { lab[k] = r[k]; });
       lab.timerStarted = false; // the build timer starts again from the top
       labBackground = r.background;
@@ -310,7 +311,8 @@
       sketchUrl: '',
       sketchInkUrl: '',
       buildCartoonUrl: '',
-      buildShelfCartoonUrl: ''
+      buildShelfCartoonUrl: '',
+      soloAvatar: ''
     };
 
     // Takes the child back to the My Progress page
@@ -318,10 +320,16 @@
       window.location.href = './progress.html';
     }
 
-    // Which animal explores Hoot's Adventure while the AI works
+    function currentSoloAvatar() {
+      if (lab.soloAvatar && LAB_TEAM_ANIMALS.indexOf(lab.soloAvatar) !== -1) return lab.soloAvatar;
+      if (user && user.avatar && LAB_TEAM_ANIMALS.indexOf(user.avatar) !== -1) return user.avatar;
+      return 'bunny';
+    }
+
+    // Which animal explores Hoot's Big Lab while the AI works
     function getLoadingAvatar() {
       if (lab.battle) return lab.teams[0].animal;
-      return (user && user.avatar) || 'owl';
+      return currentSoloAvatar();
     }
 
     function tokenFor(text) {
@@ -337,12 +345,13 @@
     }
 
     // Stream-preload the default Lab tune immediately (before auth) so it starts with zero delay
+    var LAB_DEFAULT_MUSIC = 'music-menu';
     function preloadLabMusic() {
       if (lab.musicPreloaded) return;
       lab.musicPreloaded = true;
       if (typeof preloadHootMusic === 'function') {
-        preloadHootMusic('lab-lobby');
-        var defaultEl = typeof getHootMusicElement === 'function' ? getHootMusicElement('lab-lobby') : null;
+        preloadHootMusic(LAB_DEFAULT_MUSIC);
+        var defaultEl = typeof getHootMusicElement === 'function' ? getHootMusicElement(LAB_DEFAULT_MUSIC) : null;
         var loadRest = function () {
           ['lab-theme', 'lab-theme-moonlit', 'lab-theme-snow', 'lab-build'].forEach(function (name) { preloadHootMusic(name); });
         };
@@ -355,8 +364,7 @@
       }
     }
 
-    // The Lab has its own music that plays the whole time (our own tunes in sounds/lab-*.mp3):
-    // a general tune (lab-lobby) plays until a background is picked, then each background has its own theme,
+    // The Lab plays a cheerful welcome tune (music-menu) until a background is picked, then each background has its own theme,
     // and a faster tune plays while the build timer is running.
     var LAB_THEME_FOR = { spooky: 'lab-theme', moonlit: 'lab-theme-moonlit', snow: 'lab-theme-snow' };
     function labMusic() {
@@ -364,7 +372,7 @@
       var building = lab.step === 'build' && lab.timerStarted && lab.timerMinutes > 0 && lab.timer && !lab.timer.isPaused() && lab.timer.left() > 0;
       // while Hoot works, play the room's own music inside Hoot's Big Lab
       var loadingTrack = lab.step === 'loading' && lab.hq ? 'lab-hq-' + lab.hq.room() : '';
-      var track = loadingTrack || (building ? 'lab-build' : !lab.bgPicked ? 'lab-lobby' : (LAB_THEME_FOR[labBackground] || 'lab-theme'));
+      var track = loadingTrack || (building ? 'lab-build' : !lab.bgPicked ? LAB_DEFAULT_MUSIC : (LAB_THEME_FOR[labBackground] || 'lab-theme'));
       if (HOOT_MUSIC_TRACK !== track) setHootMusicTrack(track);
       startHootMusic();
     }
@@ -392,8 +400,9 @@
 
     function volumeHtml(kind, label, isOn) {
       var level = Math.round(hootVolume[kind] * 100);
+      var eq = kind === 'music' ? '<span class="mix-eq" aria-hidden="true"><i></i><i></i><i></i></span>' : '';
       return '<div class="mix-control' + (isOn ? '' : ' is-off') + '">' +
-        '<button type="button" class="mix-toggle" data-act="mix-toggle" data-kind="' + kind + '" aria-pressed="' + isOn + '"><span>' + label + ': ' + (isOn ? 'On' : 'Off') + '</span></button>' +
+        '<button type="button" class="mix-toggle" data-act="mix-toggle" data-kind="' + kind + '" aria-pressed="' + isOn + '">' + eq + '<span>' + label + ': ' + (isOn ? 'On' : 'Off') + '</span></button>' +
         '<input type="range" class="mix-slider" data-kind="' + kind + '" min="0" max="100" step="5" value="' + level + '" aria-label="' + label + ' volume" style="--level: ' + level + '%" />' +
         '</div>';
     }
@@ -895,6 +904,12 @@
       var save = lab.save;
       var rank = labRankFor(save.xp);
       var badges = save.badges.length;
+      var soloAnimal = currentSoloAvatar();
+      var soloLabel = soloAnimal.charAt(0).toUpperCase() + soloAnimal.slice(1);
+      var soloChips = LAB_TEAM_ANIMALS.map(function (a) {
+        var on = a === soloAnimal;
+        return '<button type="button" class="lab-animal' + (on ? ' is-on' : '') + '" data-act="solo-animal" data-animal="' + a + '" aria-pressed="' + on + '" aria-label="Pick ' + a + '">' + labAvatar(a, '') + '</button>';
+      }).join('');
       return resumeCardHtml() + '<div class="lab-hero">' +
         '<div class="lab-hero-text">' +
         '<p class="lab-kicker">AI Young Inventors Lab</p>' +
@@ -902,11 +917,17 @@
         '<p class="lab-text">Get a secret mission and 3 mystery materials. Sketch your idea, build it, test it, and show it to Hoot.</p>' +
         '<div class="lab-row">' + btn('start-solo', 'Get a mission', 'button-peach button-large', 'sparkles') + btn('battle-setup', 'Build Battle', 'button-white', 'user-check') + '</div>' +
         '</div>' +
-        // Hoot waits in the playroom with a welcome in a speech bubble
-        '<div class="lab-scene lab-hero-scene">' + labWorldHtml('hoot', {}) + '<p class="lab-client-say">Ready for a mission, inventor?</p></div>' +
+        // Hoot welcomes you alongside your chosen inventor cartoon
+        '<div class="lab-scene lab-hero-scene">' + labWorldHtml('hoot', {}) +
+        '<span class="lab-hero-you" aria-label="Your inventor: ' + makeTextSafe(soloLabel) + '">' + labAvatar(soloAnimal, '') + '<span>You</span></span>' +
+        '<p class="lab-client-say">Ready for a mission, inventor?</p></div>' +
         '</div>' +
         '<div class="lab-home">' +
         '<div class="lab-card lab-home-main">' +
+        '<div class="lab-solo-picker">' +
+        '<div class="lab-bar-row"><p class="lab-kicker">Pick your animal</p><span class="lab-inventor-pill">' + labAvatar(soloAnimal, '') + '<span>' + makeTextSafe(soloLabel) + '</span></span></div>' +
+        '<div class="lab-animals" role="group" aria-label="Pick your inventor animal">' + soloChips + '</div>' +
+        '</div>' +
         '<p class="lab-kicker">Pick a background</p>' +
         '<div class="lab-bg-options" role="radiogroup" aria-label="Background">' +
         LAB_BACKGROUNDS.map(function (bg) {
@@ -966,7 +987,8 @@
         '</div>' + problemCardHtml(m) +
         '</div>' +
         '<div class="lab-card lab-brief">' +
-        '<p class="lab-new-pill">' + drawSmallIcon('sparkles', 'small-icon') + '<span>New mission</span></p>' +
+        '<div class="lab-brief-top"><p class="lab-new-pill">' + drawSmallIcon('sparkles', 'small-icon') + '<span>New mission</span></p>' +
+        (!lab.battle ? '<span class="lab-inventor-pill">' + labAvatar(currentSoloAvatar(), '') + '<span>Inventor</span></span>' : '') + '</div>' +
         '<h2 class="lab-title lab-title-icon">' + labIcon('mission', 'lab-icon-big') + '<span>' + makeTextSafe(m.title) + '</span></h2>' +
         '<p class="lab-text">' + makeTextSafe(m.story) + '</p>' +
         '<div class="lab-box lab-box-peach"><p class="lab-kicker">Your goal</p><p class="lab-text">' + makeTextSafe(m.goal) + '</p></div>' +
@@ -1359,8 +1381,9 @@
     // and the client in the front row waiting to see the invention
     function backstageHtml() {
       var m = lab.mission;
-      var friends = LAB_TEAM_ANIMALS.filter(function (a) { return a !== m.client; });
-      var fans = [friends[m.number % friends.length], m.client, friends[(m.number + 3) % friends.length]];
+      var soloAnimal = currentSoloAvatar();
+      var friends = LAB_TEAM_ANIMALS.filter(function (a) { return a !== m.client && a !== soloAnimal; });
+      var fans = [lab.battle ? lab.teams[battleWinner()].animal : soloAnimal, m.client, friends[m.number % friends.length]];
       var stageArt = inventionArtHtml(false, lab.model && lab.model.shapes);
       return '<div class="show-backstage" aria-hidden="true">' +
         '<div class="bs-stars"><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
@@ -1410,7 +1433,7 @@
         '<div class="show-curtain show-curtain-left">' + LAB_CURTAIN_SVG + '</div><div class="show-curtain show-curtain-right">' + LAB_CURTAIN_SVG + '</div>' +
         '<div class="show-spot" aria-hidden="true"></div>' +
         '<div class="show-frame"><div class="show-art">' + buildArtHtml(false, r.shapes) + '</div></div>' +
-        '<div class="show-name"><span>' + (lab.battle ? 'Build Battle winner &middot; ' + makeTextSafe(labTeamName(lab.teams[battleWinner()])) : 'Introducing') + '</span><strong>' + makeTextSafe(lab.cardName || r.name) + '</strong></div>' +
+        '<div class="show-name"><span>' + (lab.battle ? 'Build Battle winner &middot; ' + makeTextSafe(labTeamName(lab.teams[battleWinner()])) : '<span class="lab-inventor-pill is-inline">' + labAvatar(currentSoloAvatar(), '') + '<span>Introducing</span></span>') + '</span><strong>' + makeTextSafe(lab.cardName || r.name) + '</strong></div>' +
         '<div class="show-host"><img src="./images/hoot-owl.svg" alt="Hoot the show host" /><p class="show-host-bubble" aria-live="polite">' + (lab.replies.length ? 'Thanks for telling me!' : 'Welcome to the Invention Show!') + '</p></div>' +
         '<div class="show-bubbles" aria-live="polite">' +
         '<p class="show-bubble">' + makeTextSafe(r.praise) + '</p>' +
@@ -1509,6 +1532,7 @@
         '<div class="lab-invention-card">' +
         '<div class="lab-card-art">' + buildArtHtml(false, r.shapes) + '</div>' +
         '<p class="lab-kicker">' + (lab.battle ? 'Winning invention &middot; ' + makeTextSafe(labTeamName(lab.teams[w])) : 'Invention card &middot; drawn from your build') + '</p>' +
+        (!lab.battle ? '<span class="lab-inventor-pill">' + labAvatar(currentSoloAvatar(), '') + '<span>Made by ' + makeTextSafe(currentSoloAvatar().charAt(0).toUpperCase() + currentSoloAvatar().slice(1)) + '</span></span>' : '<span class="lab-inventor-pill">' + labAvatar(lab.teams[w].animal, '') + '<span>' + makeTextSafe(labTeamName(lab.teams[w])) + '</span></span>') +
         '<p class="lab-card-name">' + makeTextSafe(lab.cardName || r.name) + '</p>' +
         '<p class="lab-small">For ' + makeTextSafe(lab.mission.clientName) + ' the ' + makeTextSafe(lab.mission.client) + ' &middot; Mission #' + lab.mission.number + '</p>' +
         ((lab.sketchInkUrl || lab.sketchUrl) ? '<div class="lab-plan-compare"><img src="' + (lab.sketchInkUrl || lab.sketchUrl) + '" alt="Your first sketch" /><span>Your first plan</span></div>' : '') +
@@ -1857,6 +1881,17 @@
       else if (act === 'resume-fresh') { clearLabResume(user); lab.resume = null; drawLabPage(); }
       else if (act === 'start-solo') { lab.battle = false; startLoading('challenge', 'home'); }
       else if (act === 'battle-setup') { lab.battle = true; goTo('teams', 'labBattle'); }
+      else if (act === 'solo-animal') {
+        var picked = b.getAttribute('data-animal');
+        if (LAB_TEAM_ANIMALS.indexOf(picked) !== -1) {
+          lab.soloAvatar = picked;
+          lab.teams[0].animal = picked;
+          playHootSound('tap');
+          drawLabPage();
+          var againAnimal = root.querySelector('[data-act="solo-animal"][data-animal="' + picked + '"]');
+          if (againAnimal) againAnimal.focus();
+        }
+      }
       else if (act === 'team-animal') {
         lab.teams[Number(b.getAttribute('data-team'))].animal = b.getAttribute('data-animal');
         drawLabPage();
@@ -2015,6 +2050,7 @@
         labBackground = 'spooky'; // every visit starts with the default background; picking one changes it for this visit
         lab.resume = loadLabResumeRaw(user) ? loadLabResume() : null; // a mission left unfinished last time (Resume brings back its background)
         var other = user.avatar && LAB_TEAM_ANIMALS.indexOf(user.avatar) !== -1 ? user.avatar : 'bunny';
+        lab.soloAvatar = other;
         lab.teams[0].animal = other;
         lab.teams[1].animal = other === 'fox' ? 'bunny' : 'fox';
         drawLabPage();
