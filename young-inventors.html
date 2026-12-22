@@ -280,7 +280,7 @@
       timer: null,
       timerStarted: false,
       music: true,
-      musicStarted: false, // browsers only allow music after the first tap, so it starts then
+      musicStarted: true, // try playing default music right away; capture listeners retry on first gesture if blocked
       bgPicked: false,     // until a background is picked, the Lab plays its general tune
       beatClock: false,
       round: 1,
@@ -334,11 +334,23 @@
       lab.talkId = lab.talkId + 1;
     }
 
-    // The music files are downloaded and unpacked early, so a tune starts the moment a background is picked
+    // Stream-preload the default Lab tune immediately (before auth) so it starts with zero delay
     function preloadLabMusic() {
       if (lab.musicPreloaded) return;
       lab.musicPreloaded = true;
-      ['lab-lobby', 'lab-theme', 'lab-theme-moonlit', 'lab-theme-snow', 'lab-build'].forEach(function (name) { loadHootSoundFile(name); });
+      if (typeof preloadHootMusic === 'function') {
+        preloadHootMusic('lab-lobby');
+        var defaultEl = typeof getHootMusicElement === 'function' ? getHootMusicElement('lab-lobby') : null;
+        var loadRest = function () {
+          ['lab-theme', 'lab-theme-moonlit', 'lab-theme-snow', 'lab-build'].forEach(function (name) { preloadHootMusic(name); });
+        };
+        if (defaultEl && defaultEl.readyState < 4) {
+          var restTimer = setTimeout(loadRest, 2500);
+          defaultEl.addEventListener('canplaythrough', function () { clearTimeout(restTimer); loadRest(); }, { once: true });
+        } else {
+          setTimeout(loadRest, 800);
+        }
+      }
     }
 
     // The Lab has its own music that plays the whole time (our own tunes in sounds/lab-*.mp3):
@@ -354,6 +366,20 @@
       if (HOOT_MUSIC_TRACK !== track) setHootMusicTrack(track);
       startHootMusic();
     }
+    function unlockLabMusic(event) {
+      if (event && event.target && event.target.closest && event.target.closest('.mix-toggle, [data-act="pick-bg"]')) return;
+      if (!lab.music || !hootMusicOn) return;
+      lab.musicStarted = true;
+      if (!hootMusicSource || hootMusicSource.paused) {
+        labMusic();
+      }
+    }
+    preloadLabMusic();
+    labMusic();
+    document.addEventListener('pointerdown', unlockLabMusic, true);
+    document.addEventListener('click', unlockLabMusic, true);
+    document.addEventListener('touchstart', unlockLabMusic, true);
+    document.addEventListener('keydown', unlockLabMusic, true);
 
     // Inline Music, Sounds and Voice mixer bar (matches Game Inventor; volumes are shared across Kidventure)
     function mixerHtml() {
@@ -1611,7 +1637,9 @@
         var badge = card.querySelector('.room-count-badge');
         if (badge) badge.classList.add('hq-hidden-badge');
       }
-      ['lab-hq-hall', 'lab-hq-potion', 'lab-hq-wires', 'lab-hq-machine', 'lab-hq-memory'].forEach(function (name) { loadHootSoundFile(name); });
+      ['lab-hq-hall', 'lab-hq-potion', 'lab-hq-wires', 'lab-hq-machine', 'lab-hq-memory'].forEach(function (name) {
+        if (typeof preloadHootMusic === 'function') preloadHootMusic(name);
+      });
       lab.hq = startLabHQ(panel, {
         avatar: getLoadingAvatar(),
         onRoom: function () { labMusic(); } // each room has its own music
@@ -1963,17 +1991,10 @@
         lab.teams[0].animal = other;
         lab.teams[1].animal = other === 'fox' ? 'bunny' : 'fox';
         drawLabPage();
-        preloadLabMusic();
         // every tap (a flip, a try, a team finishing...) updates the saved mission, after the tap has done its work
         root.addEventListener('click', function () { saveLabResume(); });
         root.addEventListener('change', function () { saveLabResume(); });
-        // the general tune starts on the first tap anywhere (browsers block music before that)
-        document.addEventListener('pointerdown', function startLabMusic(event) {
-          document.removeEventListener('pointerdown', startLabMusic);
-          if (lab.musicStarted || event.target.closest('[data-act="pick-bg"]')) return; // a background tap starts its own tune
-          lab.musicStarted = true;
-          labMusic();
-        });
+        labMusic();
       }
     })();
   </script>
