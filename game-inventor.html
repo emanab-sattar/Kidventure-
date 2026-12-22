@@ -54,24 +54,24 @@
 
     // Each game gets a random "recipe" so games never feel the same
     var GAME_MECHANICS = [
-      'guessing from clues (a mystery item, or warmer and colder)',
-      'a memory chain where every turn adds one more thing to remember',
-      'a secret sorting rule that players must work out (or for 1 player, a tricky sorting goal Hoot sets)',
-      'an obstacle or relay course with a rule that changes it each round',
-      'a growing story where every item becomes a character, place, or object',
-      'copying a rhythm, sound, or movement pattern',
-      'a simple strategy game played on the floor, where players take turns and plan ahead',
-      'a secret code or message that players build and crack',
-      'estimating then measuring (guess first, then check who was closest)',
-      'a balancing or stacking challenge with a clear limit',
-      'a rescue, delivery, or explorer mission with roles',
-      'a detective game where players work out what changed or who moved something',
-      'a touch-and-guess game, played sitting down, with a hidden item',
-      'a make-your-own-rules builder, where players invent one rule each round',
-      'a trading or collecting game with fair rules for how items are earned'
+      'a physical swap-and-track game where a small item is tucked beside or under larger objects, shuffled in place, and tracked by eye or memory',
+      'a memory chain where every turn physically rearranges or adds one more object move to repeat in order',
+      'a secret sorting or pattern-building puzzle where players line up and test real objects against a rule',
+      'an obstacle or relay course using the real objects with a clever new rule or handicap each round',
+      'a risk-or-safe precision challenge (predict your distance or height first, then test with the real objects)',
+      'a rhythm, sound, or tap-pattern duel using the real objects as beats or stations',
+      'a tactical territory or grid game played on the floor where objects claim spots or block paths',
+      'a secret code lineup where placing the real objects in a pattern cracks the puzzle',
+      'estimating then testing with the real objects (guess balance, stack height, slide distance, or bounce first, then check)',
+      'a balancing, bridge, or stacking challenge with a strict move limit or obstacle',
+      'a rescue, delivery, or explorer mission moving the real objects across a floor course without dropping them',
+      'a "What Changed?" detective game where one item is flipped, swapped, or moved while eyes are closed',
+      'a blindfold / eyes-closed touch-and-build or touch-and-identify challenge with the real objects',
+      'a winner-adds-a-rule challenge where each round gets one new twist with the real objects',
+      'a secret target-zone or bounce/roll trick-shot game with tricky obstacles made from the uploaded objects'
     ];
     var GAME_THEMES = ['space mission', 'jungle expedition', 'detective agency', 'castle and dragons', 'robot factory', 'pirate island', 'circus show', 'mountain rescue', 'secret spy base', 'weather station', 'museum night', 'treasure map', 'superhero training', 'ocean explorers'];
-    var GAME_TWISTS = ['a secret role that only one player knows', 'players swap roles halfway through', 'a bonus round with double points', 'two teams that compete or work together', 'a handicap that makes it fair (such as using the other hand)', 'a surprise rule that the winner of each round gets to add', 'a countdown that players say out loud', 'a score that players track by counting up to a goal'];
+    var GAME_TWISTS = ['a secret rule or handicap revealed after setup', 'players swap roles or stations halfway through', 'a risk-it double-move round', 'two teams that race or block each other', 'a non-dominant hand or eyes-closed twist', 'a surprise obstacle the winner of each round places', 'a tight countdown you count out loud yourself', 'claiming and defending floor zones with your objects'];
     var PLAYER_SETUPS = ['1 player', '2 players', '2 players or two teams', '3 or more players', '1 or 2 players'];
 
     // Picks one random thing from a list
@@ -100,31 +100,33 @@
     // Says what makes a good game for each age group
     function getGameDesignGuide(ageGroup) {
       if (ageGroup === '6-8') {
-        return 'AGE DESIGN (6-8): ONE clear main rule, short turns, and a real mini-challenge (spot a change, remember 2-3 steps, deduce from clues, or hold steady balance) with a clear miss consequence. Keep language playful and easy to follow. 4 or 5 steps in total. ';
+        return 'AGE DESIGN (6-8): ONE clear main rule, short turns, and a real mini-challenge (spot a physical change, remember 2-3 object moves, aim around an obstacle, or hold steady balance) with a clear miss consequence. Keep language playful and easy to follow. 4 or 5 steps in total. ';
       }
       if (ageGroup === '9-10') {
-        return 'AGE DESIGN (9-10): require sharper thinking—memory chains, a secret rule or hidden constraint, limited guesses/moves, and a real risk-reward choice each turn. Teams or head-to-head rounds work great. Make misses cost momentum. 5 or 6 steps in total. ';
+        return 'AGE DESIGN (9-10): require sharper thinking—escalating physical memory chains, tricky spatial paths, prediction vs test, limited moves, and a real risk-reward choice each turn. Teams or head-to-head rounds work great. Make misses cost momentum. 5 or 6 steps in total. ';
       }
       if (ageGroup === '11-12') {
-        return 'AGE DESIGN (11-12): design a genuinely challenging strategy game with multi-step planning, clues, bluffing or deduction, limited resources or strict turn constraints, and escalating rounds. Choices must carry real trade-offs and misses should create real setbacks. 5 or 6 steps in total. ';
+        return 'AGE DESIGN (11-12): design a genuinely clever physical strategy or skill-and-deduction game with multi-step planning, tactical blocking/placement, limited moves or tight constraints, and escalating rounds. Choices must carry real trade-offs and misses create real setbacks. 5 or 6 steps in total. ';
       }
-      return 'AGE DESIGN (6-12 mixed): keep the core rule clear for younger kids while adding a real built-in hard twist or stricter limit (extra item, fewer guesses, or tighter constraint) for older players. 5 or 6 steps in total. ';
+      return 'AGE DESIGN (6-12 mixed): keep the core rule clear for younger kids while adding a real built-in hard twist or stricter limit (extra move, eyes closed, or tighter target) for older players. 5 or 6 steps in total. ';
     }
 
     // What makes a game FUN and not lame. Used in every game prompt, so the AI checks its idea against it.
     var FUN_RULES =
       'THE FUN TEST (a great game passes all 6): ' +
-      '(1) SURPRISE: nobody knows how a turn will end. Something is hidden, guessed, changed in secret, or might wobble and fall. ' +
-      '(2) EVERYONE PLAYS: while one player has their turn, the others have a job (hide it, give a clue, guess too, judge, count out loud). Nobody just waits. ' +
-      '(3) A REAL CHOICE: the player decides something that matters, like which clue to ask for, where to hide it, or play it safe or take a risk. ' +
-      '(4) A BIG MOMENT: every turn ends with a reveal or a "will it stand?" moment that Hoot can count down to: "3, 2, 1... lift!". ' +
-      '(5) FRESH EVERY ROUND: each round is set up differently (a new hiding spot, a new secret, one more thing to remember), so round 3 is not the same as round 1. ' +
-      '(6) WORKS FOR 1 TO 8 PLAYERS: with 1 player, a grown-up does the other players\' job, or the player plays against Hoot by beating a goal Hoot sets (like finding it in 3 tries); with more, they take turns. ' +
-      'A LAME GAME, never write one like this: "Toss the sock into the cup. Get a point if it goes in." (no thinking, no choice, every turn is the same). ' +
-      'GREAT GAMES look like these (only to show the quality, NEVER copy them): ' +
-      '"Pillow Spy": one player secretly hides a paper ball behind one of 4 pillows. The spy asks up to 3 yes-or-no questions, then makes ONE guess. Found it? 1 point. Wrong? The hider gets the point. ' +
-      '"What Changed?": the detective closes their eyes. The others secretly change ONE thing (turn a sock inside out, swap two cups). The detective has 3 guesses to name the change. ' +
-      'Before writing, silently think of 3 very different ideas, give each one a point for every fun test it passes, and write ONLY the winner. ';
+      '(1) SURPRISE & TENSION: nobody knows how a turn will end. Something is swapped, hidden behind objects, predicted before testing, balanced carefully, or raced cleanly against the turn timer. ' +
+      '(2) EVERYONE PLAYS: while one player has their turn, the others have a physical job (judge the balance, place the blocker, watch for movement, swap items while eyes stay shut, count out loud). Nobody just waits. ' +
+      '(3) A REAL CHOICE: the player decides something that matters, like whether to go for an easy spot or a hard spot, which object to use as a tool, or how high to push their luck. ' +
+      '(4) A BIG MOMENT: every turn builds to a clear test or reveal ("3, 2, 1... let go!" or "open your eyes and spot what moved!"). ' +
+      '(5) FRESH EVERY ROUND: each round escalates (add one extra step to the sequence, move the target farther, switch hands, or add one obstacle), so round 3 is noticeably tougher than round 1. ' +
+      '(6) 100% REAL-WORLD OFFLINE PLAY (CRITICAL): kids PUT THE SCREEN DOWN and physically handle their real objects! Hoot is ONLY an announcer BEFORE and AFTER turns—Hoot NEVER picks a secret item, NEVER answers yes-or-no questions, NEVER guesses, and NEVER interacts during gameplay! ' +
+      'BANNED BAD GAMES (NEVER write any of these): ' +
+      '- Never write "Hoot picks a secret item", "ask yes-or-no questions", "guess what someone is thinking", or any screen/chat/Q&A game. ' +
+      '- Never write a boring 1-line toss like "Toss the sock into the cup for 1 point." (no strategy, no escalation). ' +
+      'GREAT GAMES look like these (only to show real physical quality, NEVER copy them): ' +
+      '"Sneaky Swap": line up 3 objects, study the order for 3 seconds, close your eyes while another player (or your non-dominant hand behind a pillow in 1 player) swaps two items, then touch-check or name the exact swap. Wrong guess resets the streak! ' +
+      '"Bridge Bet": call out how many seconds your shoe-and-bottle tower will stand (or how many bottle-lengths the ball will roll between two shoes) BEFORE trying; earn a point ONLY if your real objects hit your own prediction. ' +
+      'Before writing, silently think of 3 very different physical games using ONLY the uploaded items, pick the most fun and clever one, and output ONLY that winner. ';
 
     // Checks that a note is short, has real words, and has no web links or email addresses
     function checkTextQuality(rawText, maxLength) {
@@ -386,7 +388,8 @@
       var cartoon = cleanGameAnimation(
         usedCartoonItems,
         setup.map(function (s) { return s.scene; }).concat(turn.map(function (s) { return s.scene; })),
-        isAnimationTextSafe
+        isAnimationTextSafe,
+        { strictDrawingsOnly: true }
       );
       plan.animation = cartoon
         ? { items: cartoon.items, setup: cartoon.scenes.slice(0, setup.length), turn: cartoon.scenes.slice(setup.length) }
@@ -415,13 +418,14 @@
         '</div>';
     }
 
-    // Rewrites multi-player phrasing ("the leader", "other players") cleanly when playing 1 Player solo
+    // Rewrites multi-player phrasing cleanly when playing 1 Player solo (never turns Hoot into a live player)
     function soloizeStepText(text) {
       return String(text || '')
-        .replace(/\bthe leader secretly picks\b/gi, 'Pick a secret')
-        .replace(/\bthe leader picks\b/gi, 'Pick')
-        .replace(/\bthe leader\b/gi, 'Hoot (or a grown-up)')
-        .replace(/\banother player\b/gi, 'Hoot (or a grown-up)')
+        .replace(/\bHoot picks a secret item[^.]*\./gi, 'Choose a trickier target or spot on the floor with your real objects.')
+        .replace(/\bthe leader secretly picks\b/gi, 'With your eyes closed, place or pick')
+        .replace(/\bthe leader picks\b/gi, 'Set up')
+        .replace(/\bthe leader\b/gi, 'you')
+        .replace(/\banother player\b/gi, 'your timer or challenge goal')
         .replace(/\bthe other players\b/gi, 'you')
         .replace(/\bother players\b/gi, 'you')
         .replace(/\s{2,}/g, ' ')
@@ -430,17 +434,28 @@
 
     function soloizeHootLine(text) {
       return String(text || '')
-        .replace(/\bthe leader\b/gi, 'Hoot')
-        .replace(/\banother player\b/gi, 'Hoot')
+        .replace(/\bthe leader\b/gi, 'you')
+        .replace(/\banother player\b/gi, 'your target')
         .replace(/\bthe other players\b/gi, 'you')
         .replace(/\bother players\b/gi, 'you')
         .trim();
     }
 
+    function looksLikeFakeHootPlay(text) {
+      return /\bhoot\b.*\b(picks?|chooses?|answers?|hides?|guesses?|secret)\b|\byes-?or-?no questions?\b/i.test(String(text || ''));
+    }
+
     function activeTurnSteps(plan) {
       if (show && show.players.length === 1) {
-        if (plan.soloTurn && plan.soloTurn.length) return plan.soloTurn;
-        return (plan.turn || []).map(function (step) { return soloizeStepText(step.text); });
+        if (plan.soloTurn && plan.soloTurn.length) {
+          var cleanSolo = plan.soloTurn.filter(function (s) { return !looksLikeFakeHootPlay(s); });
+          if (cleanSolo.length) return cleanSolo;
+        }
+        var soloFallback = (plan.turn || [])
+          .map(function (step) { return soloizeStepText(step.text); })
+          .filter(function (s) { return s && !looksLikeFakeHootPlay(s); });
+        if (soloFallback.length) return soloFallback;
+        return ['Set up your real objects on the floor and test your aim, balance, or memory move cleanly!'];
       }
       return (plan.turn || []).map(function (step) { return step.text; });
     }
@@ -869,7 +884,7 @@
       var stage = document.getElementById('anim-stage');
       var card = document.getElementById('play-card');
       if (stage) stage.classList.toggle('is-mini', isOn);
-      if (card) card.hidden = !isOn;
+      if (card) card.hidden = !isOn && !!(gameState.gamePlan && gameState.gamePlan.animation);
     }
 
     // While the kids play for real, a small silent cartoon loops the turn Gemini wrote for this game
@@ -1733,30 +1748,22 @@
       function buildCartoonRule(hintText) {
         var drawingList = pickRelevantDrawingNames(hintText);
         var drawingRule = drawingList.length
-          ? 'If one of these ready drawings fits an item, use "look": "drawing" and "drawing": its name: ' + drawingList.join(', ') + '. '
-          : '';
+          ? 'If one of these ready drawings fits an item directly, use "look": "drawing" and "drawing": its exact name: ' + drawingList.join(', ') + '. '
+          : 'No ready drawing matches these items. ';
         return (
-          'CARTOON: every step also has "scene": 2 to 4 actions that ACT OUT what the step actually says on the rug (never just items sitting still!). ' +
-          '"cartoonItems" lists up to 6 REAL physical game items from THIS game only (the app adds the players itself). ' +
-          'Do NOT invent abstract icons or any object that was not uploaded or listed in "materials". ' +
-          'If an item is a cup, use "look": "cup" with a "color" (blue, pink, green, yellow, purple, or orange). ' +
+          'CARTOON: "cartoonItems" lists up to 6 REAL physical game items from THIS game that we have a matching ready drawing for (the app adds the players itself). ' +
+          'Do NOT invent abstract icons or any object that was not recognized or listed in "materials". ' +
+          'If an item is a real drinking/paper/plastic cup, use "look": "cup" with a "color" (blue, pink, green, yellow, purple, or orange). ' +
           drawingRule +
-          'For ANY other item, draw it yourself with simple shapes: "look": "shapes" and "shapes": a list of 2 to 10 shapes on a 100 by 100 canvas (x goes right, y goes down), with the item standing on the floor at y = 94, filling most of the canvas. ' +
-          'Shapes: {"s": "circle", "x", "y", "r"}, {"s": "ellipse", "x", "y", "rx", "ry"}, {"s": "rect", "x", "y", "w", "h", "round"}, {"s": "poly", "points": [[x, y], ...] (3 to 10 points)}, {"s": "line", "points": [[x, y], ...], "width": 2 to 8}. ' +
-          'Every shape has a "color" from: ' + SHAPE_COLOR_NAMES.join(', ') + '. ' +
-          'HOW TO DRAW IT WELL: carefully match each real object\'s silhouette, proportions, and colors from the photo or notes. Use 4 to 9 crisp shapes—avoid blunt blobs or oversized rectangles. First the main body in a soft colour matching the real object. Then 2 to 4 recognizable parts. Last, small clean details on top. ' +
-          'Keep it simple and cute, like a flat storybook sticker for kids, with no text. ' +
-          'Also give every item ONE "emoji" that looks like it, as a backup. ' +
-          'Give each item a short unique "id" and a "name". Add "hidden": true if it appears later. ' +
-          'ONLY include items in "cartoonItems" that are ACTUALLY USED in the "setup" or "turn" steps. Never draw an item on the rug if the game rules do not use it. ' +
-          'In actions, use "player" for the player whose turn it is. Make the player and items actually move and interact on EVERY turn step! ' +
+          'IMPORTANT: NEVER force an item into a wrong drawing, NEVER use "look": "shapes" blobs, and NEVER use emoji stickers. If an item does not directly match "cup" or one of the ready drawings listed above, leave that item OUT of "cartoonItems". If none match, set "cartoonItems": [] and "scene": []. ' +
+          'Give each kept item a short unique "id" and its exact "name". Add "hidden": true if it appears later. ' +
+          'ONLY include items in "cartoonItems" that are ACTUALLY USED in the "setup" or "turn" steps. ' +
+          'When "cartoonItems" is not empty, every step has "scene": 2 to 4 actions that ACT OUT what the step says using "player" and the kept item IDs. ' +
           'Use ONLY these actions: ' +
           'appear {actor}, hide {actor}, moveTo {actor, to}, cover {actor, target} (actor hides target under it), ' +
           'reveal {actor, target} (actor lifts up to show target), shuffle {actor, with} (two actors swap places), toss {actor, target}, ' +
           'stack {actor, target} (actor goes on top of target), wobble {actor}, fall {actor}, point {actor, target}, cheer {actor}, ' +
-          'score {at, text: up to 3 words}. ' +
-          'BAD scene (static items just sitting there): [{"do": "appear", "actor": "item1"}, {"do": "appear", "actor": "item2"}]. ' +
-          'GOOD scene (acts out the game step): [{"do": "moveTo", "actor": "player", "to": "item1"}, {"do": "toss", "actor": "item2", "target": "item1"}, {"do": "wobble", "actor": "item1"}, {"do": "score", "at": "item1", "text": "+1 Point!"}]. '
+          'score {at, text: up to 3 words}. '
         );
       }
 
@@ -1765,11 +1772,11 @@
         '"goal": {"points": 3, "how": "short phrase saying what earns one point"}, ' +
         '"warmUps": [{"say": "Warm-up time! Flap your owl wings three times!", "praise": "Awesome wings!"}, {"say": "Warm-up time! Tiptoe in place like a quiet owl!", "praise": "So quiet!"}, 4 more], ' +
         '"timer": 0, ' +
-        '"cartoonItems": [{"id": "item1", "look": "shapes", "shapes": [{"s": "rect", "x": 20, "y": 30, "w": 60, "h": 60, "round": 10, "color": "blue"}], "emoji": "⭐", "name": "exact name of first uploaded object"}], ' +
-        '"setup": [{"text": "Place your first object in the middle of the floor.", "hoot": {"say": "Hoo-hoo! Let\'s set up your game!", "ask": "Ready to place it?", "pause": 3, "praise": "Awesome setup!"}, "scene": [{"do": "appear", "actor": "item1"}]}], ' +
-        '"turn": [{"text": "Describe the exact action using the player\'s real uploaded object(s).", "hoot": {"say": "{player}, it\'s your turn!", "ask": "What will you choose?", "pause": 3, "praise": "Nice move! Owl Eyes everyone!"}, "scene": [{"do": "moveTo", "actor": "player", "to": "item1"}]}], ' +
-        '"soloTurn": ["1-player version of each turn step: NEVER mention a leader or other players; say what ONE player does alone (or with Hoot)."], ' +
-        '"makeItHarder": "1 short twist", ' +
+        '"cartoonItems": [{"id": "item1", "look": "drawing", "drawing": "exact ready drawing name if matched, otherwise omit this item", "name": "exact name of recognized object"}], ' +
+        '"setup": [{"text": "Place your first object in the middle of the floor.", "hoot": {"say": "Hoo-hoo! Let\'s set up your game!", "ask": "Ready to place it?", "pause": 3, "praise": "Awesome setup!"}, "scene": []}], ' +
+        '"turn": [{"text": "Describe a real physical action + challenge using the player\'s uploaded object(s).", "hoot": {"say": "{player}, it\'s your turn!", "ask": "What move will you try?", "pause": 3, "praise": "Nice move! Owl Eyes everyone!"}, "scene": []}], ' +
+        '"soloTurn": ["True 1-player physical challenge with ONLY the real objects alone: NEVER mention Hoot picking/answering, NEVER ask yes-or-no questions, NEVER require another person."], ' +
+        '"makeItHarder": "1 short physical twist", ' +
         '"finale": "Wing high-five! What a great game!", ';
 
       if (gameState.loadingMode === 'generate') {
@@ -1857,10 +1864,11 @@
           showRule +
           buildCartoonRule(objectsText + ' ' + gameState.notes) +
           languageRule() +
-          'BEFORE YOU REPLY, check: (a) every step uses only the listed items and never cuts anything, ' +
-          '(b) the player has something to figure out, not just something to do, ' +
-          '(c) it is clearly different from the earlier games, (d) every sentence makes sense, ' +
-          '(e) nothing breaks the SAFETY RULES, (f) it passes all 6 fun tests, and the turn steps say what the OTHER players do. ' +
+          'BEFORE YOU REPLY, check: (a) every step uses the real uploaded objects physically and never cuts anything, ' +
+          '(b) ZERO steps ask Hoot to pick a secret, answer questions, or play—the screen goes DOWN during play, ' +
+          '(c) "soloTurn" works 100% alone with only the real objects and no partner, ' +
+          '(d) the player has a real choice, prediction, memory, or skill challenge, not just a dull toss, ' +
+          '(e) it is clearly different from earlier games and passes all 6 fun tests + SAFETY RULES. ' +
           'If any check fails, redesign the game. ' +
 
           'The difficulty field must look like "Ages ' + ageGroup + ' - Medium" but use the ONE word (Easy, Medium, or Challenge) that fits best. ' +
@@ -2202,6 +2210,7 @@
           '<p class="detail-box-text">First to 3 (Easy), 4 (Medium) or 5 (Hard) points. You get a point for ' + makeTextSafe(plan.goal.how) + '.</p>' +
           '<h3 class="detail-box-title detail-box-title-spaced">Materials Needed</h3>' +
           '<ul class="bullet-list">' + materialsHtml + '</ul>' +
+          '<button type="button" id="fix-items-btn" class="idea-button fix-items-btn">Wrong object spotted? Fix it</button>' +
           '</div>' +
           '<div class="detail-box detail-sand">' +
           '<h3 class="detail-box-title">How to Play</h3>' +
@@ -2334,7 +2343,7 @@
           '<div class="anim-panel">' +
           '<div class="show-arena' + (show.players.length >= 4 ? ' is-crowd' : show.players.length === 3 ? ' is-trio' : '') + (show.teams ? ' is-teams' : '') + '">' +
           '<div class="show-main">' +
-          '<div class="play-card" id="play-card" hidden>' +
+          '<div class="play-card" id="play-card"' + (gameState.gamePlan.animation ? ' hidden' : '') + '>' +
           '<p class="play-card-title">Play time! Use your real things.</p>' +
           '<p class="play-card-sub">Put the screen down and play. Come back to tap who got a point!</p>' +
           '<ol class="play-card-steps">' + activeTurnSteps(gameState.gamePlan).map(function (stepText) { return '<li>' + makeTextSafe(fillHootPlayer(stepText, 'Superstar')) + '</li>'; }).join('') + '</ol>' +
@@ -2589,6 +2598,17 @@
           gameState.step = 'modify';
           drawGamePage();
         };
+        var fixItemsBtn = document.getElementById('fix-items-btn');
+        if (fixItemsBtn) {
+          fixItemsBtn.onclick = function () {
+            gameState.changeError = '';
+            gameState.changeRequest = 'I do not have some of these objects. Replace the wrong items and use ONLY: ';
+            gameState.step = 'modify';
+            drawGamePage();
+            var ta = document.getElementById('change-rules-textarea');
+            if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+          };
+        }
         document.getElementById('reset-game-btn').onclick = function () {
           clearHootVoice();
           gameState.images = [];
