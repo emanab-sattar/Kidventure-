@@ -2373,10 +2373,14 @@ var ANIMATION_DRAWINGS = {
   sock: '<path d="M38 8h26v46c0 6 2 10 8 14l10 7c8 6 4 21-8 19c-4 0-9-2-13-5L36 76c-6-5-8-10-8-18V8z" fill="#F8B9D5" ' + DRAW_INK + '/>' +
     '<path d="M36 8h30v12H36z" fill="#FFFFFF" ' + DRAW_INK + '/><path d="M37 32h28M37 44h28" stroke="#FF8CB8" stroke-width="5"/>' +
     '<path d="M60 80c6 2 12 8 10 14" fill="none" stroke="#FF8CB8" stroke-width="5" stroke-linecap="round"/>',
-  ball: '<circle cx="50" cy="56" r="38" fill="#FFE58F" ' + DRAW_INK + '/>' +
-    '<path d="M50 18c-14 12-14 64 0 76M50 18c14 12 14 64 0 76" fill="none" ' + DRAW_INK + '/><path d="M13 48h74" ' + DRAW_INK + '/>' +
-    '<path d="M50 18a38 38 0 0 1 27 11L50 56z" fill="#F8B9D5" opacity=".8"/><path d="M50 94a38 38 0 0 1-27-11L50 56z" fill="#A9D9FA" opacity=".8"/>' +
-    '<path d="M30 32q6-8 14-10" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>',
+  ball: DRAW_SHADOW +
+    '<circle cx="50" cy="54" r="37" fill="#FFE58F"/>' +
+    '<path d="M50 17A37 37 0 0 0 50 91C30 74 30 34 50 17z" fill="#A9D9FA"/>' +
+    '<path d="M50 17A37 37 0 0 1 50 91C70 74 70 34 50 17z" fill="#F8B9D5"/>' +
+    '<path d="M50 17C30 34 30 74 50 91M50 17C70 34 70 74 50 91" fill="none" stroke="#514168" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<circle cx="50" cy="54" r="37" fill="none" ' + DRAW_INK + '/>' +
+    '<circle cx="50" cy="54" r="7.5" fill="#FFFFFF" stroke="#514168" stroke-width="3.4"/>' +
+    '<path d="M26 32q8-10 18-12" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".85"/>',
   book: '<path d="M14 26l36 8v60l-36-8z" fill="#A9D9FA" ' + DRAW_INK + '/><path d="M86 26l-36 8v60l36-8z" fill="#7FB7EE" ' + DRAW_INK + '/>' +
     '<path d="M20 34l24 5M20 44l24 5M20 54l18 4" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>' +
     '<path d="M60 52l14-3v14l-14 3z" fill="#FFE58F" stroke="#514168" stroke-width="2.6" stroke-linejoin="round"/>',
@@ -2385,16 +2389,27 @@ var ANIMATION_DRAWINGS = {
     '<path d="M42 20q3-6 8-7" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/><path d="M51 58v26" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".8"/>',
   bowl: DRAW_SHADOW + '<path d="M10 46h80c0 26-18 46-40 46S10 72 10 46z" fill="#A7E8C6" ' + DRAW_INK + '/>' +
     '<ellipse cx="50" cy="46" rx="40" ry="8" fill="#D8F5E6" ' + DRAW_INK + '/><path d="M24 62q6 14 20 20" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>',
-  plate: DRAW_SHADOW + '<ellipse cx="50" cy="76" rx="45" ry="17" fill="#FFFFFF" ' + DRAW_INK + '/><ellipse cx="50" cy="74" rx="29" ry="9" fill="#F4F0FB" stroke="#C7C1DA" stroke-width="3"/>' +
-    '<path d="M10 76q0 12 40 17q40-5 40-17" fill="none" stroke="#A9D9FA" stroke-width="4" stroke-linecap="round"/>' +
-    '<path d="M18 70q4-7 14-10" fill="none" stroke="#DCC6F5" stroke-width="4" stroke-linecap="round"/><circle cx="76" cy="66" r="2.6" fill="#F8B9D5"/><circle cx="82" cy="72" r="2" fill="#F8B9D5"/>',
-  pillow: DRAW_SHADOW + '<path d="M12 42q-4-14 10-14q28 4 56 0q14 0 10 14q-4 18 0 36q4 14-10 14q-28-4-56 0q-14 0-10-14q4-18 0-36z" fill="#DCC6F5" ' + DRAW_INK + '/>' +
-    '<path d="M50 52c-4-5-12-1-7 6l7 7 7-7c5-7-3-11-7-6z" fill="#F8B9D5" stroke="#514168" stroke-width="2.6"/>',
-  teddy: DRAW_SHADOW + '<circle cx="28" cy="20" r="9" fill="#D9A066" ' + DRAW_INK + '/><circle cx="72" cy="20" r="9" fill="#D9A066" ' + DRAW_INK + '/>' +
-    '<ellipse cx="50" cy="74" rx="26" ry="22" fill="#D9A066" ' + DRAW_INK + '/><ellipse cx="50" cy="76" rx="13" ry="12" fill="#F2D2A9"/>' +
-    '<circle cx="50" cy="36" r="22" fill="#D9A066" ' + DRAW_INK + '/><ellipse cx="50" cy="44" rx="10" ry="7" fill="#F2D2A9"/>' +
-    '<circle cx="42" cy="33" r="3" fill="#514168"/><circle cx="58" cy="33" r="3" fill="#514168"/><circle cx="50" cy="41" r="3.4" fill="#514168"/>' +
-    '<path d="M46 47q4 3 8 0" fill="none" stroke="#514168" stroke-width="2.6" stroke-linecap="round"/><path d="M42 58l8 5 8-5-8-4z" fill="#FF8CB8" stroke="#514168" stroke-width="2.4" stroke-linejoin="round"/>',
+  plate: DRAW_SHADOW +
+    '<ellipse cx="50" cy="70" rx="44" ry="19" fill="#FFFFFF" ' + DRAW_INK + '/>' +
+    '<ellipse cx="50" cy="68" rx="34" ry="13.5" fill="none" stroke="#DCC6F5" stroke-width="3"/>' +
+    '<ellipse cx="50" cy="67" rx="25" ry="9" fill="#F6F2FC" stroke="#C7C1DA" stroke-width="2.6"/>' +
+    '<path d="M20 62q10-6 20-7" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity=".9"/>',
+  pillow: DRAW_SHADOW +
+    '<path d="M12 42q-4-14 10-14q28 4 56 0q14 0 10 14q-4 18 0 36q4 14-10 14q-28-4-56 0q-14 0-10-14q4-18 0-36z" fill="#DCC6F5" ' + DRAW_INK + '/>' +
+    '<path d="M18 36q4-4 12-4q20 3 40 0" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".65"/>' +
+    '<rect x="20" y="37" width="60" height="46" rx="10" fill="none" stroke="#B79BE0" stroke-width="2.4" stroke-dasharray="4 4"/>' +
+    '<path d="M50 53c-4-5-12-1-7 6l7 7 7-7c5-7-3-11-7-6z" fill="#F8B9D5" stroke="#514168" stroke-width="2.6"/>',
+  teddy: DRAW_SHADOW +
+    '<circle cx="27" cy="20" r="10" fill="#D9A066" ' + DRAW_INK + '/><circle cx="73" cy="20" r="10" fill="#D9A066" ' + DRAW_INK + '/>' +
+    '<circle cx="27" cy="20" r="5" fill="#F2D2A9"/><circle cx="73" cy="20" r="5" fill="#F2D2A9"/>' +
+    '<circle cx="26" cy="80" r="9" fill="#D9A066" ' + DRAW_INK + '/><circle cx="74" cy="80" r="9" fill="#D9A066" ' + DRAW_INK + '/>' +
+    '<circle cx="26" cy="80" r="4.5" fill="#F8B9D5"/><circle cx="74" cy="80" r="4.5" fill="#F8B9D5"/>' +
+    '<ellipse cx="50" cy="74" rx="25" ry="20" fill="#D9A066" ' + DRAW_INK + '/><ellipse cx="50" cy="76" rx="13" ry="11" fill="#F2D2A9"/>' +
+    '<circle cx="50" cy="36" r="22" fill="#D9A066" ' + DRAW_INK + '/><ellipse cx="50" cy="44" rx="10.5" ry="7.5" fill="#F2D2A9"/>' +
+    '<ellipse cx="36" cy="41" rx="4.2" ry="2.6" fill="#F8B9D5" opacity=".75"/><ellipse cx="64" cy="41" rx="4.2" ry="2.6" fill="#F8B9D5" opacity=".75"/>' +
+    '<circle cx="42" cy="33" r="3.2" fill="#514168"/><circle cx="58" cy="33" r="3.2" fill="#514168"/><circle cx="43" cy="32" r="1.1" fill="#FFFFFF"/><circle cx="59" cy="32" r="1.1" fill="#FFFFFF"/>' +
+    '<ellipse cx="50" cy="41" rx="3.8" ry="2.8" fill="#514168"/><path d="M46 47q4 3.5 8 0" fill="none" stroke="#514168" stroke-width="2.6" stroke-linecap="round"/>' +
+    '<path d="M41 58l9 5 9-5-9-4z" fill="#FF8CB8" stroke="#514168" stroke-width="2.4" stroke-linejoin="round"/>',
   block: DRAW_SHADOW + '<path d="M18 36l32-14 32 14v42L50 94 18 78z" fill="#FFD8BC" ' + DRAW_INK + '/><path d="M18 36l32 14 32-14M50 50v44" fill="none" ' + DRAW_INK + '/>' +
     '<path d="M18 36l32-14 32 14-32 14z" fill="#FFE58F" ' + DRAW_INK + '/>' +
     '<text x="34" y="78" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="22" fill="#FF8C5A">A</text>' +
@@ -2404,33 +2419,54 @@ var ANIMATION_DRAWINGS = {
     '<path d="M20 58v24" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".7"/>',
   paper: DRAW_SHADOW + '<path d="M22 10h40l18 18v66H22z" fill="#FFFFFF" ' + DRAW_INK + '/><path d="M62 10v18h18" fill="#F0ECF8" ' + DRAW_INK + '/>' +
     '<path d="M32 42h36M32 54h36M32 66h36M32 78h24" stroke="#C7C1DA" stroke-width="4" stroke-linecap="round"/>',
-  paperball: DRAW_SHADOW + '<path d="M50 22l18 6 14 16-2 22-14 18-20 6-18-8-10-18 2-20 12-16z" fill="#FFFFFF" ' + DRAW_INK + '/>' +
-    '<path d="M36 34l14 14 18-20M50 48l-6 22 22 4M28 56l16 14M50 48l30-4" fill="none" stroke="#C7C1DA" stroke-width="3" stroke-linejoin="round"/>',
+  paperball: DRAW_SHADOW +
+    '<path d="M50 20l18 7 14 17-3 22-14 18-20 6-18-8-10-18 3-20 12-16z" fill="#FFFFFF" ' + DRAW_INK + '/>' +
+    '<path d="M50 22l16 7 12 15-3 20-12 15-16 4 8-22-5-16z" fill="#F2EEF8"/>' +
+    '<path d="M36 34l14 14 18-20M50 48l-6 22 22 4M28 56l16 14M50 48l28-4" fill="none" stroke="#B7AED0" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path d="M28 36l8-6" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>',
   box: DRAW_SHADOW + '<path d="M14 40h72v52H14z" fill="#E8B87A" ' + DRAW_INK + '/><path d="M14 40l-8-14h34l10 14M86 40l8-14H60L50 40" fill="#D9A066" ' + DRAW_INK + '/>' +
     '<path d="M44 40v20h12V40" fill="#F2D2A9" stroke="#514168" stroke-width="3"/><path d="M26 76h18" stroke="#B87A3A" stroke-width="4" stroke-linecap="round"/>',
   bottle: DRAW_SHADOW + '<rect x="40" y="6" width="20" height="12" rx="3" fill="#7FB7EE" ' + DRAW_INK + '/>' +
     '<path d="M42 18h16v8c10 4 14 12 14 22v40c0 4-3 6-6 6H34c-3 0-6-2-6-6V48c0-10 4-18 14-22z" fill="#D7EEFC" ' + DRAW_INK + '/>' +
     '<path d="M28 54h44v20H28z" fill="#A7E8C6" ' + DRAW_INK + '/><path d="M36 34q-4 6-4 14" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>',
-  toycar: '<ellipse cx="50" cy="94" rx="42" ry="4" fill="#514168" opacity=".15"/><path d="M8 78V60q0-6 6-8l12-2 12-18h28l12 18 8 2q6 2 6 8v18z" fill="#FF9F9F" ' + DRAW_INK + '/>' +
+  toycar: '<ellipse cx="50" cy="94" rx="42" ry="4" fill="#514168" opacity=".15"/>' +
+    '<path d="M8 78V60q0-6 6-8l12-2 12-18h28l12 18 8 2q6 2 6 8v18z" fill="#FF8DA1" ' + DRAW_INK + '/>' +
+    '<path d="M10 66h80v6H10z" fill="#FFE58F"/>' +
     '<path d="M42 38h10v14H32zM58 38h8l8 14H58z" fill="#D7EEFC" stroke="#514168" stroke-width="3" stroke-linejoin="round"/>' +
-    '<circle cx="28" cy="80" r="10" fill="#6F6A86" ' + DRAW_INK + '/><circle cx="72" cy="80" r="10" fill="#6F6A86" ' + DRAW_INK + '/><circle cx="28" cy="80" r="3.4" fill="#FFFFFF"/><circle cx="72" cy="80" r="3.4" fill="#FFFFFF"/>' +
-    '<circle cx="88" cy="62" r="3" fill="#FFE58F"/>',
+    '<path d="M38 42l6 6M62 42l6 6" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".8"/>' +
+    '<circle cx="28" cy="80" r="10.5" fill="#514168"/><circle cx="72" cy="80" r="10.5" fill="#514168"/>' +
+    '<circle cx="28" cy="80" r="5" fill="#E6E1F0"/><circle cx="72" cy="80" r="5" fill="#E6E1F0"/>' +
+    '<circle cx="88" cy="60" r="3.8" fill="#FFE58F" stroke="#514168" stroke-width="1.8"/><rect x="8" y="60" width="6" height="6" rx="2" fill="#FFFFFF" opacity=".7"/>',
   crayon: DRAW_SHADOW + '<path d="M38 92V34h24v58z" fill="#A7E8C6" ' + DRAW_INK + '/><path d="M38 34l6-18q6-8 12 0l6 18z" fill="#6CC46A" ' + DRAW_INK + '/>' +
     '<path d="M38 50h24M38 76h24" stroke="#514168" stroke-width="3"/><path d="M42 58h16v10H42z" fill="#FFFFFF" opacity=".7"/>',
-  shoe: '<ellipse cx="50" cy="94" rx="44" ry="4" fill="#514168" opacity=".15"/><path d="M8 88V60q0-6 6-6h20q6 0 10 8l10 12q8 4 24 6q14 2 14 10z" fill="#A9D9FA" ' + DRAW_INK + '/>' +
-    '<path d="M8 82h84v8H8z" fill="#FFFFFF" ' + DRAW_INK + '/><path d="M40 62l8-4M46 68l8-4M52 74l8-4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>',
-  hat: DRAW_SHADOW + '<ellipse cx="50" cy="82" rx="44" ry="10" fill="#FFE58F" ' + DRAW_INK + '/><path d="M24 80c0-34 10-46 26-46s26 12 26 46z" fill="#FFE58F" ' + DRAW_INK + '/>' +
-    '<path d="M25 70q25 8 50 0v8q-25 8-50 0z" fill="#FF8CB8" stroke="#514168" stroke-width="3"/>',
-  towel: DRAW_SHADOW + '<path d="M16 30h68v62H16z" fill="#A7E8C6" ' + DRAW_INK + '/><path d="M16 30q34-14 68 0" fill="#D8F5E6" ' + DRAW_INK + '/>' +
-    '<path d="M16 76h68M16 84h68" stroke="#FFFFFF" stroke-width="4"/>',
+  shoe: '<ellipse cx="50" cy="94" rx="44" ry="4" fill="#514168" opacity=".15"/>' +
+    '<path d="M8 88V60q0-6 6-6h20q6 0 10 8l10 12q8 4 24 6q14 2 14 10z" fill="#A9D9FA" ' + DRAW_INK + '/>' +
+    '<path d="M74 79q18 2 18 9H74z" fill="#FFFFFF" stroke="#514168" stroke-width="2.6"/>' +
+    '<path d="M8 82h84v8H8z" fill="#FFFFFF" ' + DRAW_INK + '/><path d="M16 74q8-2 14 4" fill="none" stroke="#FF8CB8" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M40 62l8-4M46 68l8-4M52 74l8-4" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>',
+  hat: DRAW_SHADOW +
+    '<ellipse cx="50" cy="81" rx="44" ry="10.5" fill="#FFE58F" ' + DRAW_INK + '/>' +
+    '<path d="M24 80c0-34 10-46 26-46s26 12 26 46z" fill="#FFE58F" ' + DRAW_INK + '/>' +
+    '<path d="M34 46q6-8 14-8" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".75"/>' +
+    '<path d="M25 69q25 8 50 0v9q-25 8-50 0z" fill="#FF8CB8" stroke="#514168" stroke-width="3"/>' +
+    '<circle cx="72" cy="70" r="5" fill="#FFFFFF" stroke="#514168" stroke-width="2.2"/>',
+  towel: DRAW_SHADOW +
+    '<rect x="16" y="34" width="68" height="58" rx="6" fill="#A7E8C6" ' + DRAW_INK + '/>' +
+    '<path d="M16 34q34-16 68 0v14q-34 8-68 0z" fill="#D8F5E6" ' + DRAW_INK + '/>' +
+    '<path d="M16 72h68M16 82h68" stroke="#FFFFFF" stroke-width="4.5"/>' +
+    '<path d="M24 44v34" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".55"/>',
   duck: DRAW_SHADOW + '<path d="M14 66q0-14 18-14h14q2-10 8-16q-12-10 0-22q14-10 24 4q6 10-2 18q14 2 14 20q0 26-40 26q-36 0-36-16z" fill="#FFE58F" ' + DRAW_INK + '/>' +
     '<path d="M80 26l14 4-14 6z" fill="#FF9F45" ' + DRAW_INK + '/><circle cx="70" cy="24" r="3.4" fill="#514168"/>' +
     '<path d="M34 66q14 10 30 0" fill="none" stroke="#F2B640" stroke-width="5" stroke-linecap="round"/>',
   cards: DRAW_SHADOW + '<rect x="16" y="22" width="44" height="64" rx="6" fill="#FFFFFF" transform="rotate(-10 38 54)" ' + DRAW_INK + '/>' +
     '<rect x="42" y="24" width="44" height="64" rx="6" fill="#FFFFFF" transform="rotate(8 64 56)" ' + DRAW_INK + '/>' +
     '<path d="M64 52c-4-6-14-2-8 6l8 8 8-8c6-8-4-12-8-6z" fill="#FF6B9A" stroke="#514168" stroke-width="2.4"/><path d="M28 48l6-8 6 8-6 8z" fill="#7FB7EE" stroke="#514168" stroke-width="2.4" stroke-linejoin="round"/>',
-  dice: DRAW_SHADOW + '<rect x="18" y="28" width="64" height="64" rx="12" fill="#FFFFFF" ' + DRAW_INK + '/>' +
-    '<circle cx="34" cy="44" r="6" fill="#FF6B9A"/><circle cx="50" cy="60" r="6" fill="#FF6B9A"/><circle cx="66" cy="76" r="6" fill="#FF6B9A"/>',
+  dice: DRAW_SHADOW +
+    '<path d="M26 24h52q8 0 10 8l-6 14H18z" fill="#EFEAF6" ' + DRAW_INK + '/>' +
+    '<rect x="18" y="32" width="60" height="58" rx="12" fill="#FFFFFF" ' + DRAW_INK + '/>' +
+    '<path d="M26 40q12-4 24-4" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>' +
+    '<circle cx="33" cy="47" r="6" fill="#FF6B9A"/><circle cx="48" cy="61" r="6" fill="#FF6B9A"/><circle cx="63" cy="75" r="6" fill="#FF6B9A"/>' +
+    '<circle cx="44" cy="27" r="2.6" fill="#7FB7EE"/><circle cx="60" cy="27" r="2.6" fill="#7FB7EE"/>',
   yarn: DRAW_SHADOW + '<circle cx="50" cy="58" r="34" fill="#F8B9D5" ' + DRAW_INK + '/>' +
     '<path d="M22 44q28 4 50 36M26 72q20-30 52-28M40 26q10 30 0 64M62 28q-12 24 14 50" fill="none" stroke="#FF8CB8" stroke-width="4" stroke-linecap="round"/>' +
     '<path d="M84 66q10 12 2 26" fill="none" stroke="#514168" stroke-width="3" stroke-linecap="round"/>',
@@ -2448,8 +2484,13 @@ var ANIMATION_DRAWINGS = {
   orange: DRAW_SHADOW + '<circle cx="50" cy="58" r="34" fill="#FFB35C" ' + DRAW_INK + '/><path d="M50 24q2-8 8-10q2 8-8 10z" fill="#6CC46A" ' + DRAW_INK + '/>' +
     '<circle cx="40" cy="50" r="1.8" fill="#F2913B"/><circle cx="60" cy="64" r="1.8" fill="#F2913B"/><circle cx="54" cy="44" r="1.8" fill="#F2913B"/>' +
     '<path d="M28 50q2-10 10-14" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>',
-  dinosaur: DRAW_SHADOW + '<path d="M10 70q14-4 24-14q6-30 30-30q18 0 22 14q2 10-8 12h-10q2 20-6 30v10h-10v-8h-8v8H34v-12q-14 0-24-10z" fill="#A7E8C6" ' + DRAW_INK + '/>' +
-    '<circle cx="74" cy="36" r="3.4" fill="#514168"/><path d="M40 30l4-8 6 6 4-8 6 6" fill="none" stroke="#6CC46A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+  dinosaur: DRAW_SHADOW +
+    '<path d="M10 70q14-4 24-14q6-30 30-30q18 0 22 14q2 10-8 12h-10q2 20-6 30v10h-10v-8h-8v8H34v-12q-14 0-24-10z" fill="#A7E8C6" ' + DRAW_INK + '/>' +
+    '<ellipse cx="52" cy="68" rx="9" ry="12" fill="#D8F5E6"/>' +
+    '<circle cx="74" cy="36" r="3.4" fill="#514168"/><circle cx="75" cy="35" r="1.1" fill="#FFFFFF"/>' +
+    '<ellipse cx="70" cy="43" rx="4" ry="2.4" fill="#F8B9D5" opacity=".75"/>' +
+    '<path d="M74 45q6 3 10-1" fill="none" stroke="#514168" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<path d="M40 30l4-8 6 6 4-8 6 6" fill="none" stroke="#6CC46A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
   bucket: DRAW_SHADOW + '<path d="M18 36h64l-8 56H26z" fill="#A9D9FA" ' + DRAW_INK + '/><ellipse cx="50" cy="36" rx="32" ry="7" fill="#D7EEFC" ' + DRAW_INK + '/>' +
     '<path d="M18 36q32-40 64 0" fill="none" ' + DRAW_INK + '/><path d="M24 58h52" stroke="#FFE58F" stroke-width="6"/>',
   mug: DRAW_SHADOW +
@@ -2495,9 +2536,47 @@ var DRAWING_EMOJI = {
       '<path d="M30 84h40" stroke="#FFFFFF" stroke-width="5"/>',
     puzzle: S + '<path d="M18 40h18q-6-14 8-16t10 16h18v18q14-6 16 8t-16 10v18H18V76q14 4 14-10t-14-8z" fill="#A7E8C6" ' + I + '/>' +
       '<circle cx="40" cy="62" r="4" fill="#FFFFFF" opacity=".7"/>',
-    doll: S + '<path d="M34 94l4-40h24l4 40z" fill="#F8B9D5" ' + I + '/><circle cx="50" cy="34" r="18" fill="#F2D2A9" ' + I + '/>' +
-      '<path d="M32 34q0-20 18-20t18 20q-4-10-18-10t-18 10z" fill="#B5651D" ' + I + '/><circle cx="44" cy="36" r="2.6" fill="#514168"/><circle cx="56" cy="36" r="2.6" fill="#514168"/>' +
-      '<path d="M45 43q5 4 10 0" fill="none" stroke="#514168" stroke-width="2.4" stroke-linecap="round"/><path d="M36 70h28" stroke="#FFFFFF" stroke-width="4"/>',
+    doll: '<ellipse cx="50" cy="95" rx="28" ry="3.8" fill="#514168" opacity=".14"/>' +
+      // Puffy twin braided pigtails behind head
+      '<path d="M35 30c-9-1-14 7-11 16c2 6-1 11 4 14c6 3 12-4 10-12c-1-5 1-10-3-18z" fill="#B87344" stroke="#514168" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M65 30c9-1 14 7 11 16c-2 6 1 11-4 14c-6 3-12-4-10-12c1-5-1-10 3-18z" fill="#B87344" stroke="#514168" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M27 42q4 2 8-1M28 50q4 2 7-1M73 42q-4 2-8-1M72 50q-4 2-7-1" fill="none" stroke="#8C5128" stroke-width="1.6" stroke-linecap="round"/>' +
+      // Cute pink hair ribbon bows on pigtails
+      '<path d="M34 32l-7-4v8zM34 32l5-3v6z" fill="#FF7EB8" stroke="#514168" stroke-width="1.6" stroke-linejoin="round"/><circle cx="34" cy="32" r="2.2" fill="#FF5BA4" stroke="#514168" stroke-width="1.4"/>' +
+      '<path d="M66 32l7-4v8zM66 32l-5-3v6z" fill="#FF7EB8" stroke="#514168" stroke-width="1.6" stroke-linejoin="round"/><circle cx="66" cy="32" r="2.2" fill="#FF5BA4" stroke="#514168" stroke-width="1.4"/>' +
+      // Legs, striped socks & Mary-Jane shoes
+      '<rect x="41" y="75" width="6.5" height="14" rx="3" fill="#FFFFFF" stroke="#514168" stroke-width="2.2"/>' +
+      '<rect x="52.5" y="75" width="6.5" height="14" rx="3" fill="#FFFFFF" stroke="#514168" stroke-width="2.2"/>' +
+      '<path d="M41.5 80h5.5M41.5 84h5.5M53 80h5.5M53 84h5.5" stroke="#FF99C8" stroke-width="2"/>' +
+      '<ellipse cx="43.5" cy="90" rx="5.5" ry="3.8" fill="#FF66AA" stroke="#514168" stroke-width="2.2"/>' +
+      '<ellipse cx="56.5" cy="90" rx="5.5" ry="3.8" fill="#FF66AA" stroke="#514168" stroke-width="2.2"/>' +
+      '<path d="M40.5 88.8q3 1.4 6 0M53.5 88.8q3 1.4 6 0" stroke="#514168" stroke-width="1.4" fill="none"/>' +
+      // Outstretched cozy rounded arms (clean double-stroke)
+      '<path d="M38 51Q28 55 26 63" fill="none" stroke="#514168" stroke-width="8.6" stroke-linecap="round"/>' +
+      '<path d="M38 51Q28 55 26 63" fill="none" stroke="#FAD6BE" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M62 51Q72 55 74 63" fill="none" stroke="#514168" stroke-width="8.6" stroke-linecap="round"/>' +
+      '<path d="M62 51Q72 55 74 63" fill="none" stroke="#FAD6BE" stroke-width="4" stroke-linecap="round"/>' +
+      // Puffy short sleeves
+      '<circle cx="37" cy="50" r="6" fill="#FFD1E6" stroke="#514168" stroke-width="2.2"/>' +
+      '<circle cx="63" cy="50" r="6" fill="#FFD1E6" stroke="#514168" stroke-width="2.2"/>' +
+      // Ruffled A-line cozy dress
+      '<path d="M40 46h20l11 30q-5 4-10.5 0q-5 4-10.5 0q-5 4-10.5 0q-5 4-10.5 0z" fill="#FF9FC9" stroke="#514168" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M31.5 72q4.5 3.5 9 0q5 3.5 9.5 0q5 3.5 9.5 0q4.5 3.5 9 0" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<circle cx="43" cy="60" r="2.2" fill="#FFFFFF" opacity=".8"/><circle cx="57" cy="62" r="2.2" fill="#FFFFFF" opacity=".8"/><circle cx="49" cy="68" r="2.2" fill="#FFFFFF" opacity=".8"/><circle cx="61" cy="55" r="1.8" fill="#FFFFFF" opacity=".75"/>' +
+      // White Peter Pan collar & tiny heart button
+      '<path d="M42 46q4 6 8 2q4 4 8-2" fill="#FFFFFF" stroke="#514168" stroke-width="2" stroke-linejoin="round"/>' +
+      '<circle cx="50" cy="53" r="2.2" fill="#FFE066" stroke="#514168" stroke-width="1.3"/>' +
+      // Neck & cute oval head
+      '<rect x="46.5" y="42" width="7" height="5" rx="2" fill="#FAD6BE" stroke="#514168" stroke-width="2"/>' +
+      '<ellipse cx="50" cy="30.5" rx="14.5" ry="13.5" fill="#FAD6BE" stroke="#514168" stroke-width="2.5"/>' +
+      // Cozy scalloped chestnut bangs & hair top
+      '<path d="M35.5 29c0-11 7-17 14.5-17s14.5 6 14.5 17c-3-4-7-6-10-4c-2-3-7-3-9 0c-3-2-7 0-10 4z" fill="#B87344" stroke="#514168" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M41 18q9-4 17 0" fill="none" stroke="#D99B6C" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>' +
+      // Expressive kawaii eyes with white sparkles + rosy cheeks + smile
+      '<circle cx="43.8" cy="31.5" r="2.7" fill="#514168"/><circle cx="56.2" cy="31.5" r="2.7" fill="#514168"/>' +
+      '<circle cx="43" cy="30.6" r="1" fill="#FFFFFF"/><circle cx="55.4" cy="30.6" r="1" fill="#FFFFFF"/>' +
+      '<ellipse cx="39.5" cy="35.2" rx="2.8" ry="1.6" fill="#FF8CB8" opacity=".65"/><ellipse cx="60.5" cy="35.2" rx="2.8" ry="1.6" fill="#FF8CB8" opacity=".65"/>' +
+      '<path d="M47 36.8q3 3.2 6 0" fill="none" stroke="#D9537C" stroke-width="2" stroke-linecap="round"/>',
     robot: S + '<rect x="26" y="44" width="48" height="44" rx="8" fill="#C7C1DA" ' + I + '/><rect x="30" y="14" width="40" height="28" rx="8" fill="#DCC6F5" ' + I + '/>' +
       '<path d="M50 14V6" ' + I + '/><circle cx="50" cy="5" r="4" fill="#FF9F9F" ' + I + '/><circle cx="41" cy="28" r="4.4" fill="#7FB7EE"/><circle cx="59" cy="28" r="4.4" fill="#7FB7EE"/>' +
       '<rect x="38" y="56" width="24" height="12" rx="3" fill="#FFE58F" stroke="#514168" stroke-width="2.6"/><path d="M26 58H14M74 58h12" ' + I + '/>',
@@ -2510,8 +2589,13 @@ var DRAWING_EMOJI = {
       '<rect x="32" y="56" width="36" height="26" rx="6" fill="#FFB35C" ' + I + '/><path d="M32 64h36" stroke="#514168" stroke-width="3"/>',
     basket: S + '<path d="M18 50q0-38 32-38t32 38" fill="none" stroke="#B87A3A" stroke-width="6" stroke-linecap="round"/><path d="M12 50h76l-8 44H20z" fill="#E8B87A" ' + I + '/>' +
       '<path d="M16 64h68M18 78h64M34 50l-2 44M50 50v44M66 50l2 44" stroke="#B87A3A" stroke-width="3"/>',
-    sponge: S + '<path d="M14 54q0-10 10-10h52q10 0 10 10v28q0 10-10 10H24q-10 0-10-10z" fill="#FFE58F" ' + I + '/><path d="M14 56h72v-2q0-10-10-10H24q-10 0-10 10z" fill="#A7E8C6" ' + I + '/>' +
-      '<circle cx="30" cy="72" r="3" fill="#F2B640"/><circle cx="52" cy="80" r="3.6" fill="#F2B640"/><circle cx="70" cy="68" r="2.6" fill="#F2B640"/>',
+    sponge: S +
+      '<rect x="14" y="42" width="72" height="48" rx="12" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M14 55h72V52q0-10-10-10H24q-10 0-10 10z" fill="#8AE0B5" ' + I + '/>' +
+      '<path d="M22 48h28" stroke="#D8F5E6" stroke-width="3.6" stroke-linecap="round"/>' +
+      '<path d="M22 50h2M34 50h2M46 50h2M58 50h2M70 50h2" stroke="#514168" stroke-width="2" stroke-linecap="round" opacity=".25"/>' +
+      '<circle cx="29" cy="69" r="3.6" fill="#F2B640"/><circle cx="48" cy="78" r="4.2" fill="#F2B640"/><circle cx="68" cy="66" r="3" fill="#F2B640"/><circle cx="60" cy="80" r="2.2" fill="#F2B640"/><circle cx="38" cy="65" r="2" fill="#F2B640"/>' +
+      '<path d="M20 79q4 4 10 4" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity=".75"/>',
     toothbrush: S + '<path d="M10 82q0-8 8-8h50l4 6v4l-4 6H18q-8 0-8-8z" fill="#A9D9FA" ' + I + '/><rect x="66" y="70" width="24" height="12" rx="5" fill="#FFFFFF" ' + I + '/>' +
       '<path d="M70 70v-12M76 70v-14M82 70v-14M88 70v-12" stroke="#FF8CB8" stroke-width="4.4" stroke-linecap="round"/><path d="M70 60h18" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".7"/>' +
       '<path d="M20 79h28" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/><circle cx="56" cy="82" r="3.4" fill="#7FB7EE"/>',
@@ -2521,8 +2605,32 @@ var DRAWING_EMOJI = {
       '<g fill="#514168"><circle cx="42" cy="22" r="2"/><circle cx="50" cy="18" r="2"/><circle cx="58" cy="22" r="2"/><circle cx="42" cy="34" r="2"/><circle cx="50" cy="30" r="2"/><circle cx="58" cy="34" r="2"/><circle cx="50" cy="42" r="2"/></g>',
     tissuebox: S + '<rect x="14" y="46" width="72" height="46" rx="6" fill="#A9D9FA" ' + I + '/><ellipse cx="50" cy="52" rx="18" ry="4" fill="#7FB7EE"/>' +
       '<path d="M40 52q-4-20 8-28q4 14 12 8q2 12-6 20z" fill="#FFFFFF" ' + I + '/><path d="M24 74q8-6 16 0t16 0t16 0" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>',
-    toiletroll: S + '<rect x="24" y="30" width="52" height="62" rx="8" fill="#FFFFFF" ' + I + '/><ellipse cx="50" cy="32" rx="26" ry="9" fill="#FFFFFF" ' + I + '/>' +
-      '<ellipse cx="50" cy="32" rx="9" ry="3.6" fill="#D9A066" stroke="#514168" stroke-width="2.6"/><path d="M76 60v20" stroke="#C7C1DA" stroke-width="3"/>',
+    toiletroll: S +
+      '<path d="M24 30v54q0 8 23 8t23-8V30z" fill="#FFFFFF" ' + I + '/>' +
+      '<path d="M70 50l14 4q4 2 4 8v22q0 6-6 6H64q-6 0-6-5V60z" fill="#F6F2FC" ' + I + '/>' +
+      '<path d="M62 68h22" stroke="#C7C1DA" stroke-width="2.6" stroke-dasharray="4 4" stroke-linecap="round"/>' +
+      '<ellipse cx="47" cy="30" rx="23" ry="8.5" fill="#FFFFFF" ' + I + '/>' +
+      '<ellipse cx="47" cy="30" rx="9.5" ry="3.8" fill="#D9A066" stroke="#514168" stroke-width="2.8"/>' +
+      '<path d="M32 46v32" stroke="#E8E3F2" stroke-width="4" stroke-linecap="round"/>',
+    paperplate: S +
+      '<ellipse cx="50" cy="76" rx="43" ry="15" fill="#EEF2FA" ' + I + '/>' +
+      '<ellipse cx="50" cy="64" rx="43" ry="16" fill="#FFFFFF" ' + I + '/>' +
+      '<ellipse cx="50" cy="63" rx="33" ry="11.5" fill="none" stroke="#A9D9FA" stroke-width="2.8" stroke-dasharray="4 4" stroke-linecap="round"/>' +
+      '<ellipse cx="50" cy="63" rx="24" ry="8" fill="#F7F5FC" stroke="#C7C1DA" stroke-width="2.6"/>' +
+      '<path d="M22 57q10-5 20-6" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>',
+    helicopter: S +
+      '<path d="M24 84h44M30 84l4-12M58 84l-4-12M20 80q0 4 4 4M68 80q0 4-4 4" fill="none" ' + I + '/>' +
+      '<path d="M60 54h24l7-14h6l-4 22H60z" fill="#FF9F9F" ' + I + '/>' +
+      '<circle cx="91" cy="48" r="6" fill="#FFFFFF" opacity=".8" stroke="#514168" stroke-width="2.8"/>' +
+      '<path d="M91 42v12M85 48h12" stroke="#514168" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M44 36v-12" ' + I + '/>' +
+      '<path d="M12 24h64" stroke="#514168" stroke-width="7" stroke-linecap="round"/>' +
+      '<path d="M14 24h60" stroke="#A9D9FA" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="44" cy="24" r="5" fill="#FFE58F" stroke="#514168" stroke-width="3"/>' +
+      '<ellipse cx="42" cy="56" rx="24" ry="18" fill="#FF9F9F" ' + I + '/>' +
+      '<path d="M20 56c0-10 8-16 18-16h4v18H20z" fill="#D7EEFC" stroke="#514168" stroke-width="3.2" stroke-linejoin="round"/>' +
+      '<path d="M25 50q3-5 9-6" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>' +
+      '<rect x="44" y="54" width="12" height="10" rx="3" fill="#FFE58F" stroke="#514168" stroke-width="2.6"/>',
     eggcarton: S + '<path d="M8 64h84l-6 28H14z" fill="#E8D5B5" ' + I + '/>' +
       [22, 41, 60, 79].map(function (x) { return '<ellipse cx="' + x + '" cy="56" rx="8" ry="11" fill="#FFF4DC" ' + I + '/>'; }).join('') + '<path d="M8 64h84" ' + I + '/>',
     jar: S + '<rect x="28" y="12" width="44" height="14" rx="4" fill="#FF9F9F" ' + I + '/><path d="M26 26h48q6 0 6 8v52q0 8-8 8H28q-8 0-8-8V34q0-8 6-8z" fill="#D7EEFC" ' + I + '/>' +
@@ -2556,20 +2664,2040 @@ var DRAWING_EMOJI = {
       '<circle cx="42" cy="50" r="4.4" fill="#514168"/><circle cx="58" cy="50" r="4.4" fill="#514168"/><circle cx="42" cy="66" r="4.4" fill="#514168"/><circle cx="58" cy="66" r="4.4" fill="#514168"/>',
     marker: S + '<rect x="40" y="10" width="20" height="26" rx="5" fill="#7FB7EE" ' + I + '/><rect x="38" y="34" width="24" height="60" rx="6" fill="#FFFFFF" ' + I + '/>' +
       '<rect x="38" y="52" width="24" height="18" fill="#A9D9FA" stroke="#514168" stroke-width="3"/>',
-    bow: S + '<path d="M50 54L14 30v48zM50 54l36-24v48z" fill="#FF8CB8" ' + I + '/><path d="M50 54l-12 38M50 54l12 38" ' + I + '/><circle cx="50" cy="54" r="9" fill="#F8B9D5" ' + I + '/>'
+    bow: S + '<path d="M50 54L14 30v48zM50 54l36-24v48z" fill="#FF8CB8" ' + I + '/><path d="M50 54l-12 38M50 54l12 38" ' + I + '/><circle cx="50" cy="54" r="9" fill="#F8B9D5" ' + I + '/>',
+    // ---- Craft & STEM essentials ----
+    tape: S +
+      '<path d="M58 66h28l-4 14H56z" fill="#FFF3D6" ' + I + '/>' +
+      '<circle cx="46" cy="56" r="32" fill="#FFE58F" ' + I + '/>' +
+      '<circle cx="46" cy="56" r="14" fill="#D9A066" ' + I + '/>' +
+      '<circle cx="46" cy="56" r="8" fill="#FFFFFF" stroke="#514168" stroke-width="3"/>' +
+      '<path d="M26 38q10-12 24-12" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity=".85"/>',
+    glue: S +
+      '<path d="M43 10h14l4 18H39z" fill="#FF9F45" ' + I + '/>' +
+      '<rect x="36" y="28" width="28" height="10" rx="3" fill="#FF9F45" ' + I + '/>' +
+      '<path d="M28 38h44q6 0 6 8v38q0 8-8 8H30q-8 0-8-8V46q0-8 6-8z" fill="#FFFFFF" ' + I + '/>' +
+      '<rect x="28" y="54" width="44" height="24" rx="4" fill="#A9D9FA" stroke="#514168" stroke-width="3"/>' +
+      '<path d="M36 62h28M36 70h18" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>',
+    gluestick: S +
+      '<rect x="34" y="10" width="32" height="18" rx="6" fill="#FF8CB8" ' + I + '/>' +
+      '<rect x="32" y="28" width="36" height="50" rx="5" fill="#DCC6F5" ' + I + '/>' +
+      '<rect x="34" y="78" width="32" height="14" rx="4" fill="#FF8CB8" ' + I + '/>' +
+      '<rect x="36" y="42" width="28" height="22" rx="4" fill="#FFFFFF" stroke="#514168" stroke-width="2.6"/>' +
+      '<path d="M40 50h20" stroke="#FFE58F" stroke-width="4" stroke-linecap="round"/>',
+    straw: S +
+      '<path d="M36 92V30q0-14 14-14h26" fill="none" stroke="#514168" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M36 92V30q0-14 14-14h26" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M36 82V42M46 16h22" fill="none" stroke="#FF8CB8" stroke-width="8" stroke-dasharray="9 9" stroke-linecap="butt"/>',
+    rubberband: S +
+      '<ellipse cx="50" cy="60" rx="34" ry="20" fill="none" stroke="#514168" stroke-width="14"/>' +
+      '<ellipse cx="50" cy="60" rx="34" ry="20" fill="none" stroke="#FF9F9F" stroke-width="7"/>' +
+      '<ellipse cx="50" cy="48" rx="28" ry="15" fill="none" stroke="#514168" stroke-width="12" transform="rotate(-12 50 48)"/>' +
+      '<ellipse cx="50" cy="48" rx="28" ry="15" fill="none" stroke="#FFE58F" stroke-width="6" transform="rotate(-12 50 48)"/>',
+    popsicle: S +
+      '<rect x="20" y="18" width="18" height="72" rx="9" fill="#F2D2A9" transform="rotate(-16 29 54)" ' + I + '/>' +
+      '<rect x="60" y="18" width="18" height="72" rx="9" fill="#D9A066" transform="rotate(14 69 54)" ' + I + '/>' +
+      '<rect x="41" y="14" width="18" height="78" rx="9" fill="#F6DCB6" ' + I + '/>' +
+      '<path d="M47 26v48" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" opacity=".6"/>',
+    pipecleaner: S +
+      '<path d="M16 78c6-18 18-18 22 0s16 18 22 0s18-18 24-4" fill="none" stroke="#514168" stroke-width="13" stroke-linecap="round"/>' +
+      '<path d="M16 78c6-18 18-18 22 0s16 18 22 0s18-18 24-4" fill="none" stroke="#FF8CB8" stroke-width="7" stroke-linecap="round"/>' +
+      '<path d="M18 46c8-20 20 8 28-14s18 6 34-12" fill="none" stroke="#514168" stroke-width="13" stroke-linecap="round"/>' +
+      '<path d="M18 46c8-20 20 8 28-14s18 6 34-12" fill="none" stroke="#A7E8C6" stroke-width="7" stroke-linecap="round"/>',
+    foil: S +
+      '<path d="M12 62l16-32h56l-10 34z" fill="#D8E0F0" ' + I + '/>' +
+      '<rect x="12" y="60" width="64" height="28" rx="6" fill="#A9D9FA" ' + I + '/>' +
+      '<path d="M36 40l14-4M48 50l16-5" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>' +
+      '<path d="M78 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFE58F" stroke="#514168" stroke-width="2" stroke-linejoin="round"/>',
+    string: S +
+      '<ellipse cx="50" cy="30" rx="26" ry="9" fill="#D9A066" ' + I + '/>' +
+      '<rect x="28" y="30" width="44" height="54" rx="4" fill="#FFF3D6" ' + I + '/>' +
+      '<path d="M28 42h44M28 52h44M28 62h44M28 72h44" stroke="#E8B87A" stroke-width="3.6"/>' +
+      '<ellipse cx="50" cy="84" rx="26" ry="9" fill="#D9A066" ' + I + '/>' +
+      '<path d="M72 68q16 6 12 22" fill="none" stroke="#514168" stroke-width="3.4" stroke-linecap="round"/>',
+    cardboard: S +
+      '<path d="M12 46l38-18 38 18-38 18z" fill="#E8B87A" ' + I + '/>' +
+      '<path d="M12 46v14l38 18 38-18V46l-38 18z" fill="#C99259" ' + I + '/>' +
+      '<path d="M18 54l32 15 32-15" fill="none" stroke="#514168" stroke-width="2.2" stroke-dasharray="3 3" opacity=".45"/>' +
+      '<path d="M12 64l38 18 38-18v12l-38 18-38-18z" fill="#D9A066" ' + I + '/>',
+    papertowel: S +
+      '<path d="M28 16v68q0 9 20 9t20-9V16z" fill="#FFFFFF" ' + I + '/>' +
+      '<path d="M68 42l16 4q4 2 4 8v28q0 6-6 6H62q-6 0-6-5V54z" fill="#F6F2FC" ' + I + '/>' +
+      '<path d="M60 66h24" stroke="#C7C1DA" stroke-width="2.6" stroke-dasharray="4 4" stroke-linecap="round"/>' +
+      '<ellipse cx="48" cy="16" rx="20" ry="7.5" fill="#FFFFFF" ' + I + '/>' +
+      '<ellipse cx="48" cy="16" rx="8" ry="3.2" fill="#D9A066" stroke="#514168" stroke-width="2.6"/>' +
+      '<path d="M36 30v48" stroke="#ECE7F5" stroke-width="4" stroke-linecap="round"/>',
+    bottlecap: S +
+      '<ellipse cx="50" cy="64" rx="34" ry="18" fill="#7FB7EE" ' + I + '/>' +
+      '<path d="M16 50v14q0 18 34 18t34-18V50z" fill="#7FB7EE" ' + I + '/>' +
+      '<path d="M28 60v16M39 64v17M50 66v16M61 64v17M72 60v16" stroke="#514168" stroke-width="2.8" stroke-linecap="round" opacity=".35"/>' +
+      '<ellipse cx="50" cy="50" rx="34" ry="16" fill="#A9D9FA" ' + I + '/>' +
+      '<path d="M26 44q10-8 24-8" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity=".85"/>',
+    pompom: S +
+      '<circle cx="34" cy="62" r="22" fill="#F8B9D5" ' + I + '/>' +
+      '<circle cx="68" cy="62" r="20" fill="#A7E8C6" ' + I + '/>' +
+      '<circle cx="50" cy="40" r="22" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M40 30l4-4M58 28l4 4M48 48h4M24 58h4M72 56l4 4" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".8"/>',
+    cottonball: S +
+      '<path d="M22 84q-12-2-12-16q0-14 14-14q6-20 26-20q20 0 26 18q14 2 14 16q0 16-14 16z" fill="#FFFFFF" ' + I + '/>' +
+      '<path d="M26 62q6-12 18-12M56 54q8 0 12 8" fill="none" stroke="#DCC6F5" stroke-width="3.6" stroke-linecap="round" opacity=".7"/>',
+    notebook: S +
+      '<rect x="20" y="12" width="64" height="80" rx="8" fill="#A9D9FA" ' + I + '/>' +
+      '<rect x="28" y="22" width="48" height="22" rx="4" fill="#FFFFFF" stroke="#514168" stroke-width="2.8"/>' +
+      '<path d="M34 30h36M34 37h24" stroke="#C7C1DA" stroke-width="3" stroke-linecap="round"/>' +
+      [26, 40, 54, 68, 82].map(function (y) { return '<path d="M12 ' + y + 'h12" stroke="#514168" stroke-width="4" stroke-linecap="round"/>'; }).join(''),
+    pencil: S +
+      '<path d="M22 78l44-44 14 14-44 44-18 4z" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M62 38l10-10q6-6 12 0l2 2q6 6 0 12L76 52z" fill="#FF8CB8" ' + I + '/>' +
+      '<path d="M56 32l14 14" stroke="#C7C1DA" stroke-width="8" stroke-linecap="round"/>' +
+      '<path d="M56 32l14 14" stroke="#514168" stroke-width="3"/>' +
+      '<path d="M22 78l14 14-18 4z" fill="#F2D2A9" ' + I + '/>' +
+      '<path d="M18 96l4-10 6 6z" fill="#514168"/>',
+    ruler: S +
+      '<rect x="10" y="38" width="80" height="30" rx="5" fill="#FFE58F" transform="rotate(-16 50 53)" ' + I + '/>' +
+      '<g transform="rotate(-16 50 53)" stroke="#514168" stroke-width="3" stroke-linecap="round">' +
+      '<path d="M22 38v10M33 38v7M44 38v10M55 38v7M66 38v10M77 38v7"/></g>',
+    eraser: S +
+      '<path d="M16 66l38-38q6-6 14 0l16 16q6 6 0 14L46 96q-6 6-14 0L16 80q-6-6 0-14z" fill="#F8B9D5" ' + I + '/>' +
+      '<path d="M40 42l28 28-22 22q-6 6-14 0L16 76q-6-6 0-14z" fill="#A9D9FA" ' + I + '/>' +
+      '<path d="M26 60l14-14" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".8"/>',
+    newspaper: S +
+      '<rect x="14" y="18" width="72" height="72" rx="6" fill="#FFFFFF" ' + I + '/>' +
+      '<rect x="24" y="28" width="52" height="12" rx="2" fill="#C7C1DA"/>' +
+      '<rect x="24" y="48" width="24" height="22" rx="2" fill="#A9D9FA" stroke="#514168" stroke-width="2.4"/>' +
+      '<path d="M54 50h22M54 58h22M54 66h16M24 78h52" stroke="#9B93B5" stroke-width="3.6" stroke-linecap="round"/>',
+    envelope: S +
+      '<rect x="10" y="30" width="80" height="56" rx="8" fill="#FFF9EF" ' + I + '/>' +
+      '<path d="M12 34l38 30 38-30" fill="none" ' + I + '/>' +
+      '<path d="M50 56c-3-4-9-1-5 5l5 5 5-5c4-6-2-9-5-5z" fill="#FF8CB8" stroke="#514168" stroke-width="2.4"/>',
+    // ---- Kitchen & everyday home objects ----
+    yogurtcup: S +
+      '<path d="M22 36h56l-8 54H30z" fill="#FFFFFF" ' + I + '/>' +
+      '<path d="M24 54h52l-3 22H27z" fill="#F8B9D5" stroke="#514168" stroke-width="3"/>' +
+      '<ellipse cx="50" cy="36" rx="28" ry="9" fill="#FF8CB8" ' + I + '/>' +
+      '<circle cx="50" cy="65" r="5.5" fill="#FF8CB8"/><path d="M36 44l3 38" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".7"/>',
+    tray: S +
+      '<path d="M8 66q0-14 14-14h56q14 0 14 14v12q0 10-10 10H18q-10 0-10-10z" fill="#DCC6F5" ' + I + '/>' +
+      '<rect x="16" y="60" width="68" height="20" rx="6" fill="#F4EEFC" stroke="#514168" stroke-width="3"/>' +
+      '<path d="M4 64h6M90 64h6" stroke="#514168" stroke-width="5" stroke-linecap="round"/>',
+    coaster: S +
+      '<ellipse cx="50" cy="66" rx="40" ry="18" fill="#D9A066" ' + I + '/>' +
+      '<ellipse cx="50" cy="58" rx="40" ry="18" fill="#E8B87A" ' + I + '/>' +
+      '<ellipse cx="50" cy="58" rx="28" ry="12" fill="none" stroke="#B87A3A" stroke-width="3" stroke-dasharray="5 4"/>',
+    pitcher: S +
+      '<path d="M68 42h10q14 0 14 16t-14 16H68" fill="none" stroke="#514168" stroke-width="10" stroke-linecap="round"/>' +
+      '<path d="M68 42h10q14 0 14 16t-14 16H68" fill="none" stroke="#A9D9FA" stroke-width="4.5" stroke-linecap="round"/>' +
+      '<path d="M22 24l-10 4 12 10v44q0 10 10 10h26q10 0 10-10V32l-4-8z" fill="#D7EEFC" ' + I + '/>' +
+      '<path d="M24 54h46v28q0 10-10 10H34q-10 0-10-10z" fill="#A9D9FA" stroke="#514168" stroke-width="3"/>' +
+      '<path d="M32 38v36" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity=".8"/>',
+    napkin: S +
+      '<path d="M16 74l34-44 34 44q2 10-10 12H26q-12-2-10-12z" fill="#F8B9D5" ' + I + '/>' +
+      '<path d="M50 30v56" stroke="#FF8CB8" stroke-width="3.6" stroke-dasharray="5 5"/>' +
+      '<path d="M24 78h52" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".8"/>',
+    spatula: S +
+      '<rect x="44" y="48" width="12" height="44" rx="6" fill="#D9A066" ' + I + '/>' +
+      '<path d="M28 16h44q4 0 4 8v18q0 10-10 10H34q-10 0-10-10V24q0-8 4-8z" fill="#A7E8C6" ' + I + '/>' +
+      '<path d="M38 24v16M50 24v16M62 24v16" stroke="#514168" stroke-width="3.4" stroke-linecap="round"/>',
+    whisk: S +
+      '<rect x="44" y="60" width="12" height="32" rx="6" fill="#FF8CB8" ' + I + '/>' +
+      '<ellipse cx="50" cy="34" rx="18" ry="26" fill="none" stroke="#514168" stroke-width="4"/>' +
+      '<ellipse cx="50" cy="34" rx="10" ry="26" fill="none" stroke="#514168" stroke-width="3.4"/>' +
+      '<path d="M50 8v52" stroke="#514168" stroke-width="3.4"/>',
+    funnel: S +
+      '<path d="M12 22h76L58 64v24H42V64z" fill="#FFE58F" ' + I + '/>' +
+      '<ellipse cx="50" cy="22" rx="38" ry="9" fill="#FFF3D6" ' + I + '/>' +
+      '<path d="M26 32l16 24" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity=".8"/>',
+    coin: S +
+      '<circle cx="50" cy="54" r="34" fill="#FFD84D" ' + I + '/>' +
+      '<circle cx="50" cy="54" r="26" fill="#FFE58F" stroke="#F2B640" stroke-width="3.4"/>' +
+      '<path d="M50 38l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#F2B640" stroke="#514168" stroke-width="2" stroke-linejoin="round"/>',
+    key: S +
+      '<circle cx="32" cy="48" r="20" fill="#FFE58F" ' + I + '/>' +
+      '<circle cx="32" cy="48" r="7" fill="#FFF9EF" stroke="#514168" stroke-width="3.4"/>' +
+      '<path d="M52 44h36v10h-8v12h-10V54h-6v8h-8v-8h-4z" fill="#FFE58F" ' + I + '/>',
+    sunglasses: S +
+      '<path d="M10 46h80" stroke="#514168" stroke-width="5" stroke-linecap="round"/>' +
+      '<rect x="10" y="42" width="34" height="28" rx="12" fill="#514168" ' + I + '/>' +
+      '<rect x="56" y="42" width="34" height="28" rx="12" fill="#514168" ' + I + '/>' +
+      '<path d="M18 50l8 12M64 50l8 12" stroke="#A9D9FA" stroke-width="4" stroke-linecap="round"/>',
+    glasses: S +
+      '<circle cx="30" cy="56" r="20" fill="#D7EEFC" opacity=".75" ' + I + '/>' +
+      '<circle cx="70" cy="56" r="20" fill="#D7EEFC" opacity=".75" ' + I + '/>' +
+      '<path d="M50 56q0-4 0 0" stroke="#514168" stroke-width="5"/>' +
+      '<path d="M10 52L22 30M90 52L78 30" fill="none" stroke="#514168" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M22 46q4-5 10-5M62 46q4-5 10-5" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>',
+    flashlight: S +
+      '<path d="M56 30l24-12 12 24-24 12z" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M14 68l42-38 14 14-38 42q-6 6-14 0l-4-4q-6-6 0-14z" fill="#A9D9FA" ' + I + '/>' +
+      '<circle cx="44" cy="58" r="5" fill="#FF9F9F" stroke="#514168" stroke-width="2.6"/>',
+    // ---- Bedroom, clothes & home items ----
+    blanket: S +
+      '<rect x="12" y="54" width="76" height="34" rx="10" fill="#DCC6F5" ' + I + '/>' +
+      '<rect x="14" y="34" width="72" height="30" rx="10" fill="#F8B9D5" ' + I + '/>' +
+      '<path d="M28 34v30M50 34v30M72 34v30M18 70h64" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="6 6" opacity=".8"/>',
+    scarf: S +
+      '<path d="M20 34h52q12 0 12 12t-12 12H20q-10 0-10-12t10-12z" fill="#FF9F9F" ' + I + '/>' +
+      '<path d="M58 54h18v32H58z" fill="#FF9F9F" ' + I + '/>' +
+      '<path d="M32 34v24M48 34v24M58 68h18M62 86v6M68 86v6M74 86v6" stroke="#FFE58F" stroke-width="4" stroke-linecap="round"/>',
+    slipper: S +
+      '<ellipse cx="50" cy="74" rx="40" ry="18" fill="#F8B9D5" ' + I + '/>' +
+      '<path d="M12 72q4-28 32-28t34 26z" fill="#FFFFFF" ' + I + '/>' +
+      '<circle cx="40" cy="56" r="3" fill="#514168"/><circle cx="52" cy="56" r="3" fill="#514168"/>' +
+      '<path d="M34 44l-6-16q6 0 10 12M54 44l6-16q-6 0-10 12" fill="#FFFFFF" ' + I + '/>',
+    cap: S +
+      '<path d="M14 68c0-28 16-42 36-42s34 14 34 42z" fill="#A9D9FA" ' + I + '/>' +
+      '<path d="M12 68h80q6 0 4 8q-6 6-42 6H18q-10 0-6-14z" fill="#7FB7EE" ' + I + '/>' +
+      '<circle cx="48" cy="24" r="5" fill="#FFE58F" ' + I + '/>',
+    bag: S +
+      '<path d="M34 42q0-24 16-24t16 24" fill="none" ' + I + '/>' +
+      '<path d="M18 42h64l6 48H12z" fill="#A7E8C6" ' + I + '/>' +
+      '<path d="M34 64c-4-5-11-1-7 5l7 7 7-7c4-6-3-10-7-5z" fill="#FF8CB8" stroke="#514168" stroke-width="2.4" transform="translate(16 0)"/>',
+    hanger: S +
+      '<path d="M50 34v-8q0-12 10-12t8 10" fill="none" ' + I + '/>' +
+      '<path d="M50 34L12 66q-6 6 2 10h72q8-4 2-10z" fill="none" stroke="#514168" stroke-width="10" stroke-linejoin="round"/>' +
+      '<path d="M50 34L12 66q-6 6 2 10h72q8-4 2-10z" fill="none" stroke="#DCC6F5" stroke-width="4.5" stroke-linejoin="round"/>',
+    soap: S +
+      '<rect x="14" y="48" width="72" height="40" rx="14" fill="#F8B9D5" ' + I + '/>' +
+      '<rect x="26" y="58" width="48" height="20" rx="8" fill="#FFE0EE" stroke="#FF8CB8" stroke-width="2.6"/>' +
+      '<circle cx="72" cy="30" r="10" fill="#D7EEFC" stroke="#514168" stroke-width="3"/>' +
+      '<circle cx="52" cy="20" r="7" fill="#D7EEFC" stroke="#514168" stroke-width="2.6"/>' +
+      '<circle cx="30" cy="34" r="5" fill="#D7EEFC" stroke="#514168" stroke-width="2.4"/>',
+    remote: S +
+      '<rect x="30" y="10" width="40" height="82" rx="12" fill="#6F6A86" ' + I + '/>' +
+      '<circle cx="44" cy="26" r="5" fill="#FF9F9F"/><circle cx="56" cy="26" r="5" fill="#FFE58F"/>' +
+      '<circle cx="50" cy="48" r="11" fill="#A9D9FA" stroke="#514168" stroke-width="2.6"/>' +
+      '<circle cx="42" cy="70" r="4" fill="#FFFFFF"/><circle cx="58" cy="70" r="4" fill="#FFFFFF"/>' +
+      '<circle cx="42" cy="80" r="4" fill="#FFFFFF"/><circle cx="58" cy="80" r="4" fill="#FFFFFF"/>',
+    // ---- Classic toys & playroom items ----
+    airplane: S +
+      '<path d="M40 50L18 22h14l26 28z" fill="#A9D9FA" ' + I + '/>' +
+      '<path d="M12 52h58q18 0 18 10t-18 10H12z" fill="#FFFFFF" ' + I + '/>' +
+      '<path d="M12 52l-6-18h14l10 18z" fill="#FF9F9F" ' + I + '/>' +
+      '<circle cx="36" cy="61" r="4" fill="#A9D9FA" stroke="#514168" stroke-width="2.2"/>' +
+      '<circle cx="50" cy="61" r="4" fill="#A9D9FA" stroke="#514168" stroke-width="2.2"/>' +
+      '<path d="M38 68L22 86h16l18-18z" fill="#7FB7EE" ' + I + '/>',
+    boat: S +
+      '<path d="M50 14v48" stroke="#514168" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M50 16l30 38H50z" fill="#FFFFFF" ' + I + '/>' +
+      '<path d="M46 22L22 54h24z" fill="#A9D9FA" ' + I + '/>' +
+      '<path d="M10 62h80l-12 24H22z" fill="#FF9F9F" ' + I + '/>' +
+      '<path d="M14 74h72" stroke="#FFE58F" stroke-width="4.5"/>',
+    rocket: S +
+      '<path d="M36 62L22 84h14zM64 62l14 22H64z" fill="#FF9F9F" ' + I + '/>' +
+      '<path d="M42 84q8 16 16 0z" fill="#FFE58F" stroke="#514168" stroke-width="3"/>' +
+      '<path d="M36 80V44q0-24 14-34q14 10 14 34v36z" fill="#FFFFFF" ' + I + '/>' +
+      '<path d="M38 30h24Q60 18 50 10Q40 18 38 30z" fill="#FF9F9F" ' + I + '/>' +
+      '<circle cx="50" cy="48" r="9" fill="#A9D9FA" ' + I + '/>',
+    truck: S +
+      '<rect x="10" y="34" width="50" height="38" rx="6" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M60 44h18l10 14v14H60z" fill="#FF9F9F" ' + I + '/>' +
+      '<path d="M64 48h11l6 9H64z" fill="#D7EEFC" stroke="#514168" stroke-width="2.6"/>' +
+      '<circle cx="28" cy="76" r="11" fill="#6F6A86" ' + I + '/><circle cx="72" cy="76" r="11" fill="#6F6A86" ' + I + '/>' +
+      '<circle cx="28" cy="76" r="4" fill="#FFFFFF"/><circle cx="72" cy="76" r="4" fill="#FFFFFF"/>',
+    drum: S +
+      '<path d="M18 42v36q0 12 32 12t32-12V42z" fill="#FF9F9F" ' + I + '/>' +
+      '<path d="M18 54l16 26 16-24 16 24 16-26" fill="none" stroke="#FFE58F" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<ellipse cx="50" cy="42" rx="32" ry="11" fill="#FFF9EF" ' + I + '/>' +
+      '<path d="M22 14l26 24M78 14L52 38" stroke="#D9A066" stroke-width="5" stroke-linecap="round"/>',
+    kite: S +
+      '<path d="M50 8l32 34-32 38L18 42z" fill="#A9D9FA" ' + I + '/>' +
+      '<path d="M50 8l32 34H50z" fill="#FFE58F" stroke="#514168" stroke-width="3"/>' +
+      '<path d="M50 8v72M18 42h64" stroke="#514168" stroke-width="3"/>' +
+      '<path d="M50 80q14 8 2 14" fill="none" stroke="#514168" stroke-width="3" stroke-linecap="round"/>',
+    yoyo: S +
+      '<path d="M50 10q26 8 10 26" fill="none" stroke="#514168" stroke-width="3.6" stroke-linecap="round"/>' +
+      '<circle cx="50" cy="60" r="30" fill="#FF8CB8" ' + I + '/>' +
+      '<circle cx="50" cy="60" r="18" fill="#FFE58F" stroke="#514168" stroke-width="3"/>' +
+      '<circle cx="50" cy="60" r="7" fill="#FFFFFF" stroke="#514168" stroke-width="2.6"/>',
+    domino: S +
+      '<rect x="28" y="10" width="44" height="82" rx="8" fill="#FFFFFF" ' + I + '/>' +
+      '<path d="M28 51h44" stroke="#514168" stroke-width="3.6"/>' +
+      '<circle cx="42" cy="24" r="4.4" fill="#514168"/><circle cx="58" cy="38" r="4.4" fill="#514168"/>' +
+      '<circle cx="42" cy="64" r="4.4" fill="#514168"/><circle cx="50" cy="72" r="4.4" fill="#514168"/><circle cx="58" cy="80" r="4.4" fill="#514168"/>',
+    feather: S +
+      '<path d="M18 88q4-42 36-62q20-12 30-10q-2 26-26 48q-20 18-40 24z" fill="#A9D9FA" ' + I + '/>' +
+      '<path d="M14 92L74 26" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M44 50l-4-16M58 40l14 4" stroke="#514168" stroke-width="2.6" stroke-linecap="round" opacity=".4"/>',
+    clothespin: S +
+      '<path d="M24 22h52q6 0 6 8v6q0 6-6 6H24q-6 0-6-6v-6q0-8 6-8z" fill="#E8B87A" ' + I + '/>' +
+      '<path d="M20 56h60l-6 26q-2 6-8 6H34q-6 0-8-6z" fill="#D9A066" ' + I + '/>' +
+      '<circle cx="50" cy="48" r="10" fill="#C7C1DA" ' + I + '/>',
+    cone: S +
+      '<ellipse cx="50" cy="84" rx="40" ry="10" fill="#FF9F45" ' + I + '/>' +
+      '<path d="M20 82L44 16q6-10 12 0l24 66z" fill="#FFB35C" ' + I + '/>' +
+      '<path d="M32 52h36l6 14H26z" fill="#FFFFFF" stroke="#514168" stroke-width="3"/>',
+    beanbag: S +
+      '<path d="M18 42q0-14 14-14h36q14 0 14 14v32q0 14-14 14H32q-14 0-14-14z" fill="#A7E8C6" ' + I + '/>' +
+      '<path d="M26 38h48v40H26z" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-dasharray="6 5" rx="8"/>' +
+      '<circle cx="50" cy="58" r="8" fill="#FFE58F" stroke="#514168" stroke-width="2.8"/>',
+    cd: S +
+      '<circle cx="50" cy="54" r="38" fill="#D7EEFC" ' + I + '/>' +
+      '<path d="M50 54L24 28a38 38 0 0 1 26-12z" fill="#F8B9D5" opacity=".75"/>' +
+      '<path d="M50 54l26 26a38 38 0 0 1-26 12z" fill="#A7E8C6" opacity=".75"/>' +
+      '<path d="M50 54l32-16a38 38 0 0 1-6 36z" fill="#FFE58F" opacity=".6"/>' +
+      '<circle cx="50" cy="54" r="12" fill="#FFFFFF" stroke="#514168" stroke-width="3.4"/>' +
+      '<circle cx="50" cy="54" r="38" fill="none" ' + I + '/>',
+    ring: S +
+      '<path d="M44 12h12v72H44z" fill="#D9A066" ' + I + '/>' +
+      '<rect x="14" y="70" width="72" height="18" rx="9" fill="#FF9F9F" ' + I + '/>' +
+      '<rect x="20" y="54" width="60" height="16" rx="8" fill="#FFE58F" ' + I + '/>' +
+      '<rect x="26" y="38" width="48" height="16" rx="8" fill="#A7E8C6" ' + I + '/>' +
+      '<rect x="32" y="24" width="36" height="14" rx="7" fill="#A9D9FA" ' + I + '/>',
+    // ---- Active play & sports toys ----
+    skateboard: S +
+      '<circle cx="28" cy="76" r="10" fill="#FFE58F" ' + I + '/><circle cx="72" cy="76" r="10" fill="#FFE58F" ' + I + '/>' +
+      '<circle cx="28" cy="76" r="3.5" fill="#514168"/><circle cx="72" cy="76" r="3.5" fill="#514168"/>' +
+      '<path d="M8 52q4 14 20 14h44q16 0 20-14" fill="none" stroke="#514168" stroke-width="14" stroke-linecap="round"/>' +
+      '<path d="M8 52q4 14 20 14h44q16 0 20-14" fill="none" stroke="#A9D9FA" stroke-width="7.5" stroke-linecap="round"/>' +
+      '<path d="M36 66h28" stroke="#FF8CB8" stroke-width="7" stroke-linecap="round"/>',
+    scooter: S +
+      '<path d="M72 80V22H58" fill="none" stroke="#514168" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M72 80V22H58" fill="none" stroke="#FF8CB8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M22 80h54" stroke="#514168" stroke-width="11" stroke-linecap="round"/>' +
+      '<path d="M22 80h54" stroke="#A7E8C6" stroke-width="5" stroke-linecap="round"/>' +
+      '<circle cx="22" cy="82" r="10" fill="#FFE58F" ' + I + '/><circle cx="72" cy="82" r="10" fill="#FFE58F" ' + I + '/>',
+    bike: S +
+      '<circle cx="24" cy="72" r="18" fill="#FFFFFF" ' + I + '/><circle cx="76" cy="72" r="18" fill="#FFFFFF" ' + I + '/>' +
+      '<circle cx="24" cy="72" r="6" fill="#C7C1DA"/><circle cx="76" cy="72" r="6" fill="#C7C1DA"/>' +
+      '<path d="M24 72l18-26h26l8 26M42 46l10 26M24 72h28" fill="none" stroke="#FF8CB8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M34 40h18M68 46l4-16h12" fill="none" stroke="#514168" stroke-width="5" stroke-linecap="round"/>',
+    soccerball: S +
+      '<circle cx="50" cy="54" r="36" fill="#FFFFFF" ' + I + '/>' +
+      '<polygon points="50,38 64,48 59,64 41,64 36,48" fill="#514168"/>' +
+      '<path d="M50 38V19M64 48l17-6M59 64l12 15M41 64L29 79M36 48l-17-6" stroke="#514168" stroke-width="3.6" stroke-linecap="round"/>' +
+      '<path d="M28 32q8-10 18-12" fill="none" stroke="#C7C1DA" stroke-width="4" stroke-linecap="round"/>',
+    basketball: S +
+      '<circle cx="50" cy="54" r="36" fill="#FFB35C" ' + I + '/>' +
+      '<path d="M14 54h72M50 18v72M24 28q26 24 0 52M76 28q-26 24 0 52" fill="none" stroke="#514168" stroke-width="3.4"/>' +
+      '<path d="M28 32q8-10 18-12" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity=".7"/>',
+    football: S +
+      '<ellipse cx="50" cy="56" rx="40" ry="25" fill="#D9A066" transform="rotate(-18 50 56)" ' + I + '/>' +
+      '<path d="M36 60l28-9M41 53l4 10M49 50l4 10M57 48l4 10" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M22 46q12-12 28-14" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".6"/>',
+    tennisball: S +
+      '<circle cx="50" cy="54" r="35" fill="#D6F57F" ' + I + '/>' +
+      '<path d="M26 28q18 26 0 52M74 28q-18 26 0 52" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>' +
+      '<circle cx="50" cy="54" r="35" fill="none" ' + I + '/>',
+    racket: S +
+      '<path d="M24 88l22-26" stroke="#514168" stroke-width="11" stroke-linecap="round"/>' +
+      '<path d="M24 88l22-26" stroke="#FFE58F" stroke-width="5" stroke-linecap="round"/>' +
+      '<ellipse cx="62" cy="40" rx="24" ry="28" fill="#D7EEFC" transform="rotate(38 62 40)" ' + I + '/>' +
+      '<path d="M46 28l30 24M56 18l24 20M44 46l24-26M54 56l24-26" stroke="#514168" stroke-width="2" opacity=".45"/>',
+    jumprope: S +
+      '<path d="M24 44c-10 28 8 46 26 46s36-18 26-46" fill="none" stroke="#514168" stroke-width="10" stroke-linecap="round"/>' +
+      '<path d="M24 44c-10 28 8 46 26 46s36-18 26-46" fill="none" stroke="#A9D9FA" stroke-width="4.5" stroke-linecap="round"/>' +
+      '<rect x="18" y="14" width="12" height="32" rx="6" fill="#FF8CB8" ' + I + '/>' +
+      '<rect x="70" y="14" width="12" height="32" rx="6" fill="#FF8CB8" ' + I + '/>',
+    bowlingpin: S +
+      '<path d="M42 18q0-10 8-10t8 10q0 10-4 14l8 20q10 22-4 38H42q-14-16-4-38l8-20q-4-4-4-14z" fill="#FFFFFF" ' + I + '/>' +
+      '<path d="M42 32h16M40 40h20" stroke="#FF8CB8" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M42 62q-2 10 4 18" fill="none" stroke="#D7EEFC" stroke-width="4" stroke-linecap="round"/>',
+    shovel: S +
+      '<rect x="44" y="28" width="12" height="36" rx="5" fill="#A9D9FA" ' + I + '/>' +
+      '<rect x="36" y="12" width="28" height="16" rx="8" fill="none" stroke="#514168" stroke-width="6"/>' +
+      '<path d="M30 58h40l-4 26q-2 10-16 10t-16-10z" fill="#FF9F9F" ' + I + '/>',
+    wateringcan: S +
+      '<path d="M22 48L10 34l8-6 14 14" fill="#A7E8C6" ' + I + '/>' +
+      '<path d="M40 38q0-18 16-18t16 18" fill="none" stroke="#514168" stroke-width="6"/>' +
+      '<rect x="32" y="38" width="44" height="48" rx="10" fill="#A7E8C6" ' + I + '/>' +
+      '<circle cx="14" cy="28" r="7" fill="#FFE58F" stroke="#514168" stroke-width="2.6"/>',
+    // ---- Imaginative, plush, music & pretend toys ----
+    unicorn: S +
+      '<path d="M46 25l8-18l5 20z" fill="#FFE58F" stroke="#514168" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M49 20l6-3M48 24l7-2" stroke="#F4B942" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<path d="M38 26c-4-9-11-6-9 2c2 5 7 5 9 4z" fill="#FFFFFF" stroke="#514168" stroke-width="2.2"/>' +
+      '<path d="M32 30c-9 6-11 20-3 30c-2-10 3-17 10-20z" fill="#FF8CC2" stroke="#514168" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M29 44c-6 7-5 17 2 22c-1-8 3-14 8-17z" fill="#A9D9FA" stroke="#514168" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M28 56c-10-4-10-18-1-28c10-11 27-11 35 1c11 4 16 14 13 24c-2 7-9 11-16 10v22c0 4-4 6-8 6h-1c-4 0-7-2-7-6v-6h-6v6c0 4-3 6-7 6h-1c-4 0-8-2-8-6V68c-2-4-2-8 1-12z" fill="#FFFFFF" stroke="#514168" stroke-width="2.6" stroke-linejoin="round"/>' +
+      '<path d="M51 39c1 4 4 5 7 4" fill="none" stroke="#514168" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<circle cx="53.5" cy="36.5" r="2.2" fill="#514168"/><circle cx="52.8" cy="35.8" r=".8" fill="#FFFFFF"/>' +
+      '<ellipse cx="59" cy="43" rx="3.4" ry="2" fill="#FF9FC9" opacity=".65"/>' +
+      '<ellipse cx="67.5" cy="41.5" rx="5.5" ry="4.5" fill="#FFE6F1" stroke="#514168" stroke-width="2"/>' +
+      '<circle cx="69" cy="41" r="1.1" fill="#514168"/>' +
+      '<path d="M35 83h10M50 83h9" stroke="#DCC6F5" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M77 20l1.5 3.5l3.5 1.5l-3.5 1.5l-1.5 3.5l-1.5-3.5l-3.5-1.5l3.5-1.5z" fill="#FFE066"/>',
+    frog: S +
+      '<circle cx="34" cy="30" r="11" fill="#A7E8C6" ' + I + '/><circle cx="66" cy="30" r="11" fill="#A7E8C6" ' + I + '/>' +
+      '<ellipse cx="50" cy="60" rx="34" ry="26" fill="#A7E8C6" ' + I + '/>' +
+      '<ellipse cx="50" cy="68" rx="20" ry="13" fill="#D8F5E6"/>' +
+      '<circle cx="34" cy="30" r="4" fill="#514168"/><circle cx="66" cy="30" r="4" fill="#514168"/>' +
+      '<path d="M38 56q12 10 24 0" fill="none" stroke="#514168" stroke-width="3.2" stroke-linecap="round"/>',
+    actionfigure: '<ellipse cx="50" cy="95" rx="28" ry="3.8" fill="#514168" opacity=".14"/>' +
+      // Flowing superhero cape
+      '<path d="M38 44L16 79q18 8 34 3q16 5 34-3L62 44z" fill="#FF6B81" stroke="#514168" stroke-width="2.5" stroke-linejoin="round"/>' +
+      // Heroic legs & red boots
+      '<path d="M40 69h8v17h-8zM52 69h8v17h-8z" fill="#5DA3FA" stroke="#514168" stroke-width="2.3" stroke-linejoin="round"/>' +
+      '<path d="M38 82h11v6q0 3-4 3h-6q-3 0-3-3zM51 82h11v6q0 3-4 3h-6q-3 0-3-3z" fill="#FF6B81" stroke="#514168" stroke-width="2.3" stroke-linejoin="round"/>' +
+      // Strong arms & gloves
+      '<path d="M37 46Q26 42 23 32" fill="none" stroke="#514168" stroke-width="9.5" stroke-linecap="round"/>' +
+      '<path d="M37 46Q26 42 23 32" fill="none" stroke="#7FB7EE" stroke-width="4.8" stroke-linecap="round"/>' +
+      '<circle cx="22.5" cy="31" r="4.5" fill="#FF6B81" stroke="#514168" stroke-width="2.2"/>' +
+      '<path d="M63 46Q73 50 70 61" fill="none" stroke="#514168" stroke-width="9.5" stroke-linecap="round"/>' +
+      '<path d="M63 46Q73 50 70 61" fill="none" stroke="#7FB7EE" stroke-width="4.8" stroke-linecap="round"/>' +
+      '<circle cx="69.5" cy="61.5" r="4.5" fill="#FF6B81" stroke="#514168" stroke-width="2.2"/>' +
+      // Chest torso + belt + star emblem
+      '<path d="M34 44h32l-4 27H38z" fill="#7FB7EE" stroke="#514168" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<rect x="37" y="64" width="26" height="6" rx="2.5" fill="#FFE066" stroke="#514168" stroke-width="2"/>' +
+      '<path d="M50 47l2.5 5l5.5 .7l-4 3.8l1 5.5l-5-2.7l-5 2.7l1-5.5l-4-3.8l5.5-.7z" fill="#FFE066" stroke="#514168" stroke-width="1.6" stroke-linejoin="round"/>' +
+      // Head, hair & hero domino mask
+      '<rect x="46.5" y="38" width="7" height="7" rx="2" fill="#FAD6BE" stroke="#514168" stroke-width="2"/>' +
+      '<ellipse cx="50" cy="26.5" rx="13.5" ry="12.5" fill="#FAD6BE" stroke="#514168" stroke-width="2.5"/>' +
+      '<path d="M36 25c0-10 7-15 14-15s14 5 14 15l-4-4l-4 3l-5-4l-5 4l-4-3z" fill="#6F4E37" stroke="#514168" stroke-width="2.3" stroke-linejoin="round"/>' +
+      '<path d="M38 24.5h24v6.5q-6 1.5-10-1q-2-1.5-4 0q-4 2.5-10 1z" fill="#FF6B81" stroke="#514168" stroke-width="2" stroke-linejoin="round"/>' +
+      '<ellipse cx="44.2" cy="27.2" rx="2.4" ry="1.9" fill="#FFFFFF"/><ellipse cx="55.8" cy="27.2" rx="2.4" ry="1.9" fill="#FFFFFF"/>' +
+      '<circle cx="44.5" cy="27.2" r="1.2" fill="#514168"/><circle cx="55.5" cy="27.2" r="1.2" fill="#514168"/>' +
+      '<path d="M46 33.8q4 3 8 0" fill="none" stroke="#514168" stroke-width="2" stroke-linecap="round"/>',
+    puppet: S +
+      '<path d="M26 92V44q0-28 24-28t24 28v48z" fill="#F8B9D5" ' + I + '/>' +
+      '<path d="M16 56l14 6M84 56l-14 6" stroke="#F8B9D5" stroke-width="14" stroke-linecap="round"/>' +
+      '<circle cx="40" cy="34" r="7" fill="#FFFFFF" stroke="#514168" stroke-width="3"/>' +
+      '<circle cx="60" cy="34" r="7" fill="#FFFFFF" stroke="#514168" stroke-width="3"/>' +
+      '<circle cx="41" cy="35" r="3" fill="#514168"/><circle cx="61" cy="35" r="3" fill="#514168"/>' +
+      '<path d="M36 52q14 12 28 0" fill="#FF8CB8" stroke="#514168" stroke-width="3" stroke-linecap="round"/>',
+    tent: S +
+      '<path d="M50 14L12 88h76z" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M50 40L36 88h28z" fill="#514168"/>' +
+      '<path d="M40 6L50 20 60 6" fill="none" stroke="#D9A066" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M28 56h12M60 56h12" stroke="#FF8CB8" stroke-width="4.5" stroke-linecap="round"/>',
+    magicwand: S +
+      '<path d="M20 88l48-48" stroke="#514168" stroke-width="12" stroke-linecap="round"/>' +
+      '<path d="M20 88l48-48" stroke="#DCC6F5" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M72 10l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z" fill="#FFE58F" ' + I + '/>',
+    bubblewand: S +
+      '<path d="M34 90l22-38" stroke="#FF8CB8" stroke-width="8" stroke-linecap="round"/>' +
+      '<circle cx="62" cy="38" r="16" fill="none" stroke="#514168" stroke-width="9"/>' +
+      '<circle cx="62" cy="38" r="16" fill="none" stroke="#FF8CB8" stroke-width="4.5"/>' +
+      '<circle cx="24" cy="24" r="10" fill="#D7EEFC" stroke="#514168" stroke-width="2.8"/>' +
+      '<circle cx="38" cy="40" r="6" fill="#F8B9D5" stroke="#514168" stroke-width="2.4"/>',
+    pinwheel: S +
+      '<path d="M50 48v44" stroke="#D9A066" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M50 44L28 16h26z" fill="#FF9F9F" ' + I + '/>' +
+      '<path d="M50 44l28-22v26z" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M50 44l22 28H46z" fill="#A7E8C6" ' + I + '/>' +
+      '<path d="M50 44L22 66V40z" fill="#A9D9FA" ' + I + '/>' +
+      '<circle cx="50" cy="44" r="7" fill="#FFFFFF" stroke="#514168" stroke-width="3"/>',
+    magnifying: S +
+      '<path d="M62 62l24 24" stroke="#514168" stroke-width="14" stroke-linecap="round"/>' +
+      '<path d="M62 62l24 24" stroke="#D9A066" stroke-width="7" stroke-linecap="round"/>' +
+      '<circle cx="42" cy="42" r="28" fill="#D7EEFC" ' + I + '/>' +
+      '<path d="M26 34q6-10 18-12" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>',
+    binoculars: S +
+      '<rect x="12" y="34" width="32" height="52" rx="10" fill="#6F6A86" ' + I + '/>' +
+      '<rect x="56" y="34" width="32" height="52" rx="10" fill="#6F6A86" ' + I + '/>' +
+      '<rect x="40" y="42" width="20" height="16" rx="4" fill="#A9D9FA" ' + I + '/>' +
+      '<ellipse cx="28" cy="80" rx="14" ry="8" fill="#A9D9FA" stroke="#514168" stroke-width="3"/>' +
+      '<ellipse cx="72" cy="80" rx="14" ry="8" fill="#A9D9FA" stroke="#514168" stroke-width="3"/>',
+    walkietalkie: S +
+      '<path d="M36 28V10" stroke="#514168" stroke-width="6" stroke-linecap="round"/>' +
+      '<rect x="28" y="26" width="44" height="66" rx="10" fill="#A7E8C6" ' + I + '/>' +
+      '<rect x="36" y="36" width="28" height="20" rx="4" fill="#D7EEFC" stroke="#514168" stroke-width="2.6"/>' +
+      '<path d="M36 68h28M36 76h28" stroke="#514168" stroke-width="3.6" stroke-linecap="round"/>',
+    stethoscope: S +
+      '<path d="M26 22v22q0 24 24 24t24-24V22" fill="none" stroke="#514168" stroke-width="7" stroke-linecap="round"/>' +
+      '<path d="M50 68v10q0 12 16 12t16-12" fill="none" stroke="#514168" stroke-width="6" stroke-linecap="round"/>' +
+      '<circle cx="82" cy="70" r="10" fill="#A9D9FA" ' + I + '/>' +
+      '<circle cx="26" cy="20" r="5" fill="#FF8CB8"/><circle cx="74" cy="20" r="5" fill="#FF8CB8"/>',
+    // ---- Music & sound toys ----
+    xylophone: S +
+      '<rect x="10" y="26" width="16" height="58" rx="6" fill="#FF9F9F" ' + I + '/>' +
+      '<rect x="30" y="30" width="16" height="52" rx="6" fill="#FFE58F" ' + I + '/>' +
+      '<rect x="50" y="34" width="16" height="46" rx="6" fill="#A7E8C6" ' + I + '/>' +
+      '<rect x="70" y="38" width="16" height="40" rx="6" fill="#A9D9FA" ' + I + '/>' +
+      '<circle cx="18" cy="40" r="3" fill="#514168"/><circle cx="38" cy="42" r="3" fill="#514168"/>' +
+      '<circle cx="58" cy="45" r="3" fill="#514168"/><circle cx="78" cy="48" r="3" fill="#514168"/>',
+    tambourine: S +
+      '<ellipse cx="50" cy="56" rx="38" ry="28" fill="#E8B87A" ' + I + '/>' +
+      '<ellipse cx="50" cy="52" rx="28" ry="18" fill="#FFF9EF" stroke="#514168" stroke-width="3"/>' +
+      '<circle cx="20" cy="52" r="6" fill="#FFE58F" stroke="#514168" stroke-width="2.6"/>' +
+      '<circle cx="80" cy="52" r="6" fill="#FFE58F" stroke="#514168" stroke-width="2.6"/>' +
+      '<circle cx="50" cy="26" r="6" fill="#FFE58F" stroke="#514168" stroke-width="2.6"/>' +
+      '<circle cx="50" cy="84" r="6" fill="#FFE58F" stroke="#514168" stroke-width="2.6"/>',
+    maraca: S +
+      '<path d="M22 86l24-24" stroke="#D9A066" stroke-width="11" stroke-linecap="round"/>' +
+      '<ellipse cx="62" cy="38" rx="26" ry="22" fill="#FFE58F" transform="rotate(-45 62 38)" ' + I + '/>' +
+      '<path d="M44 36l22 22M52 24l24 24" stroke="#FF8CB8" stroke-width="5" stroke-linecap="round"/>',
+    whistle: S +
+      '<path d="M12 48h46a24 24 0 1 1-14 30H22L12 64z" fill="#A9D9FA" ' + I + '/>' +
+      '<circle cx="62" cy="58" r="7" fill="#FFFFFF" stroke="#514168" stroke-width="3"/>' +
+      '<rect x="34" y="40" width="12" height="10" rx="2" fill="#FFE58F" stroke="#514168" stroke-width="2.4"/>',
+    bell: S +
+      '<circle cx="50" cy="18" r="7" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M22 72q0-46 28-46t28 46z" fill="#FFD84D" ' + I + '/>' +
+      '<rect x="14" y="70" width="72" height="12" rx="6" fill="#FFE58F" ' + I + '/>' +
+      '<circle cx="50" cy="86" r="8" fill="#F2B640" ' + I + '/>',
+    megaphone: S +
+      '<path d="M32 62v22q0 6 6 6h6q6 0 6-6V68" fill="#514168"/>' +
+      '<path d="M12 46h22l44-22v56L34 58H12z" fill="#FF9F9F" ' + I + '/>' +
+      '<ellipse cx="78" cy="52" rx="8" ry="28" fill="#FFE58F" ' + I + '/>',
+    // ---- Fidget, puzzle & tabletop toys ----
+    spinner: S +
+      '<circle cx="50" cy="24" r="16" fill="#A9D9FA" ' + I + '/>' +
+      '<circle cx="24" cy="70" r="16" fill="#F8B9D5" ' + I + '/>' +
+      '<circle cx="76" cy="70" r="16" fill="#A7E8C6" ' + I + '/>' +
+      '<circle cx="50" cy="54" r="18" fill="#FFE58F" ' + I + '/>' +
+      '<circle cx="50" cy="54" r="7" fill="#FFFFFF" stroke="#514168" stroke-width="3"/>',
+    popit: S +
+      '<rect x="14" y="18" width="72" height="72" rx="14" fill="#FFFFFF" ' + I + '/>' +
+      '<rect x="18" y="22" width="64" height="20" rx="8" fill="#FF9F9F"/>' +
+      '<rect x="18" y="44" width="64" height="20" rx="8" fill="#FFE58F"/>' +
+      '<rect x="18" y="66" width="64" height="20" rx="8" fill="#A7E8C6"/>' +
+      [[32, 32], [50, 32], [68, 32], [32, 54], [50, 54], [68, 54], [32, 76], [50, 76], [68, 76]]
+        .map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="7" fill="#FFFFFF" opacity=".55" stroke="#514168" stroke-width="2.4"/>'; }).join(''),
+    rubikscube: S +
+      '<rect x="18" y="18" width="64" height="64" rx="10" fill="#514168" ' + I + '/>' +
+      '<rect x="22" y="22" width="17" height="17" rx="3" fill="#FF9F9F"/><rect x="41.5" y="22" width="17" height="17" rx="3" fill="#FFE58F"/><rect x="61" y="22" width="17" height="17" rx="3" fill="#A9D9FA"/>' +
+      '<rect x="22" y="41.5" width="17" height="17" rx="3" fill="#A7E8C6"/><rect x="41.5" y="41.5" width="17" height="17" rx="3" fill="#FFFFFF"/><rect x="61" y="41.5" width="17" height="17" rx="3" fill="#FF9F9F"/>' +
+      '<rect x="22" y="61" width="17" height="17" rx="3" fill="#FFE58F"/><rect x="41.5" y="61" width="17" height="17" rx="3" fill="#A9D9FA"/><rect x="61" y="61" width="17" height="17" rx="3" fill="#A7E8C6"/>',
+    playdoh: S +
+      '<path d="M22 36h56l-6 52H28z" fill="#FFE58F" ' + I + '/>' +
+      '<rect x="18" y="20" width="64" height="18" rx="6" fill="#FF9F9F" ' + I + '/>' +
+      '<ellipse cx="50" cy="60" rx="18" ry="12" fill="#FFFFFF" stroke="#514168" stroke-width="2.6"/>',
+    slime: S +
+      '<path d="M24 38h52v46q0 8-8 8H32q-8 0-8-8z" fill="#D7EEFC" ' + I + '/>' +
+      '<path d="M24 44q8 14 18 4t18 6t16-8v38q0 8-8 8H32q-8 0-8-8z" fill="#A7E8C6" ' + I + '/>' +
+      '<rect x="28" y="18" width="44" height="18" rx="6" fill="#DCC6F5" ' + I + '/>',
+    chesspiece: S +
+      '<circle cx="50" cy="24" r="13" fill="#E8B87A" ' + I + '/>' +
+      '<path d="M36 42h28l8 38H28z" fill="#D9A066" ' + I + '/>' +
+      '<rect x="22" y="78" width="56" height="12" rx="6" fill="#E8B87A" ' + I + '/>',
+    checker: S +
+      '<ellipse cx="50" cy="70" rx="34" ry="14" fill="#514168" ' + I + '/>' +
+      '<ellipse cx="50" cy="54" rx="34" ry="14" fill="#FF9F9F" ' + I + '/>' +
+      '<ellipse cx="50" cy="40" rx="34" ry="14" fill="#FFB8B8" ' + I + '/>' +
+      '<ellipse cx="50" cy="40" rx="22" ry="8" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-dasharray="4 4"/>',
+    piggybank: S +
+      '<rect x="30" y="74" width="12" height="16" rx="4" fill="#F8B9D5" ' + I + '/>' +
+      '<rect x="58" y="74" width="12" height="16" rx="4" fill="#F8B9D5" ' + I + '/>' +
+      '<ellipse cx="50" cy="56" rx="34" ry="26" fill="#F8B9D5" ' + I + '/>' +
+      '<rect x="40" y="34" width="20" height="5" rx="2.5" fill="#514168"/>' +
+      '<ellipse cx="78" cy="58" rx="11" ry="10" fill="#FF8CB8" ' + I + '/>' +
+      '<circle cx="62" cy="48" r="3" fill="#514168"/>' +
+      '<path d="M34 38l-6-14 14 8" fill="#F8B9D5" ' + I + '/>',
+    // ---- Extra bath, clothing & personal items ----
+    toothpaste: S +
+      '<path d="M22 44l50-24 14 14-24 50z" fill="#FFFFFF" ' + I + '/>' +
+      '<path d="M36 52l24-12 6 6-12 24z" fill="#A9D9FA"/>' +
+      '<path d="M16 74l12 12-8 8-12-12z" fill="#FF8CB8" ' + I + '/>' +
+      '<path d="M72 20l14 14" stroke="#514168" stroke-width="4" stroke-linecap="round"/>',
+    shampoo: S +
+      '<path d="M40 16h24v12H40zM52 16l18 4" fill="none" stroke="#514168" stroke-width="5" stroke-linecap="round"/>' +
+      '<rect x="28" y="28" width="44" height="62" rx="14" fill="#DCC6F5" ' + I + '/>' +
+      '<rect x="36" y="48" width="28" height="24" rx="6" fill="#FFFFFF" stroke="#514168" stroke-width="2.6"/>',
+    hairclip: S +
+      '<path d="M14 58q0-18 22-18h46q6 0 6 12t-6 12H36q-16 0-22-6z" fill="#F8B9D5" ' + I + '/>' +
+      '<circle cx="34" cy="52" r="8" fill="#FFE58F" stroke="#514168" stroke-width="2.6"/>' +
+      '<path d="M52 52h26" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>',
+    scrunchie: S +
+      '<circle cx="50" cy="54" r="32" fill="none" stroke="#514168" stroke-width="18"/>' +
+      '<circle cx="50" cy="54" r="32" fill="none" stroke="#F8B9D5" stroke-width="11" stroke-dasharray="14 6"/>' +
+      '<circle cx="50" cy="54" r="18" fill="none" stroke="#514168" stroke-width="3"/>',
+    watch: S +
+      '<rect x="38" y="8" width="24" height="84" rx="8" fill="#A9D9FA" ' + I + '/>' +
+      '<circle cx="50" cy="50" r="24" fill="#FFFFFF" ' + I + '/>' +
+      '<path d="M50 50V36M50 50l10 6" stroke="#514168" stroke-width="3.6" stroke-linecap="round"/>',
+    belt: S +
+      '<path d="M16 42h68v24H16z" fill="#D9A066" ' + I + '/>' +
+      '<rect x="36" y="34" width="28" height="40" rx="6" fill="#FFE58F" ' + I + '/>' +
+      '<rect x="44" y="42" width="12" height="24" rx="3" fill="#FFF9EF" stroke="#514168" stroke-width="2.6"/>',
+    boots: S +
+      '<path d="M28 20h30v44h18q12 0 12 14v12H24z" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M24 84h64v8H24z" fill="#F2B640" ' + I + '/>' +
+      '<path d="M28 20h30v12H28z" fill="#FF9F9F" stroke="#514168" stroke-width="3"/>',
+    sweater: S +
+      '<path d="M28 20l-20 18 10 24 12-8v36h40V54l12 8 10-24-20-18q-8 10-22 10T28 20z" fill="#DCC6F5" ' + I + '/>' +
+      '<path d="M30 78h40M30 62h40" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="6 5"/>',
+    lunchbox: S +
+      '<path d="M36 28q0-14 14-14t14 14" fill="none" stroke="#514168" stroke-width="6"/>' +
+      '<rect x="14" y="28" width="72" height="60" rx="14" fill="#A9D9FA" ' + I + '/>' +
+      '<path d="M14 52h72" stroke="#514168" stroke-width="3.6"/>' +
+      '<rect x="42" y="46" width="16" height="14" rx="4" fill="#FFE58F" ' + I + '/>',
+    thermos: S +
+      '<rect x="34" y="10" width="32" height="16" rx="5" fill="#FF8CB8" ' + I + '/>' +
+      '<rect x="30" y="26" width="40" height="66" rx="10" fill="#A7E8C6" ' + I + '/>' +
+      '<path d="M30 50h40v20H30z" fill="#FFFFFF" stroke="#514168" stroke-width="3"/>',
+    // ---- Extra kitchen & home items ----
+    colander: S +
+      '<path d="M6 48h8M86 48h8" stroke="#514168" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M14 44h72c0 28-16 44-36 44S14 72 14 44z" fill="#A9D9FA" ' + I + '/>' +
+      '<circle cx="34" cy="60" r="3" fill="#514168"/><circle cx="50" cy="60" r="3" fill="#514168"/><circle cx="66" cy="60" r="3" fill="#514168"/>' +
+      '<circle cx="42" cy="72" r="3" fill="#514168"/><circle cx="58" cy="72" r="3" fill="#514168"/>',
+    rollingpin: S +
+      '<rect x="8" y="44" width="16" height="16" rx="6" fill="#FF9F9F" ' + I + '/>' +
+      '<rect x="76" y="44" width="16" height="16" rx="6" fill="#FF9F9F" ' + I + '/>' +
+      '<rect x="22" y="34" width="56" height="36" rx="10" fill="#E8B87A" ' + I + '/>' +
+      '<path d="M32 44h36" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".6"/>',
+    measuringcup: S +
+      '<path d="M72 44h8q12 0 12 14t-12 14h-8" fill="none" stroke="#514168" stroke-width="9" stroke-linecap="round"/>' +
+      '<path d="M22 30l-8 4 8 8v44q0 6 6 6h38q6 0 6-6V30z" fill="#D7EEFC" ' + I + '/>' +
+      '<path d="M34 46h18M34 58h14M34 70h18" stroke="#FF8CB8" stroke-width="3.6" stroke-linecap="round"/>',
+    cookiecutter: S +
+      '<path d="M50 12l11 22 25 4-18 17 4 25-22-12-22 12 4-25-18-17 25-4z" fill="none" stroke="#514168" stroke-width="11" stroke-linejoin="round"/>' +
+      '<path d="M50 12l11 22 25 4-18 17 4 25-22-12-22 12 4-25-18-17 25-4z" fill="none" stroke="#C7C1DA" stroke-width="5" stroke-linejoin="round"/>',
+    muffintin: S +
+      '<rect x="10" y="24" width="80" height="58" rx="10" fill="#C7C1DA" ' + I + '/>' +
+      [[28, 42], [50, 42], [72, 42], [28, 64], [50, 64], [72, 64]]
+        .map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="8" fill="#A59DBF" stroke="#514168" stroke-width="2.6"/>'; }).join(''),
+    pot: S +
+      '<path d="M8 50h10M82 50h10" stroke="#514168" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M18 44h64v32q0 14-14 14H32q-14 0-14-14z" fill="#FF9F9F" ' + I + '/>' +
+      '<path d="M14 44q36-22 72 0z" fill="#FFB8B8" ' + I + '/>' +
+      '<circle cx="50" cy="28" r="6" fill="#FFE58F" ' + I + '/>',
+    pan: S +
+      '<path d="M62 56l28-14" stroke="#514168" stroke-width="12" stroke-linecap="round"/>' +
+      '<path d="M62 56l28-14" stroke="#D9A066" stroke-width="6" stroke-linecap="round"/>' +
+      '<ellipse cx="38" cy="58" rx="28" ry="20" fill="#6F6A86" ' + I + '/>' +
+      '<ellipse cx="38" cy="56" rx="20" ry="13" fill="#8C86A3"/>',
+    broom: S +
+      '<path d="M50 10v44" stroke="#D9A066" stroke-width="8" stroke-linecap="round"/>' +
+      '<path d="M32 54h36l12 36H20z" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M32 62h36" stroke="#FF8CB8" stroke-width="5"/>' +
+      '<path d="M34 74v14M44 74v14M56 74v14M66 74v14" stroke="#F2B640" stroke-width="3" stroke-linecap="round"/>',
+    // ---- Extra art, desk & explorer items ----
+    clipboard: S +
+      '<rect x="18" y="18" width="64" height="74" rx="8" fill="#D9A066" ' + I + '/>' +
+      '<rect x="26" y="28" width="48" height="56" rx="4" fill="#FFFFFF" stroke="#514168" stroke-width="2.6"/>' +
+      '<rect x="36" y="10" width="28" height="16" rx="5" fill="#C7C1DA" ' + I + '/>' +
+      '<path d="M34 44h32M34 56h32M34 68h22" stroke="#C7C1DA" stroke-width="3.6" stroke-linecap="round"/>',
+    folder: S +
+      '<path d="M12 28q0-6 6-6h22l8 10h34q6 0 6 6v44q0 6-6 6H18q-6 0-6-6z" fill="#FFE58F" ' + I + '/>' +
+      '<rect x="20" y="34" width="60" height="20" rx="3" fill="#FFFFFF" stroke="#514168" stroke-width="2.4"/>' +
+      '<path d="M12 44h76v38q0 6-6 6H18q-6 0-6-6z" fill="#FFE066" ' + I + '/>' +
+      '<rect x="36" y="56" width="28" height="12" rx="4" fill="#FFFFFF" stroke="#514168" stroke-width="2.2"/>',
+    paperclip: S +
+      '<path d="M62 24v44q0 16-14 16t-14-16V28q0-10 10-10t10 10v34q0 6-4 6t-4-6V34" fill="none" stroke="#514168" stroke-width="11" stroke-linecap="round"/>' +
+      '<path d="M62 24v44q0 16-14 16t-14-16V28q0-10 10-10t10 10v34q0 6-4 6t-4-6V34" fill="none" stroke="#A9D9FA" stroke-width="5" stroke-linecap="round"/>',
+    sticky: S +
+      '<path d="M18 18h64v50L66 84H18z" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M66 68h16L66 84z" fill="#F2B640" ' + I + '/>' +
+      '<path d="M30 40h34M30 52h26" stroke="#D9A066" stroke-width="3.6" stroke-linecap="round"/>',
+    paintbrush: S +
+      '<path d="M18 88l42-46 8 8-44 42q-5 3-6-4z" fill="#D9A066" ' + I + '/>' +
+      '<path d="M56 44l8-8 8 8-8 8z" fill="#C7C1DA" stroke="#514168" stroke-width="2.6"/>' +
+      '<path d="M64 36q14-18 22-8q6 14-14 24z" fill="#FF8CB8" ' + I + '/>' +
+      '<path d="M72 28q4-4 8-2" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>',
+    paintpalette: S +
+      '<path d="M50 16c24 0 38 16 38 36c0 16-12 22-22 20c-8-2-10 6-4 12c-16 8-48-2-48-34c0-20 14-34 36-34z" fill="#F2D2A9" ' + I + '/>' +
+      '<circle cx="32" cy="40" r="6" fill="#FF9F9F"/><circle cx="48" cy="30" r="6" fill="#FFE58F"/>' +
+      '<circle cx="66" cy="36" r="6" fill="#A9D9FA"/><circle cx="70" cy="54" r="6" fill="#A7E8C6"/>' +
+      '<circle cx="34" cy="64" r="6" fill="#FFFFFF" stroke="#514168" stroke-width="2.6"/>',
+    calendar: S +
+      '<rect x="14" y="22" width="72" height="68" rx="10" fill="#FFFFFF" ' + I + '/>' +
+      '<rect x="14" y="22" width="72" height="22" rx="8" fill="#FF9F9F" ' + I + '/>' +
+      '<rect x="30" y="12" width="8" height="16" rx="4" fill="#514168"/><rect x="62" y="12" width="8" height="16" rx="4" fill="#514168"/>' +
+      '<circle cx="34" cy="60" r="4" fill="#A9D9FA"/><circle cx="50" cy="60" r="4" fill="#FFE58F"/><circle cx="66" cy="60" r="4" fill="#A7E8C6"/>' +
+      '<circle cx="34" cy="74" r="4" fill="#F8B9D5"/><circle cx="50" cy="74" r="4" fill="#DCC6F5"/>',
+    compass: S +
+      '<circle cx="50" cy="54" r="34" fill="#FFE58F" ' + I + '/>' +
+      '<circle cx="50" cy="54" r="26" fill="#FFFFFF" stroke="#514168" stroke-width="3"/>' +
+      '<polygon points="50,32 58,54 50,76 42,54" fill="#FF9F9F" stroke="#514168" stroke-width="2.6"/>',
+    globe: S +
+      '<path d="M24 88h52M50 76v12" stroke="#514168" stroke-width="6" stroke-linecap="round"/>' +
+      '<circle cx="50" cy="44" r="28" fill="#A9D9FA" ' + I + '/>' +
+      '<path d="M36 32q8-6 14 4t-2 16t-14-4zM60 44q10-2 12 8t-10 8z" fill="#A7E8C6"/>' +
+      '<path d="M20 44q30 34 60 0" fill="none" stroke="#514168" stroke-width="3.4"/>',
+    // ---- Extended toys, pretend play & dress-up ----
+    dollhouse: S +
+      '<path d="M16 42L50 14l34 28z" fill="#FF9F9F" ' + I + '/>' +
+      '<rect x="22" y="42" width="56" height="48" rx="4" fill="#FFF4D6" ' + I + '/>' +
+      '<path d="M22 66h56M50 42v48" stroke="#514168" stroke-width="3.6"/>' +
+      '<rect x="30" y="48" width="12" height="12" rx="2" fill="#A9D9FA" stroke="#514168" stroke-width="2.4"/>' +
+      '<rect x="58" y="48" width="12" height="12" rx="2" fill="#F8B9D5" stroke="#514168" stroke-width="2.4"/>' +
+      '<path d="M30 90V74q6-6 12 0v16z" fill="#A7E8C6" stroke="#514168" stroke-width="2.6"/>' +
+      '<rect x="58" y="74" width="14" height="10" rx="2" fill="#FFE58F" stroke="#514168" stroke-width="2.2"/>',
+    castle: S +
+      '<rect x="14" y="34" width="20" height="56" rx="4" fill="#F2D2A9" ' + I + '/>' +
+      '<rect x="66" y="34" width="20" height="56" rx="4" fill="#F2D2A9" ' + I + '/>' +
+      '<rect x="30" y="46" width="40" height="44" rx="2" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M10 34l14-20 14 20zM62 34l14-20 14 20z" fill="#FF8CB8" ' + I + '/>' +
+      '<path d="M32 46v-8h8v8h6v-8h8v8h6v-8h8v8" fill="#FFE58F" stroke="#514168" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M40 90V72q10-12 20 0v18z" fill="#A9D9FA" ' + I + '/>',
+    plushbunny: S +
+      '<ellipse cx="38" cy="24" rx="7" ry="18" transform="rotate(-10 38 24)" fill="#FFFFFF" ' + I + '/>' +
+      '<ellipse cx="62" cy="24" rx="7" ry="18" transform="rotate(10 62 24)" fill="#FFFFFF" ' + I + '/>' +
+      '<ellipse cx="38" cy="25" rx="3.2" ry="11" transform="rotate(-10 38 25)" fill="#F8B9D5"/>' +
+      '<ellipse cx="62" cy="25" rx="3.2" ry="11" transform="rotate(10 62 25)" fill="#F8B9D5"/>' +
+      '<ellipse cx="50" cy="76" rx="20" ry="16" fill="#FFFFFF" ' + I + '/>' +
+      '<circle cx="50" cy="48" r="19" fill="#FFFFFF" ' + I + '/>' +
+      '<circle cx="43" cy="46" r="3" fill="#514168"/><circle cx="57" cy="46" r="3" fill="#514168"/>' +
+      '<ellipse cx="50" cy="52" rx="4" ry="2.6" fill="#FF8CB8"/>' +
+      '<ellipse cx="36" cy="53" rx="4" ry="2.5" fill="#F8B9D5" opacity=".7"/><ellipse cx="64" cy="53" rx="4" ry="2.5" fill="#F8B9D5" opacity=".7"/>',
+    plushcat: S +
+      '<path d="M28 42l4-24 18 14zM72 42l-4-24-18 14z" fill="#FFB35C" ' + I + '/>' +
+      '<ellipse cx="50" cy="76" rx="20" ry="15" fill="#FFE58F" ' + I + '/>' +
+      '<circle cx="50" cy="50" r="21" fill="#FFB35C" ' + I + '/>' +
+      '<circle cx="42" cy="48" r="3.2" fill="#514168"/><circle cx="58" cy="48" r="3.2" fill="#514168"/>' +
+      '<path d="M46 55h8l-4 4z" fill="#FF8CB8"/>' +
+      '<path d="M26 52h10M26 57h10M64 52h10M64 57h10" stroke="#514168" stroke-width="2.4" stroke-linecap="round"/>',
+    plushdog: S +
+      '<ellipse cx="26" cy="48" rx="9" ry="18" transform="rotate(14 26 48)" fill="#B87A4A" ' + I + '/>' +
+      '<ellipse cx="74" cy="48" rx="9" ry="18" transform="rotate(-14 74 48)" fill="#B87A4A" ' + I + '/>' +
+      '<ellipse cx="50" cy="76" rx="21" ry="15" fill="#D9A066" ' + I + '/>' +
+      '<circle cx="50" cy="48" r="21" fill="#D9A066" ' + I + '/>' +
+      '<ellipse cx="50" cy="56" rx="11" ry="8" fill="#FFF4D6"/>' +
+      '<circle cx="42" cy="44" r="3.2" fill="#514168"/><circle cx="58" cy="44" r="3.2" fill="#514168"/>' +
+      '<ellipse cx="50" cy="53" rx="4.5" ry="3.2" fill="#514168"/>',
+    top: S +
+      '<rect x="44" y="14" width="12" height="14" rx="4" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M16 48q34-26 68 0L50 92z" fill="#A9D9FA" ' + I + '/>' +
+      '<path d="M22 48h56" stroke="#FF8CB8" stroke-width="6"/>' +
+      '<path d="M32 62h36" stroke="#FFE58F" stroke-width="5"/>',
+    kaleidoscope: S +
+      '<g transform="rotate(-24 50 54)">' +
+      '<rect x="14" y="40" width="72" height="28" rx="8" fill="#DCC6F5" ' + I + '/>' +
+      '<rect x="28" y="40" width="14" height="28" fill="#FFE58F" stroke="#514168" stroke-width="3"/>' +
+      '<rect x="56" y="40" width="14" height="28" fill="#A7E8C6" stroke="#514168" stroke-width="3"/>' +
+      '<ellipse cx="86" cy="54" rx="6" ry="14" fill="#FF8CB8" ' + I + '/>' +
+      '<ellipse cx="14" cy="54" rx="5" ry="11" fill="#514168"/></g>',
+    jackbox: S +
+      '<path d="M50 42v-8M42 40h16M44 32h12" fill="none" stroke="#514168" stroke-width="4" stroke-linecap="round"/>' +
+      '<circle cx="50" cy="24" r="11" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M40 16l10-10 10 10z" fill="#FF8CB8" ' + I + '/>' +
+      '<circle cx="46" cy="23" r="2.2" fill="#514168"/><circle cx="54" cy="23" r="2.2" fill="#514168"/>' +
+      '<rect x="26" y="48" width="48" height="42" rx="6" fill="#A9D9FA" ' + I + '/>' +
+      '<path d="M50 58l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#FFE58F" stroke="#514168" stroke-width="2"/>',
+    abacus: S +
+      '<rect x="14" y="20" width="72" height="68" rx="8" fill="#D9A066" ' + I + '/>' +
+      '<rect x="22" y="28" width="56" height="52" rx="4" fill="#FFF9EF" stroke="#514168" stroke-width="2.6"/>' +
+      '<path d="M22 41h56M22 54h56M22 67h56" stroke="#514168" stroke-width="2.8"/>' +
+      '<circle cx="34" cy="41" r="5" fill="#FF9F9F" stroke="#514168" stroke-width="2"/><circle cx="46" cy="41" r="5" fill="#FF9F9F" stroke="#514168" stroke-width="2"/>' +
+      '<circle cx="58" cy="54" r="5" fill="#A7E8C6" stroke="#514168" stroke-width="2"/><circle cx="70" cy="54" r="5" fill="#A7E8C6" stroke="#514168" stroke-width="2"/>' +
+      '<circle cx="34" cy="67" r="5" fill="#A9D9FA" stroke="#514168" stroke-width="2"/><circle cx="64" cy="67" r="5" fill="#FFE58F" stroke="#514168" stroke-width="2"/>',
+    boardgame: S +
+      '<rect x="14" y="20" width="72" height="66" rx="10" fill="#A7E8C6" ' + I + '/>' +
+      '<rect x="22" y="28" width="56" height="50" rx="5" fill="#FFFFFF" stroke="#514168" stroke-width="2.6"/>' +
+      '<rect x="26" y="32" width="16" height="14" rx="2" fill="#FF9F9F"/><rect x="42" y="32" width="16" height="14" rx="2" fill="#FFE58F"/>' +
+      '<rect x="58" y="32" width="16" height="14" rx="2" fill="#A9D9FA"/><rect x="26" y="46" width="16" height="14" rx="2" fill="#DCC6F5"/>' +
+      '<rect x="58" y="46" width="16" height="14" rx="2" fill="#F8B9D5"/><rect x="26" y="60" width="16" height="14" rx="2" fill="#FFE58F"/>' +
+      '<rect x="42" y="60" width="16" height="14" rx="2" fill="#A9D9FA"/><rect x="58" y="60" width="16" height="14" rx="2" fill="#FF9F9F"/>' +
+      '<circle cx="50" cy="53" r="6" fill="#FF8CB8" stroke="#514168" stroke-width="2.4"/>',
+    cape: S +
+      '<path d="M32 20h36l18 68q-36 8-72 0z" fill="#FF8CB8" ' + I + '/>' +
+      '<path d="M34 22q16 14 32 0" fill="none" stroke="#FFE58F" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M50 38l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#FFE58F" stroke="#514168" stroke-width="2.4"/>',
+    mask: S +
+      '<path d="M12 46q18-18 38-4q20-14 38 4q0 28-22 24q-12-2-16-12q-4 10-16 12q-22 4-22-24z" fill="#DCC6F5" ' + I + '/>' +
+      '<ellipse cx="34" cy="52" rx="10" ry="7" fill="#FFFFFF" stroke="#514168" stroke-width="3"/>' +
+      '<ellipse cx="66" cy="52" rx="10" ry="7" fill="#FFFFFF" stroke="#514168" stroke-width="3"/>',
+    tiara: S +
+      '<path d="M14 68c0-20 14-14 20-26l16-24 16 24c6 12 20 6 20 26z" fill="#FFE58F" ' + I + '/>' +
+      '<circle cx="50" cy="34" r="6" fill="#FF8CB8" stroke="#514168" stroke-width="2.4"/>' +
+      '<circle cx="30" cy="52" r="4.5" fill="#A9D9FA" stroke="#514168" stroke-width="2"/>' +
+      '<circle cx="70" cy="52" r="4.5" fill="#A9D9FA" stroke="#514168" stroke-width="2"/>',
+    partyhat: S +
+      '<path d="M50 18L18 84h64z" fill="#A9D9FA" ' + I + '/>' +
+      '<path d="M38 46l24-8M30 66l40-12" stroke="#FFE58F" stroke-width="6" stroke-linecap="round"/>' +
+      '<circle cx="50" cy="18" r="9" fill="#FF8CB8" ' + I + '/>',
+    telescope: S +
+      '<path d="M50 58L28 90M50 58l22 32M50 58v30" stroke="#514168" stroke-width="5" stroke-linecap="round"/>' +
+      '<g transform="rotate(-24 50 42)">' +
+      '<rect x="14" y="34" width="66" height="18" rx="6" fill="#A9D9FA" ' + I + '/>' +
+      '<rect x="66" y="30" width="18" height="26" rx="5" fill="#FFE58F" ' + I + '/></g>',
+    camera: S +
+      '<path d="M34 30l6-10h20l6 10z" fill="#DCC6F5" ' + I + '/>' +
+      '<rect x="14" y="30" width="72" height="54" rx="12" fill="#F8B9D5" ' + I + '/>' +
+      '<circle cx="50" cy="57" r="17" fill="#FFFFFF" ' + I + '/>' +
+      '<circle cx="50" cy="57" r="10" fill="#A9D9FA" stroke="#514168" stroke-width="2.6"/>' +
+      '<circle cx="28" cy="42" r="4" fill="#FFE58F"/>',
+    // ---- Extended music, sports & outdoor play ----
+    guitar: S +
+      '<g transform="rotate(-38 50 54)">' +
+      '<rect x="44" y="8" width="12" height="44" rx="4" fill="#D9A066" ' + I + '/>' +
+      '<rect x="41" y="4" width="18" height="12" rx="4" fill="#B87A4A" ' + I + '/>' +
+      '<ellipse cx="50" cy="68" rx="22" ry="20" fill="#FFB35C" ' + I + '/>' +
+      '<ellipse cx="50" cy="50" rx="15" ry="13" fill="#FFB35C" ' + I + '/>' +
+      '<circle cx="50" cy="58" r="7" fill="#514168"/>' +
+      '<rect x="44" y="74" width="12" height="5" rx="2" fill="#514168"/></g>',
+    piano: S +
+      '<rect x="10" y="28" width="80" height="54" rx="8" fill="#FFFFFF" ' + I + '/>' +
+      '<path d="M26 28v54M42 28v54M58 28v54M74 28v54" stroke="#514168" stroke-width="2.8"/>' +
+      '<rect x="20" y="28" width="12" height="30" rx="3" fill="#514168"/>' +
+      '<rect x="36" y="28" width="12" height="30" rx="3" fill="#514168"/>' +
+      '<rect x="68" y="28" width="12" height="30" rx="3" fill="#514168"/>',
+    recorder: S +
+      '<g transform="rotate(-38 50 52)">' +
+      '<rect x="42" y="10" width="16" height="78" rx="7" fill="#FFF4D6" ' + I + '/>' +
+      '<rect x="40" y="18" width="20" height="7" rx="3" fill="#FF8CB8" stroke="#514168" stroke-width="2.4"/>' +
+      '<circle cx="50" cy="40" r="3" fill="#514168"/><circle cx="50" cy="50" r="3" fill="#514168"/>' +
+      '<circle cx="50" cy="60" r="3" fill="#514168"/><circle cx="50" cy="70" r="3" fill="#514168"/></g>',
+    harmonica: S +
+      '<rect x="10" y="34" width="80" height="36" rx="10" fill="#A9D9FA" ' + I + '/>' +
+      '<rect x="16" y="54" width="68" height="10" rx="4" fill="#514168"/>' +
+      '<path d="M26 54v10M36 54v10M46 54v10M56 54v10M66 54v10M76 54v10" stroke="#FFE58F" stroke-width="2.6"/>' +
+      '<path d="M20 44h60" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".7"/>',
+    triangle: S +
+      '<path d="M50 18L18 78h60" fill="none" stroke="#514168" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M50 18L18 78h60" fill="none" stroke="#C7C1DA" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M50 8v10" stroke="#FF8CB8" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M62 24l24 58" stroke="#D9A066" stroke-width="6" stroke-linecap="round"/>',
+    microphone: S +
+      '<path d="M36 52l-14 34 10 4 14-34z" fill="#514168" ' + I + '/>' +
+      '<circle cx="58" cy="36" r="20" fill="#C7C1DA" ' + I + '/>' +
+      '<path d="M44 28h28M42 36h32M44 44h28M50 18v36M66 18v36" stroke="#514168" stroke-width="2.2" opacity=".45"/>' +
+      '<path d="M38 46l16 14" stroke="#FF8CB8" stroke-width="6" stroke-linecap="round"/>',
+    headphones: S +
+      '<path d="M22 56V46a28 28 0 0 1 56 0v10" fill="none" stroke="#514168" stroke-width="11" stroke-linecap="round"/>' +
+      '<path d="M22 56V46a28 28 0 0 1 56 0v10" fill="none" stroke="#A9D9FA" stroke-width="5" stroke-linecap="round"/>' +
+      '<rect x="14" y="50" width="16" height="32" rx="8" fill="#FF8CB8" ' + I + '/>' +
+      '<rect x="70" y="50" width="16" height="32" rx="8" fill="#FF8CB8" ' + I + '/>',
+    baseball: S +
+      '<circle cx="50" cy="54" r="35" fill="#FFFFFF" ' + I + '/>' +
+      '<path d="M28 28q18 26 0 52M72 28q-18 26 0 52" fill="none" stroke="#FF7A7A" stroke-width="3.6" stroke-dasharray="4 5" stroke-linecap="round"/>' +
+      '<circle cx="50" cy="54" r="35" fill="none" ' + I + '/>',
+    baseballbat: S +
+      '<g transform="rotate(-40 50 54)">' +
+      '<path d="M46 10h8l5 56q1 14-9 18q-10-4-9-18z" fill="#F2D2A9" ' + I + '/>' +
+      '<rect x="44" y="10" width="12" height="22" rx="3" fill="#FF8CB8" stroke="#514168" stroke-width="2.4"/></g>',
+    golfball: S +
+      '<circle cx="50" cy="54" r="33" fill="#FFFFFF" ' + I + '/>' +
+      [[38, 40], [50, 36], [62, 42], [36, 54], [50, 52], [64, 56], [42, 68], [56, 70]]
+        .map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.4" fill="#D7E0EC"/>'; }).join(''),
+    shuttlecock: S +
+      '<path d="M36 58L22 20h56L64 58z" fill="#FFFFFF" ' + I + '/>' +
+      '<path d="M50 20v38M34 20l8 38M66 20l-8 38" stroke="#C7C1DA" stroke-width="2.4"/>' +
+      '<path d="M36 58h28" stroke="#FF8CB8" stroke-width="5"/>' +
+      '<path d="M36 62h28v10a14 14 0 0 1-28 0z" fill="#FFE58F" ' + I + '/>',
+    pingpong: S +
+      '<path d="M42 62L24 84l10 8 18-22z" fill="#D9A066" ' + I + '/>' +
+      '<ellipse cx="58" cy="44" rx="28" ry="26" transform="rotate(-15 58 44)" fill="#FF9F9F" ' + I + '/>' +
+      '<circle cx="24" cy="30" r="10" fill="#FFE58F" ' + I + '/>',
+    swimring: S +
+      '<circle cx="50" cy="54" r="36" fill="#FF8CB8" ' + I + '/>' +
+      '<path d="M50 18v72M14 54h72" stroke="#FFFFFF" stroke-width="10"/>' +
+      '<circle cx="50" cy="54" r="36" fill="none" ' + I + '/>' +
+      '<circle cx="50" cy="54" r="16" fill="#FFF9EF" ' + I + '/>',
+    goggles: S +
+      '<path d="M12 52h76" stroke="#514168" stroke-width="6" stroke-linecap="round"/>' +
+      '<rect x="16" y="38" width="30" height="28" rx="12" fill="#A9D9FA" ' + I + '/>' +
+      '<rect x="54" y="38" width="30" height="28" rx="12" fill="#A9D9FA" ' + I + '/>' +
+      '<path d="M46 50h8" stroke="#514168" stroke-width="5"/>' +
+      '<path d="M24 44l6 6M62 44l6 6" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>',
+    rollerskate: S +
+      '<path d="M28 18h26v30q20 4 24 22H24z" fill="#F8B9D5" ' + I + '/>' +
+      '<rect x="20" y="70" width="60" height="8" rx="4" fill="#FFE58F" ' + I + '/>' +
+      '<circle cx="28" cy="84" r="8" fill="#A9D9FA" ' + I + '/><circle cx="48" cy="84" r="8" fill="#A9D9FA" ' + I + '/>' +
+      '<circle cx="68" cy="84" r="8" fill="#A9D9FA" ' + I + '/>' +
+      '<path d="M48 30h8M50 38h8" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>',
+    helmet: S +
+      '<path d="M14 60a36 36 0 0 1 72 0l-6 14H20z" fill="#A9D9FA" ' + I + '/>' +
+      '<path d="M14 62h72" stroke="#FFE58F" stroke-width="7"/>' +
+      '<path d="M36 34l-6 16M52 30l-2 18M68 36l4 14" stroke="#514168" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M34 74l12 16 14-16" fill="none" stroke="#514168" stroke-width="3.6" stroke-linecap="round"/>',
+    // ---- Extended craft, school, desk & award items ----
+    chalk: S +
+      '<rect x="16" y="34" width="68" height="18" rx="6" transform="rotate(-12 50 43)" fill="#FF9F9F" ' + I + '/>' +
+      '<rect x="18" y="54" width="66" height="18" rx="6" transform="rotate(8 51 63)" fill="#A9D9FA" ' + I + '/>',
+    stamp: S +
+      '<circle cx="50" cy="24" r="14" fill="#FF8CB8" ' + I + '/>' +
+      '<rect x="42" y="34" width="16" height="22" rx="4" fill="#D9A066" ' + I + '/>' +
+      '<rect x="20" y="56" width="60" height="22" rx="6" fill="#D9A066" ' + I + '/>' +
+      '<rect x="22" y="76" width="56" height="10" rx="3" fill="#7b4fd6" ' + I + '/>',
+    sticker: S +
+      '<rect x="18" y="16" width="64" height="74" rx="10" fill="#FFFFFF" ' + I + '/>' +
+      '<path d="M38 30l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#FFE58F" stroke="#514168" stroke-width="2.2"/>' +
+      '<circle cx="64" cy="40" r="9" fill="#FF8CB8" stroke="#514168" stroke-width="2.2"/>' +
+      '<rect x="28" y="60" width="20" height="16" rx="4" fill="#A7E8C6" stroke="#514168" stroke-width="2.2"/>' +
+      '<path d="M64 60l9 16H55z" fill="#A9D9FA" stroke="#514168" stroke-width="2.2"/>',
+    bead: S +
+      '<path d="M16 54q18 28 34 0t34 0" fill="none" stroke="#514168" stroke-width="3.6"/>' +
+      '<circle cx="24" cy="58" r="10" fill="#FF9F9F" ' + I + '/>' +
+      '<circle cx="42" cy="64" r="10" fill="#FFE58F" ' + I + '/>' +
+      '<circle cx="60" cy="46" r="10" fill="#A7E8C6" ' + I + '/>' +
+      '<circle cx="78" cy="52" r="10" fill="#A9D9FA" ' + I + '/>',
+    googlyeye: S +
+      '<circle cx="50" cy="54" r="35" fill="#F3EFF9" ' + I + '/>' +
+      '<circle cx="50" cy="54" r="29" fill="#FFFFFF" stroke="#C7C1DA" stroke-width="2.4"/>' +
+      '<circle cx="57" cy="61" r="15" fill="#514168"/>' +
+      '<circle cx="52" cy="55" r="5" fill="#FFFFFF"/><circle cx="62" cy="66" r="2.2" fill="#FFFFFF" opacity=".8"/>' +
+      '<path d="M30 34q10-10 22-10" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>',
+    bubblewrap: S +
+      '<rect x="14" y="20" width="72" height="68" rx="8" fill="#E8F6FF" ' + I + '/>' +
+      [[30, 36], [50, 36], [70, 36], [30, 54], [50, 54], [70, 54], [30, 72], [50, 72], [70, 72]]
+        .map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="8" fill="#FFFFFF" stroke="#89C4E8" stroke-width="2.6"/>'; }).join(''),
+    pencilcase: S +
+      '<rect x="10" y="34" width="80" height="44" rx="18" fill="#DCC6F5" ' + I + '/>' +
+      '<path d="M14 54h72" stroke="#514168" stroke-width="3.4" stroke-dasharray="5 4"/>' +
+      '<circle cx="78" cy="54" r="6" fill="#FFE58F" stroke="#514168" stroke-width="2.6"/>',
+    calculator: S +
+      '<rect x="20" y="14" width="60" height="76" rx="10" fill="#A9D9FA" ' + I + '/>' +
+      '<rect x="28" y="22" width="44" height="18" rx="4" fill="#D8F5E6" stroke="#514168" stroke-width="2.6"/>' +
+      [[32, 50], [46, 50], [60, 50], [32, 64], [46, 64], [60, 64], [32, 78], [46, 78], [60, 78]]
+        .map(function (p) { return '<rect x="' + p[0] + '" y="' + p[1] + '" width="10" height="8" rx="2" fill="#FFFFFF" stroke="#514168" stroke-width="2"/>'; }).join(''),
+    hourglass: S +
+      '<rect x="24" y="14" width="52" height="10" rx="4" fill="#D9A066" ' + I + '/>' +
+      '<rect x="24" y="80" width="52" height="10" rx="4" fill="#D9A066" ' + I + '/>' +
+      '<path d="M30 24h40L54 52l16 28H30l16-28z" fill="#E8F6FF" ' + I + '/>' +
+      '<path d="M38 30h24L50 48zM34 80h32L50 62z" fill="#FFE58F"/>',
+    bookmark: S +
+      '<path d="M34 12h32v78L50 74 34 90z" fill="#FF8CB8" ' + I + '/>' +
+      '<circle cx="50" cy="26" r="5" fill="#FFF9EF" stroke="#514168" stroke-width="2.4"/>' +
+      '<path d="M50 40l4 8 8 1-6 6 2 8-8-4-8 4 2-8-6-6 8-1z" fill="#FFE58F" stroke="#514168" stroke-width="2"/>',
+    trophy: S +
+      '<path d="M26 24H14q0 24 18 24M74 24h12q0 24-18 24" fill="none" stroke="#514168" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M26 18h48v24q0 22-24 22T26 42z" fill="#FFE58F" ' + I + '/>' +
+      '<rect x="44" y="62" width="12" height="16" fill="#FFE58F" ' + I + '/>' +
+      '<rect x="30" y="76" width="40" height="14" rx="5" fill="#D9A066" ' + I + '/>',
+    medal: S +
+      '<path d="M30 12l16 32h8l16-32H56l-6 14-6-14z" fill="#A9D9FA" ' + I + '/>' +
+      '<circle cx="50" cy="64" r="24" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M50 50l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#FFB35C" stroke="#514168" stroke-width="2.2"/>',
+    // ---- Extended kitchen, cleaning & pretend-food ----
+    teapot: S +
+      '<path d="M26 52L12 42l4-8 16 10" fill="#F8B9D5" ' + I + '/>' +
+      '<path d="M72 48h8q10 0 10 12t-10 12h-8" fill="none" stroke="#514168" stroke-width="8" stroke-linecap="round"/>' +
+      '<ellipse cx="50" cy="62" rx="28" ry="24" fill="#F8B9D5" ' + I + '/>' +
+      '<path d="M32 42q18-16 36 0z" fill="#FF8CB8" ' + I + '/>' +
+      '<circle cx="50" cy="30" r="6" fill="#FFE58F" ' + I + '/>',
+    waterbottle: S +
+      '<rect x="40" y="10" width="20" height="12" rx="4" fill="#FF8CB8" ' + I + '/>' +
+      '<rect x="32" y="22" width="36" height="68" rx="12" fill="#A9D9FA" ' + I + '/>' +
+      '<rect x="32" y="46" width="36" height="16" fill="#FFFFFF" stroke="#514168" stroke-width="3"/>' +
+      '<path d="M40 32v8M40 68v12" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".75"/>',
+    juicebox: S +
+      '<path d="M56 30l8-16 12-4" fill="none" stroke="#FF8CB8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<rect x="28" y="30" width="44" height="58" rx="6" fill="#FFE58F" ' + I + '/>' +
+      '<rect x="28" y="30" width="44" height="12" rx="4" fill="#FFB35C" ' + I + '/>' +
+      '<circle cx="50" cy="62" r="12" fill="#FF9F9F" stroke="#514168" stroke-width="2.6"/>',
+    ladle: S +
+      '<path d="M24 18l38 42" stroke="#514168" stroke-width="11" stroke-linecap="round"/>' +
+      '<path d="M24 18l38 42" stroke="#C7C1DA" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M42 66a22 20 0 0 0 44 0z" fill="#A9D9FA" ' + I + '/>',
+    tongs: S +
+      '<path d="M28 84L44 20q6-12 12 0l16 64" fill="none" stroke="#514168" stroke-width="10" stroke-linecap="round"/>' +
+      '<path d="M28 84L44 20q6-12 12 0l16 64" fill="none" stroke="#C7C1DA" stroke-width="4.5" stroke-linecap="round"/>' +
+      '<ellipse cx="26" cy="82" rx="9" ry="5" fill="#FF9F9F" ' + I + '/>' +
+      '<ellipse cx="74" cy="82" rx="9" ry="5" fill="#FF9F9F" ' + I + '/>',
+    ovenmitt: S +
+      '<path d="M28 88V42q0-24 22-24t22 24v10l12-6q10-4 10 8q0 12-16 20l-6 14z" fill="#FF9F9F" ' + I + '/>' +
+      '<path d="M28 76h44" stroke="#FFE58F" stroke-width="8"/>' +
+      '<path d="M38 36l24 24M62 36L38 60" stroke="#FFFFFF" stroke-width="2.6" opacity=".6"/>',
+    dustpan: S +
+      '<path d="M50 14v28" stroke="#514168" stroke-width="11" stroke-linecap="round"/>' +
+      '<path d="M50 14v28" stroke="#A7E8C6" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M20 42h60l10 44H10z" fill="#A9D9FA" ' + I + '/>' +
+      '<path d="M12 82h76" stroke="#FF8CB8" stroke-width="6" stroke-linecap="round"/>',
+    spraybottle: S +
+      '<path d="M36 22h28l6 10H36z" fill="#A7E8C6" ' + I + '/>' +
+      '<path d="M62 24l14 4M40 32l-10 12" stroke="#514168" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M34 42h32l8 42q2 8-8 8H34q-10 0-8-8z" fill="#A9D9FA" ' + I + '/>' +
+      '<circle cx="50" cy="66" r="10" fill="#FFFFFF" stroke="#514168" stroke-width="2.4"/>',
+    cookie: S +
+      '<circle cx="50" cy="54" r="34" fill="#E8B87E" ' + I + '/>' +
+      '<circle cx="38" cy="40" r="5" fill="#514168"/><circle cx="62" cy="44" r="4.5" fill="#514168"/>' +
+      '<circle cx="48" cy="58" r="5.5" fill="#514168"/><circle cx="34" cy="64" r="4" fill="#514168"/>' +
+      '<circle cx="64" cy="66" r="5" fill="#514168"/>',
+    cupcake: S +
+      '<path d="M28 54h44l-6 34H34z" fill="#A9D9FA" ' + I + '/>' +
+      '<path d="M38 54l2 34M50 54v34M62 54l-2 34" stroke="#7FB7EE" stroke-width="3"/>' +
+      '<path d="M22 54q0-24 28-24t28 24z" fill="#F8B9D5" ' + I + '/>' +
+      '<circle cx="50" cy="24" r="8" fill="#FF7A7A" ' + I + '/>',
+    donut: S +
+      '<circle cx="50" cy="54" r="35" fill="#E8B87E" ' + I + '/>' +
+      '<path d="M18 52q0-32 32-32t32 32q-6 10-14 0q-8 10-18 0q-8 10-18 0q-8 8-14 0z" fill="#F8B9D5" ' + I + '/>' +
+      '<circle cx="50" cy="54" r="12" fill="#FFF9EF" ' + I + '/>' +
+      '<path d="M32 34l6 4M60 32l4 6M46 28h6" stroke="#FFE58F" stroke-width="4" stroke-linecap="round"/>',
+    carrot: S +
+      '<path d="M58 28l-8-14M58 28l12-12M58 28l16 0" stroke="#A7E8C6" stroke-width="7" stroke-linecap="round"/>' +
+      '<path d="M62 32L22 86q-8 6 0 0q10-8 50-38q14-14-10-16z" fill="#FFB35C" ' + I + '/>' +
+      '<path d="M48 48l6 6M38 62l5 5" stroke="#514168" stroke-width="2.6" stroke-linecap="round" opacity=".5"/>',
+    strawberry: S +
+      '<path d="M32 34q18-16 36 0l-6 8-12-6-12 6z" fill="#A7E8C6" ' + I + '/>' +
+      '<path d="M24 40q0-10 26-10t26 10q0 34-26 50q-26-16-26-50z" fill="#FF8CA0" ' + I + '/>' +
+      '<circle cx="40" cy="48" r="2.6" fill="#FFE58F"/><circle cx="60" cy="48" r="2.6" fill="#FFE58F"/>' +
+      '<circle cx="50" cy="58" r="2.6" fill="#FFE58F"/><circle cx="42" cy="68" r="2.6" fill="#FFE58F"/><circle cx="58" cy="68" r="2.6" fill="#FFE58F"/>',
+    watermelon: S +
+      '<path d="M12 44a38 38 0 0 0 76 0z" fill="#A7E8C6" ' + I + '/>' +
+      '<path d="M20 44a30 30 0 0 0 60 0z" fill="#FF8CA0" ' + I + '/>' +
+      '<circle cx="38" cy="54" r="2.8" fill="#514168"/><circle cx="50" cy="60" r="2.8" fill="#514168"/><circle cx="62" cy="54" r="2.8" fill="#514168"/>',
+    // ---- Extended home, clothes, explorer & nature ----
+    pajamas: S +
+      '<path d="M26 22h48l16 20-12 10-10-10v48H54V66h-8v24H32V42L22 52 10 42z" fill="#A9D9FA" ' + I + '/>' +
+      '<circle cx="40" cy="36" r="3" fill="#FFE58F"/><circle cx="60" cy="46" r="3" fill="#FFE58F"/>' +
+      '<circle cx="40" cy="76" r="3" fill="#FFE58F"/><circle cx="62" cy="74" r="3" fill="#FFE58F"/>',
+    raincoat: S +
+      '<path d="M36 22q14-16 28 0l24 22-14 10-10-10v44H36V44L26 54 12 44z" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M50 28v60" stroke="#514168" stroke-width="3"/>' +
+      '<circle cx="44" cy="46" r="3" fill="#514168"/><circle cx="44" cy="62" r="3" fill="#514168"/>',
+    beanie: S +
+      '<circle cx="50" cy="22" r="9" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M20 66V54a30 30 0 0 1 60 0v12z" fill="#FF8CB8" ' + I + '/>' +
+      '<rect x="14" y="64" width="72" height="18" rx="9" fill="#DCC6F5" ' + I + '/>' +
+      '<path d="M28 66v14M44 66v14M58 66v14M72 66v14" stroke="#514168" stroke-width="2.4" opacity=".45"/>',
+    shorts: S +
+      '<path d="M20 24h60v58H56L50 56l-6 26H20z" fill="#A9D9FA" ' + I + '/>' +
+      '<rect x="20" y="24" width="60" height="12" rx="4" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M44 36l6 10 6-10M28 46q6 8 10 0M62 46q6 8 10 0" fill="none" stroke="#514168" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M22 72h18M60 72h18" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="4 4" opacity=".8"/>',
+    bracelet: S +
+      '<circle cx="50" cy="54" r="28" fill="none" stroke="#514168" stroke-width="3.4"/>' +
+      [[50, 26, '#FF9F9F'], [70, 34, '#FFE58F'], [78, 54, '#A7E8C6'], [70, 74, '#A9D9FA'], [50, 82, '#DCC6F5'], [30, 74, '#F8B9D5'], [22, 54, '#FFB35C'], [30, 34, '#A9D9FA']]
+        .map(function (b) { return '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="8" fill="' + b[2] + '" stroke="#514168" stroke-width="2.6"/>'; }).join(''),
+    mirror: S +
+      '<rect x="44" y="62" width="12" height="28" rx="6" fill="#FF8CB8" ' + I + '/>' +
+      '<ellipse cx="50" cy="38" rx="22" ry="26" fill="#FFE58F" ' + I + '/>' +
+      '<ellipse cx="50" cy="38" rx="15" ry="19" fill="#D7EEFC" stroke="#514168" stroke-width="2.4"/>' +
+      '<path d="M40 30l8-8M42 42l14-14" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>',
+    bandaid: S +
+      '<g transform="rotate(-38 50 54)">' +
+      '<rect x="12" y="38" width="76" height="32" rx="14" fill="#F2D2A9" ' + I + '/>' +
+      '<rect x="38" y="38" width="24" height="32" fill="#FFF4D6" stroke="#514168" stroke-width="2.6"/>' +
+      '<circle cx="24" cy="48" r="2.2" fill="#B87A4A"/><circle cx="24" cy="60" r="2.2" fill="#B87A4A"/>' +
+      '<circle cx="76" cy="48" r="2.2" fill="#B87A4A"/><circle cx="76" cy="60" r="2.2" fill="#B87A4A"/></g>',
+    lamp: S +
+      '<path d="M30 88h40M50 56v32" stroke="#514168" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M30 18h40l12 36H18z" fill="#FFE58F" ' + I + '/>' +
+      '<ellipse cx="50" cy="86" rx="18" ry="6" fill="#FF8CB8" ' + I + '/>',
+    pictureframe: S +
+      '<rect x="14" y="18" width="72" height="68" rx="8" fill="#D9A066" ' + I + '/>' +
+      '<rect x="24" y="28" width="52" height="48" rx="3" fill="#D7EEFC" stroke="#514168" stroke-width="2.6"/>' +
+      '<circle cx="38" cy="42" r="7" fill="#FFE58F"/>' +
+      '<path d="M24 72l18-18 14 14 10-10 10 14z" fill="#A7E8C6" stroke="#514168" stroke-width="2.2"/>',
+    plant: S +
+      '<path d="M50 54C30 48 24 26 42 20c8 12 8 24 8 34z" fill="#A7E8C6" ' + I + '/>' +
+      '<path d="M50 54c20-6 26-28 8-34c-8 12-8 24-8 34z" fill="#7ED4A8" ' + I + '/>' +
+      '<rect x="26" y="54" width="48" height="10" rx="4" fill="#FFB35C" ' + I + '/>' +
+      '<path d="M30 64h40l-6 26H36z" fill="#FF9F9F" ' + I + '/>',
+    controller: S +
+      '<path d="M28 34h44q20 0 20 26q0 22-14 22q-10 0-16-14H38q-6 14-16 14Q8 82 8 60q0-26 20-26z" fill="#DCC6F5" ' + I + '/>' +
+      '<path d="M24 52h16M32 44v16" stroke="#514168" stroke-width="5" stroke-linecap="round"/>' +
+      '<circle cx="64" cy="50" r="4.5" fill="#FF8CB8"/><circle cx="74" cy="56" r="4.5" fill="#A7E8C6"/>' +
+      '<circle cx="64" cy="62" r="4.5" fill="#FFE58F"/>',
+    map: S +
+      '<path d="M12 24l24-8 28 8 24-8v58l-24 8-28-8-24 8z" fill="#FFF4D6" ' + I + '/>' +
+      '<path d="M36 16v58M64 24v58" stroke="#D9A066" stroke-width="2.6"/>' +
+      '<path d="M24 62q18-26 42-10" fill="none" stroke="#FF8CB8" stroke-width="4" stroke-dasharray="5 5" stroke-linecap="round"/>' +
+      '<path d="M62 42l12 12M74 42L62 54" stroke="#514168" stroke-width="4.5" stroke-linecap="round"/>',
+    acorn: S +
+      '<path d="M50 18v-8" stroke="#514168" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M28 42q22 48 44 0z" fill="#D9A066" ' + I + '/>' +
+      '<path d="M22 42q28-24 56 0z" fill="#B87A4A" ' + I + '/>' +
+      '<path d="M32 38l8-8M48 40l8-10M64 38l4-6" stroke="#514168" stroke-width="2" opacity=".4"/>',
+    pinecone: S +
+      '<path d="M50 14q24 14 24 44q0 28-24 32q-24-4-24-32q0-30 24-44z" fill="#B87A4A" ' + I + '/>' +
+      '<path d="M34 36q16 14 32 0M28 52q22 18 44 0M32 70q18 14 36 0" fill="none" stroke="#514168" stroke-width="3" stroke-linecap="round"/>',
+    // ---- Researched classic, STEM, fidget & craft staples ----
+    jenga: S +
+      '<rect x="26" y="76" width="48" height="12" rx="3" fill="#F2D2A9" ' + I + '/>' +
+      '<rect x="30" y="64" width="13" height="12" rx="2" fill="#E8B87E" ' + I + '/><rect x="43" y="64" width="14" height="12" rx="2" fill="#E8B87E" ' + I + '/><rect x="57" y="64" width="13" height="12" rx="2" fill="#E8B87E" ' + I + '/>' +
+      '<rect x="26" y="52" width="48" height="12" rx="3" fill="#F2D2A9" ' + I + '/>' +
+      '<rect x="34" y="40" width="48" height="12" rx="3" fill="#FFE58F" ' + I + '/>' +
+      '<rect x="30" y="28" width="13" height="12" rx="2" fill="#E8B87E" ' + I + '/><rect x="43" y="28" width="14" height="12" rx="2" fill="#E8B87E" ' + I + '/><rect x="57" y="28" width="13" height="12" rx="2" fill="#E8B87E" ' + I + '/>' +
+      '<rect x="26" y="16" width="48" height="12" rx="3" fill="#F2D2A9" ' + I + '/>',
+    tangram: S +
+      '<polygon points="16,20 84,20 50,54" fill="#FF9F9F" ' + I + '/>' +
+      '<polygon points="16,20 50,54 16,88" fill="#A9D9FA" ' + I + '/>' +
+      '<polygon points="16,88 33,71 50,88" fill="#FFE58F" ' + I + '/>' +
+      '<polygon points="33,71 50,54 67,71 50,88" fill="#A7E8C6" ' + I + '/>' +
+      '<polygon points="50,54 67,37 84,54 67,71" fill="#DCC6F5" ' + I + '/>' +
+      '<polygon points="84,20 84,54 67,37" fill="#FFB35C" ' + I + '/>' +
+      '<polygon points="84,54 84,88 50,88" fill="#F8B9D5" ' + I + '/>',
+    microscope: S +
+      '<rect x="24" y="78" width="52" height="12" rx="5" fill="#514168" ' + I + '/>' +
+      '<path d="M62 78c18-10 18-42-2-48" fill="none" stroke="#514168" stroke-width="10" stroke-linecap="round"/>' +
+      '<path d="M62 78c18-10 18-42-2-48" fill="none" stroke="#C7C1DA" stroke-width="4.5" stroke-linecap="round"/>' +
+      '<rect x="30" y="60" width="32" height="7" rx="3" fill="#FFE58F" ' + I + '/>' +
+      '<g transform="rotate(25 46 38)"><rect x="38" y="14" width="16" height="40" rx="5" fill="#A9D9FA" ' + I + '/></g>',
+    gears: S +
+      '<circle cx="38" cy="60" r="20" fill="#FFE58F" ' + I + '/><circle cx="38" cy="60" r="7" fill="#FFF9EF" stroke="#514168" stroke-width="3"/>' +
+      '<circle cx="68" cy="36" r="15" fill="#A9D9FA" ' + I + '/><circle cx="68" cy="36" r="5.5" fill="#FFF9EF" stroke="#514168" stroke-width="2.6"/>' +
+      '<path d="M38 35v8M38 77v8M13 60h8M55 60h8M20 42l6 6M50 72l6 6M56 42l-6 6M26 72l-6 6" stroke="#514168" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M68 17v6M68 49v6M49 36h6M81 36h6" stroke="#514168" stroke-width="4" stroke-linecap="round"/>',
+    tangle: S +
+      '<path d="M22 64c0-26 24-26 24 0s24 26 24 0s-14-36-32-24S18 76 40 78s38-18 38-36" fill="none" stroke="#514168" stroke-width="16" stroke-linecap="round"/>' +
+      '<path d="M22 64c0-26 24-26 24 0" fill="none" stroke="#FF8CB8" stroke-width="9" stroke-linecap="round"/>' +
+      '<path d="M46 64c0 26 24 26 24 0" fill="none" stroke="#A9D9FA" stroke-width="9" stroke-linecap="round"/>' +
+      '<path d="M70 64c0-18-14-36-32-24" fill="none" stroke="#FFE58F" stroke-width="9" stroke-linecap="round"/>' +
+      '<path d="M38 40C20 52 18 76 40 78" fill="none" stroke="#A7E8C6" stroke-width="9" stroke-linecap="round"/>',
+    infinitycube: S +
+      '<rect x="18" y="24" width="28" height="28" rx="6" fill="#A9D9FA" ' + I + '/>' +
+      '<rect x="54" y="24" width="28" height="28" rx="6" fill="#FF8CB8" ' + I + '/>' +
+      '<rect x="18" y="58" width="28" height="28" rx="6" fill="#FFE58F" ' + I + '/>' +
+      '<rect x="54" y="58" width="28" height="28" rx="6" fill="#A7E8C6" ' + I + '/>' +
+      '<path d="M46 38h8M46 72h8M32 52v6M68 52v6" stroke="#514168" stroke-width="5" stroke-linecap="round"/>',
+    squishy: S +
+      '<path d="M20 72c-4-26 10-46 30-46s34 20 30 46c-4 14-14 16-30 16S24 86 20 72z" fill="#F8B9D5" ' + I + '/>' +
+      '<circle cx="40" cy="54" r="3.4" fill="#514168"/><circle cx="60" cy="54" r="3.4" fill="#514168"/>' +
+      '<path d="M44 62q6 6 12 0" fill="none" stroke="#514168" stroke-width="3" stroke-linecap="round"/>' +
+      '<ellipse cx="32" cy="60" rx="5" ry="3" fill="#FF8CB8" opacity=".6"/><ellipse cx="68" cy="60" rx="5" ry="3" fill="#FF8CB8" opacity=".6"/>',
+    hopperball: S +
+      '<path d="M36 28q0-14 14-14t14 14" fill="none" stroke="#514168" stroke-width="9" stroke-linecap="round"/>' +
+      '<path d="M36 28q0-14 14-14t14 14" fill="none" stroke="#FFE58F" stroke-width="4" stroke-linecap="round"/>' +
+      '<circle cx="50" cy="58" r="30" fill="#FF8CB8" ' + I + '/>' +
+      '<circle cx="38" cy="46" r="6" fill="#FFFFFF" opacity=".65"/>',
+    pogostick: S +
+      '<rect x="30" y="14" width="40" height="8" rx="4" fill="#FF8CB8" ' + I + '/>' +
+      '<rect x="45" y="22" width="10" height="60" rx="4" fill="#A9D9FA" ' + I + '/>' +
+      '<rect x="30" y="64" width="40" height="8" rx="4" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M44 74h12M44 79h12M44 84h12M46 89h8" stroke="#514168" stroke-width="4" stroke-linecap="round"/>',
+    boomerang: S +
+      '<path d="M22 22c6 26 24 44 56 50c8 2 12 10 4 14c-38-4-62-28-72-60c-2-8 10-12 12-4z" fill="#FFB35C" ' + I + '/>' +
+      '<path d="M24 38l10-6M42 60l10-6M62 74l8-8" stroke="#FFE58F" stroke-width="5" stroke-linecap="round"/>',
+    paperbag: S +
+      '<path d="M22 24l6-6 8 6 8-6 8 6 8-6 8 6 6-6v68H22z" fill="#E8B87E" ' + I + '/>' +
+      '<path d="M62 24l6-6 6 6v68H62z" fill="#D9A066"/>' +
+      '<path d="M22 24l6-6 8 6 8-6 8 6 8-6 8 6 6-6v68H22z" fill="none" ' + I + '/>' +
+      '<path d="M22 42h52M34 58h24" stroke="#B87A4A" stroke-width="2.8" stroke-linecap="round" opacity=".65"/>' +
+      '<path d="M36 42c0-10 28-10 28 0" fill="none" stroke="#B87A4A" stroke-width="3" stroke-linecap="round" opacity=".4"/>',
+    shoebox: S +
+      '<rect x="14" y="42" width="72" height="44" rx="5" fill="#A9D9FA" ' + I + '/>' +
+      '<rect x="10" y="30" width="80" height="16" rx="4" fill="#7FB7EE" ' + I + '/>' +
+      '<rect x="36" y="54" width="28" height="14" rx="3" fill="#FFFFFF" stroke="#514168" stroke-width="2.6"/>',
+    easel: S +
+      '<path d="M50 12L24 90M50 12l26 78M50 12v72" stroke="#D9A066" stroke-width="7" stroke-linecap="round"/>' +
+      '<rect x="20" y="24" width="60" height="44" rx="5" fill="#FFFFFF" ' + I + '/>' +
+      '<circle cx="40" cy="42" r="9" fill="#FF9F9F"/><path d="M26 62l18-16 14 10 12-8 4 14z" fill="#A7E8C6"/>' +
+      '<rect x="14" y="66" width="72" height="7" rx="3" fill="#B87A4A" ' + I + '/>',
+    chalkboard: S +
+      '<rect x="12" y="20" width="76" height="58" rx="8" fill="#D9A066" ' + I + '/>' +
+      '<rect x="20" y="28" width="60" height="42" rx="4" fill="#3D5A4C" stroke="#514168" stroke-width="2.6"/>' +
+      '<path d="M30 42h24M30 54h34" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity=".85"/>' +
+      '<rect x="52" y="70" width="16" height="6" rx="2" fill="#FFE58F" stroke="#514168" stroke-width="2"/>',
+    whiteboard: S +
+      '<rect x="12" y="20" width="76" height="58" rx="8" fill="#C7C1DA" ' + I + '/>' +
+      '<rect x="20" y="28" width="60" height="42" rx="4" fill="#FFFFFF" stroke="#514168" stroke-width="2.6"/>' +
+      '<path d="M30 42q10-8 20 0t20 0" fill="none" stroke="#FF8CB8" stroke-width="3.6" stroke-linecap="round"/>' +
+      '<path d="M32 56h26" stroke="#A9D9FA" stroke-width="4" stroke-linecap="round"/>' +
+      '<rect x="28" y="70" width="18" height="6" rx="2" fill="#7FB7EE" stroke="#514168" stroke-width="2"/>',
+    bowtie: S +
+      '<path d="M50 54L16 32v44zM50 54l34-22v44z" fill="#FF8CB8" ' + I + '/>' +
+      '<rect x="40" y="42" width="20" height="24" rx="6" fill="#FFE58F" ' + I + '/>',
+    piratehat: S +
+      '<path d="M12 68c16-34 60-34 76 0c-14 14-62 14-76 0z" fill="#514168" ' + I + '/>' +
+      '<path d="M18 66c18-24 46-24 64 0" fill="none" stroke="#FFE58F" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M50 40l4 8 8 1-6 5 2 8-8-4-8 4 2-8-6-5 8-1z" fill="#FFFFFF"/>',
+    // ---- Researched kitchen, dining, appliances & play food ----
+    fork: S +
+      '<g transform="rotate(28 50 50)">' +
+      '<path d="M44 46v42q0 6 6 6t6-6V46" fill="#C7C1DA" ' + I + '/>' +
+      '<path d="M34 12v24q0 12 16 12t16-12V12" fill="none" stroke="#514168" stroke-width="11" stroke-linecap="round"/>' +
+      '<path d="M34 12v24q0 12 16 12t16-12V12" fill="none" stroke="#C7C1DA" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M44 12v24M56 12v24" stroke="#514168" stroke-width="4" stroke-linecap="round"/></g>',
+    toaster: S +
+      '<rect x="24" y="18" width="22" height="18" rx="6" fill="#F2D2A9" ' + I + '/>' +
+      '<rect x="54" y="18" width="22" height="18" rx="6" fill="#F2D2A9" ' + I + '/>' +
+      '<rect x="14" y="34" width="72" height="52" rx="14" fill="#A9D9FA" ' + I + '/>' +
+      '<rect x="74" y="50" width="16" height="8" rx="4" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M24 72h40" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".65"/>',
+    microwave: S +
+      '<rect x="10" y="24" width="80" height="58" rx="8" fill="#FFFFFF" ' + I + '/>' +
+      '<rect x="18" y="34" width="46" height="38" rx="5" fill="#D7EEFC" stroke="#514168" stroke-width="3"/>' +
+      '<circle cx="76" cy="42" r="5" fill="#FF8CB8" stroke="#514168" stroke-width="2.2"/>' +
+      '<circle cx="76" cy="58" r="5" fill="#FFE58F" stroke="#514168" stroke-width="2.2"/>' +
+      '<path d="M30 56h22" stroke="#514168" stroke-width="3" stroke-linecap="round" opacity=".35"/>',
+    dishsoap: S +
+      '<rect x="40" y="12" width="20" height="10" rx="4" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M44 22h12l16 20v44q0 6-6 6H34q-6 0-6-6V42z" fill="#A7E8C6" ' + I + '/>' +
+      '<circle cx="50" cy="60" r="12" fill="#FFFFFF" stroke="#514168" stroke-width="2.4"/>' +
+      '<circle cx="28" cy="24" r="6" fill="#D7EEFC" stroke="#89C4E8" stroke-width="2"/>' +
+      '<circle cx="70" cy="20" r="4.5" fill="#D7EEFC" stroke="#89C4E8" stroke-width="2"/>',
+    teacup: S +
+      '<ellipse cx="50" cy="78" rx="36" ry="9" fill="#FFFFFF" ' + I + '/>' +
+      '<path d="M72 44h6q10 0 10 10t-10 10h-6" fill="none" stroke="#514168" stroke-width="7" stroke-linecap="round"/>' +
+      '<path d="M26 38h48v18q0 20-24 20T26 56z" fill="#F8B9D5" ' + I + '/>' +
+      '<path d="M40 24q4-6 0-12M58 24q4-6 0-12" fill="none" stroke="#C7C1DA" stroke-width="3.4" stroke-linecap="round"/>',
+    saltshaker: S +
+      '<path d="M34 26q16-16 32 0z" fill="#C7C1DA" ' + I + '/>' +
+      '<path d="M32 28h36l8 56q0 6-6 6H30q-6 0-6-6z" fill="#FFFFFF" ' + I + '/>' +
+      '<path d="M30 62h40v22H30z" fill="#E8F6FF"/>' +
+      '<circle cx="44" cy="21" r="2" fill="#514168"/><circle cx="50" cy="19" r="2" fill="#514168"/><circle cx="56" cy="21" r="2" fill="#514168"/>',
+    eggcup: S +
+      '<ellipse cx="50" cy="34" rx="18" ry="22" fill="#FFFFFF" ' + I + '/>' +
+      '<path d="M28 48h44l-14 26h14v14H28V74h14z" fill="#FFE58F" ' + I + '/>',
+    icecubetray: S +
+      '<rect x="12" y="28" width="76" height="48" rx="8" fill="#A9D9FA" ' + I + '/>' +
+      [[20, 36], [42, 36], [64, 36], [20, 56], [42, 56], [64, 56]]
+        .map(function (p) { return '<rect x="' + p[0] + '" y="' + p[1] + '" width="16" height="14" rx="3" fill="#E8F6FF" stroke="#514168" stroke-width="2.4"/>'; }).join(''),
+    tupperware: S +
+      '<rect x="16" y="40" width="68" height="44" rx="9" fill="#E8F6FF" ' + I + '/>' +
+      '<rect x="12" y="30" width="76" height="14" rx="6" fill="#A7E8C6" ' + I + '/>' +
+      '<rect x="26" y="54" width="48" height="18" rx="4" fill="#FFFFFF" opacity=".7"/>',
+    bread: S +
+      '<path d="M24 44q-12-10-4-22q12-10 30-10t30 10q8 12-4 22v42H24z" fill="#FFF4D6" ' + I + '/>' +
+      '<path d="M24 44q-12-10-4-22q12-10 30-10t30 10q8 12-4 22v42H24z" fill="none" stroke="#B87A4A" stroke-width="6"/>' +
+      '<path d="M24 44q-12-10-4-22q12-10 30-10t30 10q8 12-4 22v42H24z" fill="none" ' + I + '/>',
+    sandwich: S +
+      '<polygon points="14,76 86,76 50,22" fill="#FFF4D6" ' + I + '/>' +
+      '<path d="M22 68h56" stroke="#A7E8C6" stroke-width="7" stroke-linecap="round"/>' +
+      '<path d="M26 60h48" stroke="#FF9F9F" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M30 52h40" stroke="#FFE58F" stroke-width="5" stroke-linecap="round"/>',
+    cheese: S +
+      '<polygon points="14,78 86,78 86,38 14,56" fill="#FFE58F" ' + I + '/>' +
+      '<polygon points="14,56 86,38 56,22" fill="#FFF4D6" ' + I + '/>' +
+      '<circle cx="38" cy="68" r="6" fill="#F2B640"/><circle cx="64" cy="58" r="7" fill="#F2B640"/><circle cx="74" cy="72" r="4" fill="#F2B640"/>',
+    pizza: S +
+      '<path d="M16 24q34-14 68 0L50 90z" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M16 24q34-14 68 0" fill="none" stroke="#D9A066" stroke-width="11" stroke-linecap="round"/>' +
+      '<circle cx="44" cy="44" r="6" fill="#FF7A7A" stroke="#514168" stroke-width="2"/>' +
+      '<circle cx="60" cy="48" r="6" fill="#FF7A7A" stroke="#514168" stroke-width="2"/>' +
+      '<circle cx="50" cy="64" r="5.5" fill="#FF7A7A" stroke="#514168" stroke-width="2"/>',
+    grapes: S +
+      '<path d="M50 24V12M50 18l14-6" stroke="#A7E8C6" stroke-width="6" stroke-linecap="round"/>' +
+      [[34, 38], [50, 38], [66, 38], [42, 54], [58, 54], [36, 70], [50, 70], [64, 70], [50, 84]]
+        .map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="10" fill="#DCC6F5" stroke="#514168" stroke-width="3"/>'; }).join(''),
+    pear: S +
+      '<path d="M50 22V10" stroke="#B87A4A" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M50 18q12-8 18 2q-8 8-18-2z" fill="#A7E8C6" stroke="#514168" stroke-width="2.4"/>' +
+      '<path d="M50 22c14 0 14 20 22 36c10 20-4 34-22 34s-32-14-22-34c8-16 8-36 22-36z" fill="#D6F57F" ' + I + '/>',
+    lemon: S +
+      '<ellipse cx="50" cy="54" rx="34" ry="24" transform="rotate(-22 50 54)" fill="#FFE58F" ' + I + '/>' +
+      '<circle cx="19" cy="66" r="6" fill="#FFE58F" ' + I + '/>' +
+      '<circle cx="81" cy="42" r="6" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M36 42q14-8 26-2" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".7"/>',
+    // ---- Researched classroom, desk & art supplies ----
+    stapler: S +
+      '<rect x="14" y="68" width="72" height="14" rx="6" fill="#514168" ' + I + '/>' +
+      '<rect x="26" y="64" width="44" height="5" rx="2" fill="#C7C1DA"/>' +
+      '<path d="M18 68L68 30q12-8 18 4l-2 10-58 24z" fill="#FF8CB8" ' + I + '/>' +
+      '<path d="M34 52l30-20" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".6"/>',
+    holepunch: S +
+      '<path d="M22 44l56-22 6 14-56 22z" fill="#A9D9FA" ' + I + '/>' +
+      '<path d="M18 60l60 22-4 10-60-22z" fill="#7FB7EE" ' + I + '/>' +
+      '<circle cx="24" cy="54" r="9" fill="#514168"/>',
+    protractor: S +
+      '<path d="M12 72a38 38 0 0 1 76 0z" fill="#E8F6FF" ' + I + '/>' +
+      '<path d="M30 72a20 20 0 0 1 40 0z" fill="#FFF9EF" stroke="#514168" stroke-width="3"/>' +
+      '<path d="M50 34v10M28 46l6 8M72 46l-6 8" stroke="#514168" stroke-width="3" stroke-linecap="round"/>',
+    sharpener: S +
+      '<rect x="22" y="24" width="56" height="58" rx="16" fill="#A7E8C6" ' + I + '/>' +
+      '<rect x="32" y="38" width="36" height="28" rx="6" fill="#D8F5E6" stroke="#514168" stroke-width="2.6"/>' +
+      '<circle cx="50" cy="52" r="9" fill="#514168"/>' +
+      '<path d="M32 32h18" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".7"/>' +
+      '<rect x="44" y="66" width="12" height="8" rx="3" fill="#FFE58F" stroke="#514168" stroke-width="2.2"/>',
+    binder: S +
+      '<rect x="20" y="14" width="60" height="76" rx="8" fill="#A9D9FA" ' + I + '/>' +
+      '<rect x="20" y="14" width="16" height="76" rx="6" fill="#7FB7EE" ' + I + '/>' +
+      '<circle cx="28" cy="34" r="4" fill="#FFFFFF" stroke="#514168" stroke-width="2"/>' +
+      '<circle cx="28" cy="52" r="4" fill="#FFFFFF" stroke="#514168" stroke-width="2"/>' +
+      '<circle cx="28" cy="70" r="4" fill="#FFFFFF" stroke="#514168" stroke-width="2"/>' +
+      '<rect x="44" y="28" width="28" height="14" rx="3" fill="#FFFFFF" stroke="#514168" stroke-width="2.2"/>',
+    binderclip: S +
+      '<path d="M38 40L28 16q-2-6 4-6h6M62 40l10-24q2-6-4-6h-6" fill="none" stroke="#514168" stroke-width="4.5" stroke-linecap="round"/>' +
+      '<polygon points="22,82 78,82 68,40 32,40" fill="#514168" ' + I + '/>' +
+      '<path d="M30 74h40" stroke="#A9D9FA" stroke-width="5" stroke-linecap="round"/>',
+    sequins: S +
+      [[30, 34, '#FF8CB8'], [62, 28, '#FFE58F'], [72, 58, '#A9D9FA'], [34, 68, '#A7E8C6'], [52, 50, '#DCC6F5']]
+        .map(function (s) { return '<circle cx="' + s[0] + '" cy="' + s[1] + '" r="11" fill="' + s[2] + '" stroke="#514168" stroke-width="2.8"/><circle cx="' + s[0] + '" cy="' + s[1] + '" r="2.8" fill="#FFFFFF"/>'; }).join(''),
+    wipes: S +
+      '<path d="M40 32q-6-18 14-14q12 2 6 14" fill="#FFFFFF" ' + I + '/>' +
+      '<rect x="14" y="34" width="72" height="50" rx="14" fill="#A9D9FA" ' + I + '/>' +
+      '<rect x="30" y="34" width="40" height="12" rx="6" fill="#FFFFFF" stroke="#514168" stroke-width="2.6"/>',
+    paintjar: S +
+      '<rect x="28" y="16" width="44" height="16" rx="5" fill="#514168" ' + I + '/>' +
+      '<rect x="22" y="32" width="56" height="58" rx="12" fill="#FFFFFF" ' + I + '/>' +
+      '<rect x="22" y="48" width="56" height="42" rx="10" fill="#FF8CB8" stroke="#514168" stroke-width="3"/>',
+    pastel: S +
+      '<rect x="16" y="24" width="16" height="62" rx="4" fill="#FF9F9F" ' + I + '/>' +
+      '<rect x="34" y="20" width="16" height="66" rx="4" fill="#FFE58F" ' + I + '/>' +
+      '<rect x="52" y="26" width="16" height="60" rx="4" fill="#A7E8C6" ' + I + '/>' +
+      '<rect x="70" y="22" width="16" height="64" rx="4" fill="#A9D9FA" ' + I + '/>',
+    caddy: S +
+      '<rect x="34" y="18" width="10" height="28" rx="3" fill="#FF8CB8" ' + I + '/>' +
+      '<rect x="56" y="22" width="10" height="24" rx="3" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M14 44h72l-6 42H20z" fill="#A9D9FA" ' + I + '/>' +
+      '<rect x="44" y="34" width="12" height="14" rx="4" fill="#7FB7EE" ' + I + '/>',
+    // ---- Researched home, furniture, laundry, bath & clothing ----
+    bed: S +
+      '<rect x="14" y="28" width="12" height="58" rx="4" fill="#D9A066" ' + I + '/>' +
+      '<rect x="78" y="48" width="10" height="38" rx="4" fill="#D9A066" ' + I + '/>' +
+      '<rect x="24" y="42" width="22" height="14" rx="6" fill="#FFFFFF" ' + I + '/>' +
+      '<rect x="24" y="52" width="56" height="24" rx="6" fill="#A9D9FA" ' + I + '/>' +
+      '<rect x="24" y="68" width="56" height="12" rx="3" fill="#F2D2A9" ' + I + '/>',
+    sofa: S +
+      '<rect x="16" y="28" width="68" height="36" rx="12" fill="#F8B9D5" ' + I + '/>' +
+      '<rect x="8" y="46" width="16" height="34" rx="7" fill="#FF8CB8" ' + I + '/>' +
+      '<rect x="76" y="46" width="16" height="34" rx="7" fill="#FF8CB8" ' + I + '/>' +
+      '<rect x="22" y="56" width="56" height="22" rx="6" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M22 78v10M78 78v10" stroke="#514168" stroke-width="5" stroke-linecap="round"/>',
+    chair: S +
+      '<rect x="26" y="14" width="48" height="38" rx="8" fill="#D9A066" ' + I + '/>' +
+      '<rect x="22" y="52" width="56" height="12" rx="5" fill="#E8B87E" ' + I + '/>' +
+      '<path d="M28 64v26M72 64v26" stroke="#514168" stroke-width="6" stroke-linecap="round"/>',
+    bookshelf: S +
+      '<rect x="18" y="14" width="64" height="76" rx="6" fill="#D9A066" ' + I + '/>' +
+      '<rect x="26" y="22" width="48" height="28" rx="2" fill="#FFF9EF" stroke="#514168" stroke-width="2.4"/>' +
+      '<rect x="26" y="56" width="48" height="26" rx="2" fill="#FFF9EF" stroke="#514168" stroke-width="2.4"/>' +
+      '<rect x="30" y="26" width="10" height="24" fill="#FF9F9F" stroke="#514168" stroke-width="2"/>' +
+      '<rect x="40" y="29" width="10" height="21" fill="#A9D9FA" stroke="#514168" stroke-width="2"/>' +
+      '<rect x="52" y="24" width="12" height="26" fill="#A7E8C6" stroke="#514168" stroke-width="2"/>' +
+      '<rect x="36" y="60" width="12" height="22" fill="#FFE58F" stroke="#514168" stroke-width="2"/>' +
+      '<rect x="50" y="62" width="14" height="20" fill="#DCC6F5" stroke="#514168" stroke-width="2"/>',
+    rug: S +
+      '<ellipse cx="50" cy="54" rx="43" ry="29" fill="#DCC6F5" ' + I + '/>' +
+      '<ellipse cx="50" cy="54" rx="32" ry="21" fill="#F8B9D5" stroke="#FFFFFF" stroke-width="3.2" stroke-dasharray="5 5"/>' +
+      '<ellipse cx="50" cy="54" rx="20" ry="13" fill="#FFF9EF" stroke="#E5D5F7" stroke-width="2.4"/>' +
+      '<circle cx="50" cy="54" r="5" fill="#FFE58F" stroke="#514168" stroke-width="2"/>',
+    curtain: S +
+      '<path d="M10 18h80" stroke="#514168" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M16 18h28q-6 34-18 70H16z" fill="#A9D9FA" ' + I + '/>' +
+      '<path d="M56 18h28v70H74q-12-36-18-70z" fill="#A9D9FA" ' + I + '/>' +
+      '<path d="M16 58h18M66 58h18" stroke="#FFE58F" stroke-width="5" stroke-linecap="round"/>',
+    vase: S +
+      '<path d="M40 34q0-14 10-14t10 14" fill="none" stroke="#A7E8C6" stroke-width="5"/>' +
+      '<circle cx="50" cy="18" r="7" fill="#FF8CB8" stroke="#514168" stroke-width="2.4"/>' +
+      '<path d="M38 34h24l-4 12q18 14 10 40H32q-8-26 10-40z" fill="#A9D9FA" ' + I + '/>',
+    trashcan: S +
+      '<rect x="20" y="24" width="60" height="10" rx="4" fill="#A7E8C6" ' + I + '/>' +
+      '<path d="M24 34h52l-6 54H30z" fill="#C7C1DA" ' + I + '/>' +
+      '<path d="M40 44v34M50 44v34M60 44v34" stroke="#514168" stroke-width="3" stroke-linecap="round" opacity=".4"/>',
+    hamper: S +
+      '<path d="M20 34h60l-8 54H28z" fill="#F8B9D5" ' + I + '/>' +
+      '<rect x="18" y="26" width="64" height="12" rx="6" fill="#FF8CB8" ' + I + '/>' +
+      '<rect x="38" y="42" width="24" height="7" rx="3.5" fill="#FFFFFF" stroke="#514168" stroke-width="2.2"/>',
+    mop: S +
+      '<path d="M50 10v52" stroke="#D9A066" stroke-width="7" stroke-linecap="round"/>' +
+      '<rect x="34" y="58" width="32" height="10" rx="4" fill="#FF8CB8" ' + I + '/>' +
+      '<path d="M26 68h48l8 22H18z" fill="#A9D9FA" ' + I + '/>' +
+      '<path d="M34 68v22M46 68v22M58 68v22M70 68v22" stroke="#FFFFFF" stroke-width="2.6"/>',
+    detergent: S +
+      '<rect x="46" y="10" width="20" height="12" rx="4" fill="#FF8CB8" ' + I + '/>' +
+      '<path d="M26 30q0-10 12-10h30q10 0 10 10v54q0 6-6 6H32q-6 0-6-6z" fill="#A9D9FA" ' + I + '/>' +
+      '<rect x="34" y="40" width="12" height="24" rx="6" fill="#FFF9EF" stroke="#514168" stroke-width="3"/>',
+    hairdryer: S +
+      '<path d="M34 52l-6 36 14 2 8-36z" fill="#FF8CB8" ' + I + '/>' +
+      '<path d="M18 30h46l18-8v38l-18-8H18q-8 0-8-11t8-11z" fill="#DCC6F5" ' + I + '/>' +
+      '<circle cx="28" cy="41" r="6" fill="#FFFFFF" opacity=".65"/>',
+    bathtub: S +
+      '<path d="M20 48V24q0-10 12-10" fill="none" stroke="#C7C1DA" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M12 48h76v18q0 18-20 18H32q-20 0-20-18z" fill="#FFFFFF" ' + I + '/>' +
+      '<circle cx="42" cy="42" r="8" fill="#D7EEFC" stroke="#89C4E8" stroke-width="2.4"/>' +
+      '<circle cx="58" cy="40" r="10" fill="#D7EEFC" stroke="#89C4E8" stroke-width="2.4"/>' +
+      '<path d="M28 84l-4 8M72 84l4 8" stroke="#514168" stroke-width="5" stroke-linecap="round"/>',
+    bathmat: S +
+      '<rect x="12" y="26" width="76" height="54" rx="14" fill="#A7E8C6" ' + I + '/>' +
+      '<rect x="20" y="34" width="60" height="38" rx="9" fill="#D8F5E6" stroke="#FFFFFF" stroke-width="3.2" stroke-dasharray="6 5"/>' +
+      '<ellipse cx="38" cy="53" rx="6" ry="9" fill="#A7E8C6"/><ellipse cx="62" cy="53" rx="6" ry="9" fill="#A7E8C6"/>',
+    alarmclock: S +
+      '<circle cx="26" cy="24" r="11" fill="#FFE58F" ' + I + '/>' +
+      '<circle cx="74" cy="24" r="11" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M30 82l-8 8M70 82l8 8" stroke="#514168" stroke-width="6" stroke-linecap="round"/>' +
+      '<circle cx="50" cy="54" r="30" fill="#FF9F9F" ' + I + '/>' +
+      '<circle cx="50" cy="54" r="22" fill="#FFFFFF" stroke="#514168" stroke-width="3"/>' +
+      '<path d="M50 54V38M50 54l12 8" stroke="#514168" stroke-width="4" stroke-linecap="round"/>',
+    tablet: S +
+      '<rect x="18" y="14" width="64" height="76" rx="12" fill="#514168" ' + I + '/>' +
+      '<rect x="25" y="22" width="50" height="56" rx="5" fill="#A9D9FA"/>' +
+      '<circle cx="50" cy="84" r="3.5" fill="#FFFFFF"/>' +
+      '<rect x="32" y="32" width="14" height="14" rx="4" fill="#FFE58F"/><rect x="52" y="32" width="14" height="14" rx="4" fill="#FF8CB8"/>' +
+      '<rect x="32" y="52" width="34" height="14" rx="4" fill="#A7E8C6"/>',
+    necklace: S +
+      '<path d="M22 22c0 54 56 54 56 0" fill="none" stroke="#514168" stroke-width="3.6"/>' +
+      '<circle cx="50" cy="64" r="10" fill="#FF8CB8" ' + I + '/>' +
+      '<circle cx="34" cy="58" r="6.5" fill="#FFE58F" stroke="#514168" stroke-width="2.4"/>' +
+      '<circle cx="66" cy="58" r="6.5" fill="#FFE58F" stroke="#514168" stroke-width="2.4"/>' +
+      '<circle cx="26" cy="44" r="5.5" fill="#A9D9FA" stroke="#514168" stroke-width="2.4"/>' +
+      '<circle cx="74" cy="44" r="5.5" fill="#A9D9FA" stroke="#514168" stroke-width="2.4"/>',
+    purse: S +
+      '<path d="M34 40V28a16 16 0 0 1 32 0v12" fill="none" stroke="#514168" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M18 40h64l-6 44q-2 6-8 6H32q-6 0-8-6z" fill="#F8B9D5" ' + I + '/>' +
+      '<circle cx="50" cy="56" r="6" fill="#FFE58F" stroke="#514168" stroke-width="2.4"/>',
+    dress: S +
+      '<path d="M34 18h32l-4 24L84 86q-34 8-68 0l22-44z" fill="#DCC6F5" ' + I + '/>' +
+      '<path d="M38 42h24" stroke="#FF8CB8" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M38 56l-10 24M50 56v28M62 56l10 24" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity=".55"/>' +
+      '<circle cx="50" cy="30" r="3.5" fill="#FFE58F"/>',
+    pants: S +
+      '<path d="M26 16h48v74H56L50 48l-6 42H26z" fill="#7FB7EE" ' + I + '/>' +
+      '<rect x="26" y="16" width="48" height="12" rx="3" fill="#A9D9FA" ' + I + '/>' +
+      '<path d="M50 28v16M30 34q8 8 12 0M58 34q6 8 12 0" fill="none" stroke="#514168" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<path d="M28 80h14M58 80h14" stroke="#FFE58F" stroke-width="3.4" stroke-linecap="round"/>',
+    headband: S +
+      '<path d="M18 76V54a32 32 0 0 1 64 0v22" fill="none" stroke="#514168" stroke-width="11" stroke-linecap="round"/>' +
+      '<path d="M18 76V54a32 32 0 0 1 64 0v22" fill="none" stroke="#DCC6F5" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M50 20l-14-10v20zM50 20l14-10v20z" fill="#FF8CB8" ' + I + '/>',
+    // ---- Barbie, fashion & doll playsets ----
+    barbie: '<ellipse cx="50" cy="95" rx="31" ry="3.8" fill="#514168" opacity=".14"/>' +
+      // Lush wavy blonde back hair & bouncy high side ponytail
+      '<path d="M62 19c14-5 24 8 18 27c-3 10-8 16-14 14c4-7 5-15 1-23c-2-5-5-9-5-18z" fill="#FFE17D" stroke="#514168" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M71 27c6 7 6 18 0 26" fill="none" stroke="#FFF6C9" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<path d="M35 23c-6 8-8 22-3 34c5 2 10 0 11-5l-4-12h22l-4 12c1 5 6 7 11 5c5-12 3-26-3-34z" fill="#F4C24D" stroke="#514168" stroke-width="2.4" stroke-linejoin="round"/>' +
+      // Pink scrunchie bow holding ponytail
+      '<circle cx="62" cy="20" r="4" fill="#FF5BA4" stroke="#514168" stroke-width="1.8"/>' +
+      '<path d="M63 18l6-4l-1 6z" fill="#FF8CC2" stroke="#514168" stroke-width="1.4" stroke-linejoin="round"/>' +
+      // Graceful arms (left gently waving out, right resting poised on waist)
+      '<path d="M40 46Q29 45 25 36" fill="none" stroke="#514168" stroke-width="7.8" stroke-linecap="round"/>' +
+      '<path d="M40 46Q29 45 25 36" fill="none" stroke="#FAD6BE" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<path d="M60 46Q73 48 72 58" fill="none" stroke="#514168" stroke-width="7.8" stroke-linecap="round"/>' +
+      '<path d="M60 46Q73 48 72 58" fill="none" stroke="#FAD6BE" stroke-width="3.2" stroke-linecap="round"/>' +
+      // Layered pastel-pink & hot-pink sparkly ballgown
+      '<path d="M39 55C26 65, 19 79, 22 89q8 5 16 1q12 6 24 0q8 4 16-1C81 79, 74 65, 61 55z" fill="#FF7EB8" stroke="#514168" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M42 56C35 66, 30 78, 32 88q9 4 18 0q9 4 18 0C70 78, 65 66, 58 56z" fill="#FFB3D6"/>' +
+      '<path d="M46 56L41 88q9 3 18 0L54 56z" fill="#FFE0EF" opacity=".88"/>' +
+      '<path d="M33 67C29 74, 27 81, 28 86M67 67C71 74, 73 81, 72 86" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".65"/>' +
+      '<path d="M23 86q7.5 3.5 15 0q12.5 5 25 0q7.5 3.5 14 0" fill="none" stroke="#FFE0EF" stroke-width="2" stroke-linecap="round"/>' +
+      // Fitted sweetheart bodice + waist ribbon bow
+      '<path d="M40 43q5 4 10 1q5 3 10-1l1.5 13q-11.5 3-23 0z" fill="#FF5BA4" stroke="#514168" stroke-width="2.3" stroke-linejoin="round"/>' +
+      '<path d="M39 56q11 2.6 22 0" fill="none" stroke="#FFE066" stroke-width="4.2" stroke-linecap="round"/>' +
+      '<path d="M50 56l-6-3.2v6.4zM50 56l6-3.2v6.4z" fill="#FFE58F" stroke="#514168" stroke-width="1.5" stroke-linejoin="round"/>' +
+      '<circle cx="50" cy="56" r="2.2" fill="#FFE066" stroke="#514168" stroke-width="1.4"/>' +
+      // Slender neck & pearl necklace
+      '<rect x="46.8" y="37.5" width="6.4" height="6.5" rx="2.2" fill="#FAD6BE" stroke="#514168" stroke-width="2"/>' +
+      '<circle cx="46.5" cy="42.5" r="1.2" fill="#FFFFFF"/><circle cx="50" cy="43.5" r="1.2" fill="#FFFFFF"/><circle cx="53.5" cy="42.5" r="1.2" fill="#FFFFFF"/>' +
+      // Sweet oval face with expressive sparkly eyes, lashes, blush & smile
+      '<ellipse cx="50" cy="27" rx="13" ry="12.2" fill="#FAD6BE" stroke="#514168" stroke-width="2.4"/>' +
+      // Side-swept golden bangs
+      '<path d="M36 25c0-10 7-15.5 15-15c7 .5 12.5 5 12.5 14c-4-5-9-7-14-5c-5 2-9 5-13.5 6z" fill="#FFE17D" stroke="#514168" stroke-width="2.3" stroke-linejoin="round"/>' +
+      '<path d="M41 16q8-3.5 15-1" fill="none" stroke="#FFF6C9" stroke-width="2.1" stroke-linecap="round"/>' +
+      // Cute eyes with eyelashes, blue iris tint & catchlights
+      '<path d="M41.8 25.5q2-2.2 4.8-1.5M53.4 24q2.8-.7 4.8 1.5" fill="none" stroke="#514168" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<ellipse cx="44.8" cy="28" rx="2.5" ry="2.9" fill="#514168"/><ellipse cx="55.2" cy="28" rx="2.5" ry="2.9" fill="#514168"/>' +
+      '<path d="M43 29.8q1.8 1.2 3.6 0M53.4 29.8q1.8 1.2 3.6 0" stroke="#7CC0FF" stroke-width="1.4" stroke-linecap="round" fill="none"/>' +
+      '<circle cx="44" cy="27" r="1.1" fill="#FFFFFF"/><circle cx="54.4" cy="27" r="1.1" fill="#FFFFFF"/>' +
+      '<ellipse cx="40.5" cy="32" rx="2.6" ry="1.4" fill="#FF8CB8" opacity=".68"/><ellipse cx="59.5" cy="32" rx="2.6" ry="1.4" fill="#FF8CB8" opacity=".68"/>' +
+      '<path d="M47 33.8q3 2.8 6 0" fill="none" stroke="#E04B8B" stroke-width="2" stroke-linecap="round"/>' +
+      // Sparkly gold tiara with pink heart gem
+      '<path d="M42 13l3-4l2.5 3.5l2.5-5.5l2.5 5.5l2.5-3.5l3 4z" fill="#FFE58F" stroke="#514168" stroke-width="1.7" stroke-linejoin="round"/>' +
+      '<circle cx="50" cy="11.5" r="1.5" fill="#FF5BA4"/>' +
+      // Glam twinkle sparkles
+      '<path d="M18 22l1.2 3l3 1.2l-3 1.2l-1.2 3l-1.2-3l-3-1.2l3-1.2z" fill="#FFE066"/>' +
+      '<path d="M84 62l1.2 3l3 1.2l-3 1.2l-1.2 3l-1.2-3l-3-1.2l3-1.2z" fill="#FFE066"/>' +
+      '<circle cx="19" cy="70" r="2" fill="#FFB3D6"/><circle cx="83" cy="21" r="2" fill="#FFB3D6"/>',
+    mermaid: '<ellipse cx="50" cy="95" rx="28" ry="3.8" fill="#514168" opacity=".14"/>' +
+      // Lush wavy coral-pink mermaid hair fanning behind shoulders
+      '<path d="M35 20c-11 6-15 20-8 31c-2 4-1 10 5 11c5 1 11-5 11-12h14c0 7 6 13 11 12c6-1 7-7 5-11c7-11 3-25-8-31c-5-7-25-7-30 0z" fill="#FF79AB" stroke="#514168" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M29 30c-3 8 0 16 4 21M71 30c3 8 0 16-4 21" fill="none" stroke="#FFC2D9" stroke-width="2.4" stroke-linecap="round"/>' +
+      // Gentle playful arms
+      '<path d="M40 45Q29 44 25 36" fill="none" stroke="#514168" stroke-width="7.8" stroke-linecap="round"/>' +
+      '<path d="M40 45Q29 44 25 36" fill="none" stroke="#FAD6BE" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<path d="M60 45Q71 48 75 42" fill="none" stroke="#514168" stroke-width="7.8" stroke-linecap="round"/>' +
+      '<path d="M60 45Q71 48 75 42" fill="none" stroke="#FAD6BE" stroke-width="3.2" stroke-linecap="round"/>' +
+      // Slim torso & neck
+      '<path d="M41.5 42h17l-1.5 14h-14z" fill="#FAD6BE" stroke="#514168" stroke-width="2.2" stroke-linejoin="round"/>' +
+      // Lavender scallop seashell top
+      '<path d="M41 44q4.5-4.5 9 0q4.5-4.5 9 0q-2 7-9 4.5q-7 2.5-9-4.5z" fill="#C9A8F5" stroke="#514168" stroke-width="2.1" stroke-linejoin="round"/>' +
+      '<path d="M45.5 43.5v4.5M54.5 43.5v4.5" stroke="#9B75CC" stroke-width="1.4" stroke-linecap="round"/>' +
+      '<circle cx="50" cy="46.5" r="1.7" fill="#FFFFFF" stroke="#514168" stroke-width="1"/>' +
+      // Fanned two-lobed tail fluke fin (behind tail tip)
+      '<path d="M58 80c-4 8-13 13-18 9c4-6 9-10 14-12c5 1 11 4 17 2c6-2 10-8 12-13c-7 0-15 4-21 10z" fill="#9CEFE0" stroke="#514168" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M56 81l-8 5M62 79l12-4" stroke="#3FB09B" stroke-width="1.6" stroke-linecap="round"/>' +
+      // Graceful S-curved aqua-teal fish tail
+      '<path d="M42 54C36 66, 40 80, 56 83L61 78C50 74, 53 64, 58 54z" fill="#5BD6BA" stroke="#514168" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M45 56C41 66, 44 76, 54 79" fill="none" stroke="#9CEFE0" stroke-width="3" stroke-linecap="round" opacity=".8"/>' +
+      // Delicate nested fish scales
+      '<path d="M42 62q4 3 8 0q4 3 7 0M41 68q4 3 8 0q4 3 6 0M44 74q4 3 8 0" fill="none" stroke="#2D8C78" stroke-width="1.5" stroke-linecap="round"/>' +
+      // Soft ruffled hip waist fin
+      '<path d="M41 53q-5 3-3 8q7-1 12-4q5 3 12 4q2-5-3-8q-9 3-18 0z" fill="#9CEFE0" stroke="#514168" stroke-width="2" stroke-linejoin="round"/>' +
+      // Head & adorable face
+      '<rect x="46.8" y="36.5" width="6.4" height="6" rx="2" fill="#FAD6BE" stroke="#514168" stroke-width="2"/>' +
+      '<ellipse cx="50" cy="26.5" rx="12.8" ry="12" fill="#FAD6BE" stroke="#514168" stroke-width="2.4"/>' +
+      // Side-parted wavy bangs
+      '<path d="M37 25c0-10 7-15 15-14.5c7 .5 11.5 5 11.5 13c-4-4-8-6-13-4c-4.5 2-8.5 5-13.5 5.5z" fill="#FF79AB" stroke="#514168" stroke-width="2.3" stroke-linejoin="round"/>' +
+      '<path d="M42 15.5q7-3 14-1" fill="none" stroke="#FFC2D9" stroke-width="2" stroke-linecap="round"/>' +
+      // Starfish hair clip
+      '<path d="M61 14l1.7 3.3l3.6.5l-2.6 2.5l.6 3.6l-3.3-1.7l-3.3 1.7l.6-3.6l-2.6-2.5l3.6-.5z" fill="#FFE066" stroke="#514168" stroke-width="1.5" stroke-linejoin="round"/>' +
+      // Sparkly eyes, lashes, cheeks & smile
+      '<path d="M42 25q2-2 4.6-1.3M53.4 23.7q2.6-.7 4.6 1.3" fill="none" stroke="#514168" stroke-width="1.7" stroke-linecap="round"/>' +
+      '<ellipse cx="44.8" cy="27.5" rx="2.4" ry="2.8" fill="#514168"/><ellipse cx="55.2" cy="27.5" rx="2.4" ry="2.8" fill="#514168"/>' +
+      '<path d="M43 29.2q1.8 1.2 3.6 0M53.4 29.2q1.8 1.2 3.6 0" stroke="#5BD6BA" stroke-width="1.4" stroke-linecap="round" fill="none"/>' +
+      '<circle cx="44" cy="26.6" r="1.1" fill="#FFFFFF"/><circle cx="54.4" cy="26.6" r="1.1" fill="#FFFFFF"/>' +
+      '<ellipse cx="40.8" cy="31.5" rx="2.5" ry="1.4" fill="#FF8CB8" opacity=".68"/><ellipse cx="59.2" cy="31.5" rx="2.5" ry="1.4" fill="#FF8CB8" opacity=".68"/>' +
+      '<path d="M47 33q3 2.8 6 0" fill="none" stroke="#E04B8B" stroke-width="2" stroke-linecap="round"/>' +
+      // Floating water bubbles
+      '<circle cx="19" cy="24" r="3.5" fill="#DCF6FF" stroke="#7AC8EA" stroke-width="1.6"/><circle cx="18" cy="22.8" r="1" fill="#FFFFFF"/>' +
+      '<circle cx="80" cy="28" r="2.8" fill="#DCF6FF" stroke="#7AC8EA" stroke-width="1.5"/>' +
+      '<circle cx="22" cy="64" r="2.5" fill="#DCF6FF" stroke="#7AC8EA" stroke-width="1.4"/>',
+    fairy: '<ellipse cx="50" cy="95" rx="28" ry="3.8" fill="#514168" opacity=".14"/>' +
+      // Four delicate translucent butterfly-style fairy wings
+      '<path d="M46 47C30 24, 11 28, 15 47C18 56, 33 57, 46 53z" fill="#DCF3FF" stroke="#6F618F" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M54 47C70 24, 89 28, 85 47C82 56, 67 57, 54 53z" fill="#DCF3FF" stroke="#6F618F" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M47 52C32 55, 22 65, 28 73C35 77, 44 68, 48 56z" fill="#EFE4FF" stroke="#6F618F" stroke-width="2.1" stroke-linejoin="round"/>' +
+      '<path d="M53 52C68 55, 78 65, 72 73C65 77, 56 68, 52 56z" fill="#EFE4FF" stroke="#6F618F" stroke-width="2.1" stroke-linejoin="round"/>' +
+      '<path d="M23 41q8-6 15 2M77 41q-8-6-15 2" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>' +
+      '<circle cx="23" cy="45" r="2.2" fill="#FFB3D6" opacity=".8"/><circle cx="77" cy="45" r="2.2" fill="#FFB3D6" opacity=".8"/>' +
+      // Dainty fairy legs & curled mint slippers
+      '<path d="M44 74v13M56 74v13" stroke="#514168" stroke-width="7.4" stroke-linecap="round"/>' +
+      '<path d="M44 74v13M56 74v13" stroke="#FAD6BE" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<path d="M39 87q5-2 8 1q-2 4-7 3q-3-1-1-4zM53 88q3-3 8-1q2 3-1 4q-5 1-7-3z" fill="#8CE0B8" stroke="#514168" stroke-width="2" stroke-linejoin="round"/>' +
+      // Raised wand arm & tilted golden star wand
+      '<path d="M60 46Q70 43 74 35" fill="none" stroke="#514168" stroke-width="7.8" stroke-linecap="round"/>' +
+      '<path d="M60 46Q70 43 74 35" fill="none" stroke="#FAD6BE" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<path d="M74 35L83 18" stroke="#FFE066" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<path d="M74 35L83 18" stroke="#514168" stroke-width="1" stroke-linecap="round" opacity=".4"/>' +
+      '<path d="M84 11l2.2 4.5l4.8.7l-3.5 3.4l.8 4.8l-4.3-2.3l-4.3 2.3l.8-4.8l-3.5-3.4l4.8-.7z" fill="#FFE066" stroke="#514168" stroke-width="1.6" stroke-linejoin="round"/>' +
+      // Left graceful arm
+      '<path d="M40 46Q30 50 26 57" fill="none" stroke="#514168" stroke-width="7.8" stroke-linecap="round"/>' +
+      '<path d="M40 46Q30 50 26 57" fill="none" stroke="#FAD6BE" stroke-width="3.2" stroke-linecap="round"/>' +
+      // Layered mint leaf under-skirt + lavender flower-petal over-skirt
+      '<path d="M41 55L30 78l10-3l10 6l10-6l10 3L59 55z" fill="#9CE8C4" stroke="#514168" stroke-width="2.3" stroke-linejoin="round"/>' +
+      '<path d="M40 54L33 70q6 4 9-1q4 7 8 0q4 7 8 0q3 5 9 1L60 54z" fill="#CEB2F5" stroke="#514168" stroke-width="2.3" stroke-linejoin="round"/>' +
+      // Lavender bodice with mint leaf straps & gold bow sash
+      '<path d="M42 43h16l2 12H40z" fill="#B996EE" stroke="#514168" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M40 54.5q10 2.4 20 0" stroke="#FFE066" stroke-width="3.6" stroke-linecap="round"/>' +
+      '<circle cx="50" cy="54.8" r="2.1" fill="#FFE58F" stroke="#514168" stroke-width="1.3"/>' +
+      // Cute top hair bun & neck & oval head
+      '<circle cx="50" cy="12" r="6.8" fill="#FFE17D" stroke="#514168" stroke-width="2.3"/>' +
+      '<path d="M47 10q3-2 6 0" fill="none" stroke="#FFF6C9" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<rect x="46.8" y="37" width="6.4" height="6" rx="2" fill="#FAD6BE" stroke="#514168" stroke-width="2"/>' +
+      '<ellipse cx="50" cy="27.5" rx="12.5" ry="11.6" fill="#FAD6BE" stroke="#514168" stroke-width="2.4"/>' +
+      // Soft wispy golden bangs
+      '<path d="M37.5 26c0-9.5 6.5-14 12.5-14s12.5 4.5 12.5 14c-3.5-4-7.5-6-12.5-4c-5-2-9 0-12.5 4z" fill="#FFE17D" stroke="#514168" stroke-width="2.2" stroke-linejoin="round"/>' +
+      // Tiny pastel flower crown at bun base
+      '<circle cx="43.5" cy="16.5" r="2.8" fill="#FF8CC2" stroke="#514168" stroke-width="1.3"/>' +
+      '<circle cx="50" cy="15.2" r="3" fill="#9CE8C4" stroke="#514168" stroke-width="1.3"/>' +
+      '<circle cx="56.5" cy="16.5" r="2.8" fill="#FFE58F" stroke="#514168" stroke-width="1.3"/>' +
+      // Sparkly kawaii eyes, lashes, cheeks & smile
+      '<path d="M42.2 26.2q2-1.8 4.4-1.2M53.4 25q2.4-.6 4.4 1.2" fill="none" stroke="#514168" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<ellipse cx="44.8" cy="28.5" rx="2.3" ry="2.7" fill="#514168"/><ellipse cx="55.2" cy="28.5" rx="2.3" ry="2.7" fill="#514168"/>' +
+      '<circle cx="44" cy="27.6" r="1" fill="#FFFFFF"/><circle cx="54.4" cy="27.6" r="1" fill="#FFFFFF"/>' +
+      '<ellipse cx="41" cy="32.2" rx="2.5" ry="1.3" fill="#FF8CB8" opacity=".68"/><ellipse cx="59" cy="32.2" rx="2.5" ry="1.3" fill="#FF8CB8" opacity=".68"/>' +
+      '<path d="M47.2 33.8q2.8 2.6 5.6 0" fill="none" stroke="#E04B8B" stroke-width="1.9" stroke-linecap="round"/>' +
+      // Floating pixie dust sparkles
+      '<path d="M18 22l1.2 2.8l2.8 1.2l-2.8 1.2l-1.2 2.8l-1.2-2.8l-2.8-1.2l2.8-1.2z" fill="#FFE066"/>' +
+      '<circle cx="71" cy="14" r="1.8" fill="#FFE066"/><circle cx="88" cy="30" r="1.8" fill="#FFB3D6"/><circle cx="20" cy="74" r="1.8" fill="#CEB2F5"/>',
+    fashioncloset: S +
+      '<path d="M14 22c0-7 5-10 12-10h48c7 0 12 3 12 10v62a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z" fill="#FF9FC9" stroke="#514168" stroke-width="2.6" stroke-linejoin="round"/>' +
+      '<path d="M22 12q28-7 56 0z" fill="#FF66AA" stroke="#514168" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M50 7l1.6 3l3.4.5l-2.4 2.2l.6 3.3l-3.2-1.6l-3.2 1.6l.6-3.3l-2.4-2.2l3.4-.5z" fill="#FFE58F" stroke="#514168" stroke-width="1.4"/>' +
+      '<rect x="21" y="21" width="26.5" height="60" rx="5" fill="#FFF2F8" stroke="#514168" stroke-width="2.4"/>' +
+      '<rect x="52.5" y="21" width="26.5" height="60" rx="5" fill="#FFF2F8" stroke="#514168" stroke-width="2.4"/>' +
+      // Cute hanging mini dress on left door window
+      '<path d="M26 32h16" stroke="#514168" stroke-width="2" stroke-linecap="round"/>' +
+      '<path d="M34 32q0-4 3-4" fill="none" stroke="#514168" stroke-width="1.6"/>' +
+      '<path d="M30 37h8l5 22h-18z" fill="#CEB2F5" stroke="#514168" stroke-width="1.8" stroke-linejoin="round"/>' +
+      '<path d="M30 44h8" stroke="#FFE066" stroke-width="2.6"/>' +
+      // Cute hanging shoe & bow on right door
+      '<ellipse cx="66" cy="40" rx="8" ry="13" fill="#DCF3FF" stroke="#FF7EB8" stroke-width="2"/>' +
+      '<path d="M62 34l6-6M62 42l8-8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>' +
+      '<circle cx="44" cy="52" r="3" fill="#FFE58F" stroke="#514168" stroke-width="1.6"/>' +
+      '<circle cx="56" cy="52" r="3" fill="#FFE58F" stroke="#514168" stroke-width="1.6"/>' +
+      '<rect x="22" y="84" width="10" height="7" rx="2" fill="#FF66AA" stroke="#514168" stroke-width="2"/>' +
+      '<rect x="68" y="84" width="10" height="7" rx="2" fill="#FF66AA" stroke="#514168" stroke-width="2"/>',
+    stroller: S +
+      '<path d="M12 24h10l9 42h42" fill="none" stroke="#514168" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M32 66l12-12m28 12L58 54" stroke="#514168" stroke-width="3.6" stroke-linecap="round"/>' +
+      '<circle cx="32" cy="81" r="9.5" fill="#514168"/><circle cx="32" cy="81" r="5" fill="#FFE58F"/><circle cx="32" cy="81" r="2" fill="#FFFFFF"/>' +
+      '<circle cx="70" cy="81" r="9.5" fill="#514168"/><circle cx="70" cy="81" r="5" fill="#FFE58F"/><circle cx="70" cy="81" r="2" fill="#FFFFFF"/>' +
+      '<path d="M44 48a28 28 0 0 1 32-16l-2 20H44z" fill="#FF7EB8" stroke="#514168" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M56 32l-4 18M68 33l-1 17" stroke="#FFB3D6" stroke-width="2"/>' +
+      '<path d="M24 49h54c-1 18-12 26-27 26s-26-8-27-26z" fill="#FFC2DE" stroke="#514168" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M25 53q5 4 10 0q5 4 10 0q6 4 11 0q5 4 10 0q5 4 10 0" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<circle cx="14" cy="24" r="4" fill="#FF5BA4" stroke="#514168" stroke-width="2"/>',
+    teaset: S +
+      '<ellipse cx="50" cy="79" rx="44" ry="12" fill="#FFE58F" stroke="#514168" stroke-width="2.5"/>' +
+      '<ellipse cx="50" cy="76" rx="37" ry="8" fill="#FFF3C4"/>' +
+      // Cute pastel teapot with spout, curved handle & domed lid
+      '<path d="M20 53q-8-5-11 2q3 6 12 8z" fill="#FF9FC9" stroke="#514168" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M46 47q10-2 8 10q-2 10-10 8" fill="none" stroke="#514168" stroke-width="4.8" stroke-linecap="round"/>' +
+      '<path d="M46 47q10-2 8 10q-2 10-10 8" fill="none" stroke="#FF9FC9" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<ellipse cx="34" cy="59" rx="16.5" ry="14" fill="#FF9FC9" stroke="#514168" stroke-width="2.5"/>' +
+      '<path d="M24 46q10-10 20 0z" fill="#FF66AA" stroke="#514168" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<circle cx="34" cy="39" r="3.4" fill="#FFE58F" stroke="#514168" stroke-width="2"/>' +
+      '<path d="M24 58q4 6 10 2" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>' +
+      '<circle cx="40" cy="60" r="2" fill="#FFFFFF" opacity=".85"/>' +
+      // Matching teacup & saucer
+      '<ellipse cx="70" cy="74" rx="14" ry="4" fill="#FFFFFF" stroke="#514168" stroke-width="2"/>' +
+      '<path d="M60 56h20v8q0 10-10 10t-10-10z" fill="#A9D9FA" stroke="#514168" stroke-width="2.3" stroke-linejoin="round"/>' +
+      '<path d="M80 58h4q5 0 5 5t-5 5h-4" fill="none" stroke="#514168" stroke-width="2.8" stroke-linecap="round"/>' +
+      '<path d="M66 50q2-5 0-9M73 48q2-5 0-9" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>',
+    vanity: S +
+      '<path d="M22 68l-3 22M78 68l3 22" stroke="#FF66AA" stroke-width="6.5" stroke-linecap="round"/>' +
+      '<path d="M22 68l-3 22M78 68l3 22" stroke="#514168" stroke-width="1.6" stroke-linecap="round" opacity=".35"/>' +
+      '<rect x="14" y="56" width="72" height="14" rx="5" fill="#FF9FC9" stroke="#514168" stroke-width="2.5"/>' +
+      '<rect x="34" y="60" width="32" height="7" rx="3" fill="#FFF0F6" stroke="#514168" stroke-width="1.8"/>' +
+      '<circle cx="50" cy="63.5" r="2.2" fill="#FFE58F" stroke="#514168" stroke-width="1.4"/>' +
+      // Fancy scalloped oval vanity mirror with glowing frame dots
+      '<ellipse cx="50" cy="33" rx="22" ry="23" fill="#FF7EB8" stroke="#514168" stroke-width="2.5"/>' +
+      '<ellipse cx="50" cy="33" rx="15" ry="16" fill="#DCF3FF" stroke="#514168" stroke-width="2.1"/>' +
+      '<path d="M41 25l8-8M41 36l13-13" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="32" cy="25" r="2" fill="#FFE58F"/><circle cx="32" cy="40" r="2" fill="#FFE58F"/>' +
+      '<circle cx="68" cy="25" r="2" fill="#FFE58F"/><circle cx="68" cy="40" r="2" fill="#FFE58F"/>' +
+      '<path d="M50 8l2 3.2l3.5.5l-2.5 2.4l.6 3.5l-3.6-1.8l-3.6 1.8l.6-3.5l-2.5-2.4l3.5-.5z" fill="#FFE58F" stroke="#514168" stroke-width="1.5"/>' +
+      // Tiny perfume bottle on tabletop
+      '<rect x="20" y="47" width="8" height="9" rx="2" fill="#CEB2F5" stroke="#514168" stroke-width="1.6"/>' +
+      '<rect x="22" y="43" width="4" height="4" rx="1" fill="#FFE58F" stroke="#514168" stroke-width="1.4"/>',
+    shoppingcart: S +
+      '<circle cx="34" cy="84" r="7" fill="#514168"/><circle cx="70" cy="84" r="7" fill="#514168"/>' +
+      '<path d="M12 24h10l12 46h46l8-32H28" fill="none" stroke="#514168" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<path d="M36 38v32M52 38v32M68 38v32M32 52h50" stroke="#A9D9FA" stroke-width="3.4"/>',
+    // ---- Vehicles, construction & space ----
+    racecar: S +
+      '<path d="M8 70l6-14h18l14-14h24l18 14 6 6v8z" fill="#FF7A7A" ' + I + '/>' +
+      '<path d="M10 48h12l-6 10" stroke="#514168" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M20 62h64" stroke="#FFE58F" stroke-width="5"/>' +
+      '<circle cx="28" cy="74" r="10" fill="#514168"/><circle cx="74" cy="74" r="10" fill="#514168"/>' +
+      '<circle cx="28" cy="74" r="4" fill="#FFE58F"/><circle cx="74" cy="74" r="4" fill="#FFE58F"/>',
+    schoolbus: S +
+      '<rect x="10" y="28" width="80" height="48" rx="10" fill="#FFE066" ' + I + '/>' +
+      '<rect x="18" y="36" width="14" height="16" rx="3" fill="#D7EEFC" stroke="#514168" stroke-width="2.4"/>' +
+      '<rect x="38" y="36" width="14" height="16" rx="3" fill="#D7EEFC" stroke="#514168" stroke-width="2.4"/>' +
+      '<rect x="58" y="36" width="14" height="16" rx="3" fill="#D7EEFC" stroke="#514168" stroke-width="2.4"/>' +
+      '<path d="M10 60h80" stroke="#514168" stroke-width="3.4"/>' +
+      '<circle cx="28" cy="78" r="9.5" fill="#514168"/><circle cx="72" cy="78" r="9.5" fill="#514168"/>' +
+      '<circle cx="28" cy="78" r="4" fill="#FFFFFF"/><circle cx="72" cy="78" r="4" fill="#FFFFFF"/>',
+    firetruck: S +
+      '<rect x="12" y="40" width="52" height="36" rx="6" fill="#FF7A7A" ' + I + '/>' +
+      '<path d="M64 44h16l10 14v18H64z" fill="#FF9F9F" ' + I + '/>' +
+      '<path d="M18 32h40M24 26v12M38 26v12M52 26v12" stroke="#FFE58F" stroke-width="4" stroke-linecap="round"/>' +
+      '<rect x="70" y="36" width="8" height="8" rx="3" fill="#A9D9FA" stroke="#514168" stroke-width="2"/>' +
+      '<circle cx="28" cy="78" r="9.5" fill="#514168"/><circle cx="74" cy="78" r="9.5" fill="#514168"/>' +
+      '<circle cx="28" cy="78" r="4" fill="#FFFFFF"/><circle cx="74" cy="78" r="4" fill="#FFFFFF"/>',
+    ambulance: S +
+      '<rect x="12" y="32" width="52" height="44" rx="6" fill="#FFFFFF" ' + I + '/>' +
+      '<path d="M64 42h16l10 16v18H64z" fill="#D7EEFC" ' + I + '/>' +
+      '<path d="M38 42v20M28 52h20" stroke="#FF7A7A" stroke-width="7" stroke-linecap="round"/>' +
+      '<rect x="64" y="24" width="12" height="8" rx="3" fill="#FF7A7A" stroke="#514168" stroke-width="2"/>' +
+      '<circle cx="28" cy="78" r="9.5" fill="#514168"/><circle cx="74" cy="78" r="9.5" fill="#514168"/>' +
+      '<circle cx="28" cy="78" r="4" fill="#A9D9FA"/><circle cx="74" cy="78" r="4" fill="#A9D9FA"/>',
+    bulldozer: S +
+      '<path d="M12 42h40l8 26H12z" fill="#FFE066" ' + I + '/>' +
+      '<rect x="52" y="34" width="24" height="34" rx="5" fill="#FFB35C" ' + I + '/>' +
+      '<rect x="56" y="40" width="16" height="14" rx="3" fill="#D7EEFC" stroke="#514168" stroke-width="2.2"/>' +
+      '<path d="M76 52h10l6 18H76z" fill="#C7C1DA" ' + I + '/>' +
+      '<circle cx="28" cy="74" r="10" fill="#514168"/><circle cx="68" cy="74" r="10" fill="#514168"/>',
+    tractor: S +
+      '<rect x="50" y="28" width="24" height="36" rx="5" fill="#A7E8C6" ' + I + '/>' +
+      '<rect x="20" y="44" width="32" height="22" rx="5" fill="#7ED4A8" ' + I + '/>' +
+      '<rect x="55" y="34" width="14" height="14" rx="2" fill="#D7EEFC" stroke="#514168" stroke-width="2.2"/>' +
+      '<rect x="26" y="30" width="6" height="14" rx="2" fill="#514168"/>' +
+      '<circle cx="66" cy="70" r="18" fill="#514168"/><circle cx="66" cy="70" r="8" fill="#FFE58F"/>' +
+      '<circle cx="26" cy="76" r="11" fill="#514168"/><circle cx="26" cy="76" r="4.5" fill="#FFE58F"/>',
+    submarine: S +
+      '<path d="M50 38V22h10" fill="none" stroke="#514168" stroke-width="6" stroke-linecap="round"/>' +
+      '<ellipse cx="50" cy="58" rx="38" ry="20" fill="#FFE066" ' + I + '/>' +
+      '<circle cx="34" cy="58" r="6.5" fill="#D7EEFC" stroke="#514168" stroke-width="2.4"/>' +
+      '<circle cx="54" cy="58" r="6.5" fill="#D7EEFC" stroke="#514168" stroke-width="2.4"/>' +
+      '<circle cx="72" cy="58" r="5" fill="#D7EEFC" stroke="#514168" stroke-width="2.2"/>',
+    astronaut: '<ellipse cx="50" cy="95" rx="28" ry="3.8" fill="#514168" opacity=".14"/>' +
+      // Backpack life-support unit
+      '<rect x="26" y="46" width="48" height="28" rx="9" fill="#DCE6F5" stroke="#514168" stroke-width="2.5"/>' +
+      // Legs & chunky space boots
+      '<rect x="35" y="70" width="12" height="18" rx="5" fill="#FFFFFF" stroke="#514168" stroke-width="2.4"/>' +
+      '<rect x="53" y="70" width="12" height="18" rx="5" fill="#FFFFFF" stroke="#514168" stroke-width="2.4"/>' +
+      '<rect x="33" y="83" width="15" height="8" rx="4" fill="#FF9F68" stroke="#514168" stroke-width="2.2"/>' +
+      '<rect x="52" y="83" width="15" height="8" rx="4" fill="#FF9F68" stroke="#514168" stroke-width="2.2"/>' +
+      // Waving puffy arms
+      '<path d="M33 53Q22 48 20 37" fill="none" stroke="#514168" stroke-width="11" stroke-linecap="round"/>' +
+      '<path d="M33 53Q22 48 20 37" fill="none" stroke="#FFFFFF" stroke-width="6.2" stroke-linecap="round"/>' +
+      '<circle cx="19.5" cy="36" r="5" fill="#FF9F68" stroke="#514168" stroke-width="2.2"/>' +
+      '<path d="M67 53Q77 56 76 66" fill="none" stroke="#514168" stroke-width="11" stroke-linecap="round"/>' +
+      '<path d="M67 53Q77 56 76 66" fill="none" stroke="#FFFFFF" stroke-width="6.2" stroke-linecap="round"/>' +
+      '<circle cx="75.5" cy="67" r="5" fill="#FF9F68" stroke="#514168" stroke-width="2.2"/>' +
+      // Space suit torso & control panel
+      '<rect x="33" y="45" width="34" height="29" rx="10" fill="#FFFFFF" stroke="#514168" stroke-width="2.5"/>' +
+      '<rect x="41" y="53" width="18" height="12" rx="3" fill="#EEF4FF" stroke="#514168" stroke-width="2"/>' +
+      '<circle cx="45.5" cy="59" r="2.2" fill="#FF7A7A"/><circle cx="50" cy="59" r="2.2" fill="#FFE066"/><circle cx="54.5" cy="59" r="2.2" fill="#7ED4A8"/>' +
+      // Big round helmet with shiny sky-blue visor & cute smiling face inside
+      '<circle cx="50" cy="29" r="20.5" fill="#FFFFFF" stroke="#514168" stroke-width="2.5"/>' +
+      '<path d="M67 18l3-7" stroke="#514168" stroke-width="2.2" stroke-linecap="round"/><circle cx="70.5" cy="10" r="3" fill="#FFE066" stroke="#514168" stroke-width="1.6"/>' +
+      '<ellipse cx="50" cy="29.5" rx="14.5" ry="12" fill="#8CD0FA" stroke="#514168" stroke-width="2.3"/>' +
+      '<circle cx="44.5" cy="29" r="2.1" fill="#514168"/><circle cx="55.5" cy="29" r="2.1" fill="#514168"/>' +
+      '<circle cx="43.8" cy="28.2" r=".8" fill="#FFFFFF"/><circle cx="54.8" cy="28.2" r=".8" fill="#FFFFFF"/>' +
+      '<path d="M46.5 34q3.5 2.8 7 0" fill="none" stroke="#514168" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<path d="M39 22.5q5-4 11-3" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" opacity=".85"/>' +
+      '<path d="M84 18l1.2 2.8l2.8 1.2l-2.8 1.2l-1.2 2.8l-1.2-2.8l-2.8-1.2l2.8-1.2z" fill="#FFE066"/>',
+    ufo: S +
+      '<path d="M32 48a18 18 0 0 1 36 0z" fill="#D7EEFC" ' + I + '/>' +
+      '<ellipse cx="50" cy="56" rx="40" ry="16" fill="#DCC6F5" ' + I + '/>' +
+      '<circle cx="28" cy="58" r="4.5" fill="#FFE58F"/><circle cx="50" cy="61" r="4.5" fill="#FF8CB8"/><circle cx="72" cy="58" r="4.5" fill="#A7E8C6"/>',
+    // ---- Creative play, classic toys & room extras ----
+    bubbles: S +
+      '<rect x="24" y="42" width="38" height="48" rx="10" fill="#A9D9FA" ' + I + '/>' +
+      '<rect x="28" y="30" width="30" height="12" rx="4" fill="#FF8CB8" ' + I + '/>' +
+      '<circle cx="72" cy="24" r="10" fill="#E8F6FF" stroke="#89C4E8" stroke-width="2.6"/>' +
+      '<circle cx="56" cy="14" r="6" fill="#E8F6FF" stroke="#89C4E8" stroke-width="2.4"/>' +
+      '<circle cx="80" cy="46" r="7" fill="#F8B9D5" stroke="#FF8CB8" stroke-width="2.2" opacity=".8"/>',
+    coloringbook: S +
+      '<rect x="12" y="20" width="38" height="62" rx="6" fill="#FFFFFF" ' + I + '/>' +
+      '<rect x="50" y="20" width="38" height="62" rx="6" fill="#FFFFFF" ' + I + '/>' +
+      '<path d="M22 58a10 10 0 0 1 20 0" fill="none" stroke="#FF8CB8" stroke-width="4"/>' +
+      '<path d="M26 58a6 6 0 0 1 12 0" fill="none" stroke="#FFE58F" stroke-width="4"/>' +
+      '<circle cx="69" cy="42" r="9" fill="#A7E8C6" stroke="#514168" stroke-width="2.2"/>' +
+      '<path d="M58 66h22" stroke="#A9D9FA" stroke-width="4" stroke-linecap="round"/>',
+    origami: S +
+      '<polygon points="12,56 50,24 88,56 50,82" fill="#F8B9D5" ' + I + '/>' +
+      '<polygon points="50,24 88,56 50,56" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M12 56h76M50 24v58" stroke="#514168" stroke-width="2.6"/>',
+    musicbox: S +
+      '<rect x="18" y="42" width="64" height="44" rx="8" fill="#F8B9D5" ' + I + '/>' +
+      '<path d="M18 42l12-18h40l12 18z" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M48 48v-20l14-4v20" fill="none" stroke="#514168" stroke-width="3.6" stroke-linecap="round"/>' +
+      '<circle cx="44" cy="48" r="4" fill="#514168"/><circle cx="58" cy="44" r="4" fill="#514168"/>',
+    snowsled: S +
+      '<path d="M14 68h72q8 0 6-12" fill="none" stroke="#514168" stroke-width="7" stroke-linecap="round"/>' +
+      '<rect x="16" y="46" width="64" height="12" rx="5" fill="#FF9F9F" ' + I + '/>' +
+      '<path d="M28 58v10M68 58v10" stroke="#514168" stroke-width="5"/>',
+    trampoline: S +
+      '<path d="M18 60v24M50 68v20M82 60v24" stroke="#514168" stroke-width="6" stroke-linecap="round"/>' +
+      '<ellipse cx="50" cy="54" rx="40" ry="18" fill="#A9D9FA" ' + I + '/>' +
+      '<ellipse cx="50" cy="54" rx="28" ry="12" fill="#514168"/>',
+    marbles: S +
+      '<circle cx="34" cy="60" r="18" fill="#A9D9FA" ' + I + '/><path d="M26 52q10 12 16 14" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>' +
+      '<circle cx="64" cy="52" r="18" fill="#FF8CB8" ' + I + '/><path d="M56 44q10 12 16 14" stroke="#FFE58F" stroke-width="4" stroke-linecap="round"/>' +
+      '<circle cx="50" cy="74" r="16" fill="#A7E8C6" ' + I + '/><path d="M44 68q8 8 12 10" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>',
+    slapbracelet: S +
+      '<ellipse cx="50" cy="54" rx="34" ry="20" fill="#FFE58F" ' + I + '/>' +
+      '<ellipse cx="50" cy="50" rx="24" ry="12" fill="#FFF9EF" stroke="#514168" stroke-width="2.8"/>' +
+      '<path d="M24 58h14M62 58h14" stroke="#FF8CB8" stroke-width="4.5" stroke-linecap="round"/>',
+    nightlight: S +
+      '<rect x="34" y="70" width="32" height="18" rx="6" fill="#C7C1DA" ' + I + '/>' +
+      '<path d="M50 14l9 18 20 3-14 14 3 20-18-10-18 10 3-20-14-14 20-3z" fill="#FFE58F" ' + I + '/>' +
+      '<circle cx="44" cy="46" r="2.2" fill="#514168"/><circle cx="56" cy="46" r="2.2" fill="#514168"/>',
+    windchime: S +
+      '<path d="M24 26h52" stroke="#D9A066" stroke-width="8" stroke-linecap="round"/>' +
+      '<path d="M50 10v16" stroke="#514168" stroke-width="4"/>' +
+      '<rect x="26" y="28" width="8" height="38" rx="4" fill="#FF9F9F" ' + I + '/>' +
+      '<rect x="40" y="28" width="8" height="50" rx="4" fill="#FFE58F" ' + I + '/>' +
+      '<rect x="54" y="28" width="8" height="44" rx="4" fill="#A7E8C6" ' + I + '/>' +
+      '<rect x="68" y="28" width="8" height="32" rx="4" fill="#A9D9FA" ' + I + '/>',
+    racetrack: S +
+      '<ellipse cx="50" cy="54" rx="34" ry="30" fill="none" stroke="#514168" stroke-width="14"/>' +
+      '<ellipse cx="50" cy="54" rx="34" ry="30" fill="none" stroke="#FFB35C" stroke-width="7"/>' +
+      '<rect x="12" y="76" width="76" height="10" rx="5" fill="#A9D9FA" ' + I + '/>',
+    // ---- Extra household, kitchen & outdoor items ----
+    apron: S +
+      '<path d="M36 28V16a14 14 0 0 1 28 0v12" fill="none" stroke="#514168" stroke-width="5"/>' +
+      '<path d="M28 28h44l8 60H20z" fill="#A9D9FA" ' + I + '/>' +
+      '<rect x="34" y="54" width="32" height="22" rx="5" fill="#FFE58F" stroke="#514168" stroke-width="2.6"/>',
+    placemat: S +
+      '<rect x="10" y="24" width="80" height="56" rx="10" fill="#FFE58F" ' + I + '/>' +
+      '<path d="M18 38h64M18 52h64M18 66h64" stroke="#F2B640" stroke-width="3.6" stroke-linecap="round"/>',
+    cuttingboard: S +
+      '<rect x="14" y="24" width="60" height="58" rx="10" fill="#E8B87E" ' + I + '/>' +
+      '<rect x="70" y="42" width="18" height="22" rx="8" fill="#E8B87E" ' + I + '/>' +
+      '<circle cx="79" cy="53" r="3.5" fill="#FFF9EF" stroke="#514168" stroke-width="2"/>',
+    vacuum: S +
+      '<path d="M56 14v56" stroke="#514168" stroke-width="7" stroke-linecap="round"/>' +
+      '<rect x="44" y="28" width="24" height="36" rx="10" fill="#DCC6F5" ' + I + '/>' +
+      '<rect x="24" y="70" width="52" height="16" rx="7" fill="#FF8CB8" ' + I + '/>' +
+      '<circle cx="64" cy="82" r="7" fill="#514168"/>',
+    mailbox: S +
+      '<rect x="46" y="64" width="10" height="26" fill="#D9A066" ' + I + '/>' +
+      '<path d="M18 66V44a22 22 0 0 1 44 0h16a10 10 0 0 1 10 10v12z" fill="#A9D9FA" ' + I + '/>' +
+      '<path d="M62 48V24h14v10H62" fill="#FF7A7A" stroke="#514168" stroke-width="2.6"/>',
+    birdhouse: S +
+      '<path d="M18 44L50 16l32 28z" fill="#FF9F9F" ' + I + '/>' +
+      '<rect x="26" y="44" width="48" height="44" rx="4" fill="#FFE58F" ' + I + '/>' +
+      '<circle cx="50" cy="60" r="10" fill="#514168"/>' +
+      '<rect x="44" y="73" width="12" height="5" rx="2.5" fill="#D9A066" stroke="#514168" stroke-width="2"/>',
+    bugjar: S +
+      '<rect x="30" y="16" width="40" height="12" rx="4" fill="#A7E8C6" ' + I + '/>' +
+      '<rect x="24" y="28" width="52" height="60" rx="14" fill="#E8F6FF" ' + I + '/>' +
+      '<ellipse cx="42" cy="56" rx="8" ry="6" fill="#FFE58F" stroke="#514168" stroke-width="2"/>' +
+      '<ellipse cx="58" cy="56" rx="8" ry="6" fill="#FFE58F" stroke="#514168" stroke-width="2"/>' +
+      '<path d="M50 48v16" stroke="#514168" stroke-width="3" stroke-linecap="round"/>',
+    butterflynet: S +
+      '<path d="M22 86l34-40" stroke="#D9A066" stroke-width="8" stroke-linecap="round"/>' +
+      '<ellipse cx="64" cy="34" rx="24" ry="18" transform="rotate(-35 64 34)" fill="#E8F6FF" ' + I + '/>' +
+      '<path d="M48 34l30 10M56 22l22 14" stroke="#A9D9FA" stroke-width="2.4"/>',
+    lantern: S +
+      '<path d="M36 22q14-16 28 0" fill="none" stroke="#514168" stroke-width="5" stroke-linecap="round"/>' +
+      '<rect x="28" y="22" width="44" height="12" rx="4" fill="#FF9F9F" ' + I + '/>' +
+      '<rect x="30" y="34" width="40" height="40" rx="6" fill="#FFE58F" ' + I + '/>' +
+      '<rect x="26" y="74" width="48" height="12" rx="4" fill="#FF9F9F" ' + I + '/>',
+    sleepingbag: S +
+      '<rect x="16" y="28" width="68" height="44" rx="18" fill="#A7E8C6" ' + I + '/>' +
+      '<ellipse cx="32" cy="50" rx="12" ry="22" fill="#D8F5E6" stroke="#514168" stroke-width="3"/>' +
+      '<path d="M54 28v44M70 28v44" stroke="#514168" stroke-width="3.6"/>'
   };
   for (var k in more) ANIMATION_DRAWINGS[k] = more[k];
   ANIMATION_DRAWING_NAMES = Object.keys(ANIMATION_DRAWINGS);
   var words = {
+    // Specific multi-word names first so they win over shorter words (e.g. "paper towel" before "roll"/"paper")
+    barbie: ['barbie doll', 'barbie', 'fashion doll', 'باربي'],
+    mermaid: ['mermaid doll', 'mermaid'],
+    bubblewand: ['bubble wand'],
+    magicwand: ['magic wand', 'fairy wand', 'wand', 'عصا سحرية'],
+    fairy: ['fairy doll', 'fairy'],
+    stroller: ['doll stroller', 'baby stroller', 'stroller', 'pram'],
+    vanity: ['vanity table', 'vanity mirror', 'vanity'],
+    bulldozer: ['bulldozer', 'dump truck', 'digger', 'construction truck'],
+    fashioncloset: ['doll closet', 'fashion closet', 'wardrobe', 'closet'],
+    teaset: ['tea set', 'teaset'],
+    shoppingcart: ['shopping cart', 'grocery cart'],
+    racecar: ['race car', 'racecar', 'hot wheels', 'speed car'],
+    schoolbus: ['school bus', 'toy bus', 'bus'],
+    firetruck: ['fire truck', 'firetruck', 'fire engine'],
+    ambulance: ['ambulance'],
+    coloringbook: ['coloring book', 'colouring book', 'sketchbook'],
+    musicbox: ['music box'],
+    bubbles: ['bubble bottle', 'soap bubbles', 'bubbles'],
+    racetrack: ['race track', 'racetrack', 'car track'],
+    cuttingboard: ['cutting board', 'chopping board'],
+    bugjar: ['bug jar', 'bug catcher'],
+    butterflynet: ['butterfly net', 'bug net'],
+    sleepingbag: ['sleeping bag'],
+    nightlight: ['nightlight', 'night light'],
+    slapbracelet: ['slap bracelet'],
+    paperbag: ['paper bag', 'lunch bag', 'craft bag'],
+    shoebox: ['shoebox', 'shoe box'],
+    bowtie: ['bow tie', 'bowtie'],
+    piratehat: ['pirate hat'],
+    hopperball: ['hopper ball', 'bouncy hopper', 'hop ball'],
+    squishy: ['squishy', 'stress ball'],
+    dishsoap: ['dish soap', 'dishwashing liquid'],
+    teacup: ['teacup', 'tea cup'],
+    eggcup: ['egg cup'],
+    icecubetray: ['ice cube tray', 'ice tray'],
+    chalkboard: ['chalkboard', 'blackboard'],
+    binderclip: ['binder clip'],
+    paintjar: ['paint jar', 'tempera paint', 'finger paint'],
+    pastel: ['oil pastel', 'chalk pastel', 'pastel'],
+    bookshelf: ['bookshelf', 'bookcase'],
+    bathmat: ['bathmat', 'bath mat'],
+    alarmclock: ['alarm clock'],
+    hamper: ['laundry hamper', 'laundry basket', 'hamper'],
+    vase: ['flower vase', 'vase'],
+    tangle: ['tangle toy', 'fidget tangle', 'tangle'],
+    saltshaker: ['salt shaker', 'pepper shaker'],
+    sharpener: ['pencil sharpener', 'sharpener'],
+    binder: ['ring binder', 'binder'],
+    rug: ['throw rug', 'area rug', 'rug'],
+    trashcan: ['trash can', 'wastebasket', 'waste basket', 'bin'],
+    dollhouse: ['dollhouse', 'doll house', 'playhouse'],
+    waterbottle: ['water bottle', 'sippy bottle'],
+    spraybottle: ['spray bottle', 'squirt bottle'],
+    juicebox: ['juice box', 'drink box'],
+    baseballbat: ['baseball bat', 'foam bat'],
+    bottlecap: ['bottle cap', 'cap lid'],
+    cap: ['baseball cap', 'sun cap', 'cap'],
+    baseball: ['baseball'],
+    golfball: ['golf ball', 'golfball'],
+    partyhat: ['party hat', 'birthday hat'],
+    pencilcase: ['pencil case', 'pencil pouch', 'crayon box'],
+    bookmark: ['bookmark', 'book mark'],
+    muffintin: ['muffin tin', 'muffin tray', 'cupcake tin'],
+    cupcake: ['cupcake', 'muffin'],
+    cape: ['superhero cape', 'cape'],
+    mask: ['party mask', 'superhero mask', 'costume mask', 'eye mask', 'mask'],
+    tiara: ['tiara', 'princess crown'],
+    swimring: ['swim ring', 'pool float', 'floatie', 'life ring', 'inner tube'],
+    helmet: ['bike helmet', 'helmet'],
+    stamp: ['rubber stamp', 'ink stamp', 'stamp'],
+    ovenmitt: ['oven mitt', 'potholder', 'pot holder'],
+    dustpan: ['dustpan', 'dust pan'],
+    raincoat: ['raincoat', 'rain coat', 'rain jacket'],
+    pinecone: ['pinecone', 'pine cone'],
+    paperplate: ['paper plate', 'paper plates'],
+    papertowel: ['paper towel', 'kitchen roll'],
+    gluestick: ['glue stick', 'gluestick'],
+    popsicle: ['popsicle stick', 'craft stick', 'lolly stick', 'popsicle'],
+    rubberband: ['rubber band', 'elastic band'],
+    pipecleaner: ['pipe cleaner', 'chenille stem'],
+    cottonball: ['cotton ball', 'cotton wool'],
+    pompom: ['pom pom', 'pom-pom', 'pompom'],
+    yogurtcup: ['yogurt cup', 'yogurt tub', 'yogurt pot', 'yogurt'],
+    tape: ['masking tape', 'painter tape', 'scotch tape', 'duct tape', 'craft tape', 'tape roll', 'tape', 'شريط لاصق'],
+    jumprope: ['jump rope', 'skipping rope', 'jumprope', 'حبل قفز'],
+    bowlingpin: ['bowling pin', 'skittle'],
+    actionfigure: ['action figure', 'superhero toy', 'superhero'],
+    magnifying: ['magnifying glass', 'magnifier', 'عدسة مكبرة'],
+    walkietalkie: ['walkie talkie', 'walkie-talkie'],
+    rubikscube: ['rubik cube', 'rubiks cube', 'puzzle cube', 'magic cube'],
+    measuringcup: ['measuring cup', 'measuring jug'],
+    cookiecutter: ['cookie cutter'],
+    rollingpin: ['rolling pin'],
+    wateringcan: ['watering can'],
+    paintpalette: ['paint palette', 'palette'],
+    paintbrush: ['paint brush', 'paintbrush'],
+    paperclip: ['paper clip', 'paperclip'],
+    sticky: ['sticky note', 'post it', 'post-it'],
+    soccerball: ['soccer ball', 'football ball', 'soccer'],
+    basketball: ['basketball', 'basket ball'],
+    tennisball: ['tennis ball'],
+    chesspiece: ['chess piece', 'chess pawn', 'pawn', 'chess'],
+    piggybank: ['piggy bank', 'coin bank'],
+    hairclip: ['hair clip', 'barrette', 'bobby pin'],
+    lunchbox: ['lunch box', 'lunchbox', 'bento box'],
+    skateboard: ['skateboard', 'skate board', 'لوح تزلج'],
+    scooter: ['scooter', 'سكوتر'],
+    bike: ['bicycle', 'bike', 'trike', 'دراجة'],
+    football: ['american football', 'football', 'rugby'],
+    racket: ['tennis racket', 'badminton racket', 'racket', 'racquet', 'مضرب'],
+    shovel: ['toy shovel', 'sand shovel', 'shovel', 'spade', 'مجرفة'],
+    unicorn: ['unicorn', 'يونيكورن'],
+    frog: ['toy frog', 'frog', 'ضفدع'],
+    puppet: ['hand puppet', 'sock puppet', 'puppet', 'دمية يد'],
+    tent: ['play tent', 'teepee', 'tent', 'خيمة'],
+    pinwheel: ['pinwheel', 'wind spinner'],
+    binoculars: ['binoculars', 'منظار'],
+    stethoscope: ['stethoscope'],
+    xylophone: ['xylophone', 'إكسيليفون'],
+    tambourine: ['tambourine', 'دف'],
+    maraca: ['maraca', 'shaker'],
+    whistle: ['whistle', 'صفارة'],
+    bell: ['hand bell', 'bell', 'جرس'],
+    megaphone: ['megaphone', 'bullhorn'],
+    spinner: ['fidget spinner', 'spinner'],
+    popit: ['pop it', 'pop-it', 'fidget'],
+    playdoh: ['play doh', 'play-doh', 'playdoh', 'playdough', 'clay', 'صلصال'],
+    slime: ['slime', 'putty', 'سلايم'],
+    checker: ['checker', 'checkers'],
+    toothpaste: ['toothpaste', 'tooth paste', 'معجون أسنان'],
+    shampoo: ['shampoo', 'lotion', 'شامبو'],
+    scrunchie: ['scrunchie', 'hair tie'],
+    watch: ['wrist watch', 'watch', 'ساعة يد'],
+    belt: ['belt', 'حزام'],
+    boots: ['rain boots', 'boots', 'boot', 'جزمة'],
+    sweater: ['sweater', 'jumper', 'hoodie', 'jacket', 'سترة'],
+    thermos: ['thermos', 'flask', 'tumbler'],
+    colander: ['colander', 'strainer', 'sieve', 'مصفاة'],
+    pot: ['cooking pot', 'saucepan', 'pot', 'قدر'],
+    pan: ['frying pan', 'skillet', 'pan', 'مقلاة'],
+    broom: ['hand broom', 'broom', 'مكنسة'],
+    clipboard: ['clipboard'],
+    folder: ['folder', 'binder', 'ملف'],
+    calendar: ['calendar', 'تقويم'],
+    compass: ['compass', 'بوصلة'],
+    globe: ['globe', 'كرة أرضية'],
+    beanbag: ['bean bag', 'beanbag'],
+    clothespin: ['clothes pin', 'clothespin', 'clothes peg', 'peg'],
+    sunglasses: ['sun glasses', 'sunglasses', 'نظارة شمسية'],
+    glasses: ['reading glasses', 'eyeglasses', 'glasses', 'نظارة'],
+    airplane: ['paper airplane', 'airplane', 'aeroplane', 'plane', 'طائرة'],
+    helicopter: ['helicopter', 'chopper', 'heli', 'مروحية', 'هليكوبتر'],
+    glue: ['school glue', 'liquid glue', 'glue', 'صمغ', 'غراء'],
+    straw: ['drinking straw', 'bendy straw', 'straw', 'مصاصة'],
+    foil: ['aluminum foil', 'aluminium foil', 'tin foil', 'foil', 'قصدير'],
+    string: ['twine', 'string', 'rope', 'cord', 'خيط'],
+    cardboard: ['cardboard sheet', 'cardboard', 'كرتون'],
+    notebook: ['spiral notebook', 'notebook', 'journal', 'دفتر'],
+    pencil: ['pencil', 'قلم رصاص'],
+    ruler: ['ruler', 'مسطرة'],
+    eraser: ['eraser', 'rubber', 'ممحاة'],
+    newspaper: ['newspaper', 'magazine', 'جريدة'],
+    envelope: ['envelope', 'letter', 'ظرف'],
+    tray: ['baking tray', 'serving tray', 'tray', 'صينية'],
+    coaster: ['coaster'],
+    pitcher: ['pitcher', 'jug', 'إبريق'],
+    napkin: ['napkin', 'serviette', 'منديل'],
+    spatula: ['spatula', 'ملعقة تقليب'],
+    whisk: ['whisk', 'خفاقة'],
+    funnel: ['funnel', 'قمع'],
+    coin: ['coin', 'token', 'عملة'],
+    key: ['key', 'مفتاح'],
+    flashlight: ['flashlight', 'torch', 'مصباح'],
+    blanket: ['blanket', 'quilt', 'throw', 'بطانية'],
+    scarf: ['scarf', 'وشاح'],
+    slipper: ['slipper', 'شبشب'],
+    bag: ['tote bag', 'shopping bag', 'fabric bag', 'pouch'],
+    hanger: ['clothes hanger', 'coat hanger', 'hanger', 'علاقة'],
+    soap: ['soap bar', 'soap', 'صابون'],
+    remote: ['tv remote', 'remote control', 'remote', 'ريموت'],
+    boat: ['sailboat', 'toy boat', 'boat', 'ship', 'قارب'],
+    rocket: ['toy rocket', 'rocket', 'صاروخ'],
+    truck: ['toy truck', 'truck', 'شاحنة'],
+    drum: ['toy drum', 'drum', 'طبل'],
+    kite: ['kite', 'طائرة ورقية'],
+    yoyo: ['yo-yo', 'yoyo'],
+    domino: ['domino', 'dominoes', 'دومينو'],
+    feather: ['feather', 'ريشة'],
+    cone: ['traffic cone', 'play cone', 'plastic cone', 'cone', 'قمع'],
+    paperball: ['paper ball', 'crumpled'],
+    frisbee: ['frisbee', 'flying disc'],
+    cd: ['old cd', 'cd', 'dvd', 'disc'],
+    ring: ['stacking ring', 'stacking rings', 'ring'],
     tshirt: ['t-shirt', 'tshirt', 'shirt', 'قميص'], glove: ['glove', 'mitten', 'قفاز'], puzzle: ['puzzle', 'بازل', 'أحجية'],
     doll: ['doll', 'دمية'], robot: ['robot', 'روبوت'], train: ['train', 'قطار'], umbrella: ['umbrella', 'مظلة'],
     backpack: ['backpack', 'school bag', 'bag', 'حقيبة'], basket: ['basket', 'سلة'], sponge: ['sponge', 'إسفنج'],
     toothbrush: ['toothbrush', 'فرشاة أسنان'], comb: ['comb', 'مشط'], hairbrush: ['hairbrush', 'hair brush', 'brush', 'فرشاة'],
     tissuebox: ['tissue', 'مناديل'], toiletroll: ['toilet roll', 'toilet paper', 'paper roll', 'roll'], eggcarton: ['egg carton', 'egg box', 'كرتونة بيض'],
-    jar: ['jar', 'برطمان'], lid: ['lid', 'غطاء'], hoop: ['hoop', 'hula', 'طوق'], frisbee: ['frisbee', 'flying disc'],
+    jar: ['jar', 'برطمان'], lid: ['lid', 'غطاء'], hoop: ['hoop', 'hula', 'طوق'],
     cereal: ['cereal', 'حبوب'], milkcarton: ['milk', 'حليب'], clock: ['clock', 'ساعة'], leaf: ['leaf', 'leaves', 'ورقة شجر'],
     stone: ['stone', 'rock', 'pebble', 'حجر'], flower: ['flower', 'وردة', 'زهرة'], shell: ['shell', 'صدفة'], crown: ['crown', 'تاج'],
-    button: ['button', 'زر'], marker: ['marker', 'felt pen', 'قلم'], bow: ['bow', 'ribbon', 'شريطة']
+    button: ['button', 'زر'], marker: ['marker', 'felt pen', 'قلم'], bow: ['bow', 'ribbon', 'شريطة'],
+    castle: ['sand castle', 'toy castle', 'castle'],
+    plushbunny: ['stuffed bunny', 'plush bunny', 'bunny toy', 'bunny', 'rabbit'],
+    plushcat: ['stuffed cat', 'plush cat', 'kitty toy', 'kitten', 'kitty'],
+    plushdog: ['stuffed dog', 'plush dog', 'puppy toy', 'puppy', 'doggy'],
+    top: ['spinning top', 'dreidel'],
+    kaleidoscope: ['kaleidoscope'],
+    jackbox: ['jack in the box', 'jack-in-the-box', 'pop up toy'],
+    abacus: ['abacus', 'counting beads'],
+    boardgame: ['board game', 'game board'],
+    telescope: ['telescope', 'spyglass'],
+    camera: ['toy camera', 'camera'],
+    guitar: ['toy guitar', 'ukulele', 'guitar'],
+    piano: ['toy piano', 'keyboard', 'piano'],
+    recorder: ['recorder', 'toy flute', 'flute'],
+    harmonica: ['harmonica'],
+    triangle: ['music triangle', 'musical triangle', 'triangle'],
+    microphone: ['microphone', 'mic'],
+    headphones: ['headphones', 'headset'],
+    shuttlecock: ['shuttlecock', 'badminton birdie', 'birdie'],
+    pingpong: ['ping pong paddle', 'ping pong', 'table tennis'],
+    goggles: ['swim goggles', 'swimming goggles', 'goggles'],
+    rollerskate: ['roller skate', 'rollerblade', 'skate'],
+    chalk: ['sidewalk chalk', 'chalk'],
+    sticker: ['sticker sheet', 'stickers', 'sticker'],
+    bead: ['craft beads', 'beads', 'bead'],
+    googlyeye: ['googly eye', 'googly eyes', 'wiggle eye'],
+    bubblewrap: ['bubble wrap'],
+    calculator: ['calculator'],
+    hourglass: ['hourglass', 'sand timer', 'egg timer', 'timer'],
+    trophy: ['trophy', 'prize cup'],
+    medal: ['medal', 'gold medal'],
+    teapot: ['teapot', 'tea kettle', 'kettle'],
+    ladle: ['soup ladle', 'ladle'],
+    tongs: ['kitchen tongs', 'tongs'],
+    cookie: ['cookie', 'biscuit'],
+    donut: ['donut', 'doughnut'],
+    carrot: ['carrot'],
+    strawberry: ['strawberry'],
+    watermelon: ['watermelon'],
+    pajamas: ['pajamas', 'pyjamas', 'pjs'],
+    beanie: ['knit hat', 'winter hat', 'beanie', 'toque'],
+    shorts: ['shorts'],
+    bracelet: ['friendship bracelet', 'bracelet'],
+    mirror: ['hand mirror', 'mirror'],
+    bandaid: ['band-aid', 'bandaid', 'bandage', 'plaster'],
+    lamp: ['desk lamp', 'lamp'],
+    pictureframe: ['picture frame', 'photo frame', 'frame'],
+    plant: ['potted plant', 'houseplant', 'plant', 'flowerpot'],
+    controller: ['game controller', 'gamepad', 'controller'],
+    map: ['treasure map', 'paper map', 'map'],
+    acorn: ['acorn'],
+    jenga: ['jenga', 'stacking tower', 'tower blocks'],
+    tangram: ['tangram'],
+    microscope: ['microscope'],
+    gears: ['toy gears', 'gear set', 'gears', 'gear'],
+    infinitycube: ['infinity cube'],
+    pogostick: ['pogo stick', 'pogostick'],
+    boomerang: ['boomerang'],
+    easel: ['art easel', 'painting easel', 'easel'],
+    whiteboard: ['whiteboard', 'dry erase board', 'dry-erase board'],
+    fork: ['fork'],
+    toaster: ['toaster'],
+    microwave: ['microwave'],
+    tupperware: ['tupperware', 'food container', 'storage container'],
+    bread: ['bread', 'toast', 'loaf'],
+    sandwich: ['sandwich'],
+    cheese: ['cheese'],
+    pizza: ['pizza'],
+    grapes: ['grapes', 'grape'],
+    pear: ['pear'],
+    lemon: ['lemon'],
+    stapler: ['desk stapler', 'stapler'],
+    holepunch: ['hole punch', 'hole puncher'],
+    protractor: ['protractor'],
+    sequins: ['sequins', 'sequin'],
+    wipes: ['wet wipes', 'baby wipes', 'wipes'],
+    caddy: ['supply caddy', 'craft caddy', 'caddy'],
+    bed: ['bed', 'mattress'],
+    sofa: ['sofa', 'couch', 'loveseat'],
+    chair: ['chair', 'stool'],
+    curtain: ['curtain', 'curtains', 'drapes'],
+    mop: ['mop'],
+    detergent: ['laundry detergent', 'detergent'],
+    hairdryer: ['hair dryer', 'blow dryer', 'hairdryer'],
+    bathtub: ['bathtub', 'bath tub', 'tub'],
+    tablet: ['learning tablet', 'kids tablet', 'tablet'],
+    necklace: ['necklace'],
+    purse: ['purse', 'handbag', 'clutch'],
+    dress: ['dress', 'gown'],
+    pants: ['pants', 'jeans', 'trousers'],
+    headband: ['headband', 'hair band'],
+    tractor: ['tractor'],
+    submarine: ['submarine'],
+    astronaut: ['astronaut', 'spaceman'],
+    ufo: ['ufo', 'flying saucer', 'spaceship'],
+    origami: ['origami'],
+    snowsled: ['snow sled', 'sled', 'sleigh'],
+    trampoline: ['trampoline'],
+    marbles: ['marbles', 'marble'],
+    windchime: ['wind chime', 'windchime'],
+    apron: ['apron'],
+    placemat: ['placemat', 'place mat'],
+    vacuum: ['vacuum cleaner', 'vacuum'],
+    mailbox: ['mailbox', 'letterbox'],
+    birdhouse: ['birdhouse', 'bird house'],
+    lantern: ['camping lantern', 'lantern']
   };
   // put these first, so "toilet roll" wins over "paper" and "hairbrush" over "brush"
   var merged = {};
@@ -2577,9 +4705,33 @@ var DRAWING_EMOJI = {
   for (var old in DRAWING_WORDS) if (!merged[old]) merged[old] = DRAWING_WORDS[old];
   merged.crayon = ['crayon'];
   DRAWING_WORDS = merged;
-  var emoji = { '👕': 'tshirt', '🧤': 'glove', '🧩': 'puzzle', '🪆': 'doll', '🤖': 'robot', '🚂': 'train', '🚃': 'train', '☂': 'umbrella', '🌂': 'umbrella',
+  var emoji = {
+    '🛹': 'skateboard', '🛴': 'scooter', '🚲': 'bike', '⚽': 'soccerball', '🏀': 'basketball', '🏈': 'football', '🎾': 'tennisball', '🏸': 'racket',
+    '🎳': 'bowlingpin', '🦄': 'unicorn', '🐸': 'frog', '⛺': 'tent', '🪄': 'magicwand', '🫧': 'bubblewand', '🔍': 'magnifying', '🔎': 'magnifying',
+    '🩺': 'stethoscope', '🔔': 'bell', '📣': 'megaphone', '📢': 'megaphone', '♟': 'chesspiece', '🐷': 'piggybank', '⌚': 'watch', '👢': 'boots',
+    '🧥': 'sweater', '🍱': 'lunchbox', '🍳': 'pan', '🍲': 'pot', '🧹': 'broom', '📋': 'clipboard', '📁': 'folder', '📎': 'paperclip',
+    '🖌': 'paintbrush', '🎨': 'paintpalette', '📅': 'calendar', '🧭': 'compass', '🌍': 'globe', '🌎': 'globe', '🌏': 'globe', '🌐': 'globe',
+    '🚁': 'helicopter', '✈️': 'airplane', '✈': 'airplane', '🛩': 'airplane', '⛵': 'boat', '🚢': 'boat', '🚀': 'rocket', '🚚': 'truck', '🚛': 'truck',
+    '🥁': 'drum', '🪁': 'kite', '🪀': 'yoyo', '🁢': 'domino', '🪶': 'feather', '💿': 'cd', '📀': 'cd',
+    '✏️': 'pencil', '✏': 'pencil', '📏': 'ruler', '📰': 'newspaper', '✉️': 'envelope', '✉': 'envelope', '📓': 'notebook',
+    '🪙': 'coin', '🔑': 'key', '🕶': 'sunglasses', '👓': 'glasses', '🔦': 'flashlight', '🧣': 'scarf',
+    '🧢': 'cap', '🛍': 'bag', '🧼': 'soap', '📺': 'remote', '🫗': 'pitcher',
+    '👕': 'tshirt', '🧤': 'glove', '🧩': 'puzzle', '🪆': 'doll', '🤖': 'robot', '🚂': 'train', '🚃': 'train', '☂': 'umbrella', '🌂': 'umbrella',
     '🎒': 'backpack', '🧺': 'basket', '🧽': 'sponge', '🪥': 'toothbrush', '🧻': 'toiletroll', '🫙': 'jar', '🥏': 'frisbee', '🥣': 'bowl', '🥛': 'milkcarton',
-    '🕰': 'clock', '⏰': 'clock', '🍃': 'leaf', '🍂': 'leaf', '🍁': 'leaf', '🪨': 'stone', '🌸': 'flower', '🌼': 'flower', '🌷': 'flower', '🐚': 'shell', '👑': 'crown', '🎀': 'bow', '🖊': 'marker' };
+    '🕰': 'clock', '⏰': 'clock', '🍃': 'leaf', '🍂': 'leaf', '🍁': 'leaf', '🪨': 'stone', '🌸': 'flower', '🌼': 'flower', '🌷': 'flower', '🐚': 'shell', '👑': 'crown', '🎀': 'bow', '🖊': 'marker',
+    '🏰': 'castle', '🐰': 'plushbunny', '🐱': 'plushcat', '🐶': 'plushdog', '🎭': 'mask', '🎉': 'partyhat', '🔭': 'telescope', '📷': 'camera',
+    '🎸': 'guitar', '🎹': 'piano', '🎤': 'microphone', '🎧': 'headphones', '⚾': 'baseball', '🏓': 'pingpong', '🥽': 'goggles', '🛼': 'rollerskate', '⛑': 'helmet',
+    '🧮': 'abacus', '⏳': 'hourglass', '⌛': 'hourglass', '🏆': 'trophy', '🏅': 'medal', '🥇': 'medal', '🫖': 'teapot', '🧃': 'juicebox',
+    '🍪': 'cookie', '🧁': 'cupcake', '🍩': 'donut', '🥕': 'carrot', '🍓': 'strawberry', '🍉': 'watermelon', '🩳': 'shorts', '🪞': 'mirror', '🩹': 'bandaid',
+    '💡': 'lamp', '🪴': 'plant', '🎮': 'controller', '🗺': 'map', '🌰': 'acorn', '🌲': 'pinecone', '🔖': 'bookmark',
+    '🔬': 'microscope', '🪃': 'boomerang', '🍴': 'fork', '🍞': 'bread', '🥪': 'sandwich', '🧀': 'cheese',
+    '🍕': 'pizza', '🍇': 'grapes', '🍐': 'pear', '🍋': 'lemon', '🛏': 'bed', '🛋': 'sofa',
+    '🪑': 'chair', '🛁': 'bathtub', '⏰': 'alarmclock', '📱': 'tablet', '📿': 'necklace', '👛': 'purse',
+    '👗': 'dress', '👖': 'pants',
+    '🧜': 'mermaid', '🧚': 'fairy', '🏎': 'racecar', '🚌': 'schoolbus', '🚒': 'firetruck',
+    '🚑': 'ambulance', '🚜': 'tractor', '🧑‍🚀': 'astronaut', '🛸': 'ufo', '🛷': 'snowsled',
+    '🎐': 'windchime', '🪹': 'birdhouse', '🏮': 'lantern', '🛒': 'shoppingcart', '📬': 'mailbox'
+  };
   for (var e in emoji) DRAWING_EMOJI[e] = emoji[e];
 })();
 // Picks the drawing for one item: the AI's choice, then its name, then its emoji. '' means no drawing fits.
@@ -2676,10 +4828,10 @@ var SHAPE_LIGHT = ['pink', 'blue', 'green', 'yellow', 'purple', 'orange', 'red',
 function drawShapesSvg(shapes) {
   var box = shapesBox(shapes);
   var w = Math.max(4, box[2] - box[0]), h = Math.max(4, box[3] - box[1]);
-  var scale = Math.min(84 / w, 84 / h, 6);                 // fill the space (even a tiny lid the AI drew small grows to a nice size)
-  var dx = 50 - (box[0] + w / 2) * scale, dy = 94 - box[3] * scale; // centred, standing on the floor
-  var mainInk = 'stroke="#514168" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"';
-  var detailInk = 'stroke="#514168" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"';
+  var scale = Math.min(76 / w, 76 / h, 5.5);               // fill the space cleanly with breathing room around every edge
+  var dx = 50 - (box[0] + w / 2) * scale, dy = 92 - box[3] * scale; // centred, standing cleanly on the floor
+  var mainInk = 'stroke="#514168" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"';
+  var detailInk = 'stroke="#514168" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"';
   var body = '';
   var biggest = null, biggestArea = 0;
   shapes.forEach(function (sh) {
@@ -3117,13 +5269,14 @@ function createGameAnimation(stageEl, animation, settings) {
         ? { x: 3 + gap * (col + 0.5), y: 95, w: w, h: w * 1.6 }
         : { x: 3 + gap * (col + 1), y: 80, w: w * 0.85, h: w * 1.35 };
     }
-    var slotW = 58 / Math.max(1, itemCount);
-    var baseW = Math.min(18, Math.max(11, slotW * 0.88));
-    var cupW = Math.min(20, baseW * 1.12);
-    var x = 37 + 58 * (itemIndex + 0.5) / itemCount;
+    var rugLeft = 34, rugW = 58;
+    var slotW = rugW / Math.max(1, itemCount);
+    var baseW = Math.min(12.5, Math.max(8.5, slotW * 0.62));
+    var cupW = Math.min(13.5, baseW * 1.08);
+    var x = rugLeft + slotW * (itemIndex + 0.5);
     return actor.look === 'cup'
-      ? { x: x, y: 87, w: cupW, h: cupW * 1.48 }
-      : { x: x, y: 88, w: baseW, h: baseW * 1.48 };
+      ? { x: x, y: 89, w: cupW, h: cupW * 1.48 }
+      : { x: x, y: 90, w: baseW, h: baseW * 1.48 };
   }
 
   function build() {
