@@ -1963,6 +1963,43 @@
   animation: score-plus-rise 1.4s ease-out forwards;
 }
 
+.score-minus {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  z-index: 6;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background-color: #F0533B;
+  border: 2px solid #514168;
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  animation: score-minus-drop 1.45s ease-out forwards;
+}
+
+.runner-trophy {
+  position: absolute;
+  right: -12px;
+  top: 2px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  line-height: 1;
+  opacity: 0;
+  transform: scale(0.3) rotate(-18deg);
+  filter: drop-shadow(0 2px 4px rgba(255, 224, 102, 0.9));
+  pointer-events: none;
+}
+
+.runner-trophy .sketch-icon {
+  width: 1.15em;
+  height: 1.15em;
+}
+
 /* Turn timer: a ring that empties as time runs out */
 .tower-timer[hidden] {
   display: none;
@@ -2066,6 +2103,24 @@
   20% { opacity: 1; transform: translate(-50%, 0); }
   80% { opacity: 1; }
   100% { opacity: 0; transform: translate(-50%, -14px); }
+}
+
+@keyframes score-minus-drop {
+  0% { opacity: 0; transform: translate(-50%, -14px) scale(0.75); }
+  18% { opacity: 1; transform: translate(-50%, -2px) scale(1.1); }
+  75% { opacity: 1; transform: translate(-50%, 14px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, 28px) scale(0.95); }
+}
+
+@keyframes trophy-take {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.45) translateY(14px); }
+}
+
+@keyframes trophy-grab {
+  0% { opacity: 0; transform: scale(0.3) rotate(-22deg); }
+  65% { opacity: 1; transform: scale(1.18) rotate(8deg); }
+  100% { opacity: 1; transform: scale(1) rotate(12deg); }
 }
 
 /* Phones and narrow screens: the tower sits above the cartoon, shorter */
@@ -3291,13 +3346,13 @@
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='31' fill='none' stroke='%23DCC6F5' stroke-width='3.5' stroke-dasharray='8 8' stroke-linecap='round'/%3E%3Cpath d='M40 4l2.5 5.5L48 12l-5.5 2.5L40 20l-2.5-5.5L32 12l5.5-2.5z' fill='%23FFFFFF' stroke='%23514168' stroke-width='1.4'/%3E%3Cpath d='M68 44l2 4 4 2-4 2-2 4-2-4-4-2 4-2z' fill='%23FFE9A8' stroke='%23514168' stroke-width='1.2'/%3E%3Cpath d='M12 44l2 4 4 2-4 2-2 4-2-4-4-2 4-2z' fill='%23C9EEFF' stroke='%23514168' stroke-width='1.2'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-/* Hard mode: a miss slides the animal down one step */
+/* Hard mode: a miss slides the animal down 1 or 2 steps on every world */
 .climb-runner.is-sliding {
-  transition: bottom 0.8s cubic-bezier(0.5, 0, 0.75, 0);
+  transition: bottom 0.85s cubic-bezier(0.45, 0, 0.7, 0.95);
 }
 
 .climb-runner.is-sliding .climb-avatar {
-  animation: slide-wobble 0.8s ease-in-out;
+  animation: slide-wobble 0.85s ease-in-out;
 }
 
 @keyframes streak-pop {
@@ -3509,6 +3564,14 @@
   animation: tree-leaf-slide 1.5s ease-in 1.2s forwards;
 }
 
+.score-tower:not(.world-slide):not(.world-mountain) .climb-lane.is-winner .climb-trophy.is-won .climb-cup {
+  animation: lane-win 1s ease-out 0.3s, trophy-take 0.25s ease-in 1.15s forwards;
+}
+
+.score-tower:not(.world-slide):not(.world-mountain) .climb-lane.is-winner .runner-trophy {
+  animation: trophy-grab 0.28s ease-out 1.15s forwards;
+}
+
 @keyframes tree-leaf-slide {
   0% { bottom: 100%; transform: translate(-50%, 50%) rotate(0); }
   30% { bottom: 76%; transform: translate(0%, 50%) rotate(12deg); }
@@ -3555,6 +3618,14 @@
 
 .score-tower.world-slide .climb-lane.is-winner .climb-runner {
   animation: slide-whoosh 1.5s ease-in 1.2s forwards;
+}
+
+.score-tower.world-slide .climb-lane.is-winner .climb-trophy.is-won .climb-cup {
+  animation: lane-win 1s ease-out 0.3s, trophy-take 0.25s ease-in 1.15s forwards;
+}
+
+.score-tower.world-slide .climb-lane.is-winner .runner-trophy {
+  animation: trophy-grab 0.28s ease-out 1.15s forwards;
 }
 
 .score-tower.world-slide .climb-lane.is-winner .world-splash {
@@ -3661,6 +3732,14 @@
   animation: mountain-rock-slide 1.5s ease-in 1.3s forwards;
 }
 
+.score-tower.world-mountain .climb-lane.is-winner .climb-trophy.is-won .climb-cup {
+  animation: lane-win 1s ease-out 0.35s, trophy-take 0.25s ease-in 1.25s forwards;
+}
+
+.score-tower.world-mountain .climb-lane.is-winner .runner-trophy {
+  animation: trophy-grab 0.28s ease-out 1.25s forwards;
+}
+
 .score-tower.world-mountain .climb-lane.is-winner .world-flag {
   display: block;
   position: absolute;
@@ -3728,11 +3807,23 @@
 
 @media (prefers-reduced-motion: reduce) {
   .score-tower:not(.world-slide):not(.world-mountain) .climb-lane.is-winner .climb-runner,
+  .score-tower:not(.world-slide):not(.world-mountain) .climb-lane.is-winner .climb-trophy.is-won .climb-cup,
   .score-tower.world-slide .climb-lane.is-winner .climb-runner,
+  .score-tower.world-slide .climb-lane.is-winner .climb-trophy.is-won .climb-cup,
   .score-tower.world-slide .climb-lane.is-winner .world-splash::after,
   .score-tower.world-mountain .climb-lane.is-winner .climb-runner,
+  .score-tower.world-mountain .climb-lane.is-winner .climb-trophy.is-won .climb-cup,
   .score-tower.world-mountain .climb-lane.is-winner::after,
-  .score-tower.world-mountain .climb-lane.is-winner .world-flag {
+  .score-tower.world-mountain .climb-lane.is-winner .world-flag,
+  .score-minus {
+    animation: none;
+  }
+  .climb-lane.is-winner .climb-trophy.is-won .climb-cup {
+    opacity: 0;
+  }
+  .climb-lane.is-winner .runner-trophy {
+    opacity: 1;
+    transform: none;
     animation: none;
   }
 }
