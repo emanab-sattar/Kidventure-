@@ -1266,8 +1266,11 @@ function getCareerOutcome(profession, choiceId) {
 }
 
 
-// Live Vercel API link (hides our keys and runs Gemini + Groq safety checks)
-var KIDVENTURE_API_URL = 'https://kidventure-three.vercel.app/api/generate';
+// API link (uses same-origin Express route when served over HTTP/HTTPS, Vercel URL fallback for file://)
+var KIDVENTURE_API_URL =
+  (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+    ? window.location.origin + '/api/generate'
+    : 'https://kidventure-three.vercel.app/api/generate';
 
 // Helper 1: Fast check in Chrome for emails, links, phone numbers, or unsafe words (NFR-09)
 function checkInputText(rawText) {
@@ -3511,39 +3514,62 @@ function playHootSound(name) {
   });
 }
 
-// ----- Background music: a happy track that loops quietly under the show -----
+// ----- Background music: streamed via HTMLAudioElement so it starts instantly on click (no decodeAudioData lag) -----
+
+var hootMusicElements = {}; // track name -> preloaded HTMLAudioElement
+
+function getHootMusicElement(name) {
+  if (!name) return null;
+  if (!hootMusicElements[name]) {
+    var audio = new Audio(HOOT_SOUND_FOLDER + name + '.mp3');
+    audio.preload = 'auto';
+    audio.loop = true;
+    hootMusicElements[name] = audio;
+  }
+  return hootMusicElements[name];
+}
+
+function preloadHootMusic(name) {
+  var el = getHootMusicElement(name);
+  if (el && el.readyState === 0) {
+    try { el.load(); } catch (err) { /* ignore */ }
+  }
+}
+
+function clampMusicVolume(level) {
+  return Math.min(1, Math.max(0, Number(level) || 0));
+}
 
 function startHootMusic() {
-  if (!hootMusicOn || !getHootAudio() || hootMusicSource) return;
-  var a = hootAudio;
-  var myTrack = HOOT_MUSIC_TRACK;
-  hootMusicSource = 'loading';
-  loadHootSoundFile(myTrack).then(function (buffer) {
-    if (hootMusicSource !== 'loading' || myTrack !== HOOT_MUSIC_TRACK) return; // stopped while loading
-    if (!buffer) { hootMusicSource = null; return; }
-    var src = a.ctx.createBufferSource();
-    src.buffer = buffer;
-    src.loop = true;
-    src.connect(a.music);
-    src.start();
-    hootMusicSource = src;
-    a.music.gain.cancelScheduledValues(a.ctx.currentTime);
-    a.music.gain.setTargetAtTime(hootMusicLevel(), a.ctx.currentTime, 0.2); // a quick fade-in, so the music is heard straight away
-  });
+  if (!hootMusicOn || hootMusicSource) return;
+  var el = getHootMusicElement(HOOT_MUSIC_TRACK);
+  if (!el) return;
+  el.loop = true;
+  el.volume = clampMusicVolume(hootMusicLevel());
+  hootMusicSource = el;
+  var playPromise = el.play();
+  if (playPromise && typeof playPromise.catch === 'function') {
+    playPromise.catch(function () {
+      // Browser blocked playback before a user gesture; clear so the next click starts immediately
+      if (hootMusicSource === el) hootMusicSource = null;
+    });
+  }
 }
 
 function stopHootMusic() {
   var src = hootMusicSource;
   hootMusicSource = null;
-  if (!hootAudio) return;
-  hootAudio.music.gain.setTargetAtTime(0, hootAudio.ctx.currentTime, 0.12);
-  if (src && src.stop) {
-    try { src.stop(hootAudio.ctx.currentTime + 0.6); } catch (err) { /* already stopped */ }
+  if (src && typeof src.pause === 'function') {
+    try {
+      src.pause();
+      src.currentTime = 0;
+    } catch (err) { /* already stopped */ }
   }
 }
 
-// Changes the background song (used by the preview's music picker)
+// Changes the background song (used by scene thumbnails and loading worlds)
 function setHootMusicTrack(name) {
+  if (HOOT_MUSIC_TRACK === name && hootMusicSource) return;
   var wasPlaying = !!hootMusicSource;
   stopHootMusic();
   HOOT_MUSIC_TRACK = name;
@@ -3553,8 +3579,8 @@ function setHootMusicTrack(name) {
 var hootIsTalking = false;
 function hootMusicDuck(isTalking) {
   hootIsTalking = isTalking;
-  if (!hootAudio || !hootMusicSource || hootMusicSource === 'loading') return;
-  hootAudio.music.gain.setTargetAtTime(hootMusicLevel(), hootAudio.ctx.currentTime, 0.2);
+  if (!hootMusicSource || typeof hootMusicSource.volume !== 'number') return;
+  hootMusicSource.volume = clampMusicVolume(hootMusicLevel());
 }
 
 // How loud the music should be right now (quieter while Hoot talks)
@@ -3572,8 +3598,8 @@ function setHootVolume(kind, level) {
   if (!hootVolume.hasOwnProperty(kind)) return;
   hootVolume[kind] = Math.min(1, Math.max(0, Number(level) || 0));
   try { localStorage.setItem('kidventure-volume', JSON.stringify(hootVolume)); } catch (err) { /* private mode */ }
-  if (kind === 'music' && hootAudio && hootMusicSource && hootMusicSource !== 'loading') {
-    hootAudio.music.gain.setTargetAtTime(hootMusicLevel(), hootAudio.ctx.currentTime, 0.05);
+  if (kind === 'music' && hootMusicSource && typeof hootMusicSource.volume === 'number') {
+    hootMusicSource.volume = clampMusicVolume(hootMusicLevel());
   }
   if (kind === 'sounds' && hootAudio) {
     hootAudio.sfx.gain.setTargetAtTime(hootVolume.sounds, hootAudio.ctx.currentTime, 0.05);
