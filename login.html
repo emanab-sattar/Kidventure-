@@ -45,6 +45,12 @@
               <span id="error-message"></span>
             </div>
 
+            <!-- Shown only when the email is not confirmed yet or the confirmation link expired -->
+            <div id="resend-box" class="form-fields hidden">
+              <button type="button" id="resend-btn" class="button button-white button-wide">Resend confirmation email</button>
+              <p id="resend-message" class="field-hint" role="status"></p>
+            </div>
+
             <form id="login-form" class="form-fields" novalidate>
               <div class="field-group">
                 <label for="email-input" class="field-label">Email Address</label>
@@ -128,6 +134,10 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+    <script>
+      // Remember a failed email link before Supabase reads the page address
+      var emailLinkFailed = window.location.hash.indexOf('error_code=') !== -1;
+    </script>
     <script src="./supabase-client.js"></script>
     <script src="./shared.js"></script>
     <script src="./auth.js"></script>
@@ -169,6 +179,55 @@
           errorMessage.textContent = message;
           errorBox.classList.remove('hidden');
         }
+      }
+
+      function showResendButton() {
+        document.getElementById('resend-message').textContent = '';
+        document.getElementById('resend-box').classList.remove('hidden');
+      }
+
+      document.getElementById('resend-btn').onclick = async function () {
+        var resendBtn = this;
+        var resendMessage = document.getElementById('resend-message');
+        var email = document.getElementById('email-input').value.trim();
+        var emailProblem = checkEmailError(email);
+        if (emailProblem) {
+          resendMessage.textContent = emailProblem;
+          return;
+        }
+        if (!supabaseClient) {
+          resendMessage.textContent = 'Connection service failed to load. Please refresh and try again.';
+          return;
+        }
+
+        resendBtn.disabled = true;
+        resendMessage.textContent = 'Sending...';
+        var accountStatus = await checkAccountStatus(email);
+        if (accountStatus === 'none' || accountStatus === 'confirmed') {
+          resendMessage.textContent = accountStatus === 'none'
+            ? 'There is no Kidventure account with this email. Please create an account first.'
+            : 'Your email is already confirmed. Please log in below.';
+          resendBtn.disabled = false;
+          return;
+        }
+        try {
+          var resendRes = await supabaseClient.auth.resend({
+            type: 'signup',
+            email: email,
+            options: { emailRedirectTo: getKidventureRedirectUrl('login.html') }
+          });
+          resendMessage.textContent = resendRes.error
+            ? getFriendlyAuthError(resendRes.error, 'Could not send the email. Please try again.')
+            : 'We sent a new confirmation link to ' + email + '. Please check your inbox and spam folder.';
+        } catch (err) {
+          resendMessage.textContent = 'Could not reach the server. Please check your internet and try again.';
+        }
+        resendBtn.disabled = false;
+      };
+
+      if (emailLinkFailed) {
+        showLoginError('That email link has expired or was already used. Try logging in. If your email is not confirmed yet, enter it below and press Resend confirmation email.');
+        showResendButton();
       }
 
       function formatAgeLabel(ageCode) {
@@ -270,6 +329,7 @@
       document.getElementById('login-form').onsubmit = async function (event) {
         event.preventDefault();
         showLoginError('');
+        document.getElementById('resend-box').classList.add('hidden');
 
         if (!supabaseClient) {
           showLoginError('Connection service failed to load. Please refresh and try again.');
@@ -300,12 +360,23 @@
           });
 
           if (signInRes.error || !signInRes.data || !signInRes.data.user) {
-            showLoginError(
-              getFriendlyAuthError(
-                signInRes.error,
-                'Incorrect email or password. Please check your details and try again.'
-              )
+            var loginProblem = getFriendlyAuthError(
+              signInRes.error,
+              'Incorrect email or password. Please check your details and try again.'
             );
+            // Say exactly what is wrong: no account, or the wrong password
+            if (signInRes.error && String(signInRes.error.message).toLowerCase().indexOf('invalid login credentials') !== -1) {
+              var accountStatus = await checkAccountStatus(email);
+              if (accountStatus === 'none') {
+                loginProblem = 'There is no Kidventure account with this email. Please create an account first.';
+              } else if (accountStatus) {
+                loginProblem = 'Incorrect password. Please try again, or use Forgot password to reset it.';
+              }
+            }
+            showLoginError(loginProblem);
+            if (signInRes.error && String(signInRes.error.message).toLowerCase().indexOf('email not confirmed') !== -1) {
+              showResendButton();
+            }
             loginBtn.disabled = false;
             loginBtn.textContent = 'Log in';
             return;

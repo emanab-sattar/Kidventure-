@@ -83,6 +83,21 @@ function checkNicknameError(rawNickname) {
 // Converts Supabase auth errors into friendly messages without exposing raw internals
 function getFriendlyAuthError(error, fallbackMessage) {
   var raw = error && error.message ? String(error.message).toLowerCase() : '';
+  if (error && error.status === 0) {
+    return 'Could not reach the server. Please check your internet and try again.';
+  }
+  if (raw.indexOf('different from the old password') !== -1) {
+    return 'Please choose a new password that is different from your old password.';
+  }
+  if (raw.indexOf('email rate limit') !== -1) {
+    return 'We could not send the email right now. Please try again later.';
+  }
+  if (raw.indexOf('only request this after') !== -1) {
+    return 'We just sent you an email. Please check your inbox and spam folder, or wait a minute and try again.';
+  }
+  if (raw.indexOf('not authorized') !== -1 || raw.indexOf('error sending') !== -1) {
+    return 'We could not send the email right now. Please try again later.';
+  }
   if (raw.indexOf('email not confirmed') !== -1) {
     return 'Please confirm your email address first using the link we sent to your inbox.';
   }
@@ -90,7 +105,7 @@ function getFriendlyAuthError(error, fallbackMessage) {
     return 'Incorrect email or password. Please check your details and try again.';
   }
   if (raw.indexOf('user already registered') !== -1 || raw.indexOf('already exists') !== -1) {
-    return 'If this email is available, check your inbox for a confirmation link. If you already have an account, please log in.';
+    return 'This email already has an account. Please log in.';
   }
   if (raw.indexOf('password') !== -1 && (raw.indexOf('weak') !== -1 || raw.indexOf('should contain') !== -1 || raw.indexOf('at least') !== -1)) {
     return 'Password must be at least 8 characters and include a lowercase letter, an uppercase letter, a number, and a special character.';
@@ -102,6 +117,21 @@ function getFriendlyAuthError(error, fallbackMessage) {
     return 'Too many attempts right now. Please wait a minute and try again.';
   }
   return fallbackMessage || 'Something went wrong. Please check your details and try again.';
+}
+
+// Asks our server if an email has an account: 'none', 'unconfirmed', 'confirmed', or '' if the check fails
+async function checkAccountStatus(email) {
+  try {
+    var response = await fetch(KIDVENTURE_API_BASE + '/api/check-account', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email })
+    });
+    var data = await response.json();
+    return data && data.ok ? data.status : '';
+  } catch (error) {
+    return '';
+  }
 }
 
 // Idempotent first-login setup: creates account_settings and first profile row from user_metadata if missing

@@ -298,6 +298,9 @@ async function signOutCurrentUser() {
       await supabaseClient.auth.signOut();
     } catch (error) {}
   }
+  try {
+    sessionStorage.removeItem('kidventure_password_recovery');
+  } catch (e) {}
   clearAuthCache();
   clearActivityChoice();
 }
@@ -1047,6 +1050,9 @@ function loadHeaderAndFooter(pageName) {
       if (supabaseClient.auth && typeof supabaseClient.auth.onAuthStateChange === 'function') {
         supabaseClient.auth.onAuthStateChange(function (eventName) {
           if (eventName === 'PASSWORD_RECOVERY') {
+            try {
+              sessionStorage.setItem('kidventure_password_recovery', 'yes');
+            } catch (e) {}
             window.location.replace('./reset-password.html');
           }
         });
