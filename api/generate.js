@@ -227,6 +227,9 @@ module.exports = async function handler(req, res) {
     var mimeType = typeof body.mimeType === 'string' ? body.mimeType : '';
     var extraImages = Array.isArray(body.images) ? body.images.slice(0, 3) : [];
     var wantVoice = body.wantVoice === true;
+    var reqTemp = typeof body.temperature === 'number' && isFinite(body.temperature)
+      ? Math.max(0, Math.min(1, body.temperature))
+      : 0.8;
 
     if (!prompt.trim()) {
       return res.status(400).json({ ok: false, error: 'Missing prompt.' });
@@ -300,7 +303,7 @@ module.exports = async function handler(req, res) {
         { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_LOW_AND_ABOVE' }
       ],
       generationConfig: {
-        temperature: 0.8,
+        temperature: reqTemp,
         responseMimeType: 'application/json'
       }
     };
