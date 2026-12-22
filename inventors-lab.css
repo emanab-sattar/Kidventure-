@@ -568,6 +568,7 @@
 }
 
 .lab-bg-thumb {
+  position: relative;
   display: block;
   width: 100%;
   border-radius: 14px;
@@ -687,59 +688,59 @@
 }
 
 /* World color themes */
-.lw-spooky {
+.lab-world.lw-spooky {
   background: linear-gradient(180deg, #4B3C73 0%, #6C55A2 58%, #8B72BE 100%);
 }
-.lw-spooky .lw-ground {
+.lab-world.lw-spooky .lw-ground {
   background: linear-gradient(180deg, #B48258 0%, #996A44 100%);
 }
 
-.lw-moonlit {
+.lab-world.lw-moonlit {
   background: linear-gradient(180deg, #2D3263 0%, #4C4E91 58%, #7C73B8 100%);
 }
-.lw-moonlit .lw-ground {
+.lab-world.lw-moonlit .lw-ground {
   background: linear-gradient(180deg, #569171 0%, #41755B 100%);
 }
 
-.lw-snow {
+.lab-world.lw-snow {
   background: linear-gradient(180deg, #A9D6F8 0%, #DCEFFC 64%, #F2F9FF 100%);
 }
-.lw-snow .lw-ground {
+.lab-world.lw-snow .lw-ground {
   background: linear-gradient(180deg, #FFFFFF 0%, #E6F2FC 100%);
 }
 
-.lw-pond {
+.lab-world.lw-pond {
   background: linear-gradient(180deg, #B6E3FC 0%, #E1F5FF 68%, #FFF7E4 100%);
 }
-.lw-pond .lw-ground {
+.lab-world.lw-pond .lw-ground {
   background: linear-gradient(180deg, #98DFB0 0%, #7BCB96 100%);
 }
 
-.lw-jungle {
+.lab-world.lw-jungle {
   background: linear-gradient(180deg, #A6E3CD 0%, #D9F7DF 64%, #EFFBE2 100%);
 }
-.lw-jungle .lw-ground {
+.lab-world.lw-jungle .lw-ground {
   background: linear-gradient(180deg, #74C78D 0%, #57AD72 100%);
 }
 
-.lw-sky {
+.lab-world.lw-sky {
   background: linear-gradient(180deg, #98CAF7 0%, #CBE7FE 55%, #FDE7F3 100%);
 }
-.lw-sky .lw-ground {
+.lab-world.lw-sky .lw-ground {
   background: linear-gradient(180deg, #FFFFFF 0%, #EBF4FF 100%);
 }
 
-.lw-home {
+.lab-world.lw-home {
   background: linear-gradient(180deg, #FFF2DD 0%, #FFE6C7 75%);
 }
-.lw-home .lw-ground {
+.lab-world.lw-home .lw-ground {
   background: linear-gradient(180deg, #DFB384 0%, #C99A6E 100%);
 }
 
-.lw-meadow {
+.lab-world.lw-meadow {
   background: linear-gradient(180deg, #BFE4FC 0%, #E3F3FE 60%, #FFF3E2 100%);
 }
-.lw-meadow .lw-ground {
+.lab-world.lw-meadow .lw-ground {
   background: linear-gradient(180deg, #BDECC0 0%, #A3DFA6 100%);
 }
 
@@ -877,12 +878,12 @@
 }
 
 /* World particles */
-.lw-snow,
-.lw-stars,
-.lw-sparks,
-.lw-leaves,
-.lw-bubbles,
-.lw-aurora {
+.lab-world > .lw-snow,
+.lab-world > .lw-stars,
+.lab-world > .lw-sparks,
+.lab-world > .lw-leaves,
+.lab-world > .lw-bubbles,
+.lab-world > .lw-aurora {
   position: absolute;
   inset: 0;
   pointer-events: none;
