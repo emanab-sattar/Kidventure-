@@ -385,12 +385,52 @@
             return false;
           })
         : [];
+      var setupScenes = setup.map(function (s) { return s.scene; });
+      var turnScenes = turn.map(function (s) { return s.scene; });
       var cartoon = cleanGameAnimation(
         usedCartoonItems,
-        setup.map(function (s) { return s.scene; }).concat(turn.map(function (s) { return s.scene; })),
+        setupScenes.concat(turnScenes),
         isAnimationTextSafe,
         { strictDrawingsOnly: true }
       );
+      if (!cartoon) {
+        var fallbackItems = usedCartoonItems.slice(0, 6);
+        if (!fallbackItems.length && Array.isArray(plan.materials) && typeof findDrawingByName === 'function') {
+          var seenFallback = {};
+          for (var mi = 0; mi < plan.materials.length && fallbackItems.length < 6; mi++) {
+            var matName = typeof plan.materials[mi] === 'string' ? plan.materials[mi].trim() : '';
+            if (!matName || !isAnimationTextSafe(matName)) continue;
+            var matLow = matName.toLowerCase();
+            var matDrawing = findDrawingByName(matLow);
+            var isCup = /\b(cup|cups|كوب|أكواب|اكواب|كأس)\b/i.test(matLow);
+            var uniqueKey = isCup ? 'cup:' + matLow : matDrawing;
+            if ((!matDrawing && !isCup) || seenFallback[uniqueKey]) continue;
+            seenFallback[uniqueKey] = true;
+            if (isCup) {
+              fallbackItems.push({ id: 'item' + (fallbackItems.length + 1), look: 'cup', color: 'blue', name: matName });
+            } else {
+              fallbackItems.push({ id: 'item' + (fallbackItems.length + 1), look: 'drawing', drawing: matDrawing, name: matName });
+            }
+          }
+        }
+        if (fallbackItems.length) {
+          var firstId = (fallbackItems[0] && typeof fallbackItems[0].id === 'string' && fallbackItems[0].id.trim()) || 'item1';
+          var fallbackSetup = setup.map(function () {
+            return [{ do: 'appear', actor: firstId }, { do: 'point', actor: 'player', target: firstId }];
+          });
+          var fallbackTurn = turn.map(function (_, idx) {
+            return idx === turn.length - 1
+              ? [{ do: 'point', actor: 'player', target: firstId }, { do: 'cheer', actor: 'player' }]
+              : [{ do: 'point', actor: 'player', target: firstId }, { do: 'wobble', actor: firstId }];
+          });
+          cartoon = cleanGameAnimation(
+            fallbackItems,
+            fallbackSetup.concat(fallbackTurn),
+            isAnimationTextSafe,
+            { strictDrawingsOnly: true }
+          );
+        }
+      }
       plan.animation = cartoon
         ? { items: cartoon.items, setup: cartoon.scenes.slice(0, setup.length), turn: cartoon.scenes.slice(setup.length) }
         : null;
@@ -1773,8 +1813,8 @@
         '"warmUps": [{"say": "Warm-up time! Flap your owl wings three times!", "praise": "Awesome wings!"}, {"say": "Warm-up time! Tiptoe in place like a quiet owl!", "praise": "So quiet!"}, 4 more], ' +
         '"timer": 0, ' +
         '"cartoonItems": [{"id": "item1", "look": "drawing", "drawing": "exact ready drawing name if matched, otherwise omit this item", "name": "exact name of recognized object"}], ' +
-        '"setup": [{"text": "Place your first object in the middle of the floor.", "hoot": {"say": "Hoo-hoo! Let\'s set up your game!", "ask": "Ready to place it?", "pause": 3, "praise": "Awesome setup!"}, "scene": []}], ' +
-        '"turn": [{"text": "Describe a real physical action + challenge using the player\'s uploaded object(s).", "hoot": {"say": "{player}, it\'s your turn!", "ask": "What move will you try?", "pause": 3, "praise": "Nice move! Owl Eyes everyone!"}, "scene": []}], ' +
+        '"setup": [{"text": "Place your first object in the middle of the floor.", "hoot": {"say": "Hoo-hoo! Let\'s set up your game!", "ask": "Ready to place it?", "pause": 3, "praise": "Awesome setup!"}, "scene": [{"do": "appear", "actor": "item1"}, {"do": "point", "actor": "player", "target": "item1"}]}], ' +
+        '"turn": [{"text": "Describe a real physical action + challenge using the player\'s uploaded object(s).", "hoot": {"say": "{player}, it\'s your turn!", "ask": "What move will you try?", "pause": 3, "praise": "Nice move! Owl Eyes everyone!"}, "scene": [{"do": "point", "actor": "player", "target": "item1"}, {"do": "wobble", "actor": "item1"}, {"do": "cheer", "actor": "player"}]}], ' +
         '"soloTurn": ["True 1-player physical challenge with ONLY the real objects alone: NEVER mention Hoot picking/answering, NEVER ask yes-or-no questions, NEVER require another person."], ' +
         '"makeItHarder": "1 short physical twist", ' +
         '"finale": "Wing high-five! What a great game!", ';
