@@ -64,12 +64,15 @@ function loadLabSave(user) {
     var shelf = [];
     (Array.isArray(saved.shelf) ? saved.shelf : []).forEach(function (item) {
       var shapes = item && cleanShapes(item.shapes, LAB_MAX_SHAPES); // checked again, as if the AI had just sent it
-      if (shapes) {
+      var rawCartoon = item && typeof item.cartoonUrl === 'string' ? item.cartoonUrl : '';
+      var cartoonUrl = rawCartoon && rawCartoon.length <= 48000 && /^data:image\/(png|jpeg|webp);base64,/.test(rawCartoon) ? rawCartoon : '';
+      if (shapes || cartoonUrl) {
         shelf.push({
           name: String(item.name || 'My Invention').slice(0, 30),
           client: ANIMATION_AVATARS.indexOf(item.client) !== -1 ? item.client : 'bunny',
           stars: Math.max(0, Math.min(3, Number(item.stars) || 0)),
-          shapes: shapes
+          shapes: shapes || [],
+          cartoonUrl: cartoonUrl
         });
       }
     });
@@ -897,3 +900,162 @@ var LAB_LAMP_SVG = '<svg viewBox="0 0 80 104" aria-hidden="true"><path d="M40 0V
   '<rect x="3" y="84" width="74" height="8" rx="4" fill="#FFD23F" stroke="#514168" stroke-width="2.6"/>' +
   '<path d="M27 92A13 11 0 0 0 53 92Z" fill="#FFF4B0" stroke="#514168" stroke-width="2.6" stroke-linejoin="round"/></svg>';
 var LAB_TAPE_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="56" r="34" fill="#FFE58F" stroke="#514168" stroke-width="4"/><circle cx="50" cy="56" r="16" fill="#FFFCF5" stroke="#514168" stroke-width="4"/><path d="M78 72l18 10v10L74 80" fill="#FFF3B8" stroke="#514168" stroke-width="4" stroke-linejoin="round"/><path d="M30 40a26 26 0 0 1 14-8" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/></svg>';
+
+// ===== Photo-to-Cartoon Converter (pure browser Canvas, exact silhouette & colors of the uploaded build) =====
+// Crops tightly around the detected invention box, smooths flat areas like cel-shading, boosts storybook colors,
+// and draws crisp Kidventure dark-purple (#514168) ink outlines using a Sobel edge pass.
+function cartoonizeBuildPhoto(imageUrl, box, maxSide, jpegQuality) {
+  return new Promise(function (resolve) {
+    if (!imageUrl) return resolve('');
+    var img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = function () {
+      try {
+        var iw = img.naturalWidth || img.width;
+        var ih = img.naturalHeight || img.height;
+        if (!iw || !ih) return resolve('');
+
+        // Crop tightly onto the detected invention with gentle padding so nothing is clipped
+        var sx = 0, sy = 0, sw = iw, sh = ih;
+        if (Array.isArray(box) && box.length === 4) {
+          var y0 = Math.max(0, Math.min(1000, Number(box[0])));
+          var x0 = Math.max(0, Math.min(1000, Number(box[1])));
+          var y1 = Math.max(0, Math.min(1000, Number(box[2])));
+          var x1 = Math.max(0, Math.min(1000, Number(box[3])));
+          if (x1 > x0 + 60 && y1 > y0 + 60) {
+            var padX = (x1 - x0) * 0.08;
+            var padY = (y1 - y0) * 0.08;
+            var cx0 = Math.max(0, x0 - padX) / 1000;
+            var cy0 = Math.max(0, y0 - padY) / 1000;
+            var cx1 = Math.min(1000, x1 + padX) / 1000;
+            var cy1 = Math.min(1000, y1 + padY) / 1000;
+            sx = Math.round(cx0 * iw);
+            sy = Math.round(cy0 * ih);
+            sw = Math.max(1, Math.round((cx1 - cx0) * iw));
+            sh = Math.max(1, Math.round((cy1 - cy0) * ih));
+          }
+        }
+
+        var side = Math.max(80, Math.min(360, maxSide || 320));
+        var scale = Math.min(side / sw, side / sh, 1.5);
+        var w = Math.max(40, Math.round(sw * scale));
+        var h = Math.max(40, Math.round(sh * scale));
+
+        var canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+
+        var src = ctx.getImageData(0, 0, w, h);
+        var sdata = src.data;
+        var smooth = new Uint8ClampedArray(sdata.length);
+
+        // Pass 1: fast edge-preserving 3x3 smoothing (keeps flat regions painterly & edges crisp)
+        for (var y = 0; y < h; y++) {
+          for (var x = 0; x < w; x++) {
+            var idx = (y * w + x) * 4;
+            var r0 = sdata[idx], g0 = sdata[idx + 1], b0 = sdata[idx + 2];
+            var sr = 0, sg = 0, sb = 0, swt = 0;
+            for (var dy = -1; dy <= 1; dy++) {
+              var ny = y + dy;
+              if (ny < 0 || ny >= h) continue;
+              for (var dx = -1; dx <= 1; dx++) {
+                var nx = x + dx;
+                if (nx < 0 || nx >= w) continue;
+                var nidx = (ny * w + nx) * 4;
+                var dr = sdata[nidx] - r0;
+                var dg = sdata[nidx + 1] - g0;
+                var db = sdata[nidx + 2] - b0;
+                var dist2 = dr * dr + dg * dg + db * db;
+                if (dist2 < 2400) {
+                  var wt = dist2 < 550 ? 2 : 1;
+                  sr += sdata[nidx] * wt;
+                  sg += sdata[nidx + 1] * wt;
+                  sb += sdata[nidx + 2] * wt;
+                  swt += wt;
+                }
+              }
+            }
+            smooth[idx] = sr / swt;
+            smooth[idx + 1] = sg / swt;
+            smooth[idx + 2] = sb / swt;
+            smooth[idx + 3] = 255;
+          }
+        }
+
+        // Pass 2: grayscale buffer for Sobel edge detection
+        var gray = new Float32Array(w * h);
+        for (var i = 0, p = 0; i < sdata.length; i += 4, p++) {
+          gray[p] = 0.299 * smooth[i] + 0.587 * smooth[i + 1] + 0.114 * smooth[i + 2];
+        }
+
+        // Pass 3: Kidventure cel-shading (storybook color boost + banding) + #514168 purple ink outlines
+        var out = ctx.createImageData(w, h);
+        var odata = out.data;
+        var levels = 7;
+        var step = 255 / (levels - 1);
+        for (var yy = 0; yy < h; yy++) {
+          for (var xx = 0; xx < w; xx++) {
+            var ii = (yy * w + xx) * 4;
+            var r = smooth[ii], g = smooth[ii + 1], b = smooth[ii + 2];
+
+            // Gentle saturation boost & warm lift
+            var lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            r = lum + (r - lum) * 1.28 + 6;
+            g = lum + (g - lum) * 1.28 + 5;
+            b = lum + (b - lum) * 1.28 + 8;
+
+            // Soft cel-shaded quantization (blended slightly with smooth color so gradients stay cute)
+            var qr = Math.round(Math.max(0, Math.min(255, r)) / step) * step;
+            var qg = Math.round(Math.max(0, Math.min(255, g)) / step) * step;
+            var qb = Math.round(Math.max(0, Math.min(255, b)) / step) * step;
+            r = Math.max(0, Math.min(255, qr * 0.72 + r * 0.28));
+            g = Math.max(0, Math.min(255, qg * 0.72 + g * 0.28));
+            b = Math.max(0, Math.min(255, qb * 0.72 + b * 0.28));
+
+            // Sobel edge strength for crisp Kidventure ink lines (#514168 -> 81, 65, 104)
+            var edge = 0;
+            if (xx > 0 && xx < w - 1 && yy > 0 && yy < h - 1) {
+              var tl = gray[(yy - 1) * w + (xx - 1)];
+              var tc = gray[(yy - 1) * w + xx];
+              var tr = gray[(yy - 1) * w + (xx + 1)];
+              var ml = gray[yy * w + (xx - 1)];
+              var mr = gray[yy * w + (xx + 1)];
+              var bl = gray[(yy + 1) * w + (xx - 1)];
+              var bc = gray[(yy + 1) * w + xx];
+              var br = gray[(yy + 1) * w + (xx + 1)];
+              var gx = -tl + tr - 2 * ml + 2 * mr - bl + br;
+              var gy = -tl - 2 * tc - tr + bl + 2 * bc + br;
+              edge = Math.sqrt(gx * gx + gy * gy);
+            }
+
+            if (edge > 58) {
+              var ink = Math.min(1, (edge - 58) / 80);
+              odata[ii] = Math.round(r * (1 - ink) + 81 * ink);
+              odata[ii + 1] = Math.round(g * (1 - ink) + 65 * ink);
+              odata[ii + 2] = Math.round(b * (1 - ink) + 104 * ink);
+            } else {
+              odata[ii] = Math.round(r);
+              odata[ii + 1] = Math.round(g);
+              odata[ii + 2] = Math.round(b);
+            }
+            odata[ii + 3] = 255;
+          }
+        }
+        ctx.putImageData(out, 0, 0);
+
+        // Return compact JPEG for shelf storage or crisp PNG for stage/card
+        resolve(typeof jpegQuality === 'number'
+          ? canvas.toDataURL('image/jpeg', jpegQuality)
+          : canvas.toDataURL('image/png'));
+      } catch (err) {
+        resolve('');
+      }
+    };
+    img.onerror = function () { resolve(''); };
+    img.src = imageUrl;
+  });
+}
