@@ -597,7 +597,7 @@ function townItemArt(kind) {
   var T = TOWN_INK;
   switch (kind) {
     case 'apples': return townFruit(-6, -5.6, 5.4, '#FF6B6B') + townFruit(6, -5.6, 5.4, '#FF6B6B') + townFruit(0, -14.4, 5.4, '#FF6B6B', true);
-    case 'bananas': return '<g transform="translate(-13 -25) scale(.26)">' + ANIMATION_DRAWINGS.banana + '</g>'; // the same pretty banana as the game cartoon
+    case 'bananas': return '<g class="adv-abs" transform="translate(-13 -25) scale(.26)">' + ANIMATION_DRAWINGS.banana + '</g>'; // the same pretty banana as the game cartoon
     case 'carrots': return [-4.4, 4.4].map(function (x, i) {
       return '<g transform="rotate(' + (i ? 10 : -10) + ' ' + x + ' 0)"><path d="M' + (x - 2) + ' -21l-1.6 -4M' + x + ' -21v-5M' + (x + 2) + ' -21l1.6 -4" stroke="#6CC46A" stroke-width="2" stroke-linecap="round"/>' +
         '<path d="M' + (x - 4) + ' -20q4 -2.4 8 0l-3.2 19q-.8 1.6 -1.6 0z" fill="#FF9F45" ' + T + '/>' +
