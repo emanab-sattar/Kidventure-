@@ -100,15 +100,15 @@
     // Says what makes a good game for each age group
     function getGameDesignGuide(ageGroup) {
       if (ageGroup === '6-8') {
-        return 'AGE DESIGN: ONE simple rule to learn, short turns, very clear winning, lots of imagination and silly fun, and a little moving or acting out. No complicated scoring and no long lists to remember. 4 or 5 steps in total. ';
+        return 'AGE DESIGN (6-8): ONE clear main rule, short turns, and a real mini-challenge (spot a change, remember 2-3 steps, deduce from clues, or hold steady balance) with a clear miss consequence. Keep language playful and easy to follow. 4 or 5 steps in total. ';
       }
       if (ageGroup === '9-10') {
-        return 'AGE DESIGN: add some thinking, such as a memory part, a simple strategy choice, or a secret rule. Teams work well. 5 or 6 steps in total. ';
+        return 'AGE DESIGN (9-10): require sharper thinking—memory chains, a secret rule or hidden constraint, limited guesses/moves, and a real risk-reward choice each turn. Teams or head-to-head rounds work great. Make misses cost momentum. 5 or 6 steps in total. ';
       }
       if (ageGroup === '11-12') {
-        return 'AGE DESIGN: a real challenge with planning ahead, clues, bluffing or working things out, and rounds that build up to the win. Players should make choices that matter and can invent their own rules. 5 or 6 steps in total. ';
+        return 'AGE DESIGN (11-12): design a genuinely challenging strategy game with multi-step planning, clues, bluffing or deduction, limited resources or strict turn constraints, and escalating rounds. Choices must carry real trade-offs and misses should create real setbacks. 5 or 6 steps in total. ';
       }
-      return 'AGE DESIGN: keep the rules simple so younger children can play, and add a harder option for older children. 5 or 6 steps in total. ';
+      return 'AGE DESIGN (6-12 mixed): keep the core rule clear for younger kids while adding a real built-in hard twist or stricter limit (extra item, fewer guesses, or tighter constraint) for older players. 5 or 6 steps in total. ';
     }
 
     // What makes a game FUN and not lame. Used in every game prompt, so the AI checks its idea against it.
@@ -514,8 +514,28 @@
     var SHOW_LEVELS = {
       easy: { name: 'Easy', goal: 3, timer: 1.5, hints: 'always', slide: false, about: 'First to 3. Extra time. Show Me How any time.' },
       medium: { name: 'Medium', goal: 4, timer: 1, hints: 'once', slide: false, about: 'First to 4. One Show Me How each.' },
-      hard: { name: 'Hard', goal: 5, timer: 0.75, hints: 'none', slide: true, about: 'First to 5. Less time. Miss and slide down 1!' }
+      hard: { name: 'Hard', goal: 5, timer: 0.75, hints: 'none', slide: true, about: 'First to 5. Less time. Miss and slide down!' }
     };
+
+    // Age-optimized Hard mode penalties: older players lose more steps and lose time on their next try
+    function hardPenaltyFor(ageGroup) {
+      if (ageGroup === '11-12') return { slide: 2, timerDrop: 5 };
+      if (ageGroup === '9-10') return { slide: 1, timerDrop: 5 };
+      return { slide: 1, timerDrop: 0 };
+    }
+
+    function currentAgeGroup() {
+      return (typeof user !== 'undefined' && user && user.ageGroup) ? user.ageGroup : '6-8';
+    }
+
+    function levelAboutText(level) {
+      var info = SHOW_LEVELS[level] || SHOW_LEVELS.medium;
+      if (level !== 'hard') return info.about;
+      var pen = hardPenaltyFor(currentAgeGroup());
+      var text = 'First to ' + info.goal + '. Less time. Miss and slide down ' + pen.slide;
+      if (pen.timerDrop > 0) text += ' and lose ' + pen.timerDrop + 's on your next turn';
+      return text + '!';
+    }
 
     // The owl picture on each stop of the "How hard?" scale
     var LEVEL_OWLS = { easy: 'owl-baby.svg', medium: 'owl-kid.svg', hard: 'owl-grown.svg' };
@@ -576,6 +596,8 @@
       show.misses = zeros();
       show.slides = zeros();
       show.comebacks = zeros();
+      show.timePenalty = zeros();
+      show.lastTimePenalty = 0;
       show.shields = show.players.map(function () { return false; });
       show.hintsUsed = show.players.map(function () { return false; });
     }
@@ -626,35 +648,39 @@
 
     // The Trophy Tower: each point makes the player's avatar climb one step up toward their trophy.
     // justScored (optional) is the player who just got a point, so their avatar hops up.
-    function drawScoreboard(justScored, justSlid) {
+    function drawScoreboard(justScored, justSlid, dropAmount) {
       var board = document.getElementById('score-board');
       if (!board || !show) return;
       var goal = showGoal();
+      var drop = dropAmount || 1;
       // How many trees fit in one row: all of them up to 4, then two even rows
       var count = show.players.length;
       board.style.setProperty('--per-row', count <= 4 ? count : Math.ceil(count / 2));
       board.innerHTML = show.players.map(function (player, index) {
         var isCurrent = index === show.current && !/^running-/.test(show.phase);
         var score = Math.min(show.scores[index], goal);
-        var startAt = index === justScored ? score - 1 : (index === justSlid ? score + 1 : score); // move from the old step
+        var startAt = index === justScored ? score - 1 : (index === justSlid ? Math.min(goal, score + drop) : score); // move from the old step
         var streak = show.streaks ? show.streaks[index] : 0;
         var moving = index === justScored ? ' is-hopping' : (index === justSlid ? ' is-sliding' : '');
+        var won = score >= goal;
         var steps = '';
         for (var i = 1; i <= goal; i++) {
           steps += '<span class="climb-spot' + (i <= score ? ' is-done' : '') + '" style="bottom: ' + (i / goal * 100) + '%"></span>';
         }
         return '<div class="climb-lane' + (isCurrent ? ' is-current' : '') + (streak >= 3 ? ' streak-3' : streak === 2 ? ' streak-2' : '') +
-          (score >= goal ? ' is-winner' : '') + '" data-score="' + score + '" ' +
+          (won ? ' is-winner' : '') + '" data-score="' + score + '" ' +
           'aria-label="' + makeTextSafe(playerName(index)) + ': ' + score + ' of ' + goal + ' points">' +
-          '<span class="climb-trophy' + (score >= goal ? ' is-won' : '') + '" aria-hidden="true"><span class="climb-cup">' + sketchIcon('trophy') + '</span></span>' +
+          '<span class="climb-trophy' + (won ? ' is-won' : '') + '" aria-hidden="true"><span class="climb-cup">' + sketchIcon('trophy') + '</span></span>' +
           TREE_CAT_SVG +
           '<div class="climb-pole">' + steps +
           '<span class="climb-runner' + moving + '" style="bottom: ' + (startAt / goal * 100) + '%" data-to="' + (score / goal * 100) + '">' +
           avatarImage(player.avatar, 'climb-avatar') +
+          (won ? '<span class="runner-trophy" aria-hidden="true">' + sketchIcon('trophy') + '</span>' : '') +
           (streak >= 2 ? '<span class="streak-badge" title="' + streak + ' in a row">' + sketchIcon('fire') + streak + '</span>' : '') +
           (show.shields && show.shields[index] ? '<span class="shield-badge" title="Streak shield">' + sketchIcon('shield') + '</span>' : '') +
           '<span class="climb-sweat" aria-hidden="true"></span>' +
           (index === justScored ? '<span class="score-plus">+1</span>' : '') +
+          (index === justSlid ? '<span class="score-minus">-' + drop + '</span>' : '') +
           '</span>' +
           '</div>' +
           '<span class="world-flag" aria-hidden="true">' + sketchIcon('flag') + '</span><span class="world-splash" aria-hidden="true">' + WATER_SPLASH_SVG + '</span>' +
@@ -664,7 +690,7 @@
           '</div>';
       }).join('');
       localizeShow(board);
-      // Next frame: the avatar that just scored climbs to its new step
+      // Next frame: the avatar that just scored climbs or slides to its new step
       requestAnimationFrame(function () {
         var runners = board.querySelectorAll('.climb-runner.is-hopping, .climb-runner.is-sliding');
         for (var r = 0; r < runners.length; r++) runners[r].style.bottom = runners[r].getAttribute('data-to') + '%';
@@ -672,7 +698,7 @@
     }
 
     // ----- Turn timer (every game has one) -----
-    var turnTimer = { left: 0, running: false, interval: null, started: false }; // started = the timer was pressed this turn
+    var turnTimer = { left: 0, full: 0, running: false, interval: null, started: false }; // started = the timer was pressed this turn
 
     function stopTurnTimer() {
       if (turnTimer.interval) clearInterval(turnTimer.interval);
@@ -682,7 +708,16 @@
 
     function resetTurnTimer() {
       stopTurnTimer();
-      turnTimer.left = showTimerSeconds();
+      var base = showTimerSeconds();
+      var penalty = 0;
+      if (show && show.timePenalty && show.timePenalty[show.current] && base > 0) {
+        penalty = Math.min(Math.max(0, base - 5), show.timePenalty[show.current]);
+        show.timePenalty[show.current] = 0;
+      }
+      if (show) show.lastTimePenalty = penalty;
+      var effective = base > 0 ? Math.max(5, base - penalty) : 0;
+      turnTimer.full = effective;
+      turnTimer.left = effective;
       turnTimer.started = false;
       drawTurnTimer();
     }
@@ -694,8 +729,8 @@
       box.hidden = !(show && show.phase === 'playing');
       document.getElementById('timer-secs').textContent = turnTimer.left;
       var ring = document.getElementById('timer-ring');
-      var fullTime = showTimerSeconds();
-      ring.style.setProperty('--left', turnTimer.left / fullTime);
+      var fullTime = turnTimer.full || showTimerSeconds();
+      ring.style.setProperty('--left', fullTime ? turnTimer.left / fullTime : 0);
       ring.classList.toggle('is-long', String(turnTimer.left).length >= 3); // 3 digits get a smaller number so they fit
       ring.classList.toggle('is-low', turnTimer.left <= 5);
       ring.classList.toggle('is-done', turnTimer.left <= 0);
@@ -1012,7 +1047,8 @@
       playHootSound('turn');
       loopPlayTimeCartoon(myRun);
       var turnLine = nextHootLine('yourTurn');
-      setCaption(playerName(playerIndex) + ' · your turn', turnLine);
+      var penaltyChip = show.lastTimePenalty ? ' · -' + show.lastTimePenalty + 's' : '';
+      setCaption(playerName(playerIndex) + ' · your turn' + penaltyChip, turnLine);
       await sayLine(turnLine, playerIndex);
       if (!show || myRun !== show.runId) return;
       playHootSound('goPlay');
@@ -1100,28 +1136,38 @@
         show.misses[playerIndex] += 1;
         var missKey = 'miss';
         var slid = null;
+        var drop = 0;
+        var timerDropNote = '';
         if (showLevel().slide) {
+          var penalty = hardPenaltyFor(currentAgeGroup());
           if (show.shields[playerIndex]) {
             show.shields[playerIndex] = false;
             missKey = 'shieldSave';
-          } else if (show.scores[playerIndex] > 0) {
-            show.scores[playerIndex] = show.scores[playerIndex] - 1;
-            show.slides[playerIndex] += 1;
-            missKey = 'slide';
-            slid = playerIndex;
+          } else {
+            if (show.scores[playerIndex] > 0) {
+              drop = Math.min(show.scores[playerIndex], penalty.slide);
+              show.scores[playerIndex] = show.scores[playerIndex] - drop;
+              show.slides[playerIndex] += 1;
+              missKey = 'slide';
+              slid = playerIndex;
+            }
+            if (penalty.timerDrop > 0 && gameState.gamePlan && gameState.gamePlan.timer && show.timePenalty) {
+              show.timePenalty[playerIndex] = penalty.timerDrop;
+              timerDropNote = ' · -' + penalty.timerDrop + 's next turn';
+            }
           }
         }
-        drawScoreboard(null, slid);
+        drawScoreboard(null, slid, drop);
         playHootSound(missKey === 'shieldSave' ? 'sparkle' : 'miss');
         if (slid !== null) setTimeout(function () { playHootSound('slide'); }, 350);
         // The cat and the player's animal look worried for a moment
         var lane = document.querySelectorAll('#score-board .climb-lane')[playerIndex];
         if (lane && missKey !== 'shieldSave') lane.classList.add('is-worried');
         var missLine = nextHootLine(missKey);
-        setCaption(playerName(playerIndex) + (slid !== null ? ' · slid down 1' : missKey === 'shieldSave' ? ' · shield saved you!' : ' · try again next time'), missLine);
+        setCaption(playerName(playerIndex) + (slid !== null ? ' · slid down ' + drop : missKey === 'shieldSave' ? ' · shield saved you!' : ' · try again next time') + timerDropNote, missLine);
         await Promise.all([
           sayLine(missLine, playerIndex),
-          new Promise(function (resolve) { setTimeout(resolve, 1800); }) // time to see the worried faces
+          new Promise(function (resolve) { setTimeout(resolve, 1800); }) // time to see the slide & worried faces
         ]);
       }
       if (!show || myRun !== show.runId) return;
@@ -1647,8 +1693,8 @@
 
           'AVOID these overused ideas: throwing items into cups or bowls for points, sorting socks by color, matching pairs of items, walking along a path, plain "hot and cold" hide-and-seek, and any game that is only "do it faster". ' +
 
-          'WHAT MAKES A GREAT GAME: a game has a challenge. The player must figure something out, remember something, guess something, plan a move, or beat a goal, and they can succeed or miss. ' +
-          'It must have: (1) a clear goal, (2) a rule that creates a real choice or a bit of tension, (3) a way to win or score, and (4) what happens when someone misses, so the game keeps going. ' +
+          'WHAT MAKES A GREAT GAME: a game has a real challenge calibrated to the players\' age (' + ageGroup + '). The player must figure something out, remember something, deduce something, plan ahead, or beat a strict goal, and they can succeed or miss with a real consequence. ' +
+          'It must have: (1) a clear goal, (2) a rule that creates a real choice, limit, or tension, (3) a way to win or score, and (4) a real setback when someone misses (losing a turn, giving up a point, or facing a tougher next move) so the game stays exciting. ' +
           'Making something and then doing an easy action is a craft, NOT a game. Do not write crafts. ' +
           'Look at each item\'s real properties (shape, weight, texture, sound, size, what it can hold, hide, stack, or roll) and use them for what they really are. Never force an item into a silly job. ' +
           'Skills: always practice thinking (reasoning, planning, solving) and creativity. Add ONE extra skill to emphasize: physical (moving, balance, careful hands), social (teamwork or turn-taking), or emotional (patience, handling a mistake, trying again). ' +
@@ -2086,7 +2132,7 @@
               '<span class="level-owl"><img src="./images/' + LEVEL_OWLS[level] + '" alt="" /></span><strong>' + SHOW_LEVELS[level].name + '</strong></button>';
           }).join('') +
           '</div>' +
-          '<p class="level-about">' + SHOW_LEVELS[gameState.level].about + '</p>' +
+          '<p class="level-about">' + levelAboutText(gameState.level) + '</p>' +
           '<p class="field-label">Pick a background</p>' +
           '<div class="scene-options" role="radiogroup" aria-label="Background">' +
           ANIMATION_SCENES.map(function (scene) {
