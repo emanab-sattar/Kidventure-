@@ -7,7 +7,11 @@ function getRequestData(req) {
     return {};
   }
   if (typeof req.body === 'string') {
-    return JSON.parse(req.body);
+    try {
+      return JSON.parse(req.body);
+    } catch (e) {
+      return null;
+    }
   }
   return req.body;
 }
@@ -214,27 +218,48 @@ module.exports = async function handler(req, res) {
     }
 
     var body = getRequestData(req);
+    if (!body || typeof body !== 'object') {
+      return res.status(400).json({ ok: false, error: 'Invalid request body.' });
+    }
     var prompt = typeof body.prompt === 'string' ? body.prompt : '';
     var userText = typeof body.userText === 'string' ? body.userText : '';
     var imageBase64 = typeof body.imageBase64 === 'string' ? body.imageBase64 : '';
     var mimeType = typeof body.mimeType === 'string' ? body.mimeType : '';
+    var extraImages = Array.isArray(body.images) ? body.images.slice(0, 3) : [];
     var wantVoice = body.wantVoice === true;
 
     if (!prompt.trim()) {
       return res.status(400).json({ ok: false, error: 'Missing prompt.' });
     }
 
-    // Limit payload size for safety
-    if (prompt.length > 50000 || userText.length > 20000) {
+    // Limit payload size for safety (allows full drawing list in game/inventor prompts)
+    if (prompt.length > 30000 || userText.length > 2000) {
       return res.status(400).json({ ok: false, error: 'That request is too long. Please shorten your note and try again.' });
     }
 
-    if (imageBase64 && mimeType !== 'image/jpeg' && mimeType !== 'image/png') {
-      return res.status(400).json({ ok: false, error: 'Only JPEG and PNG images are supported.' });
-    }
-
-    if (imageBase64 && imageBase64.length > 14000000) {
-      return res.status(400).json({ ok: false, error: 'That image is too large. Please choose a smaller picture.' });
+    var imagesToSend = [];
+    if (extraImages.length > 0) {
+      var totalImageBytes = 0;
+      for (var imgIdx = 0; imgIdx < extraImages.length; imgIdx++) {
+        var imgItem = extraImages[imgIdx];
+        if (!imgItem || typeof imgItem.data !== 'string' || !imgItem.data) continue;
+        if (imgItem.mimeType !== 'image/jpeg' && imgItem.mimeType !== 'image/png') {
+          return res.status(400).json({ ok: false, error: 'Only JPEG and PNG images are supported.' });
+        }
+        totalImageBytes += imgItem.data.length;
+        if (totalImageBytes > 14000000) {
+          return res.status(400).json({ ok: false, error: 'Those images are too large together. Please choose smaller pictures.' });
+        }
+        imagesToSend.push({ data: imgItem.data, mimeType: imgItem.mimeType });
+      }
+    } else if (imageBase64) {
+      if (mimeType !== 'image/jpeg' && mimeType !== 'image/png') {
+        return res.status(400).json({ ok: false, error: 'Only JPEG and PNG images are supported.' });
+      }
+      if (imageBase64.length > 14000000) {
+        return res.status(400).json({ ok: false, error: 'That image is too large. Please choose a smaller picture.' });
+      }
+      imagesToSend.push({ data: imageBase64, mimeType: mimeType });
     }
 
     // 1. Check child text input with Groq before calling Gemini
@@ -255,13 +280,13 @@ module.exports = async function handler(req, res) {
       }
     }
 
-    // 2. Build Gemini request
+    // 2. Build Gemini request (send all uploaded object photos)
     var parts = [{ text: prompt }];
-    if (imageBase64 && mimeType) {
+    for (var pIdx = 0; pIdx < imagesToSend.length; pIdx++) {
       parts.push({
         inline_data: {
-          mime_type: mimeType,
-          data: imageBase64
+          mime_type: imagesToSend[pIdx].mimeType,
+          data: imagesToSend[pIdx].data
         }
       });
     }
