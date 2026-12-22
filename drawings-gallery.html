@@ -1,0 +1,1378 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drawing Gallery | Kidventure</title>
+  <meta name="description" content="Visual showcase and live matcher for every safe household object, craft supply, instrument, and children's toy drawing in Kidventure." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" />
+  <style>
+    :root {
+      --kv-canvas: #FAF8F5;
+      --kv-surface: #FFFFFF;
+      --kv-surface-soft: #F3EFF9;
+      --kv-ink: #493B5E;
+      --kv-muted: #6C5F80;
+      --kv-border: #E2DBE9;
+      --kv-border-strong: #514168;
+      --kv-accent: #FFE58F;
+      --kv-accent-ink: #433357;
+      --kv-accent-2: #6D48C5;
+      --kv-rug-pink: #FBD9E6;
+      --kv-rug-cream: #FFF6E8;
+      --kv-rug-border: #D9C3F1;
+      --gal-card-min: 126px;
+      --gal-svg-size: 76px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--kv-canvas);
+      color: var(--kv-ink);
+      font-family: "Nunito", system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Clean 3-zone top bar */
+    .gal-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(250, 248, 245, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--kv-border);
+    }
+
+    .gal-header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .gal-brand {
+      font-family: "Fredoka", "Nunito", sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--kv-ink);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .gal-nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .gal-nav::-webkit-scrollbar { display: none; }
+
+    .gal-nav a {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--kv-muted);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 4px 0;
+      border-bottom: 2px solid transparent;
+      transition: color 160ms ease, border-color 160ms ease;
+    }
+    .gal-nav a:hover,
+    .gal-nav a:focus-visible {
+      color: var(--kv-ink);
+      border-bottom-color: var(--kv-accent-2);
+      outline: none;
+    }
+
+    .gal-primary-btn {
+      padding: 9px 18px;
+      border-radius: 10px;
+      border: 2px solid var(--kv-border-strong);
+      background: var(--kv-accent);
+      color: var(--kv-accent-ink);
+      font-family: "Fredoka", "Nunito", sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 2px 0 rgba(81, 65, 104, 0.22);
+      transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
+    }
+    .gal-primary-btn:hover { transform: translateY(-1px); background: #FFDF70; }
+    .gal-primary-btn:active { transform: translateY(1px); box-shadow: none; }
+    .gal-primary-btn[aria-expanded="true"] {
+      background: var(--kv-border-strong);
+      color: #FFFFFF;
+    }
+
+    .gal-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 24px 72px;
+    }
+
+    /* Editorial intro */
+    .gal-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--kv-border);
+      margin-bottom: 20px;
+    }
+
+    .gal-title {
+      font-family: "Fredoka", "Nunito", sans-serif;
+      font-size: clamp(28px, 3.8vw, 42px);
+      font-weight: 700;
+      line-height: 1.08;
+      margin: 0 0 8px;
+      text-wrap: balance;
+      color: var(--kv-ink);
+    }
+
+    .gal-lead {
+      margin: 0;
+      font-size: 16px;
+      color: var(--kv-muted);
+      max-width: 60ch;
+    }
+
+    .gal-meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--kv-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .gal-meta-line strong {
+      color: var(--kv-ink);
+      font-weight: 800;
+    }
+
+    /* Live Matcher panel (toggled) */
+    .gal-matcher {
+      background: var(--kv-surface);
+      border: 1.5px solid var(--kv-border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: minmax(220px, 1.2fr) minmax(240px, 1fr);
+      gap: 20px;
+      align-items: center;
+    }
+    .gal-matcher[hidden] { display: none; }
+
+    .gal-matcher label {
+      display: block;
+      font-family: "Fredoka", "Nunito", sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .gal-matcher-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .gal-matcher-examples {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--kv-muted);
+    }
+    .gal-example-btn {
+      background: none;
+      border: none;
+      padding: 2px 4px;
+      color: var(--kv-accent-2);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .gal-match-result {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--kv-surface-soft);
+      min-height: 86px;
+    }
+    .gal-match-result svg {
+      width: 62px;
+      height: 62px;
+      flex-shrink: 0;
+    }
+    .gal-match-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .gal-match-title {
+      font-family: "Fredoka", "Nunito", sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .gal-match-sub {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--kv-muted);
+    }
+
+    /* Toolbar */
+    .gal-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .gal-search-wrap {
+      position: relative;
+      flex: 1 1 260px;
+      max-width: 400px;
+    }
+
+    .gal-search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 17px;
+      height: 17px;
+      color: var(--kv-muted);
+      pointer-events: none;
+    }
+
+    .gal-input {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 38px 9px 40px;
+      border-radius: 10px;
+      border: 1.5px solid var(--kv-border);
+      background: var(--kv-surface);
+      font-family: "Nunito", sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--kv-ink);
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .gal-input::placeholder { color: #8A7E9E; font-weight: 600; }
+    .gal-input:focus-visible {
+      outline: none;
+      border-color: var(--kv-accent-2);
+      box-shadow: 0 0 0 3px rgba(109, 72, 197, 0.14);
+    }
+    .gal-input.is-plain { padding-left: 14px; padding-right: 14px; }
+
+    .gal-clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--kv-muted);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .gal-clear-btn:hover { background: var(--kv-surface-soft); color: var(--kv-ink); }
+    .gal-clear-btn[hidden] { display: none; }
+
+    .gal-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+      flex-wrap: wrap;
+    }
+
+    .gal-select {
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--kv-border);
+      background: var(--kv-surface);
+      font-family: "Nunito", sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--kv-ink);
+      cursor: pointer;
+    }
+    .gal-select:focus-visible {
+      outline: none;
+      border-color: var(--kv-accent-2);
+    }
+
+    .gal-seg {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      background: #ECE7F2;
+      border-radius: 10px;
+      gap: 2px;
+    }
+    .gal-seg button {
+      min-width: 36px;
+      height: 36px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--kv-muted);
+      font-family: "Fredoka", "Nunito", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+    .gal-seg button.is-on {
+      background: var(--kv-surface);
+      color: var(--kv-ink);
+      box-shadow: 0 1px 2px rgba(73, 59, 94, 0.14);
+    }
+
+    /* Interactive category tabs */
+    .gal-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 24px;
+      scrollbar-width: thin;
+    }
+
+    .gal-tab {
+      min-height: 38px;
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: 1.5px solid var(--kv-border);
+      background: var(--kv-surface);
+      color: var(--kv-muted);
+      font-family: "Fredoka", "Nunito", sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    .gal-tab:hover {
+      border-color: var(--kv-border-strong);
+      color: var(--kv-ink);
+    }
+    .gal-tab.is-on {
+      background: var(--kv-border-strong);
+      border-color: var(--kv-border-strong);
+      color: #FFFFFF;
+    }
+    .gal-tab-num {
+      opacity: 0.72;
+      font-weight: 500;
+      margin-left: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sections & Grid */
+    .gal-section {
+      margin-bottom: 36px;
+    }
+
+    .gal-sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 8px;
+      margin: 0 0 14px;
+      border-bottom: 1px solid var(--kv-border);
+    }
+
+    .gal-sec-title {
+      font-family: "Fredoka", "Nunito", sans-serif;
+      font-size: 21px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--kv-ink);
+    }
+
+    .gal-sec-meta {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--kv-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .gal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(var(--gal-card-min), 1fr));
+      gap: 12px;
+    }
+
+    .gal-card {
+      appearance: none;
+      background: var(--kv-surface);
+      border: 1.5px solid var(--kv-border);
+      border-radius: 14px;
+      padding: 14px 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: center;
+      font-family: inherit;
+      color: var(--kv-ink);
+      transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms ease, box-shadow 160ms ease;
+    }
+    .gal-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--kv-border-strong);
+      box-shadow: 0 6px 14px rgba(73, 59, 94, 0.08);
+    }
+    .gal-card:focus-visible {
+      outline: none;
+      border-color: var(--kv-accent-2);
+      box-shadow: 0 0 0 3px rgba(109, 72, 197, 0.2);
+    }
+
+    .gal-card svg {
+      width: var(--gal-svg-size);
+      height: var(--gal-svg-size);
+      display: block;
+      transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .gal-card:hover svg { transform: scale(1.06); }
+
+    .gal-name {
+      font-family: "Fredoka", "Nunito", sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--kv-ink);
+      word-break: break-word;
+    }
+
+    .gal-emoji-hint {
+      font-size: 12px;
+      color: var(--kv-muted);
+      line-height: 1;
+      min-height: 14px;
+    }
+
+    /* Density modes */
+    body[data-size="sm"] { --gal-card-min: 98px; --gal-svg-size: 56px; }
+    body[data-size="sm"] .gal-card { padding: 10px 6px 8px; gap: 5px; }
+    body[data-size="sm"] .gal-name { font-size: 12px; }
+    body[data-size="sm"] .gal-emoji-hint { display: none; }
+    body[data-size="lg"] { --gal-card-min: 172px; --gal-svg-size: 112px; }
+    body[data-size="lg"] .gal-card { padding: 18px 14px 14px; gap: 10px; }
+    body[data-size="lg"] .gal-name { font-size: 15px; }
+
+    .gal-empty {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--kv-surface);
+      border: 1.5px dashed var(--kv-border);
+      border-radius: 16px;
+      color: var(--kv-muted);
+    }
+    .gal-empty strong { color: var(--kv-ink); display: block; font-size: 18px; margin-bottom: 6px; font-family: "Fredoka", "Nunito", sans-serif; }
+
+    /* Result summary line */
+    .gal-status {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--kv-muted);
+      margin: -10px 0 18px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Inspector Modal / Lightbox */
+    .gal-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(45, 34, 62, 0.56);
+      backdrop-filter: blur(4px);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .gal-modal-backdrop[hidden] { display: none; }
+
+    .gal-modal {
+      width: min(760px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--kv-surface);
+      border-radius: 20px;
+      border: 2px solid var(--kv-border-strong);
+      box-shadow: 0 24px 60px rgba(36, 25, 52, 0.28);
+      padding: 24px;
+      display: grid;
+      grid-template-columns: minmax(240px, 1fr) minmax(240px, 1.05fr);
+      gap: 24px;
+      position: relative;
+    }
+
+    .gal-modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid var(--kv-border);
+      background: var(--kv-surface);
+      color: var(--kv-ink);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .gal-modal-close:hover { background: var(--kv-surface-soft); border-color: var(--kv-border-strong); }
+
+    .gal-stage {
+      border-radius: 16px;
+      min-height: 290px;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      background: #FAF8F5;
+      border: 1.5px solid var(--kv-border);
+      transition: background-color 180ms ease;
+    }
+    .gal-stage svg {
+      width: 210px;
+      height: 210px;
+      display: block;
+    }
+    /* Secret Material card simulation */
+    .gal-stage.mode-card {
+      background: #FFF9EF;
+    }
+    .gal-stage.mode-card .gal-stage-inner {
+      background: #FFFFFF;
+      border: 4px solid #514168;
+      border-radius: 22px;
+      padding: 18px 24px 16px;
+      width: 228px;
+      box-shadow: 0 7px 0 rgba(81, 65, 104, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .gal-stage.mode-card .gal-stage-inner svg {
+      width: 132px;
+      height: 132px;
+    }
+    .gal-stage-kicker {
+      display: none;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #6F6186;
+    }
+    .gal-stage-caption {
+      display: none;
+      font-family: "Fredoka", "Nunito", sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #514168;
+      text-align: center;
+    }
+    .gal-stage.mode-card .gal-stage-kicker,
+    .gal-stage.mode-card .gal-stage-caption { display: block; }
+
+    /* Rug simulation */
+    .gal-stage.mode-rug {
+      background: #EFE4D4;
+    }
+    .gal-stage.mode-rug .gal-stage-inner {
+      width: 248px;
+      height: 204px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--kv-rug-cream) 0 38%, var(--kv-rug-pink) 38% 60%, var(--kv-rug-cream) 60% 76%, var(--kv-rug-border) 76% 100%);
+      border: 4px solid #514168;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 0 rgba(81, 65, 104, 0.1);
+    }
+    .gal-stage.mode-rug .gal-stage-inner svg {
+      width: 112px;
+      height: 112px;
+    }
+
+    .gal-stage-left {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .gal-modal-body {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-right: 34px;
+      gap: 16px;
+    }
+
+    .gal-modal-kicker {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--kv-muted);
+      margin: 0 0 4px;
+    }
+    .gal-modal-title {
+      font-family: "Fredoka", "Nunito", sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0 0 12px;
+      line-height: 1.1;
+    }
+
+    .gal-detail-list {
+      margin: 0;
+      display: grid;
+      gap: 12px;
+      font-size: 14px;
+    }
+    .gal-detail-list dt {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--kv-muted);
+      margin-bottom: 2px;
+    }
+    .gal-detail-list dd {
+      margin: 0;
+      color: var(--kv-ink);
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .gal-modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--kv-border);
+      flex-wrap: wrap;
+    }
+
+    .gal-btn-sec {
+      min-height: 38px;
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: 1.5px solid var(--kv-border);
+      background: var(--kv-surface);
+      color: var(--kv-ink);
+      font-family: "Fredoka", "Nunito", sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .gal-btn-sec:hover { border-color: var(--kv-border-strong); background: var(--kv-surface-soft); }
+
+    .gal-footer {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      border-top: 1px solid var(--kv-border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--kv-muted);
+    }
+    .gal-footer a {
+      color: var(--kv-ink);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .gal-footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 780px) {
+      .gal-header-inner { padding: 10px 16px; gap: 12px; }
+      .gal-nav { display: none; }
+      .gal-wrap { padding: 20px 16px 56px; }
+      .gal-matcher { grid-template-columns: 1fr; }
+      .gal-modal { grid-template-columns: 1fr; padding: 18px; }
+      .gal-modal-body { padding-right: 0; }
+      .gal-toolbar-right { margin-left: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+
+<body data-size="md">
+  <header class="gal-header">
+    <div class="gal-header-inner">
+      <a class="gal-brand" href="./index.html">Kidventure Drawings</a>
+      <nav class="gal-nav" aria-label="Kidventure pages">
+        <a href="./index.html">Home</a>
+        <a href="./game-inventor.html">Game Inventor</a>
+        <a href="./young-inventors.html">Young Inventors Lab</a>
+      </nav>
+      <button type="button" class="gal-primary-btn" id="gal-matcher-toggle" aria-expanded="false" aria-controls="gal-matcher">
+        Test Matcher
+      </button>
+    </div>
+  </header>
+
+  <main class="gal-wrap">
+    <section class="gal-hero">
+      <div>
+        <h1 class="gal-title">Safe Household &amp; Toy Library</h1>
+        <p class="gal-lead">Every drawing shared by AI Game Inventor and AI Young Inventors Lab. Click any item to zoom in, preview how it appears on a game rug or secret material card, and inspect its match words.</p>
+      </div>
+      <div class="gal-meta-line" id="gal-summary">
+        <span>Loading library…</span>
+      </div>
+    </section>
+
+    <section class="gal-matcher" id="gal-matcher" hidden>
+      <div>
+        <label for="gal-match-input">Test any household item, toy, or emoji</label>
+        <div class="gal-matcher-row">
+          <input type="text" id="gal-match-input" class="gal-input is-plain" placeholder="Try: paper towel roll, muffin tin, bubble wand, 🎮…" />
+        </div>
+        <div class="gal-matcher-examples">
+          <span>Try:</span>
+          <button type="button" class="gal-example-btn" data-try="bubble wand">bubble wand</button>
+          <button type="button" class="gal-example-btn" data-try="muffin tin">muffin tin</button>
+          <button type="button" class="gal-example-btn" data-try="stuffed bunny">stuffed bunny</button>
+          <button type="button" class="gal-example-btn" data-try="roller skate">roller skate</button>
+          <button type="button" class="gal-example-btn" data-try="googly eyes">googly eyes</button>
+          <button type="button" class="gal-example-btn" data-try="🩹">🩹</button>
+        </div>
+      </div>
+      <div class="gal-match-result" id="gal-match-result">
+        <div class="gal-match-info">
+          <p class="gal-match-title">Type an object name or emoji</p>
+          <p class="gal-match-sub">Shows the exact drawing Kidventure automatically picks.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="gal-toolbar">
+      <div class="gal-search-wrap">
+        <svg class="gal-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input type="search" id="gal-search" class="gal-input" placeholder="Search drawings, words, or emojis (press /)" aria-label="Search drawings" />
+        <button type="button" id="gal-clear" class="gal-clear-btn" aria-label="Clear search" hidden>×</button>
+      </div>
+
+      <div class="gal-toolbar-right">
+        <select id="gal-sort" class="gal-select" aria-label="Sort drawings">
+          <option value="group">Sort: By category</option>
+          <option value="az">Sort: A to Z</option>
+          <option value="newest">Sort: Newest added</option>
+        </select>
+
+        <div class="gal-seg" role="group" aria-label="Grid size">
+          <button type="button" data-size="sm" title="Compact view">S</button>
+          <button type="button" data-size="md" class="is-on" title="Standard view">M</button>
+          <button type="button" data-size="lg" title="Large view">L</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="gal-tabs" class="gal-tabs" role="tablist" aria-label="Categories"></div>
+    <p class="gal-status" id="gal-status"></p>
+    <div id="gal-root"></div>
+  </main>
+
+  <footer class="gal-footer">
+    <span id="gal-footer-count">Kidventure Drawing Library</span>
+    <span style="display:flex;gap:18px;flex-wrap:wrap">
+      <a href="./game-inventor.html">Open AI Game Inventor</a>
+      <a href="./young-inventors.html">Open Young Inventors Lab</a>
+    </span>
+  </footer>
+
+  <!-- Inspector Modal -->
+  <div class="gal-modal-backdrop" id="gal-modal-backdrop" hidden>
+    <div class="gal-modal" role="dialog" aria-modal="true" aria-labelledby="gal-modal-title">
+      <button type="button" class="gal-modal-close" id="gal-modal-close" aria-label="Close inspector">×</button>
+
+      <div class="gal-stage-left">
+        <div class="gal-stage" id="gal-stage">
+          <div class="gal-stage-inner">
+            <span class="gal-stage-kicker">SECRET MATERIAL</span>
+            <div id="gal-modal-svg"></div>
+            <span class="gal-stage-caption" id="gal-stage-caption"></span>
+          </div>
+        </div>
+        <div class="gal-seg" role="group" aria-label="Preview context" style="align-self:center">
+          <button type="button" data-mode="plain" class="is-on">Plain</button>
+          <button type="button" data-mode="card">Secret Card</button>
+          <button type="button" data-mode="rug">On Rug</button>
+        </div>
+      </div>
+
+      <div class="gal-modal-body">
+        <div>
+          <p class="gal-modal-kicker" id="gal-modal-kicker"></p>
+          <h2 class="gal-modal-title" id="gal-modal-title"></h2>
+          <dl class="gal-detail-list">
+            <div>
+              <dt>Drawing key</dt>
+              <dd id="gal-modal-key" style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px;"></dd>
+            </div>
+            <div>
+              <dt>Matching words &amp; phrases</dt>
+              <dd id="gal-modal-words"></dd>
+            </div>
+            <div>
+              <dt>Matching emojis</dt>
+              <dd id="gal-modal-emojis"></dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="gal-modal-actions">
+          <button type="button" class="gal-btn-sec" id="gal-copy-key">Copy key</button>
+          <div style="display:flex;gap:8px">
+            <button type="button" class="gal-btn-sec" id="gal-prev">Previous</button>
+            <button type="button" class="gal-btn-sec" id="gal-next">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./adventures.js"></script>
+  <script>
+    var GROUPS = [
+      {
+        id: 'toys',
+        label: 'Toys, Plushies & Pretend Play',
+        short: 'Toys',
+        keys: [
+          'barbie', 'doll', 'mermaid', 'fairy', 'fashioncloset', 'stroller', 'vanity', 'teaset', 'dollhouse', 'castle',
+          'teddy', 'plushbunny', 'plushcat', 'plushdog', 'robot', 'actionfigure', 'astronaut', 'unicorn', 'frog', 'puppet', 'dinosaur', 'duck',
+          'block', 'brick', 'jenga', 'tangram', 'puzzle', 'boardgame', 'cards', 'dice', 'domino',
+          'chesspiece', 'checker', 'abacus', 'ring', 'top', 'jackbox', 'kaleidoscope', 'musicbox',
+          'yoyo', 'spinner', 'popit', 'tangle', 'infinitycube', 'squishy', 'rubikscube', 'marbles', 'slapbracelet', 'playdoh', 'slime', 'bubbles',
+          'gears', 'microscope', 'kite', 'pinwheel', 'bubblewand', 'magicwand', 'tent', 'piggybank',
+          'cape', 'mask', 'tiara', 'partyhat', 'piratehat', 'bowtie', 'crown',
+          'toycar', 'racecar', 'racetrack', 'schoolbus', 'firetruck', 'ambulance', 'bulldozer', 'tractor',
+          'train', 'truck', 'airplane', 'helicopter', 'boat', 'submarine', 'rocket', 'ufo',
+          'magnifying', 'binoculars', 'telescope', 'camera', 'walkietalkie', 'stethoscope'
+        ]
+      },
+      {
+        id: 'sports',
+        label: 'Sports, Active & Outdoor Play',
+        short: 'Sports',
+        keys: [
+          'ball', 'soccerball', 'basketball', 'football', 'tennisball', 'baseball',
+          'baseballbat', 'golfball', 'racket', 'shuttlecock', 'pingpong', 'jumprope',
+          'skateboard', 'scooter', 'bike', 'rollerskate', 'helmet', 'bowlingpin',
+          'frisbee', 'boomerang', 'hopperball', 'pogostick', 'trampoline', 'snowsled',
+          'hoop', 'beanbag', 'cone', 'swimring', 'goggles',
+          'shovel', 'bucket', 'wateringcan', 'butterflynet', 'bugjar', 'birdhouse', 'lantern', 'sleepingbag'
+        ]
+      },
+      {
+        id: 'music',
+        label: 'Music & Sound Toys',
+        short: 'Music',
+        keys: [
+          'guitar', 'piano', 'drum', 'xylophone', 'tambourine', 'maraca',
+          'recorder', 'harmonica', 'triangle', 'whistle', 'bell', 'windchime',
+          'microphone', 'headphones', 'megaphone'
+        ]
+      },
+      {
+        id: 'crafts',
+        label: 'Craft, STEM, School & Desk',
+        short: 'Crafts & Desk',
+        keys: [
+          'paper', 'paperball', 'paperbag', 'origami', 'cardboard', 'shoebox', 'tape', 'glue', 'gluestick',
+          'straw', 'rubberband', 'popsicle', 'pipecleaner', 'foil', 'string', 'yarn',
+          'pompom', 'cottonball', 'button', 'bow', 'feather', 'clothespin', 'cd',
+          'bottlecap', 'toiletroll', 'papertowel', 'wipes', 'crayon', 'marker', 'pencil',
+          'pencilcase', 'sharpener', 'chalk', 'pastel', 'ruler', 'protractor', 'eraser',
+          'paintbrush', 'paintpalette', 'paintjar', 'easel', 'chalkboard', 'whiteboard',
+          'stamp', 'sticker', 'sequins', 'bead', 'googlyeye', 'bubblewrap', 'caddy',
+          'stapler', 'holepunch', 'binder', 'binderclip', 'notebook', 'book', 'coloringbook', 'bookmark',
+          'clipboard', 'folder', 'paperclip', 'sticky', 'newspaper', 'envelope',
+          'calculator', 'calendar', 'hourglass', 'compass', 'globe', 'trophy', 'medal'
+        ]
+      },
+      {
+        id: 'kitchen',
+        label: 'Kitchen, Cleaning & Play Food',
+        short: 'Kitchen',
+        keys: [
+          'cup', 'teacup', 'mug', 'bottle', 'waterbottle', 'thermos', 'juicebox', 'pitcher',
+          'teapot', 'toaster', 'microwave', 'bowl', 'plate', 'paperplate', 'placemat', 'spoon', 'fork',
+          'spatula', 'whisk', 'ladle', 'tongs', 'funnel', 'colander', 'cuttingboard', 'rollingpin', 'measuringcup',
+          'cookiecutter', 'muffintin', 'pot', 'pan', 'ovenmitt', 'apron', 'tray', 'icecubetray', 'coaster',
+          'napkin', 'lid', 'jar', 'tupperware', 'box', 'eggcarton', 'eggcup', 'saltshaker',
+          'cereal', 'milkcarton', 'yogurtcup', 'lunchbox', 'shoppingcart', 'dishsoap', 'sponge', 'broom', 'mop',
+          'dustpan', 'vacuum', 'spraybottle', 'apple', 'banana', 'orange', 'pear', 'grapes', 'lemon',
+          'strawberry', 'watermelon', 'carrot', 'bread', 'sandwich', 'cheese', 'pizza',
+          'cookie', 'cupcake', 'donut'
+        ]
+      },
+      {
+        id: 'home',
+        label: 'Bedroom, Clothes, Bath & Nature',
+        short: 'Home & Nature',
+        keys: [
+          'sock', 'shoe', 'slipper', 'boots', 'hat', 'cap', 'beanie', 'tshirt',
+          'sweater', 'dress', 'pants', 'pajamas', 'raincoat', 'shorts', 'glove', 'scarf', 'belt',
+          'watch', 'bracelet', 'necklace', 'headband', 'sunglasses', 'glasses', 'hairclip', 'scrunchie',
+          'bag', 'purse', 'backpack', 'basket', 'hamper', 'hanger', 'bed', 'sofa', 'chair', 'bookshelf',
+          'rug', 'curtain', 'vase', 'pillow', 'blanket', 'towel', 'bathmat', 'bathtub', 'trashcan',
+          'tissuebox', 'toothbrush', 'toothpaste', 'comb', 'hairbrush', 'hairdryer', 'mirror',
+          'soap', 'detergent', 'shampoo', 'bandaid', 'clock', 'alarmclock', 'lamp', 'nightlight', 'pictureframe', 'plant',
+          'remote', 'controller', 'tablet', 'flashlight', 'coin', 'key', 'umbrella', 'mailbox', 'map',
+          'leaf', 'stone', 'flower', 'shell', 'acorn', 'pinecone'
+        ]
+      }
+    ];
+
+    var NEWEST_KEYS = [
+      'barbie', 'mermaid', 'fairy', 'fashioncloset', 'stroller', 'teaset', 'vanity', 'shoppingcart',
+      'racecar', 'schoolbus', 'firetruck', 'ambulance', 'bulldozer', 'tractor', 'submarine', 'astronaut', 'ufo',
+      'bubbles', 'coloringbook', 'origami', 'musicbox', 'snowsled', 'trampoline', 'marbles', 'slapbracelet',
+      'nightlight', 'windchime', 'racetrack', 'apron', 'placemat', 'cuttingboard', 'vacuum', 'mailbox',
+      'birdhouse', 'bugjar', 'butterflynet', 'lantern', 'sleepingbag',
+      'jenga', 'tangram', 'microscope', 'gears', 'tangle', 'infinitycube', 'squishy', 'hopperball',
+      'pogostick', 'boomerang', 'paperbag', 'shoebox', 'easel', 'chalkboard', 'whiteboard', 'bowtie', 'piratehat',
+      'fork', 'toaster', 'microwave', 'dishsoap', 'teacup', 'saltshaker', 'eggcup', 'icecubetray', 'tupperware',
+      'bread', 'sandwich', 'cheese', 'pizza', 'grapes', 'pear', 'lemon',
+      'stapler', 'holepunch', 'protractor', 'sharpener', 'binder', 'binderclip', 'sequins', 'wipes', 'paintjar', 'pastel', 'caddy',
+      'bed', 'sofa', 'chair', 'bookshelf', 'rug', 'curtain', 'vase', 'trashcan', 'hamper', 'mop', 'detergent', 'hairdryer',
+      'bathtub', 'bathmat', 'alarmclock', 'tablet', 'necklace', 'purse', 'dress', 'pants', 'headband',
+      'dollhouse', 'castle', 'plushbunny', 'plushcat', 'plushdog', 'top', 'kaleidoscope', 'jackbox',
+      'abacus', 'boardgame', 'cape', 'mask', 'tiara', 'partyhat', 'telescope', 'camera',
+      'guitar', 'piano', 'recorder', 'harmonica', 'triangle', 'microphone', 'headphones',
+      'baseball', 'baseballbat', 'golfball', 'shuttlecock', 'pingpong', 'swimring', 'goggles',
+      'rollerskate', 'helmet', 'chalk', 'stamp', 'sticker', 'bead', 'googlyeye', 'bubblewrap',
+      'pencilcase', 'calculator', 'hourglass', 'bookmark', 'trophy', 'medal', 'teapot',
+      'waterbottle', 'juicebox', 'ladle', 'tongs', 'ovenmitt', 'dustpan', 'spraybottle',
+      'cookie', 'cupcake', 'donut', 'carrot', 'strawberry', 'watermelon', 'pajamas', 'raincoat',
+      'beanie', 'shorts', 'bracelet', 'mirror', 'bandaid', 'lamp', 'pictureframe', 'plant',
+      'controller', 'map', 'acorn', 'pinecone'
+    ];
+
+    var niceNames = {
+      paperplate: 'Paper Plate', papertowel: 'Paper Towel', toiletroll: 'Toilet Roll', eggcarton: 'Egg Carton',
+      tissuebox: 'Tissue Box', milkcarton: 'Milk Carton', yogurtcup: 'Yogurt Tub', bottlecap: 'Bottle Cap',
+      gluestick: 'Glue Stick', rubberband: 'Rubber Band', pipecleaner: 'Pipe Cleaner', cottonball: 'Cotton Ball',
+      pompom: 'Pom-Pom', paperball: 'Paper Ball', paperbag: 'Paper Bag', paperclip: 'Paper Clip', paintpalette: 'Paint Palette',
+      paintbrush: 'Paintbrush', paintjar: 'Paint Jar', toycar: 'Toy Car', actionfigure: 'Action Figure', jumprope: 'Jump Rope',
+      bowlingpin: 'Bowling Pin', soccerball: 'Soccer Ball', basketball: 'Basketball', tennisball: 'Tennis Ball',
+      wateringcan: 'Watering Can', magicwand: 'Magic Wand', bubblewand: 'Bubble Wand', walkietalkie: 'Walkie-Talkie',
+      rubikscube: 'Puzzle Cube', chesspiece: 'Chess Piece', piggybank: 'Piggy Bank', measuringcup: 'Measuring Cup',
+      cookiecutter: 'Cookie Cutter', muffintin: 'Muffin Tin', rollingpin: 'Rolling Pin', hairbrush: 'Hairbrush',
+      hairclip: 'Hair Clip', hairdryer: 'Hair Dryer', beanbag: 'Bean Bag', cd: 'Old CD', tshirt: 'T-Shirt', yoyo: 'Yo-Yo', popit: 'Pop-It',
+      plushbunny: 'Plush Bunny', plushcat: 'Plush Kitty', plushdog: 'Plush Puppy', jackbox: 'Jack-in-the-Box',
+      boardgame: 'Board Game', partyhat: 'Party Hat', piratehat: 'Pirate Hat', bowtie: 'Bow Tie', baseballbat: 'Baseball Bat', golfball: 'Golf Ball',
+      pingpong: 'Ping-Pong', swimring: 'Swim Ring', rollerskate: 'Roller Skate', googlyeye: 'Googly Eye',
+      bubblewrap: 'Bubble Wrap', pencilcase: 'Pencil Case', waterbottle: 'Water Bottle', juicebox: 'Juice Box',
+      ovenmitt: 'Oven Mitt', spraybottle: 'Spray Bottle', pictureframe: 'Picture Frame', dollhouse: 'Dollhouse',
+      top: 'Spinning Top', bandaid: 'Band-Aid', bookmark: 'Bookmark', sandcastle: 'Sand Castle', plant: 'Potted Plant',
+      lamp: 'Desk Lamp', map: 'Treasure Map', controller: 'Game Controller', calculator: 'Calculator',
+      jenga: 'Stacking Tower', infinitycube: 'Infinity Cube', hopperball: 'Hopper Ball', pogostick: 'Pogo Stick',
+      shoebox: 'Shoebox', dishsoap: 'Dish Soap', teacup: 'Teacup', saltshaker: 'Salt Shaker', eggcup: 'Egg Cup',
+      icecubetray: 'Ice Cube Tray', tupperware: 'Food Container', holepunch: 'Hole Punch', binderclip: 'Binder Clip',
+      trashcan: 'Trash Can', bathmat: 'Bath Mat', alarmclock: 'Alarm Clock', headband: 'Headband',
+      sharpener: 'Pencil Sharpener', chalkboard: 'Chalkboard', whiteboard: 'Whiteboard', bookshelf: 'Bookshelf',
+      barbie: 'Barbie Doll', fashioncloset: 'Fashion Closet', teaset: 'Tea Set', shoppingcart: 'Shopping Cart',
+      racecar: 'Race Car', schoolbus: 'School Bus', firetruck: 'Fire Truck', ufo: 'UFO', coloringbook: 'Coloring Book',
+      musicbox: 'Music Box', snowsled: 'Snow Sled', slapbracelet: 'Slap Bracelet', nightlight: 'Nightlight',
+      windchime: 'Wind Chime', racetrack: 'Race Track', cuttingboard: 'Cutting Board', bugjar: 'Bug Jar',
+      butterflynet: 'Butterfly Net', sleepingbag: 'Sleeping Bag'
+    };
+
+    function labelFor(key) {
+      return niceNames[key] || (key.charAt(0).toUpperCase() + key.slice(1));
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // Build lookup maps
+    var allKeys = ANIMATION_DRAWING_NAMES.slice();
+    var keyToGroup = {};
+    var placed = {};
+    GROUPS.forEach(function (g) {
+      g.keys = g.keys.filter(function (k) {
+        if (ANIMATION_DRAWINGS[k] !== undefined && !placed[k]) {
+          placed[k] = true;
+          keyToGroup[k] = g;
+          return true;
+        }
+        return false;
+      });
+    });
+    var extras = allKeys.filter(function (k) { return !placed[k]; });
+    if (extras.length) {
+      var extraGroup = { id: 'more', label: 'More Drawings', short: 'More', keys: extras };
+      GROUPS.push(extraGroup);
+      extras.forEach(function (k) { keyToGroup[k] = extraGroup; });
+    }
+
+    var keyToEmojis = {};
+    for (var em in DRAWING_EMOJI) {
+      var target = DRAWING_EMOJI[em];
+      if (!keyToEmojis[target]) keyToEmojis[target] = [];
+      keyToEmojis[target].push(em);
+    }
+
+    // State
+    var activeGroup = 'all';
+    var sortMode = 'group';
+    var query = '';
+    var visibleOrder = [];
+    var modalIndex = -1;
+
+    // Header summary
+    document.getElementById('gal-summary').innerHTML =
+      '<span><strong>' + allKeys.length + '</strong> drawings</span>' +
+      '<span aria-hidden="true">·</span>' +
+      '<span><strong>' + GROUPS.length + '</strong> categories</span>' +
+      '<span aria-hidden="true">·</span>' +
+      '<span><strong>' + Object.keys(DRAWING_EMOJI).length + '</strong> emojis mapped</span>';
+    document.getElementById('gal-footer-count').textContent =
+      allKeys.length + ' Kidventure drawings shared across AI Game Inventor and AI Young Inventors Lab';
+
+    // Tabs
+    var tabsEl = document.getElementById('gal-tabs');
+    function drawTabs() {
+      var list = [{ id: 'all', label: 'All', count: allKeys.length }].concat(GROUPS.map(function (g) {
+        return { id: g.id, label: g.short, count: g.keys.length };
+      }));
+      tabsEl.innerHTML = list.map(function (t) {
+        return '<button type="button" role="tab" aria-selected="' + (activeGroup === t.id) + '" class="gal-tab' +
+          (activeGroup === t.id ? ' is-on' : '') + '" data-g="' + t.id + '">' +
+          esc(t.label) + '<span class="gal-tab-num">' + t.count + '</span></button>';
+      }).join('');
+      tabsEl.querySelectorAll('button').forEach(function (btn) {
+        btn.onclick = function () {
+          activeGroup = btn.getAttribute('data-g');
+          drawTabs();
+          drawGrid();
+        };
+      });
+    }
+
+    function matchesQuery(k, q) {
+      if (!q) return true;
+      var label = labelFor(k).toLowerCase();
+      var words = (DRAWING_WORDS[k] || []).join(' ').toLowerCase();
+      var ems = (keyToEmojis[k] || []).join(' ');
+      return k.indexOf(q) !== -1 || label.indexOf(q) !== -1 || words.indexOf(q) !== -1 || ems.indexOf(q) !== -1;
+    }
+
+    function cardHtml(k, idx) {
+      var firstEmoji = (keyToEmojis[k] && keyToEmojis[k][0]) || '';
+      return '<button type="button" class="gal-card" data-key="' + esc(k) + '" data-idx="' + idx + '" aria-label="Inspect ' + esc(labelFor(k)) + '">' +
+        drawObjectSvg(k) +
+        '<span class="gal-name">' + esc(labelFor(k)) + '</span>' +
+        '<span class="gal-emoji-hint" aria-hidden="true">' + esc(firstEmoji) + '</span>' +
+        '</button>';
+    }
+
+    function drawGrid() {
+      var root = document.getElementById('gal-root');
+      var statusEl = document.getElementById('gal-status');
+      var q = query.trim().toLowerCase();
+      visibleOrder = [];
+      var html = '';
+
+      if (sortMode === 'group') {
+        GROUPS.forEach(function (g) {
+          if (activeGroup !== 'all' && activeGroup !== g.id) return;
+          var keys = g.keys.filter(function (k) { return matchesQuery(k, q); });
+          if (!keys.length) return;
+          var startIdx = visibleOrder.length;
+          visibleOrder = visibleOrder.concat(keys);
+          html += '<section class="gal-section">' +
+            '<div class="gal-sec-head">' +
+            '<h2 class="gal-sec-title">' + esc(g.label) + '</h2>' +
+            '<span class="gal-sec-meta">' + keys.length + (keys.length === 1 ? ' item' : ' items') + '</span>' +
+            '</div>' +
+            '<div class="gal-grid">' +
+            keys.map(function (k, i) { return cardHtml(k, startIdx + i); }).join('') +
+            '</div></section>';
+        });
+      } else {
+        var pool = activeGroup === 'all'
+          ? allKeys.slice()
+          : (GROUPS.filter(function (g) { return g.id === activeGroup; })[0] || { keys: [] }).keys.slice();
+        pool = pool.filter(function (k) { return matchesQuery(k, q); });
+        if (sortMode === 'az') {
+          pool.sort(function (a, b) { return labelFor(a).localeCompare(labelFor(b)); });
+        } else if (sortMode === 'newest') {
+          var newestPos = {};
+          NEWEST_KEYS.forEach(function (k, i) { newestPos[k] = i; });
+          pool.sort(function (a, b) {
+            var pa = newestPos[a] !== undefined ? newestPos[a] : 9999;
+            var pb = newestPos[b] !== undefined ? newestPos[b] : 9999;
+            if (pa !== pb) return pa - pb;
+            return labelFor(a).localeCompare(labelFor(b));
+          });
+        }
+        visibleOrder = pool;
+        if (pool.length) {
+          html = '<section class="gal-section">' +
+            '<div class="gal-sec-head">' +
+            '<h2 class="gal-sec-title">' + (sortMode === 'az' ? 'All drawings A to Z' : 'Newest added first') + '</h2>' +
+            '<span class="gal-sec-meta">' + pool.length + (pool.length === 1 ? ' item' : ' items') + '</span>' +
+            '</div>' +
+            '<div class="gal-grid">' +
+            pool.map(function (k, i) { return cardHtml(k, i); }).join('') +
+            '</div></section>';
+        }
+      }
+
+      if (!visibleOrder.length) {
+        statusEl.textContent = '0 matches';
+        root.innerHTML = '<div class="gal-empty"><strong>No matching drawings</strong>Try a simpler word like "ball", "tape", "guitar", or clear the search filter.</div>';
+      } else {
+        statusEl.textContent = q || activeGroup !== 'all'
+          ? 'Showing ' + visibleOrder.length + ' of ' + allKeys.length + ' drawings'
+          : 'Click any drawing to zoom in and preview how it appears in the apps.';
+        root.innerHTML = html;
+        root.querySelectorAll('.gal-card').forEach(function (btn) {
+          btn.onclick = function () { openModal(parseInt(btn.getAttribute('data-idx'), 10)); };
+        });
+      }
+    }
+
+    // Search + clear
+    var searchEl = document.getElementById('gal-search');
+    var clearEl = document.getElementById('gal-clear');
+    searchEl.oninput = function () {
+      query = searchEl.value;
+      clearEl.hidden = !query;
+      drawGrid();
+    };
+    clearEl.onclick = function () {
+      searchEl.value = '';
+      query = '';
+      clearEl.hidden = true;
+      searchEl.focus();
+      drawGrid();
+    };
+
+    // Sort
+    document.getElementById('gal-sort').onchange = function (e) {
+      sortMode = e.target.value;
+      drawGrid();
+    };
+
+    // Grid size toggle
+    document.querySelectorAll('.gal-toolbar .gal-seg button').forEach(function (btn) {
+      btn.onclick = function () {
+        var sz = btn.getAttribute('data-size');
+        document.body.setAttribute('data-size', sz);
+        document.querySelectorAll('.gal-toolbar .gal-seg button').forEach(function (b) {
+          b.classList.toggle('is-on', b === btn);
+        });
+      };
+    });
+
+    // Live Matcher panel
+    var matcherToggle = document.getElementById('gal-matcher-toggle');
+    var matcherPanel = document.getElementById('gal-matcher');
+    var matchInput = document.getElementById('gal-match-input');
+    var matchResult = document.getElementById('gal-match-result');
+
+    matcherToggle.onclick = function () {
+      var open = matcherPanel.hidden;
+      matcherPanel.hidden = !open;
+      matcherToggle.setAttribute('aria-expanded', String(open));
+      if (open) matchInput.focus();
+    };
+
+    function runMatcher(raw) {
+      var val = String(raw || '').trim();
+      if (!val) {
+        matchResult.innerHTML = '<div class="gal-match-info"><p class="gal-match-title">Type an object name or emoji</p><p class="gal-match-sub">Shows the exact drawing Kidventure automatically picks.</p></div>';
+        return;
+      }
+      var byName = pickDrawing({ name: val });
+      var byEmoji = byName ? '' : pickDrawing({ emoji: val });
+      var key = byName || byEmoji;
+      if (!key) {
+        matchResult.innerHTML = '<div class="gal-match-info"><p class="gal-match-title">No drawing matched</p><p class="gal-match-sub">Kidventure falls back to the item’s emoji or text badge for “' + esc(val) + '”.</p></div>';
+        return;
+      }
+      var via = byName ? 'Matched by word' : 'Matched by emoji';
+      matchResult.innerHTML = drawObjectSvg(key) +
+        '<div class="gal-match-info">' +
+        '<p class="gal-match-title">' + esc(labelFor(key)) + '</p>' +
+        '<p class="gal-match-sub">' + via + ' · key: ' + esc(key) + '</p>' +
+        '</div>' +
+        '<button type="button" class="gal-btn-sec" id="gal-match-open">Inspect</button>';
+      document.getElementById('gal-match-open').onclick = function () {
+        var idx = visibleOrder.indexOf(key);
+        if (idx === -1) {
+          activeGroup = 'all';
+          query = '';
+          searchEl.value = '';
+          clearEl.hidden = true;
+          drawTabs();
+          drawGrid();
+          idx = visibleOrder.indexOf(key);
+        }
+        if (idx !== -1) openModal(idx);
+      };
+    }
+
+    matchInput.oninput = function () { runMatcher(matchInput.value); };
+    document.querySelectorAll('.gal-example-btn').forEach(function (btn) {
+      btn.onclick = function () {
+        matchInput.value = btn.getAttribute('data-try');
+        runMatcher(matchInput.value);
+      };
+    });
+
+    // Inspector Modal
+    var backdrop = document.getElementById('gal-modal-backdrop');
+    var stage = document.getElementById('gal-stage');
+    var copyBtn = document.getElementById('gal-copy-key');
+
+    function renderModal() {
+      if (modalIndex < 0 || modalIndex >= visibleOrder.length) return;
+      var k = visibleOrder[modalIndex];
+      var grp = keyToGroup[k];
+      document.getElementById('gal-modal-svg').innerHTML = drawObjectSvg(k);
+      document.getElementById('gal-stage-caption').textContent = labelFor(k).toLowerCase();
+      document.getElementById('gal-modal-kicker').textContent = (grp ? grp.label : 'Kidventure Library') + ' · ' + (modalIndex + 1) + ' of ' + visibleOrder.length;
+      document.getElementById('gal-modal-title').textContent = labelFor(k);
+      document.getElementById('gal-modal-key').textContent = k;
+      var words = DRAWING_WORDS[k] || [];
+      document.getElementById('gal-modal-words').textContent = words.length ? words.join(', ') : 'Matched by key name only';
+      var ems = keyToEmojis[k] || [];
+      document.getElementById('gal-modal-emojis').textContent = ems.length ? ems.join('  ') : 'None assigned';
+      copyBtn.textContent = 'Copy key';
+    }
+
+    function openModal(idx) {
+      modalIndex = idx;
+      renderModal();
+      backdrop.hidden = false;
+      document.getElementById('gal-modal-close').focus();
+    }
+
+    function closeModal() {
+      backdrop.hidden = true;
+      modalIndex = -1;
+    }
+
+    document.getElementById('gal-modal-close').onclick = closeModal;
+    backdrop.onclick = function (e) { if (e.target === backdrop) closeModal(); };
+    document.getElementById('gal-prev').onclick = function () {
+      if (!visibleOrder.length) return;
+      modalIndex = (modalIndex - 1 + visibleOrder.length) % visibleOrder.length;
+      renderModal();
+    };
+    document.getElementById('gal-next').onclick = function () {
+      if (!visibleOrder.length) return;
+      modalIndex = (modalIndex + 1) % visibleOrder.length;
+      renderModal();
+    };
+
+    stage.parentElement.querySelectorAll('.gal-seg button').forEach(function (btn) {
+      btn.onclick = function () {
+        var mode = btn.getAttribute('data-mode');
+        stage.className = 'gal-stage' + (mode === 'plain' ? '' : ' mode-' + mode);
+        stage.parentElement.querySelectorAll('.gal-seg button').forEach(function (b) {
+          b.classList.toggle('is-on', b === btn);
+        });
+      };
+    });
+
+    copyBtn.onclick = function () {
+      if (modalIndex < 0) return;
+      var k = visibleOrder[modalIndex];
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(k).then(function () { copyBtn.textContent = 'Copied'; }, function () { copyBtn.textContent = k; });
+      } else {
+        copyBtn.textContent = k;
+      }
+    };
+
+    document.addEventListener('keydown', function (e) {
+      if (!backdrop.hidden) {
+        if (e.key === 'Escape') closeModal();
+        else if (e.key === 'ArrowLeft') document.getElementById('gal-prev').click();
+        else if (e.key === 'ArrowRight') document.getElementById('gal-next').click();
+        return;
+      }
+      if (e.key === '/' && document.activeElement !== searchEl && document.activeElement !== matchInput) {
+        e.preventDefault();
+        searchEl.focus();
+      }
+    });
+
+    drawTabs();
+    drawGrid();
+  </script>
+</body>
+
+</html>
