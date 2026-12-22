@@ -524,7 +524,7 @@
           'SETTING: the story must happen in ' + LAB_WORLD_WORDS[labWorldFor()] + ', because that is the picture the child sees. The client lives there or is visiting. ' +
           'PROPS: "props" shows THE PROBLEM from the story inside the client\'s world, so a child sees it at a glance (for example: the tilted shelf with snacks sliding off, the cracked egg nest, the door nobody hears). Give 1 prop, or 2 only if both are named in the story. ' +
           'Never add a random object, fruit, or food the story does not name, and nothing that would not be in that world (no apples on an iceberg). ' +
-          'Each has "name" (1 or 2 words) and "drawing": one of ' + Object.keys(ANIMATION_DRAWINGS).join(', ') + ' only if it is exactly that thing, otherwise "". ' +
+          'Each has "name" (1 or 2 words) and "drawing": one of ' + Object.keys(ANIMATION_DRAWINGS).slice(0, 30).join(', ') + ' only if it is exactly that thing, otherwise "". ' +
           'Only when "drawing" is "", add "shapes": a cute, colourful, easy-to-recognise drawing of the problem with 8 to 16 shapes (show what goes wrong, like things sliding off with little motion lines) on a 100 by 100 canvas standing at y = 94, using {"s": "circle", "x", "y", "r"}, {"s": "ellipse", "x", "y", "rx", "ry"}, {"s": "rect", "x", "y", "w", "h", "round"}, {"s": "poly", "points": [[x, y], ...]}, {"s": "line", "points": [[x, y], ...], "width"}, each with a "color" from: ' + SHAPE_COLOR_NAMES.join(', ') + '. ' +
           'Avoid overused or overly easy ideas: plain baskets, flat trays, open cups that just hold things, lost or runaway things to catch. ' +
           avoidText + 'Do not repeat an earlier setting, client, or kind of problem, even with a new title. ' +
