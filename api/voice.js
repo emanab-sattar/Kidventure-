@@ -21,7 +21,11 @@ function getRequestData(req) {
     return {};
   }
   if (typeof req.body === 'string') {
-    return JSON.parse(req.body);
+    try {
+      return JSON.parse(req.body);
+    } catch (e) {
+      return null;
+    }
   }
   return req.body;
 }
@@ -161,6 +165,9 @@ module.exports = async function handler(req, res) {
     }
 
     var body = getRequestData(req);
+    if (!body || typeof body !== 'object') {
+      return res.status(400).json({ ok: false, error: 'Invalid request body.' });
+    }
     var text = typeof body.text === 'string' ? body.text : '';
     var token = typeof body.token === 'string' ? body.token : '';
     var playerLabel = typeof body.player === 'string' ? body.player : '';
