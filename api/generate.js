@@ -99,14 +99,13 @@ async function verifySupabaseUser(accessToken) {
 
 // Helper 5: Get the text answer out of Gemini's reply
 function extractAiText(data) {
-  if (data && data.candidates) {
-    if (data.candidates.length > 0) {
-      var firstReply = data.candidates[0];
-      if (firstReply.content) {
-        if (firstReply.content.parts) {
-          if (firstReply.content.parts.length > 0) {
-            return firstReply.content.parts[0].text;
-          }
+  if (data && data.candidates && data.candidates.length > 0) {
+    var firstReply = data.candidates[0];
+    if (firstReply.content && Array.isArray(firstReply.content.parts)) {
+      for (var i = 0; i < firstReply.content.parts.length; i++) {
+        var part = firstReply.content.parts[i];
+        if (part && !part.thought && typeof part.text === 'string' && part.text.trim()) {
+          return part.text;
         }
       }
     }
@@ -140,6 +139,7 @@ async function askGroqSafetyCheck(rules, textToCheck, groqKey) {
   });
 
   if (!groqResponse.ok) {
+    console.error('[api/generate] Groq safety check failed with status:', groqResponse.status);
     return { safe: false, serviceError: true };
   }
 
@@ -319,6 +319,7 @@ module.exports = async function handler(req, res) {
     });
 
     if (!geminiResponse.ok) {
+      console.error('[api/generate] Gemini request failed with status:', geminiResponse.status);
       return res.status(502).json({
         ok: false,
         error: 'Hoot is taking a quick nap. Please try again in a moment!'
