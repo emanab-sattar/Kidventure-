@@ -1218,3 +1218,66 @@ ul {
     grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr;
   }
 }
+
+/* Compact daily streak counter badge in the top header */
+.streak-header-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(81, 65, 104, 0.22);
+  background-color: #FFF4D6;
+  color: #514168;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.streak-header-badge:hover {
+  background-color: #FFE58F;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 0 rgba(81, 65, 104, 0.14);
+}
+
+.streak-header-badge.is-checked {
+  background-color: #FFE58F;
+  border-color: rgba(81, 65, 104, 0.28);
+}
+
+.streak-header-badge.is-popping {
+  animation: streakPop 0.36s ease;
+}
+
+.streak-header-num {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.streak-header-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #625F70;
+}
+
+.streak-header-mobile {
+  width: 100%;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.streak-flame-svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+@keyframes streakPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
