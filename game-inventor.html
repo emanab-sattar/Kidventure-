@@ -161,7 +161,11 @@
     var UNSAFE_ITEMS_AR = ['سكين', 'سكاكين', 'مقص', 'إبرة', 'ابرة', 'شفرة', 'كبريت', 'شمعة', 'ولاعة', 'مطرقة', 'مسمار', 'مغناطيس', 'بطارية', 'بالون', 'شاحن', 'مبيض', 'منظف', 'دواء', 'زجاج', 'سيخ', 'عيدان'];
 
     // Harmless toy or everyday phrases that share a word with UNSAFE_ITEMS
-    var SAFE_WORD_PHRASES = /\b(rotor|propeller|helicopter|plane|airplane|windmill|toy|grass|roller|paddle)\s+blades?\b|\bblades?\s+of\s+grass\b|\bmagnifying\s+glass(es)?\b|\bfinger\s*nails?\b|\btoe\s*nails?\b|\btoy\s+hammers?\b/gi;
+    var SAFE_WORD_PHRASES = /\b(rotor|propeller|helicopter|plane|airplane|windmill|toy|grass|roller|paddle)\s+blades?\b|\bblades?\s+of\s+grass\b|\bmagnifying\s+glass(es)?\b|\bfinger\s*nails?\b|\btoe\s*nails?\b|\btoy\s+hammers?\b|\blighter\s+(?:than|weight|in\s+weight|object|item|thing|one|piece|half|side|end|part|cup|sock|shoe|sneaker|ball|box|book|paper|card|pillow|toy|block|bottle|touch|tap|step|landing|grip|bounce|toss|throw|pass|load)\b|\b(?:much|slightly|even|way|a\s+little|a\s+bit|is|are|was|were|feels?|seems?|looks?|which\s+is|which\s+one\s+is)\s+lighter\b|\bcleaner\s+(?:than|floor|spot|space|side|area|surface|landing|bounce|pass|catch|throw|toss|roll|stack|build|move|path|line|route|shot|jump|step|way|win|view|look|finish|run|round|score|hit)\b|\b(?:much|slightly|even|way|a\s+little|a\s+bit|keep\s+it|make\s+it|is|are|looks?|feels?)\s+cleaner\b|\bglass\s+(?:window|windows|door|doors|table|tables|wall|walls|shelf|shelves)\b/gi;
+
+    // Safety reminders the AI itself writes (only stripped when checking finished AI game plans, never child inputs)
+    var AI_UNSAFE_WORD_GROUP = '(?:any\\s+|real\\s+|sharp\\s+)?(?:glass|scissors?|knives?|knife|blades?|forks?|needles?|cords?|cables?|chargers?|batteries?|candles?|lighters?|magnets?|match(?:stick|box)?e?s?|balloons?|bleach|detergent|cleaners?|medicine|pills?|chemicals?)';
+    var AI_SAFETY_NOTE_PHRASES = new RegExp('\\b(?:away\\s+from|stay\\s+away\\s+from|keep\\s+away\\s+from|not\\s+near|no|without|never\\s+use|avoid|don\'?t\\s+use|do\\s+not\\s+use)\\s+' + AI_UNSAFE_WORD_GROUP + '(?:(?:\\s*,\\s*|\\s+(?:or|and)\\s+)' + AI_UNSAFE_WORD_GROUP + ')*\\b', 'gi');
 
     // Returns the unsafe item found in some text, or '' if the text is fine
     function findUnsafeItem(text) {
@@ -186,7 +190,7 @@
 
     // Checks a finished game plan for unsafe items
     function planHasUnsafeItem(plan) {
-      var text = collectPlanText(plan, 0);
+      var text = collectPlanText(plan, 0).replace(AI_SAFETY_NOTE_PHRASES, ' ');
       if (/\b(helicopter|propeller|rotor|windmill|turbine)\b/i.test(text) && !/\b(sharp|razor|knife|metal|saw|cutter|box|blender|real)\s+blades?\b/i.test(text)) {
         text = text.replace(/\bblades?\b/gi, ' ');
       }
@@ -1933,7 +1937,9 @@
         }
 
         var created = aiResult.data;
-        if (planHasUnsafeItem(created)) {
+        var unsafeCreated = planHasUnsafeItem(created);
+        if (unsafeCreated) {
+          console.warn('[game-inventor] Blocked created game for unsafe word:', unsafeCreated);
           gameState.loadingError = 'That game used something that can be sharp. Please try again!';
           drawGamePage();
           return;
@@ -2001,7 +2007,9 @@
           return;
         }
         var nextGame = nextResult.data;
-        if (planHasUnsafeItem(nextGame)) {
+        var unsafeNext = planHasUnsafeItem(nextGame);
+        if (unsafeNext) {
+          console.warn('[game-inventor] Blocked next game for unsafe word:', unsafeNext);
           gameState.loadingError = 'That game used something that can be sharp. Please try again!';
           drawGamePage();
           return;
@@ -2057,7 +2065,9 @@
       }
 
       var updated = modifyResult.data;
-      if (planHasUnsafeItem(updated)) {
+      var unsafeUpdated = planHasUnsafeItem(updated);
+      if (unsafeUpdated) {
+        console.warn('[game-inventor] Blocked modified game for unsafe word:', unsafeUpdated);
         gameState.loadingError = 'That change used something that can be sharp. Please try a different idea!';
         drawGamePage();
         return;
