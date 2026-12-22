@@ -3508,7 +3508,6 @@ function preloadHootSounds() {
   Object.keys(HOOT_SOUNDS).forEach(function (key) {
     [].concat(HOOT_SOUNDS[key].file).forEach(loadHootSoundFile);
   });
-  loadHootSoundFile(HOOT_MUSIC_TRACK);
 }
 
 function playHootSound(name) {
@@ -3562,9 +3561,11 @@ function clampMusicVolume(level) {
 }
 
 function startHootMusic() {
-  if (!hootMusicOn || hootMusicSource) return;
+  if (!hootMusicOn) return;
   var el = getHootMusicElement(HOOT_MUSIC_TRACK);
   if (!el) return;
+  if (hootMusicSource === el && !el.paused) return;
+  if (hootMusicSource && hootMusicSource !== el) stopHootMusic();
   el.loop = true;
   el.volume = clampMusicVolume(hootMusicLevel());
   hootMusicSource = el;
