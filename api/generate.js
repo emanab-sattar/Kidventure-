@@ -12,15 +12,29 @@ function getRequestData(req) {
   return req.body;
 }
 
-// Helper 2: Set strict CORS headers allowing only our live Kidventure site
+function isSameOrigin(req, origin) {
+  try {
+    var originUrl = new URL(origin);
+    var hostHeader = String(
+      (req.headers && (req.headers['x-forwarded-host'] || req.headers.host)) || ''
+    )
+      .split(',')[0]
+      .trim();
+    return Boolean(hostHeader && originUrl.host === hostHeader);
+  } catch (error) {
+    return false;
+  }
+}
+
+// Helper 2: Set strict CORS headers allowing our live Kidventure site and same-origin requests
 function applyCors(req, res, allowedMethods) {
   var origin = req.headers && req.headers.origin ? String(req.headers.origin) : '';
   res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', allowedMethods);
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
-  if (origin === ALLOWED_ORIGIN) {
-    res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
+  if (origin === ALLOWED_ORIGIN || (origin && isSameOrigin(req, origin))) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
     return true;
   }
 
@@ -96,10 +110,10 @@ function extractAiText(data) {
   return '';
 }
 
-// Helper 6: Ask Groq to check text (returns true ONLY if Groq clearly says SAFE)
+// Helper 6: Ask Groq to check text (returns { safe: true } ONLY if Groq clearly says SAFE)
 async function askGroqSafetyCheck(rules, textToCheck, groqKey) {
   if (!groqKey) {
-    return false;
+    return { safe: false, serviceError: true };
   }
 
   var groqBody = {
@@ -122,16 +136,19 @@ async function askGroqSafetyCheck(rules, textToCheck, groqKey) {
   });
 
   if (!groqResponse.ok) {
-    return false;
+    return { safe: false, serviceError: true };
   }
 
   var groqData = await groqResponse.json();
   var answer = '';
   if (groqData && groqData.choices && groqData.choices.length > 0) {
-    answer = String(groqData.choices[0].message.content || '').trim().toUpperCase();
+    answer = String(groqData.choices[0].message.content || '')
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z]/g, '');
   }
 
-  return answer === 'SAFE';
+  return { safe: answer === 'SAFE', serviceError: false };
 }
 
 // Helper 7: Check if the child's input is safe and has no private info
@@ -155,6 +172,7 @@ async function isOutputSafe(aiText, groqKey) {
     'Reply UNSAFE if it contains: bad words, scary or violent ideas, unsafe activities, ' +
     'dangerous household items (sharp knives, fire, bleach, medicine, chemicals, choking hazards), ' +
     'adult topics, or instructions asking a child to share personal info. ' +
+    'Ordinary children toys (such as LEGO bricks, building blocks, toy cars, or toy helicopters with plastic rotors/propellers) are SAFE for ages 6 to 12. ' +
     'Otherwise reply SAFE.';
 
   return await askGroqSafetyCheck(rules, aiText, groqKey);
@@ -221,8 +239,14 @@ module.exports = async function handler(req, res) {
 
     // 1. Check child text input with Groq before calling Gemini
     if (userText.trim()) {
-      var inputOk = await isInputSafe(userText.trim(), groqKey);
-      if (!inputOk) {
+      var inputCheck = await isInputSafe(userText.trim(), groqKey);
+      if (inputCheck.serviceError) {
+        return res.status(502).json({
+          ok: false,
+          error: 'Our safety helper is busy right now. Please try again in a moment!'
+        });
+      }
+      if (!inputCheck.safe) {
         return res.status(400).json({
           ok: false,
           blocked: true,
@@ -285,8 +309,14 @@ module.exports = async function handler(req, res) {
     }
 
     // 3. Check AI output with Groq before returning it to the child
-    var outputOk = await isOutputSafe(aiText, groqKey);
-    if (!outputOk) {
+    var outputCheck = await isOutputSafe(aiText, groqKey);
+    if (outputCheck.serviceError) {
+      return res.status(502).json({
+        ok: false,
+        error: 'Our safety helper is busy right now. Please try again in a moment!'
+      });
+    }
+    if (!outputCheck.safe) {
       return res.status(400).json({
         ok: false,
         blocked: true,
