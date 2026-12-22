@@ -6,7 +6,7 @@
     <title>Career Quest | Kidventure</title>
     <meta
       name="description"
-      content="Explore age-appropriate careers with Hoot the Owl and friendly mentors on Kidventure."
+      content="Explore jobs made for your age with Hoot the Owl and friendly mentors on Kidventure."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -174,6 +174,43 @@
         }
       }
 
+      // Hoot in the space helmet, the same drawing as on the home page.
+      // It is written out here so the eyes can blink (see .cq-hoot-closed in career-quest.css).
+      function drawSpaceHoot() {
+        return (
+          '<svg viewBox="46 -20 228 228" fill="none" role="img" aria-label="Hoot dressed as an astronaut" xmlns="http://www.w3.org/2000/svg">' +
+          '<ellipse cx="160" cy="180" rx="76" ry="8" fill="#514168" fill-opacity="0.09"/>' +
+          '<path d="M78 34L80.5 26L83 34L91 36.5L83 39L80.5 47L78 39L70 36.5L78 34Z" fill="#FFE58F"/>' +
+          '<path d="M249 114L251 108L253 114L259 116L253 118L251 124L249 118L243 116L249 114Z" fill="#F8B9D5"/>' +
+          '<circle cx="69" cy="104" r="12" fill="#FFE58F" stroke="#514168" stroke-width="2.4"/><circle cx="74.5" cy="100.5" r="9.5" fill="#FFFCF7"/>' +
+          '<g transform="translate(220, 26) scale(0.82)"><circle cx="22" cy="22" r="15" fill="#FFC5A6" stroke="#514168" stroke-width="2.8"/><ellipse cx="22" cy="24" rx="28" ry="8" transform="rotate(-18 22 24)" stroke="#514168" stroke-width="2.6"/></g>' +
+          '<g transform="translate(72, 18) scale(0.74)">' +
+          '<path d="M62 128C42 138 38 172 58 186C70 194 82 182 82 162C82 146 74 132 62 128Z" fill="#8CDCB2" stroke="#514168" stroke-width="3.5" stroke-linejoin="round"/>' +
+          '<path d="M178 128C198 112 210 120 202 144C196 164 176 168 164 156" fill="#8CDCB2" stroke="#514168" stroke-width="3.5" stroke-linejoin="round"/>' +
+          '<path d="M64 134C64 102 88 86 120 86C152 86 176 102 176 134C176 178 156 206 120 206C84 206 64 178 64 134Z" fill="#A7E8C6" stroke="#514168" stroke-width="3.5"/>' +
+          '<path d="M82 144C82 126 98 118 120 118C142 118 158 126 158 144C158 176 144 198 120 198C96 198 82 176 82 144Z" fill="#FFF8EE"/>' +
+          '<polygon points="120,144 125,154 136,155 128,162 130,173 120,167 110,173 112,162 104,155 115,154" fill="#FFE58F" stroke="#514168" stroke-width="2.2" stroke-linejoin="round"/>' +
+          '<path d="M94 203C90 210 86 214 91 216C96 218 100 212 102 206M102 206C103 213 105 217 109 216C113 215 111 209 109 204" fill="#F4BA7E" stroke="#514168" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<path d="M146 203C150 210 154 214 149 216C144 218 140 212 138 206M138 206C137 213 135 217 131 216C127 215 129 209 131 204" fill="#F4BA7E" stroke="#514168" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<line x1="120" y1="12" x2="120" y2="-4" stroke="#514168" stroke-width="3.2" stroke-linecap="round"/>' +
+          '<circle cx="120" cy="-6" r="6" fill="#FFE58F" stroke="#514168" stroke-width="2.6"/>' +
+          '<circle cx="120" cy="80" r="68" fill="#A9D9FA" fill-opacity="0.22" stroke="#514168" stroke-width="3.4"/>' +
+          '<path d="M66 64C58 46 66 36 84 48C89 51 92 56 94 60" fill="#8CDCB2" stroke="#514168" stroke-width="3.5" stroke-linejoin="round"/>' +
+          '<path d="M174 64C182 46 174 36 156 48C151 51 148 56 146 60" fill="#8CDCB2" stroke="#514168" stroke-width="3.5" stroke-linejoin="round"/>' +
+          '<ellipse cx="120" cy="86" rx="60" ry="49" fill="#A7E8C6" stroke="#514168" stroke-width="3.5"/>' +
+          '<path d="M72 86C72 64 90 54 108 62C115 65 120 71 120 71C120 71 125 65 132 62C150 54 168 64 168 86C168 109 148 124 120 124C92 124 72 109 72 86Z" fill="#FFF6EA"/>' +
+          '<ellipse cx="81" cy="103" rx="9" ry="5.5" fill="#FFD6E7"/>' +
+          '<ellipse cx="159" cy="103" rx="9" ry="5.5" fill="#FFD6E7"/>' +
+          '<g class="cq-hoot-open"><circle cx="96" cy="87" r="17" fill="#FFFFFF" stroke="#514168" stroke-width="3"/><circle cx="96" cy="87" r="9.5" fill="#514168"/><circle cx="92" cy="83" r="3.6" fill="#FFFFFF"/><circle cx="99" cy="91" r="1.8" fill="#FFFFFF"/>' +
+          '<circle cx="144" cy="87" r="17" fill="#FFFFFF" stroke="#514168" stroke-width="3"/><circle cx="144" cy="87" r="9.5" fill="#514168"/><circle cx="140" cy="83" r="3.6" fill="#FFFFFF"/><circle cx="147" cy="91" r="1.8" fill="#FFFFFF"/></g>' +
+          '<g class="cq-hoot-closed"><circle cx="96" cy="87" r="16.5" fill="#A7E8C6" stroke="#514168" stroke-width="3"/><path d="M82 89C89 95 103 95 110 89" stroke="#514168" stroke-width="3" stroke-linecap="round"/><circle cx="144" cy="87" r="16.5" fill="#A7E8C6" stroke="#514168" stroke-width="3"/><path d="M130 89C137 95 151 95 158 89" stroke="#514168" stroke-width="3" stroke-linecap="round"/></g>' +
+          '<path d="M113 96C116 93 124 93 127 96C129 99 124 108 120 109C116 108 111 99 113 96Z" fill="#F6BD7A" stroke="#514168" stroke-width="2.8" stroke-linejoin="round"/>' +
+          '<path d="M68 46C80 28 104 20 124 22" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-opacity="0.8"/>' +
+          '</g>' +
+          '</svg>'
+        );
+      }
+
       function drawIntroScreen() {
         var safetyTier = getSafetyAgeTier();
         var introMsg = safetyTier === '6-8'
@@ -187,8 +224,7 @@
               '<div class="cq-intro-grid">' +
                 '<div class="cq-intro-visual">' +
                   '<div class="cq-intro-owl-frame">' +
-                    '<div id="cq-intro-owl"></div>' +
-                    '<img src="./images/owl-career-quest.svg" alt="Hoot dressed as an astronaut" class="cq-intro-badge-owl" />' +
+                    '<button type="button" id="cq-intro-owl" class="cq-hoot-btn" aria-label="Tap Hoot">' + drawSpaceHoot() + '</button>' +
                   '</div>' +
                 '</div>' +
                 '<div class="cq-intro-copy">' +
@@ -211,12 +247,13 @@
 
         attachNavHandlers();
 
-        showOwl(document.getElementById('cq-intro-owl'), {
-          variant: 'hero',
-          interactive: true,
-          showBubbleByDefault: false,
-          initialMessage: introMsg
-        });
+        // Tap Hoot for a little hop
+        var hoot = document.getElementById('cq-intro-owl');
+        hoot.onclick = function () {
+          hoot.classList.remove('owl-bouncing');
+          void hoot.offsetWidth; // lets the hop play again on every tap
+          hoot.classList.add('owl-bouncing');
+        };
 
         document.getElementById('cq-start-btn').onclick = function () {
           questState.step = 'select';
@@ -256,8 +293,11 @@
             var isPicked = level.id === questState.selectedLevel;
             levelsHtml +=
               '<button type="button" data-pick-level="' + makeTextSafe(level.id) + '" aria-pressed="' + isPicked + '" class="cq-level-btn' + (isPicked ? ' active' : '') + '">' +
-                '<span class="cq-level-name">' + makeTextSafe(level.label) + '</span>' +
-                '<span class="cq-level-note">' + makeTextSafe(level.note) + '</span>' +
+                '<span class="cq-level-text">' +
+                  '<span class="cq-level-name">' + makeTextSafe(level.label) + '</span>' +
+                  '<span class="cq-level-note">' + makeTextSafe(level.note) + '</span>' +
+                '</span>' +
+                '<span class="cq-filter-count">' + getCareersForAge(profileAge, level.id).length + '</span>' +
               '</button>';
           });
         }
@@ -450,7 +490,7 @@
           var entranceSvg = teacherRoom.renderEntranceSvg(mentor.design, buildCareerOwlSvg);
           root.innerHTML =
             '<div class="cq-screen tr-screen">' +
-              buildTopBar('Back to Careers', 'select') +
+              buildTopBar('Back to Jobs', 'select') +
               '<div class="cq-mentor-card tr-entrance-card">' +
                 '<div class="tr-entrance-stage">' + entranceSvg + '</div>' +
                 '<div class="cq-mentor-body tr-entrance-body">' +
@@ -493,7 +533,7 @@
                       '<span>' + (adamScenario ? 'Explore Room 2B' : 'Enter classroom') + '</span>' +
                     '</button>' +
                     '<button type="button" data-nav-action="select" class="button button-white button-large">' +
-                      '<span>Back to Careers</span>' +
+                      '<span>Back to Jobs</span>' +
                     '</button>' +
                   '</div>' +
                 '</div>' +
@@ -568,12 +608,11 @@
 
         root.innerHTML =
           '<div class="cq-screen">' +
-            buildTopBar('Back to Careers', 'select') +
+            buildTopBar('Back to Jobs', 'select') +
             '<div class="cq-mentor-card">' +
               '<div class="cq-scene-stage">' +
                 '<img src="' + makeTextSafe(career.sceneSrc) + '" alt="' + makeTextSafe(career.sceneAlt) + '" class="cq-scene-bg" />' +
                 '<div class="cq-scene-mentor-wrap">' + mentorSvg + '</div>' +
-                '<img src="./images/hoot-owl.svg" alt="Hoot the Owl guide" class="cq-scene-owl-guide" />' +
               '</div>' +
               '<div class="cq-mentor-body">' +
                 '<div class="cq-mentor-meta">' +
@@ -585,7 +624,7 @@
                 '<div class="cq-mentor-actions">' +
                   '<button type="button" data-nav-action="select" class="button button-yellow button-large">' +
                     drawSmallIcon('arrow-left', 'small-icon') +
-                    '<span>Back to Careers</span>' +
+                    '<span>Back to Jobs</span>' +
                   '</button>' +
                 '</div>' +
               '</div>' +
@@ -622,7 +661,7 @@
                 '<span>Back to Entrance</span>' +
               '</button>' +
               '<button type="button" data-nav-action="select" class="back-button back-button-sand">' +
-                '<span>Back to Careers</span>' +
+                '<span>Back to Jobs</span>' +
               '</button>' +
             '</div>' +
             '<div class="tr-room-card">' +
@@ -835,7 +874,7 @@
                   ? '<span class="adam-cluetag">Saved to My Progress!</span>'
                   : '<button type="button" id="adam-save-progress-btn" class="button button-mint button-small"' + (questState.adamSaving ? ' disabled' : '') + '>' + (questState.adamSaving ? 'Saving...' : 'Save to My Progress') + '</button>') +
                 '<button type="button" id="adam-play-again-btn" class="button button-yellow button-small">Play again</button>' +
-                '<button type="button" data-nav-action="select" class="button button-white button-small">Back to Careers</button>' +
+                '<button type="button" data-nav-action="select" class="button button-white button-small">Back to Jobs</button>' +
               '</div>' +
             '</div>';
         }
@@ -876,7 +915,7 @@
               '</button>' +
               '<span style="font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:15px;color:#514168;">Help Adam Learn &middot; ' + makeTextSafe(cfg.label) + '</span>' +
               '<button type="button" data-nav-action="select" class="back-button back-button-sand">' +
-                '<span>Back to Careers</span>' +
+                '<span>Back to Jobs</span>' +
               '</button>' +
             '</div>' +
             '<div class="tr-room-card">' +
@@ -1335,7 +1374,7 @@
                 : '<button type="button" id="tl-save-progress-btn" class="button button-mint button-small"' + (questState.turnSaving ? ' disabled' : '') + '>' + (questState.turnSaving ? 'Saving...' : 'Save to My Progress') + '</button>') +
               '<button type="button" id="tl-play-again-btn" class="button button-yellow button-small">Play again</button>' +
               '<button type="button" data-nav-action="mentor" class="button button-white button-small">Back to Teacher</button>' +
-              '<button type="button" data-nav-action="select" class="button button-white button-small">Back to Careers</button>' +
+              '<button type="button" data-nav-action="select" class="button button-white button-small">Back to Jobs</button>' +
             '</div>' +
           '</div>';
         } else {
@@ -1413,7 +1452,7 @@
               '</button>' +
               '<span style="font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:15px;color:#514168;">Everyone Gets a Turn &middot; Ages ' + makeTextSafe(ts.ageGroup) + '</span>' +
               '<button type="button" data-nav-action="select" class="back-button back-button-sand">' +
-                '<span>Back to Careers</span>' +
+                '<span>Back to Jobs</span>' +
               '</button>' +
             '</div>' +
             '<div class="tr-room-card">' +

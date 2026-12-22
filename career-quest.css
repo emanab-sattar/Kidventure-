@@ -81,32 +81,43 @@
   box-shadow: 0 12px 28px -14px rgba(81, 65, 104, 0.18);
 }
 
-.cq-intro-owl-frame .owl-box {
-  align-items: center;
-  justify-content: center;
+/* Hoot in the space helmet. Tap for a hop. */
+.cq-hoot-btn {
+  width: 92%;
+  height: 92%;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
 }
 
-.cq-intro-owl-frame .owl-bubble {
-  display: none;
+.cq-hoot-btn svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.cq-intro-owl-frame .owl-size-hero {
-  width: 224px;
-  height: 224px;
+/* Blink every few seconds: hide the open eyes and show the closed ones */
+.cq-hoot-open {
+  animation: cq-hoot-open 4.6s infinite;
 }
 
-.cq-intro-badge-owl {
-  position: absolute;
-  right: -10px;
-  bottom: 4px;
-  width: 80px;
-  height: 54px;
-  border-radius: 18px;
-  border: 2px solid rgba(81, 65, 104, 0.18);
-  background-color: #FFFFFF;
-  padding: 4px;
-  box-shadow: 0 6px 14px -8px rgba(81, 65, 104, 0.25);
-  animation: cq-gentle-float 3.4s ease-in-out infinite;
+.cq-hoot-closed {
+  opacity: 0;
+  animation: cq-hoot-closed 4.6s infinite;
+}
+
+@keyframes cq-hoot-open {
+  0%, 96% { opacity: 1; }
+  96.1%, 99.5% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes cq-hoot-closed {
+  0%, 96% { opacity: 0; }
+  96.1%, 99.5% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 .cq-intro-copy {
@@ -279,7 +290,11 @@
 }
 
 .cq-level-btn {
-  padding: 7px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 14px 7px 16px;
 }
 
 .cq-filter-chip {
@@ -348,14 +363,13 @@
 /* Short laptop screens: a smaller panel, so it fits without scrolling */
 @media (min-width: 901px) and (max-height: 800px) {
   .cq-browse {
-    grid-template-columns: 250px minmax(0, 1fr);
-    gap: 24px;
+    grid-template-columns: 272px minmax(0, 1fr);
+    gap: 22px;
   }
   .cq-side {
     padding: 12px;
   }
-  .cq-level-note,
-  .cq-filter-bar .cq-filter-count {
+  .cq-level-note {
     display: none;
   }
   .cq-level-bar {
@@ -368,8 +382,9 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .cq-filter-chip {
-    padding: 4px 8px;
-    font-size: 14px;
+    gap: 4px;
+    padding: 4px 7px;
+    font-size: 13.5px;
   }
   .cq-kind-dot {
     width: 10px;
@@ -447,7 +462,7 @@
 
 .cq-career-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(218px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   gap: 18px;
 }
 
@@ -698,17 +713,6 @@
   display: block;
 }
 
-.cq-scene-owl-guide {
-  position: absolute;
-  right: 11%;
-  bottom: 12px;
-  width: clamp(66px, 14%, 114px);
-  height: auto;
-  object-fit: contain;
-  display: block;
-  animation: cq-gentle-float 3.6s ease-in-out infinite;
-}
-
 .cq-mentor-body {
   padding: 24px 28px 28px;
   display: flex;
@@ -794,10 +798,6 @@
     width: 286px;
     height: 286px;
   }
-  .cq-intro-owl-frame .owl-size-hero {
-    width: 258px;
-    height: 258px;
-  }
   .cq-intro-title {
     font-size: 46px;
   }
@@ -824,9 +824,6 @@
   .cq-scene-stage {
     aspect-ratio: 4 / 3;
   }
-  .cq-scene-owl-guide {
-    right: 5%;
-  }
   .cq-career-grid {
     grid-template-columns: repeat(auto-fill, minmax(154px, 1fr));
     gap: 12px;
@@ -844,8 +841,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cq-screen,
-  .cq-intro-badge-owl,
-  .cq-scene-owl-guide {
+  .cq-hoot-btn,
+  .cq-hoot-open,
+  .cq-hoot-closed {
     animation: none !important;
     transition: none !important;
   }
