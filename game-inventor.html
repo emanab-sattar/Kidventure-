@@ -1884,18 +1884,27 @@
     // Music on the welcome page and while loading (the show has its own songs).
     // It starts after the first tap, because browsers only play sound after a tap.
     var GI_DEFAULT_MUSIC = 'music-bossa'; // swap to 'music-menu' or 'music-town' if you prefer
-    var giMusicStarted = false;
+    var giMusicStarted = true;
     var giMusicPreloaded = false;
     function preloadGiMusic() {
       if (giMusicPreloaded) return;
       giMusicPreloaded = true;
-      ['music-bossa', 'music-town', 'music-menu', 'music-lullaby'].forEach(function (name) {
-        if (typeof preloadHootMusic === 'function') {
-          preloadHootMusic(name);
+      // Load ONLY the default track first so it buffers instantly without competing with other songs
+      if (typeof preloadHootMusic === 'function') {
+        preloadHootMusic(GI_DEFAULT_MUSIC);
+        var defaultEl = typeof getHootMusicElement === 'function' ? getHootMusicElement(GI_DEFAULT_MUSIC) : null;
+        var loadRest = function () {
+          ['music-town', 'music-menu', 'music-lullaby'].forEach(function (name) { preloadHootMusic(name); });
+        };
+        if (defaultEl && defaultEl.readyState < 4) {
+          var restTimer = setTimeout(loadRest, 2500);
+          defaultEl.addEventListener('canplaythrough', function () { clearTimeout(restTimer); loadRest(); }, { once: true });
         } else {
-          fetch('./sounds/' + name + '.mp3').catch(function () {});
+          setTimeout(loadRest, 800);
         }
-      });
+      } else {
+        fetch('./sounds/' + GI_DEFAULT_MUSIC + '.mp3').catch(function () {});
+      }
     }
     preloadGiMusic();
 
@@ -1913,17 +1922,19 @@
       if (HOOT_MUSIC_TRACK !== track) setHootMusicTrack(track);
       startHootMusic();
     }
-    function unlockGiMusic() {
-      if (!giMusicStarted) {
-        giMusicStarted = true;
-        giMusic();
-      } else if (!hootMusicSource && hootMusicOn) {
+    function unlockGiMusic(event) {
+      if (event && event.target && event.target.closest && event.target.closest('.mix-toggle')) return;
+      if (!hootMusicOn) return;
+      giMusicStarted = true;
+      if (!hootMusicSource || hootMusicSource.paused) {
         giMusic();
       }
     }
-    document.addEventListener('pointerdown', unlockGiMusic);
-    document.addEventListener('click', unlockGiMusic);
-    document.addEventListener('keydown', unlockGiMusic);
+    giMusic(); // try starting immediately when the page opens
+    document.addEventListener('pointerdown', unlockGiMusic, true);
+    document.addEventListener('click', unlockGiMusic, true);
+    document.addEventListener('touchstart', unlockGiMusic, true);
+    document.addEventListener('keydown', unlockGiMusic, true);
     window.onLoadingWorldChange = function () { giMusic(); }; // each place in town has its own tune
 
     function drawGamePage() {
