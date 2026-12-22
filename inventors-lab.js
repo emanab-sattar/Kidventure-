@@ -421,7 +421,7 @@ function setupButterflyPad(box, opts) {
   opts = opts || {};
   var stampList = padStampList(opts);
   var stamps = stampList.map(function (st) { return st.id; });
-  var state = { color: '#514168', size: 7, tool: 'pen', stamp: stamps[0], mirror: false, tidy: true, ops: [], drawing: null, hue: 0 };
+  var state = { color: '#514168', size: 7, tool: 'pen', stamp: stamps[0], mirror: false, tidy: true, ops: [], drawing: null, draggingStamp: null, hue: 0 };
 
   var stampImages = {};
   stampList.forEach(function (st) {
@@ -519,10 +519,14 @@ function setupButterflyPad(box, opts) {
     c.stroke();
   }
 
+  function stampSize(op) {
+    return 34 + op.size * 2.4;
+  }
+
   function stampAt(c, op, x, y) {
     var img = stampImages[op.stamp];
     if (!img || !img.complete || !img.naturalWidth) return; // drawn as soon as it has loaded
-    var size = 34 + op.size * 2.4;
+    var size = stampSize(op);
     c.drawImage(img, x - size / 2, y - size / 2, size, size);
   }
 
@@ -582,28 +586,85 @@ function setupButterflyPad(box, opts) {
     return op;
   }
 
+  function clampPad(val, min, max) {
+    return Math.max(min, Math.min(max, val));
+  }
+
+  function hitStamp(point) {
+    for (var i = state.ops.length - 1; i >= 0; i--) {
+      var op = state.ops[i];
+      if (op.t === 'clear') break;
+      if (op.t !== 'stamp') continue;
+      var half = stampSize(op) / 2 + 4;
+      var copies = op.mirror ? [true, false] : [false];
+      for (var k = 0; k < copies.length; k++) {
+        var flip = copies[k];
+        var sx = flip ? PAD_W - op.x : op.x;
+        if (Math.abs(point[0] - sx) <= half && Math.abs(point[1] - op.y) <= half) {
+          return { op: op, flip: flip, dx: point[0] - sx, dy: point[1] - op.y, moved: false };
+        }
+      }
+    }
+    return null;
+  }
+
+  function updatePadCursor(point) {
+    if (state.draggingStamp) { canvas.style.cursor = 'grabbing'; return; }
+    if (state.tool === 'stamp' && point && hitStamp(point)) { canvas.style.cursor = 'grab'; return; }
+    canvas.style.cursor = state.tool === 'stamp' ? 'copy' : 'crosshair';
+  }
+
   canvas.addEventListener('pointerdown', function (event) {
     event.preventDefault();
     var point = padPoint(event);
+    try { canvas.setPointerCapture(event.pointerId); } catch (err) { /* older browsers */ }
     if (state.tool === 'stamp') {
-      state.ops.push(newOp('stamp', point));
+      var hit = hitStamp(point);
+      if (hit) {
+        state.draggingStamp = hit;
+        updatePadCursor(point);
+        return;
+      }
+      var stampOp = newOp('stamp', point);
+      state.ops.push(stampOp);
+      state.draggingStamp = { op: stampOp, flip: false, dx: 0, dy: 0, moved: true };
       playHootSound('tap');
       redraw();
+      updatePadCursor(point);
       if (opts.onChange) opts.onChange();
       return;
     }
-    try { canvas.setPointerCapture(event.pointerId); } catch (err) { /* older browsers */ }
     state.drawing = newOp(state.tool === 'arrow' ? 'arrow' : 'line', point);
     redraw();
   });
   canvas.addEventListener('pointermove', function (event) {
-    if (!state.drawing) return;
     var point = padPoint(event);
+    if (state.draggingStamp) {
+      var drag = state.draggingStamp;
+      var newX = clampPad(point[0] - drag.dx, 14, PAD_W - 14);
+      var newY = clampPad(point[1] - drag.dy, 14, PAD_H - 14);
+      drag.op.x = drag.flip ? PAD_W - newX : newX;
+      drag.op.y = newY;
+      drag.moved = true;
+      redraw();
+      return;
+    }
+    if (!state.drawing) {
+      updatePadCursor(point);
+      return;
+    }
     if (state.drawing.t === 'arrow') { state.drawing.x2 = point[0]; state.drawing.y2 = point[1]; }
     else state.drawing.pts.push(point);
     redraw();
   });
   function finish() {
+    if (state.draggingStamp) {
+      var moved = state.draggingStamp.moved;
+      state.draggingStamp = null;
+      updatePadCursor(null);
+      if (moved && opts.onChange) opts.onChange();
+      return;
+    }
     if (!state.drawing) return;
     var op = state.drawing;
     state.drawing = null;
@@ -700,6 +761,30 @@ function setupButterflyPad(box, opts) {
         var out = document.createElement('canvas');
         out.width = right - left; out.height = bottom - top;
         out.getContext('2d').drawImage(canvas, left, top, out.width, out.height, 0, 0, out.width, out.height);
+        return out.toDataURL('image/png');
+      } catch (err) { return ''; }
+    },
+    // Only the ink and stamps (transparent background, cropped to the drawing), so the exact sketch displays cleanly on the test stage and show stage
+    getCroppedInkImage: function () {
+      try {
+        var w = canvas.width, h = canvas.height;
+        var data = inkCtx.getImageData(0, 0, w, h).data;
+        var left = w, top = h, right = -1, bottom = -1;
+        for (var y = 0; y < h; y += 2) {
+          for (var x = 0; x < w; x += 2) {
+            if (data[(y * w + x) * 4 + 3] > 20) {
+              if (x < left) left = x; if (x > right) right = x;
+              if (y < top) top = y; if (y > bottom) bottom = y;
+            }
+          }
+        }
+        if (right < 0) return '';
+        var pad = Math.round(Math.max(w, h) * 0.03);
+        left = Math.max(0, left - pad); top = Math.max(0, top - pad);
+        right = Math.min(w, right + pad); bottom = Math.min(h, bottom + pad);
+        var out = document.createElement('canvas');
+        out.width = Math.max(1, right - left); out.height = Math.max(1, bottom - top);
+        out.getContext('2d').drawImage(ink, left, top, out.width, out.height, 0, 0, out.width, out.height);
         return out.toDataURL('image/png');
       } catch (err) { return ''; }
     },
