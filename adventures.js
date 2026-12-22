@@ -1569,19 +1569,24 @@ async function scanAndCropImages(imagesList) {
 function getAgeCriteria(ageGroup) {
   if (ageGroup === '9-10') {
     return (
-      'Age 9-10 (Clever Builders): Require 2-step planning, logical reasoning, or solving a clear constraint ' +
-      '(such as limited materials, stability, or clue deduction). Include a meaningful strategic twist—not a babyish or repetitive task.'
+      'Age 9-10 (Clever Builders): Require 2- to 3-step planning, logical deduction, memory chains, or solving a real constraint ' +
+      '(limited moves, limited items, secret rules, or strict balance). Include a meaningful risk-reward choice or penalty for guessing wrong—never a babyish or repetitive task.'
     );
   }
-  if (ageGroup === '11-12' || ageGroup === '6-12') {
+  if (ageGroup === '11-12') {
     return (
-      'Age 11-12 (Master Solvers): Require multi-step critical thinking, engineering/strategy trade-offs ' +
-      '(e.g., speed vs. balance, weight vs. strength), or team problem-solving with a real challenge constraint.'
+      'Age 11-12 (Master Solvers): Require multi-step strategy, deduction/bluffing, resource limits, or engineering trade-offs ' +
+      '(e.g., speed vs. precision, risk vs. safety, fewer guesses for bigger rewards). Add a real setback rule when a player misses and rounds that noticeably escalate.'
+    );
+  }
+  if (ageGroup === '6-12') {
+    return (
+      'Age 6-12 (Mixed Crew): Build a sharp core challenge that younger kids can follow (clear clue, memory, or balance move) ' +
+      'plus a built-in harder rule or stricter limit for older players (extra constraint, fewer tries, or secret twist) so everyone is genuinely challenged.'
     );
   }
   return (
-    'Age 6-8 (Early Explorers): Focus on 1-step cause-and-effect, guessing what is hidden, spotting what changed, copying a pattern, basic balance, or playful pretending. ' +
-    'Keep to 1 simple goal with no complicated scoring.'
+    'Age 6-8 (Early Explorers): Focus on real bite-sized challenges—spotting sneaky changes, remembering a short sequence, guessing from clues, careful balancing, or copying a tricky pattern—with a clear miss rule so it feels like a real game, not just a pretend action.'
   );
 }
 
@@ -2622,7 +2627,7 @@ function shapePoints(list, min, max) {
 // max: how many shapes to keep (10 unless a page asks for a more detailed drawing)
 function cleanShapes(raw, max) {
   if (!Array.isArray(raw)) return null;
-  var limit = typeof max === 'number' && max > 0 && max <= 30 ? max : MAX_SHAPES;
+  var limit = typeof max === 'number' && max > 0 && max <= 48 ? max : MAX_SHAPES;
   var shapes = [];
   for (var i = 0; i < raw.length && shapes.length < limit; i++) {
     var r = raw[i] || {};
@@ -2669,19 +2674,21 @@ function drawShapesSvg(shapes) {
   var w = Math.max(4, box[2] - box[0]), h = Math.max(4, box[3] - box[1]);
   var scale = Math.min(84 / w, 84 / h, 6);                 // fill the space (even a tiny lid the AI drew small grows to a nice size)
   var dx = 50 - (box[0] + w / 2) * scale, dy = 94 - box[3] * scale; // centred, standing on the floor
-  var ink = 'stroke="#514168" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"';
+  var mainInk = 'stroke="#514168" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"';
+  var detailInk = 'stroke="#514168" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"';
   var body = '';
   var biggest = null, biggestArea = 0;
   shapes.forEach(function (sh) {
     var fill = SHAPE_COLORS[sh.color];
     var pts = sh.points ? sh.points.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') : '';
-    var area = sh.s === 'circle' ? 3.14 * sh.r * sh.r : sh.s === 'ellipse' ? 3.14 * sh.rx * sh.ry : sh.s === 'rect' ? sh.w * sh.h : 0;
+    var area = sh.s === 'circle' ? 3.14 * sh.r * sh.r : sh.s === 'ellipse' ? 3.14 * sh.rx * sh.ry : sh.s === 'rect' ? sh.w * sh.h : sh.s === 'poly' ? 240 : 0;
+    var ink = area > 0 && area < 180 ? detailInk : mainInk;
     if (area > biggestArea && SHAPE_LIGHT.indexOf(sh.color) !== -1) { biggest = sh; biggestArea = area; }
     if (sh.s === 'circle') body += '<circle cx="' + sh.x + '" cy="' + sh.y + '" r="' + sh.r + '" fill="' + fill + '" ' + ink + '/>';
     else if (sh.s === 'ellipse') body += '<ellipse cx="' + sh.x + '" cy="' + sh.y + '" rx="' + sh.rx + '" ry="' + sh.ry + '" fill="' + fill + '" ' + ink + '/>';
     else if (sh.s === 'rect') body += '<rect x="' + sh.x + '" y="' + sh.y + '" width="' + sh.w + '" height="' + sh.h + '" rx="' + sh.round + '" fill="' + fill + '" ' + ink + '/>';
     else if (sh.s === 'poly') body += '<polygon points="' + pts + '" fill="' + fill + '" ' + ink + '/>';
-    else if (sh.s === 'line') body += '<polyline points="' + pts + '" fill="none" stroke="' + fill + '" stroke-width="' + (sh.width * Math.min(scale, 1.6)) + '" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
+    else if (sh.s === 'line') body += '<polyline points="' + pts + '" fill="none" stroke="' + fill + '" stroke-width="' + (sh.width * Math.min(scale, 1.5)) + '" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
   });
   // the shine: a short white curve on the top-left of the biggest light shape (drawn just after it would be hidden, so on top of all)
   var shine = '';
@@ -3106,8 +3113,13 @@ function createGameAnimation(stageEl, animation, settings) {
         ? { x: 3 + gap * (col + 0.5), y: 95, w: w, h: w * 1.6 }
         : { x: 3 + gap * (col + 1), y: 80, w: w * 0.85, h: w * 1.35 };
     }
-    var x = 38 + 54 * (itemIndex + 0.5) / itemCount;
-    return actor.look === 'cup' ? { x: x, y: 86, w: 9, h: 13.5 } : { x: x, y: 88, w: 7, h: 11 };
+    var slotW = 58 / Math.max(1, itemCount);
+    var baseW = Math.min(18, Math.max(11, slotW * 0.88));
+    var cupW = Math.min(20, baseW * 1.12);
+    var x = 37 + 58 * (itemIndex + 0.5) / itemCount;
+    return actor.look === 'cup'
+      ? { x: x, y: 87, w: cupW, h: cupW * 1.48 }
+      : { x: x, y: 88, w: baseW, h: baseW * 1.48 };
   }
 
   function build() {
