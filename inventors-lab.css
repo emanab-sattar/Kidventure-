@@ -3099,6 +3099,28 @@
   display: block;
 }
 
+.lab-plan-compare {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px 5px 6px;
+  border-radius: 14px;
+  background-color: #FFF9EE;
+  border: 2px dashed rgba(81, 65, 104, 0.25);
+  color: #625F70;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.lab-plan-compare img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #FFFFFF;
+  padding: 2px;
+}
+
 .lab-card-name {
   font-family: "Fredoka", "Nunito", sans-serif;
   font-size: 24px;
