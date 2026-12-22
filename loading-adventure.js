@@ -541,7 +541,7 @@ function startLoadingAdventure(panel, worldName, opts) {
   function closerToClimbSpot() { return CLIMB_AT > 0 && Math.abs(state.groundX - climbSpotX) < Math.abs(state.groundX - base[0]); }
 
   function updateBadge() {
-    if (topText) topText.parentNode.style.display = inTown ? 'none' : ''; // the town has no counter: just play
+    if (topText && topText.parentNode) topText.parentNode.style.display = inTown ? 'none' : ''; // the town has no counter: just play
     if (inTown) return;
     if (topText) topText.textContent = 'Top: ' + state.tops + (state.tags ? ' \u00B7 Escapes: ' + state.tags : '') +
       (state.marshmallows ? ' \u00B7 Marshmallows: ' + state.marshmallows : '');
