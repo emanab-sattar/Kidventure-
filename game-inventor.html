@@ -1805,9 +1805,12 @@
     function preloadGiMusic() {
       if (giMusicPreloaded) return;
       giMusicPreloaded = true;
-      // Fetch MP3 bytes early so the browser caches them WITHOUT creating a blocked AudioContext before a tap
       ['music-bossa', 'music-town', 'music-menu', 'music-lullaby'].forEach(function (name) {
-        fetch('./sounds/' + name + '.mp3').catch(function () {});
+        if (typeof preloadHootMusic === 'function') {
+          preloadHootMusic(name);
+        } else {
+          fetch('./sounds/' + name + '.mp3').catch(function () {});
+        }
       });
     }
     preloadGiMusic();
@@ -1827,16 +1830,10 @@
       startHootMusic();
     }
     function unlockGiMusic() {
-      if (typeof getHootAudio === 'function') {
-        var a = getHootAudio();
-        if (a && a.ctx && a.ctx.state === 'suspended') {
-          a.ctx.resume().catch(function () {});
-        }
-      }
       if (!giMusicStarted) {
         giMusicStarted = true;
         giMusic();
-      } else if (typeof hootAudio !== 'undefined' && hootAudio && hootAudio.ctx.state === 'running' && !hootMusicSource && hootMusicOn) {
+      } else if (!hootMusicSource && hootMusicOn) {
         giMusic();
       }
     }
