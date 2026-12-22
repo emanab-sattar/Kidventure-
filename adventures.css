@@ -1081,6 +1081,10 @@
   background-color: #D9BEA0;
 }
 
+.fix-items-btn {
+  margin-top: 8px;
+}
+
 /* Wider layout for tablets and computers */
 @media (min-width: 768px) {
   .banner-grid {
@@ -5428,7 +5432,12 @@
 .adv-stage.is-leaving .adv-book,
 .adv-stage.is-leaving .adv-bakebag,
 .adv-stage.is-leaving .adv-grocerybag,
-.adv-stage.is-leaving .adv-bubble { opacity: 0; transition: opacity 0.3s ease; }
+.adv-stage.is-leaving .adv-bubble { opacity: 0; transition: opacity 0.12s ease; }
+.adv-stage.is-door-open:not([data-opening-door="exit"]) .adv-bus {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.08s ease;
+}
 
 /* people wave */
 .adv-art .town-person .person-arm { transform-box: fill-box; transform-origin: 0% 0%; }
@@ -5450,9 +5459,15 @@
 .adv-art .is-tapped .town-window-face { opacity: 1; transform: none; }
 .adv-art .town-bakery-open { display: none; }
 .adv-stage.is-bakery-open .adv-art .town-bakery-open { display: inline; }
-.adv-art .town-door-left, .adv-art .town-door-right { transition: transform 0.45s ease; }
-.adv-stage.is-door-open .adv-art .town-door-left { transform: translateX(-20px); }
-.adv-stage.is-door-open .adv-art .town-door-right { transform: translateX(20px); }
+.adv-art .town-door-left, .adv-art .town-door-right { transition: transform 0.22s ease; }
+.adv-stage.is-door-open[data-opening-door="market"] .adv-art [data-door="market"] .town-door-left,
+.adv-stage.is-door-open[data-opening-door="exit"] .adv-art [data-door="exit"] .town-door-left { transform: translateX(-20px); }
+.adv-stage.is-door-open[data-opening-door="market"] .adv-art [data-door="market"] .town-door-right,
+.adv-stage.is-door-open[data-opening-door="exit"] .adv-art [data-door="exit"] .town-door-right { transform: translateX(20px); }
+.adv-art .town-door-leaf { transform-box: fill-box; transform-origin: 0% 50%; transition: transform 0.22s ease; }
+.adv-stage.is-door-open[data-opening-door="house"] .adv-art [data-door="house"] .town-door-leaf,
+.adv-stage.is-door-open[data-opening-door="library"] .adv-art [data-door="library"] .town-door-leaf,
+.adv-stage.is-door-open[data-opening-door="exit"] .adv-art [data-door="exit"] .town-door-leaf { transform: scaleX(0.14); }
 
 .adv-art .town-car-drive { animation: town-drive 16s linear -4s infinite; }
 @keyframes town-drive {
