@@ -250,8 +250,9 @@ function drawTownArt() {
     '<rect x="56" y="145" width="16" height="14" rx="2" fill="#FFF3A0" ' + L + '/><path d="M64 145v14M56 152h16" stroke="#514168" stroke-width="1.2"/>' +
     '<rect x="54" y="159" width="20" height="4" rx="1.5" fill="#8FCF6E" stroke="#514168" stroke-width="1.1"/><circle cx="58" cy="158" r="2" fill="#FF6B9A"/><circle cx="64" cy="157" r="2" fill="#FFD23F"/><circle cx="70" cy="158" r="2" fill="#C38CFF"/>' +
     '<rect x="21" y="176" width="14" height="12" rx="2" fill="#FFF3A0" ' + L + '/>' +
-    '<g class="adv-tap town-door" data-door="house"><rect x="39" y="172" width="17" height="32" rx="3" fill="#8E63D6" ' + L + '/><circle cx="52" cy="189" r="1.4" fill="#FFE066"/>' +
-    '<path d="M47.5 178c-2-2-5 0-3 3l3 3 3-3c2-3-1-5-3-3z" fill="#FF8CB8" stroke="#514168" stroke-width=".8"/></g>' +
+    '<g class="adv-tap town-door" data-door="house"><rect x="39" y="172" width="17" height="32" rx="3" fill="#4A355E" ' + L + '/>' +
+    '<g class="town-door-leaf"><rect x="39" y="172" width="17" height="32" rx="3" fill="#8E63D6" ' + L + '/><circle cx="52" cy="189" r="1.4" fill="#FFE066"/>' +
+    '<path d="M47.5 178c-2-2-5 0-3 3l3 3 3-3c2-3-1-5-3-3z" fill="#FF8CB8" stroke="#514168" stroke-width=".8"/></g></g>' +
     '<rect x="36" y="202" width="23" height="3" rx="1" fill="#C7C1DA" stroke="#514168" stroke-width="1"/>' +
     townPlant(30, 204, 0.6) + townPlant(66, 204, 0.6) +
 
@@ -307,10 +308,9 @@ function drawTownArt() {
     }).join('') +
     '<rect x="300" y="157" width="18" height="8" rx="2" fill="#FF6B9A"/><text x="309" y="163.4" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="5.6" fill="#FFFFFF">OPEN</text>' +
     '<g class="adv-tap town-door town-slide-door" data-door="market">' +
-    '<rect x="254" y="160" width="32" height="44" rx="2" fill="#E6F6FF" ' + L + '/>' +
-    '<path class="town-door-left" d="M254 160h16v44h-16z" fill="#CDEBFD" fill-opacity=".75" stroke="#514168" stroke-width="1.3"/>' +
-    '<path class="town-door-right" d="M270 160h16v44h-16z" fill="#CDEBFD" fill-opacity=".75" stroke="#514168" stroke-width="1.3"/>' +
-    '<path d="M258 168l5-5M274 168l5-5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/></g>' +
+    '<rect x="254" y="160" width="32" height="44" rx="2" fill="#4D7E6A" ' + L + '/>' +
+    '<g class="town-door-left"><path d="M254 160h16v44h-16z" fill="#CDEBFD" fill-opacity=".82" stroke="#514168" stroke-width="1.3"/><path d="M258 168l5-5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/></g>' +
+    '<g class="town-door-right"><path d="M270 160h16v44h-16z" fill="#CDEBFD" fill-opacity=".82" stroke="#514168" stroke-width="1.3"/><path d="M274 168l5-5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/></g></g>' +
 
     // the sidewalk and the road
     '<rect x="0" y="204" width="640" height="24" fill="#F1EAFA" ' + L + '/>' +
@@ -353,8 +353,9 @@ function drawTownArt() {
     '<text x="499" y="133" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="8" fill="#4A6FB5">LIBRARY</text>' +
     [458, 474, 518, 534].map(function (x) { return '<rect x="' + x + '" y="140" width="6" height="60" fill="#F4EEFF" stroke="#514168" stroke-width="1.2"/>'; }).join('') +
     '<rect x="454" y="200" width="90" height="4" fill="#E6E0F4" stroke="#514168" stroke-width="1.1"/>' +
-    '<g class="adv-tap town-door" data-door="library"><path d="M488 204v-28a11 11 0 0 1 22 0v28z" fill="#9C6B4B" ' + L + '/><circle cx="505" cy="190" r="1.4" fill="#FFE066"/>' +
-    '<path d="M492 176a7 7 0 0 1 14 0z" fill="#FFF3A0" stroke="#514168" stroke-width="1"/></g>' +
+    '<g class="adv-tap town-door" data-door="library"><path d="M488 204v-28a11 11 0 0 1 22 0v28z" fill="#4A355E" ' + L + '/>' +
+    '<g class="town-door-leaf"><path d="M488 204v-28a11 11 0 0 1 22 0v28z" fill="#9C6B4B" ' + L + '/><circle cx="505" cy="190" r="1.4" fill="#FFE066"/>' +
+    '<path d="M492 176a7 7 0 0 1 14 0z" fill="#FFF3A0" stroke="#514168" stroke-width="1"/></g></g>' +
     townPlant(482, 204, 0.55) + townPlant(516, 204, 0.55) +
     townLamp('street', 566, 216, false) +
 
@@ -413,8 +414,9 @@ function drawTownHouseArt() {
     // fairy lights along the ceiling
     townLights(0, 6, 210, 6, 14, 14, TOWN_LIGHT_LOOKS.house) + townLights(210, 6, 420, 6, 14, 14, TOWN_LIGHT_LOOKS.house) +
     // the door back outside
-    '<g class="adv-tap town-door" data-door="exit"><rect x="16" y="120" width="44" height="108" rx="4" fill="#8E63D6" ' + L + '/><circle cx="52" cy="176" r="2.4" fill="#FFE066"/>' +
-    '<rect x="24" y="130" width="28" height="30" rx="3" fill="#E6F6FF" stroke="#514168" stroke-width="1.4"/></g>' +
+    '<g class="adv-tap town-door" data-door="exit"><rect x="16" y="120" width="44" height="108" rx="4" fill="#BFE7FF" ' + L + '/>' +
+    '<g class="town-door-leaf"><rect x="16" y="120" width="44" height="108" rx="4" fill="#8E63D6" ' + L + '/><circle cx="52" cy="176" r="2.4" fill="#FFE066"/>' +
+    '<rect x="24" y="130" width="28" height="30" rx="3" fill="#E6F6FF" stroke="#514168" stroke-width="1.4"/></g></g>' +
     '<rect x="20" y="104" width="36" height="12" rx="3" fill="#6CC46A" ' + L + '/><text x="38" y="113" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="8" fill="#FFFFFF">OUT</text>' +
     // pictures and a clock on the wall
     '<rect x="96" y="54" width="56" height="40" rx="3" fill="#FFFFFF" stroke="#C98B5A" stroke-width="4"/><path d="M100 90l14-16 10 10 8-8 16 14z" fill="#8FCF6E" stroke="#514168" stroke-width="1.2" stroke-linejoin="round"/><circle cx="140" cy="66" r="4.5" fill="#FFE066"/>' +
@@ -488,7 +490,8 @@ function drawTownBakeryArt() {
     townLights(0, 4, 320, 4, 18, 16, TOWN_LIGHT_LOOKS.bakery) + townLights(320, 4, 640, 4, 18, 16, TOWN_LIGHT_LOOKS.bakery) +
     townBunting(70, 24, 190, 24, 6, 10) +
     // the door back outside
-    '<g class="adv-tap town-door" data-door="exit"><rect x="16" y="120" width="44" height="108" rx="4" fill="#C98B5A" ' + L + '/><rect x="24" y="130" width="28" height="36" rx="3" fill="#E6F6FF" stroke="#514168" stroke-width="1.4"/><circle cx="52" cy="180" r="2.4" fill="#FFE066"/></g>' +
+    '<g class="adv-tap town-door" data-door="exit"><rect x="16" y="120" width="44" height="108" rx="4" fill="#BFE7FF" ' + L + '/>' +
+    '<g class="town-door-leaf"><rect x="16" y="120" width="44" height="108" rx="4" fill="#C98B5A" ' + L + '/><rect x="24" y="130" width="28" height="36" rx="3" fill="#E6F6FF" stroke="#514168" stroke-width="1.4"/><circle cx="52" cy="180" r="2.4" fill="#FFE066"/></g></g>' +
     '<rect x="20" y="104" width="36" height="12" rx="3" fill="#6CC46A" ' + L + '/><text x="38" y="113" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="8" fill="#FFFFFF">OUT</text>' +
     // shelves of bread on the wall
     '<path d="M84 82h86M84 118h86" stroke="#9C6B4B" stroke-width="4" stroke-linecap="round"/>' +
@@ -754,7 +757,9 @@ function drawTownMarketArt() {
     '<path d="M0 228h640" stroke="#514168" stroke-width="2.2"/>' +
     townBunting(70, 16, 270, 16, 10, 12) + townBunting(270, 16, 460, 16, 9, 12) +
     // the sliding doors back outside
-    '<g class="adv-tap town-door" data-door="exit"><rect x="12" y="110" width="52" height="118" rx="3" fill="#E6F6FF" ' + L + '/><path d="M38 110v118" stroke="#514168" stroke-width="1.6"/><path d="M20 124l8 -8M46 124l8 -8" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/></g>' +
+    '<g class="adv-tap town-door town-slide-door" data-door="exit"><rect x="12" y="110" width="52" height="118" rx="3" fill="#BFE7FF" ' + L + '/>' +
+    '<g class="town-door-left"><path d="M12 110h26v118h-26z" fill="#CDEBFD" fill-opacity=".85" stroke="#514168" stroke-width="1.6"/><path d="M20 124l8-8" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/></g>' +
+    '<g class="town-door-right"><path d="M38 110h26v118h-26z" fill="#CDEBFD" fill-opacity=".85" stroke="#514168" stroke-width="1.6"/><path d="M46 124l8-8" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/></g></g>' +
     '<rect x="20" y="94" width="36" height="12" rx="3" fill="#6CC46A" ' + L + '/><text x="38" y="103" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="8" fill="#FFFFFF">OUT</text>' +
     // hanging signs
     [[170, 'Food', '#FF6B9A'], [340, 'Fruit', '#FF9F45'], [540, 'Checkout', '#2FAF6E']].map(function (s) {
@@ -827,8 +832,9 @@ function drawTownLibraryArt() {
     '<ellipse cx="540" cy="244" rx="80" ry="9" fill="#6BB8FF" opacity=".5"/>' +
     townLights(0, 4, 320, 4, 18, 14, TOWN_LIGHT_LOOKS.library) + townLights(320, 4, 640, 4, 18, 14, TOWN_LIGHT_LOOKS.library) +
     // the door back outside
-    '<g class="adv-tap town-door" data-door="exit"><path d="M16 228v-90a22 22 0 0 1 44 0v90z" fill="#9C6B4B" ' + L + '/><circle cx="52" cy="186" r="2.4" fill="#FFE066"/>' +
-    '<path d="M24 160v-20a14 14 0 0 1 28 0v20z" fill="#E6F6FF" stroke="#514168" stroke-width="1.4"/></g>' +
+    '<g class="adv-tap town-door" data-door="exit"><path d="M16 228v-90a22 22 0 0 1 44 0v90z" fill="#BFE7FF" ' + L + '/>' +
+    '<g class="town-door-leaf"><path d="M16 228v-90a22 22 0 0 1 44 0v90z" fill="#9C6B4B" ' + L + '/><circle cx="52" cy="186" r="2.4" fill="#FFE066"/>' +
+    '<path d="M24 160v-20a14 14 0 0 1 28 0v20z" fill="#E6F6FF" stroke="#514168" stroke-width="1.4"/></g></g>' +
     '<rect x="20" y="98" width="36" height="12" rx="3" fill="#6CC46A" ' + L + '/><text x="38" y="107" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="8" fill="#FFFFFF">OUT</text>' +
     // the tall bookshelf: tap a book with its cover showing
     '<rect x="78" y="40" width="176" height="188" rx="3" fill="#B9875A" ' + L + '/>' +
