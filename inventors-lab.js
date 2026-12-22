@@ -6,7 +6,7 @@
 
 // ----- Inventor ranks and badges -----
 // Hoot's drawings of inventions can be more detailed than other drawings
-var LAB_MAX_SHAPES = 24;
+var LAB_MAX_SHAPES = 42;
 
 var LAB_RANKS = [
   { name: 'New Inventor', xp: 0 },
