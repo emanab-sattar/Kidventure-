@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="./adventures.css" />
     <link rel="stylesheet" href="./career-quest.css" />
     <link rel="stylesheet" href="./career-scenes.css" />
+    <link rel="stylesheet" href="./career-firefighter.css" />
   </head>
   <body>
     <div class="page-wrapper">
@@ -42,6 +43,8 @@
     <script src="./career-props.js"></script>
     <script src="./career-scenes-teacher.js"></script>
     <script src="./career-teacher-story.js"></script>
+    <script src="./career-scenes-firefighter.js"></script>
+    <script src="./career-firefighter-story.js"></script>
     <script>
       var user = null;
       var root = document.getElementById('career-quest-root');
@@ -331,11 +334,16 @@
           var career = filteredCareers[i];
           var desc = getCareerDescription(career, storyAge);
           var isTeacher = career.id === 'teacher';
+          var isFirefighter = career.id === 'firefighter';
           var badgeHtml = isTeacher
             ? '<span class="cq-status-tag cq-status-playable">Room 2B</span>'
+            : isFirefighter
+            ? '<span class="cq-status-tag cq-status-playable">Fire Station</span>'
             : '<span class="cq-status-tag cq-status-preview">Coming Soon</span>';
           var btnLabel = isTeacher
             ? ('Meet ' + career.mentor.shortName)
+            : isFirefighter
+            ? 'Meet Tala'
             : ('Preview ' + career.mentor.shortName);
           var mentorSvg = buildCareerOwlSvg(career.mentor.design, {
             pose: career.mentor.design.defaultPose || 'greeting',
@@ -353,7 +361,7 @@
               '<h3 class="cq-card-title">' + makeTextSafe(career.title) + '</h3>' +
               '<p class="cq-card-tagline">' + makeTextSafe(desc) + '</p>' +
               '<div class="cq-card-footer">' +
-                '<span class="cq-card-btn' + (isTeacher ? ' cq-card-btn-ready' : '') + '">' +
+                '<span class="cq-card-btn' + (isTeacher || isFirefighter ? ' cq-card-btn-ready' : '') + '">' +
                   '<span>' + makeTextSafe(btnLabel) + '</span>' +
                   drawSmallIcon('arrow-right', 'small-icon') +
                 '</span>' +
@@ -504,6 +512,24 @@
                 feature: 'career-explorer',
                 title: 'Teacher: ' + story.title,
                 details: { profession: 'Teacher', choicesHistory: story.choices, outcomeMessage: story.outcome }
+              });
+            }
+          });
+          return;
+        }
+
+        if (career.id === 'firefighter' && window.FirefighterStory && window.FirefighterScenes && window.KidventureKids) {
+          document.body.classList.add('cq-story-page');
+          FirefighterStory.start(root, {
+            age: getExplorationAgeTier(),
+            top: buildTopBar,
+            onNav: attachNavHandlers,
+            test: urlParams.get('check') === '1',
+            save: function (story) {
+              return saveNewAdventure({
+                feature: 'career-explorer',
+                title: 'Firefighter: ' + story.title,
+                details: { profession: 'Firefighter', choicesHistory: story.choices, outcomeMessage: story.outcome }
               });
             }
           });
@@ -1665,6 +1691,7 @@
         document.body.classList.remove('cq-list-page');
         document.body.classList.remove('cq-story-page');
         if (window.TeacherStory) TeacherStory.stop();
+        if (window.FirefighterStory) FirefighterStory.stop();
         if (questState.step === 'intro') {
           drawIntroScreen();
         } else if (questState.step === 'select') {
