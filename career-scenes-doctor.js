@@ -1946,7 +1946,7 @@
       // The main activity of the story. Afterwards it is closed, so what the child did there stays the way it was.
       // In a new story there is no thing in the room for it, so the task says what to do: { type: 'pick', hello, items }
       act: function (id, task) { leave(); tour = null; if (task) { enter({ id: 'task', zoom: task.type }, true, task); return; } enter(place.things.filter(function (x) { return x.id === id; })[0], true); },
-      close: function (id) { var t = { things: {} }; t.things[id] = { tap: '', tag: null }; leave(); merge(t); },
+      close: function (id) { var t = { things: {} }; t.things[id] = { tap: '', tag: null }; leave(); tour = null; merge(t); },
       back: function () { var id = leave(); if (!id) return; var picture = draw(true), g = picture.querySelector('[data-thing="' + id + '"]'); if (g) g.focus({ preventScroll: true }); },
       change: function (more, plan) { merge(more); if (plan) o.plan = plan; if (!inside && !tour && !box.querySelector('.zooming')) draw(); }, // while zooming in, the new picture waits until the child comes back
       help: function () { if (inside && inside.help) inside.help(); },
