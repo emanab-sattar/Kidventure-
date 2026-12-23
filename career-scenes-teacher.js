@@ -35,6 +35,18 @@
   function apple(x, y, size) {
     return at(x, y, 0, shape('M0 -13C-12 -22 -24 -12 -21 3C-19 17 -8 22 0 18C8 22 19 17 21 3C24 -12 12 -22 0 -13Z', RED) + line('M0 -13Q0 -22 4 -27', 4) + shape('M5 -21C10 -31 21 -30 23 -27C19 -18 10 -17 5 -21Z', GREEN, 3.4) + line('M-13 -3Q-13 -9 -8 -11', 4, WHITE), size);
   }
+  // A pizza seen from above, cut in equal parts. on = which parts have the topping
+  function slices(r, parts, on, tap) {
+    var out = dot(0, 0, r + 9, '#E3B27C');
+    for (var i = 0; i < parts; i++) {
+      var a = i / parts * 2 * Math.PI - Math.PI / 2, b = (i + 1) / parts * 2 * Math.PI - Math.PI / 2, m = (a + b) / 2, full = on.indexOf(i) !== -1;
+      var p = function (t, k) { return (Math.cos(t) * r * k).toFixed(1) + ' ' + (Math.sin(t) * r * k).toFixed(1); };
+      var art = shape('M0 0L' + p(a, 1) + 'A' + r + ' ' + r + ' 0 0 1 ' + p(b, 1) + 'Z', full ? YELLOW : PAPER, 4) + (full ? '<circle cx="' + p(m, 0.62).split(' ')[0] + '" cy="' + p(m, 0.62).split(' ')[1] + '" r="' + (r * 0.1).toFixed(1) + '" fill="' + RED + '" stroke="' + INK + '" stroke-width="3"/>' : '');
+      out += tap ? tap(i, art) : art;
+    }
+    return out;
+  }
+  function bag(size) { return at(0, 0, 0, shape('M-34 0Q-46 -4 -44 -30Q-40 -58 -16 -68H16Q40 -58 44 -30Q46 -4 34 0Z', PLUM) + shape('M-20 -68L-30 -92Q0 -80 30 -92L20 -68Z', PLUM) + line('M-20 -68H20', 6, YELLOW) + words(0, -18, 40, '?'), size); }
   function markerPen(color) { return shape('M-6 -12H6L3 0H-3Z', color, 3.6) + box(-10, -70, 20, 58, 6, WHITE, 4) + box(-10, -70, 20, 24, 6, color, 4); }
   function crayon(color) { return shape('M-7 14V-22L0 -36L7 -22V14Z', color, 3.8); }
   function bookRow(list) { // [width, height, colour, lean]
@@ -72,8 +84,15 @@
         at(-98, -120, 0, bookRow([[23, 58, PINK], [25, 70, TEAL], [23, 64, PLUM], [26, 74, YELLOW], [23, 60, BLUE]])) + dot(62, -141, 19, ORANGE, 4) + line('M46 -148Q62 -138 78 -148', 3.4) +
         box(-92, -72, 84, 52, 9, SKY, 4) + box(-64, -56, 28, 11, 5, WHITE, 3.4) + box(8, -72, 84, 52, 9, PINK, 4) + box(36, -56, 28, 11, 5, WHITE, 3.4);
     },
-    softBoard: function () { // the class board, with small pictures of what the children made
-      return box(-280, 0, 560, 306, 18, WOOD_DARK) + box(-262, 18, 524, 270, 8, '#F8E2C4', 4) + many(CLASS_WORK, function (w, i) { return card(w, -170 + (i % 3) * 170, 88 + Math.floor(i / 3) * 130, [-4, 3, -2, 3, -3, 4][i], 0.62); });
+    softBoard: function (o) { // the class board, with small pictures of what the children made
+      return box(-280, 0, 560, 306, 18, WOOD_DARK) + box(-262, 18, 524, 270, 8, '#F8E2C4', 4) + many(workFor(o.age), function (w, i) { return card(w, -170 + (i % 3) * 170, 88 + Math.floor(i / 3) * 130, [-4, 3, -2, 3, -3, 4][i], 0.62); });
+    },
+    coinPot: function () { // the money the class shares
+      return many([[-104, -14], [-128, -8], [98, -10], [124, -16], [110, -26]], function (c) { return shape('M' + (c[0] - 20) + ' ' + c[1] + 'a20 8 0 0 0 40 0v-7h-40z', '#FFD966', 3.6) + '<ellipse cx="' + c[0] + '" cy="' + (c[1] - 7) + '" rx="20" ry="8" fill="' + YELLOW + '" stroke="' + INK + '" stroke-width="3.6"/>'; }) +
+        many([[-26, -84], [0, -90], [26, -84], [-12, -76], [14, -76]], function (c) { return dot(c[0], c[1], 15, '#FFD966', 4); }) + shape('M-46 -74H46C62 -50 60 -16 44 0H-44C-60 -16 -62 -50 -46 -74Z', SKY) + box(-52, -84, 104, 16, 8, BLUE) + dot(0, -36, 18, '#FFD966', 4) + dot(0, -36, 10, YELLOW, 3);
+    },
+    brokenPot: function () { // a plant pot that fell over and broke
+      return flat('M-58 0Q-44 -26 -12 -24Q24 -30 52 0Z', BROWN) + line('M-58 0Q-44 -26 -12 -24Q24 -30 52 0Z', 4) + line('M-6 -26Q-30 -34 -44 -50M-20 -32L-34 -30M-28 -38L-30 -50', 3.6, WOOD) + line('M4 -26Q26 -40 48 -44', 5) + shape('M46 -44C52 -62 72 -64 78 -58C76 -42 60 -36 46 -44ZM30 -38C24 -56 10 -58 4 -52C8 -38 20 -34 30 -38Z', GREEN, 3.8) + shape('M-66 0L-58 -26L-36 -18L-42 0Z', ORANGE, 4) + shape('M34 0L40 -20L62 -14L58 0Z', ORANGE, 4);
     },
     tablePoster: function () { // lying on the table
       return shape('M-196 0L-160 -44H160L196 0Z', PAPER) + flat('M-184 -10L-172 -24Q-60 -34 20 -24T172 -24L184 -10Z', MINT) + shape('M-34 -18L-30 -34H30L34 -18Z', CREAM, 3.4) + shape('M-46 -32L-14 -42H14L46 -32Z', PAPER, 3.4) + dot(-128, -33, 6, YELLOW, 3) + line('M96 -38L112 -32L100 -22L84 -30Z', 3);
@@ -121,6 +140,8 @@
       return many(spots, function (s) { return apple(s[0], s[1], 0.95); }) +
         shape('M-68 -62H68L54 -8Q52 0 44 0H-44Q-52 0 -54 -8Z', '#E9BC86') + line('M-60 -34H60M-34 -58L-30 -4M0 -58V-4M34 -58L30 -4', 3.4, BROWN) + shape('M-68 -62H68L54 -8Q52 0 44 0H-44Q-52 0 -54 -8Z', 'none') + box(-76, -74, 152, 22, 11, WOOD);
     },
+    pizzaPart: function (o) { return at(0, -58, 0, slices(48, o.parts || 2, [0])); },
+    appleBag: function () { return bag(0.95) + apple(62, -18, 0.8); },
     notebook: function () { return shape('M-74 0L-60 -36Q-28 -44 0 -32Q28 -44 60 -36L74 0Q34 -9 0 3Q-34 -9 -74 0Z', WHITE) + line('M0 -32V2', 3.4) + line('M-49 -25Q-32 -28 -15 -24M-54 -13Q-34 -17 -14 -12M16 -24Q32 -28 49 -25', 3) + at(38, -10, 0, dot(0, 0, 4, RED, 0) + dot(-12, 0, 4, RED, 0)); },
     blocks: function () { return box(-46, -42, 42, 42, 6, SKY) + box(4, -42, 42, 42, 6, YELLOW) + box(-21, -84, 42, 42, 6, PINK) + dot(-25, -21, 6, WHITE, 0) + dot(25, -21, 6, WHITE, 0) + dot(0, -63, 6, WHITE, 0); },
     pencilPot: function () { return at(-10, -50, -10, box(-6, -40, 12, 60, 2, YELLOW, 4)) + at(4, -50, 4, box(-6, -48, 12, 68, 2, CORAL, 4)) + at(15, -50, 16, box(-6, -36, 12, 56, 2, BLUE, 4)) + shape('M-28 -52H28L24 0H-24Z', PLUM); },
@@ -226,6 +247,19 @@
     easel: ['floor', 6, 'a drawing stand with blank paper'], beanbag: ['floor', 6, 'a soft beanbag'], cushion: ['floor', 6, 'a floor cushion'], schoolBag: ['floor', 6, 'a school bag'], bin: ['floor', 6, 'a bin'], puddle: ['floor', 6, 'spilled water'], crate: ['floor', 6, 'a wooden crate'], stool: ['floor', 6, 'a stool'], bigPlant: ['floor', 6, 'a big plant'], projectBoard: ['floor', 11, 'a folding project board with charts'],
     clock: ['wall', 6, 'a clock'], starChart: ['wall', 6, 'a chart with stars'], turnList: ['wall', 6, 'a list of whose turn it is'], heartPoster: ['wall', 6, 'a kindness poster'], barChart: ['wall', 9, 'a bar chart'], mindMap: ['wall', 11, 'a mind map']
   };
+  // Our own things have a name in two parts (sandTimer), so 'Sand timer' is what the child reads
+  function label(id) { var t = NAMED[id] || id.replace(/([A-Z])/g, ' $1').toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); }
+  var NAMED = { redMarker: 'red pen', blueMarker: 'blue pen', greenMarker: 'green pen', yellowMarker: 'yellow pen', emptyMarkerBox: 'empty pen box', paper: 'page', idea: 'new idea', scale: 'balance', beaker: 'science flask', projectBoard: 'project board' };
+  var TOO_YOUNG = ['teddy', 'toyCar', 'puppet', 'drum', 'crown', 'blocks', 'cookies']; // not for 11 and 12
+  // The drawings that every job shares (career-props.js). Our own drawing wins when there are two of the same thing.
+  var MORE = root.CareerProps || {};
+  Object.keys(MORE).forEach(function (id) {
+    if (PROPS[id]) return;
+    var p = MORE[id], big = p[0] === 'floor' ? 1.9 : 1.1;
+    PROPS[id] = [p[0], 6, p[2], 'more']; NAMED[id] = p[2];
+    if (p[1]) TOO_YOUNG.push(id);
+    ITEMS[id] = function () { return '<g transform="scale(' + big + ') translate(-50 -94)" stroke-linejoin="round" stroke-linecap="round">' + p[3] + '</g>'; };
+  });
 
 
   // ---------------------------------------------------------------
@@ -235,6 +269,11 @@
     sharing: function () { // two empty baskets and a question mark
       function basket(x) { return at(x, 26, 0, shape('M-34 -14H34L26 16H-26Z', '#E9BC86', 4) + box(-39, -21, 78, 13, 6, WOOD, 4)); }
       return basket(-60) + basket(60) + many([-65, -39, -13, 13, 39, 65], function (x) { return apple(x, -34, 0.5); });
+    },
+    fractions: function () { return at(-84, -8, 0, slices(58, 2, [0])) + at(84, -8, 0, slices(58, 3, [0])) + words(0, 6, 46, '?'); },
+    balance: function () { return line('M-116 -8L116 -8M0 -8V62M-34 64H34', 6) + many([-116, 116], function (x) { return line('M' + (x - 40) + ' 30L' + x + ' -8L' + (x + 40) + ' 30', 3.4) + shape('M' + (x - 48) + ' 30H' + (x + 48) + 'Q' + (x + 40) + ' 46 ' + x + ' 46T' + (x - 48) + ' 30Z', YELLOW, 4); }) + at(-140, 28, 0, bag(0.42)) + many([-108, -88], function (x) { return apple(x, 18, 0.4); }) + apple(-98, 2, 0.4) + many([[86, 18], [106, 18], [126, 18], [146, 18], [96, 2], [116, 2], [136, 2], [116, -14]], function (p) { return apple(p[0], p[1], 0.4); }); },
+    sunPlant: function () { // plants need light
+      return dot(-128, -40, 30, YELLOW, 4.5) + many([0, 45, 90, 135, 180, 225, 270, 315], function (a) { return at(-128, -40, a, line('M0 -42V-54', 4.5)); }) + line('M-74 -24L-26 -6M-40 -20L-26 -6L-44 2', 5, CORAL) + line('M30 40V-34M30 20Q8 16 2 0M30 4Q52 0 58 -16', 5, GREEN) + flower(30, -46, PINK, 1) + shape('M4 40H56L48 84H12Z', ORANGE, 4.5) + words(122, 12, 38, 'Light') ;
     },
     tooMuch: function () { // the lesson that didn't work: everything at once
       function text(x, y, w) { return line('M' + x + ' ' + y + 'Q' + (x + w / 4) + ' ' + (y - 5) + ' ' + (x + w / 2) + ' ' + y + 'T' + (x + w) + ' ' + y, 3.6, '#8C7FA3'); }
@@ -291,7 +330,7 @@
         { id: 'people' }
       ],
       cast: [{ who: 'teacher', spot: 'teacher', mood: 'happy' }],
-      people: { teacher: [300, 790, 1.75] }, spots: {}
+      people: { teacher: [300, 790, 1.75] }, names: { teacher: [300, 832] }, spots: {}
     },
     'math-corner': {
       skill: 'patience', bubble: 'Somebody is stuck', title: 'Help Adam Learn', where: 'The quiet maths corner',
@@ -299,8 +338,8 @@
       room: function () { return room('#EFF9F3', '#E7F5ED', 610, '#FCD9B6', 'planks'); },
       things: [
         { id: 'window', item: 'window', x: 200, y: 96 },
-        { id: 'board', item: 'whiteboard', x: 590, y: 74, w: 400, h: 250, drawing: 'sharing', tap: 'Share the apples on the board', tag: [742, 88, 'Share'], zoom: 'sharing' },
-        { id: 'shelf', item: 'shelf', x: 1030, y: 622 },
+        { id: 'board', item: 'whiteboard', x: 590, y: 74, w: 400, h: 250, drawing: 'sharing', tap: 'Share the apples on the board', tag: [742, 88, 'Apples'], zoom: 'sharing' },
+        { id: 'shelf', item: 'shelf', x: 1030, y: 622, tap: 'Pick a book', tag: [1072, 462, 'Read'], zoom: 'books' },
         { id: 'globe', item: 'globe', x: 1030, y: 286, tap: 'Spin the globe', tag: [1030, 128, 'Spin'] },
         { id: 'rug', item: 'rug', x: 600, y: 900 },
         { id: 'chair', item: 'chair', x: 330, y: 690 },
@@ -311,6 +350,7 @@
         { id: 'notebook', item: 'notebook', spot: 'table-2', size: 1.5 }
       ],
       cast: [{ who: 'kai', spot: 'table-left', mood: 'confused', arms: 'chin' }, { who: 'teacher', spot: 'teacher', mood: 'thinking' }],
+      names: { 'table-left': [330, 754], 'table-middle': [606, 754], teacher: [890, 754] },
       people: { 'table-left': [330, 510, 1.2], 'table-middle': [606, 510, 1.2], teacher: [890, 760, 1.85] },
       spots: { table: { 'table-1': [160, 684, 0.84], 'table-2': [330, 690, 0.66], 'table-3': [482, 688, 0.84], 'table-4': [728, 688, 0.84], 'table-5': [1036, 684, 0.84] }, floor: { 'floor-left': [112, 886, 0.86], 'floor-right': [1088, 886, 0.86] }, wall: { 'wall-1': [868, 92, 0.85] } }
     },
@@ -323,10 +363,11 @@
         { id: 'soft-board', item: 'softBoard', x: 610, y: 62, tap: 'Look at what the class made', tag: [828, 72, 'Look'], zoom: 'classWork' },
         { id: 'people' },
         { id: 'table', item: 'longTable', x: 585, y: 872, w: 810 },
-        { id: 'poster', item: 'tablePoster', x: 585, y: 698, tap: 'Colour the poster together', tag: [585, 742, 'Colour'], zoom: 'poster' }
+        { id: 'poster', item: 'tablePoster', x: 585, y: 698, tap: 'Colour the poster together', tag: [585, 822, 'Colour'], zoom: 'poster' }
       ],
       cast: [{ who: 'teacher', spot: 'teacher', mood: 'thinking' }, { who: 'kai', spot: 'seat-1', mood: 'cross', arms: 'hold', holds: 'redMarker' }, { who: 'zuri', spot: 'seat-2', mood: 'worried', arms: 'down' }, { who: 'mika', spot: 'seat-3', mood: 'confused', arms: 'chin' }, { who: 'ravi', spot: 'seat-4', mood: 'sad', arms: 'down' }],
-      people: { teacher: [1086, 812, 1.4], 'seat-1': [288, 528, 0.88, 'seat'], 'seat-2': [486, 528, 0.88, 'seat'], 'seat-3': [684, 528, 0.88, 'seat'], 'seat-4': [882, 528, 0.88, 'seat'] },
+      names: { teacher: [1064, 846], 'seat-1': [288, 750], 'seat-2': [486, 750], 'seat-3': [684, 750], 'seat-4': [882, 750] },
+      people: { teacher: [1064, 812, 1.2], 'seat-1': [288, 528, 0.88, 'seat'], 'seat-2': [486, 528, 0.88, 'seat'], 'seat-3': [684, 528, 0.88, 'seat'], 'seat-4': [882, 528, 0.88, 'seat'] },
       spots: { table: { 'table-1': [222, 690, 0.72], 'table-2': [388, 690, 0.72], 'table-3': [784, 690, 0.72], 'table-4': [950, 690, 0.72] }, floor: { 'floor-1': [112, 886, 0.86], 'floor-2': [585, 890, 0.7] }, wall: { 'wall-1': [1072, 110, 1] } }
     },
     classroom: {
@@ -335,17 +376,43 @@
       room: function () { return room('#FFF8F0', '#FFF3E6', 560, '#FCD9B6', 'planks'); },
       things: [
         { id: 'window', item: 'window', x: 176, y: 58 },
-        { id: 'board', item: 'whiteboard', x: 566, y: 52, w: 430, h: 270, drawing: 'tooMuch' },
+        { id: 'board', item: 'whiteboard', x: 566, y: 52, w: 430, h: 270, drawing: 'tooMuch', tap: 'Draw on the board', tag: [716, 66, 'Draw'], zoom: 'draw' },
         { id: 'shelf', item: 'shelf', x: 1080, y: 572, size: 0.9, tap: 'Pick a book', tag: [1080, 262, 'Read'], zoom: 'books' },
         { id: 'sprout', item: 'growing', spot: 'sill-1', tap: 'Water the plant', tag: [176, 352, 'Water'], zoom: 'plant' },
         { id: 'watering-can', item: 'wateringCan', spot: 'sill-2', also: 'sprout' },
         { id: 'people' }
       ],
       cast: [{ who: 'teacher', spot: 'teacher', mood: 'worried' }, { who: 'kai', spot: 'desk-1', mood: 'confused' }, { who: 'isla', spot: 'desk-2', mood: 'bored' }, { who: 'mika', spot: 'desk-3', mood: 'worried' }, { who: 'malik', spot: 'desk-4', mood: 'bored' }],
+      names: { teacher: [872, 314], 'desk-1': [156, 866], 'desk-2': [452, 866], 'desk-3': [748, 866], 'desk-4': [1044, 866] },
       people: { teacher: [872, 566, 1.2], 'desk-1': [156, 660, 0.93, 'desk'], 'desk-2': [452, 660, 0.93, 'desk'], 'desk-3': [748, 660, 0.93, 'desk'], 'desk-4': [1044, 660, 0.93, 'desk'] },
       spots: { table: { 'sill-1': [106, 298, 0.8], 'sill-2': [246, 298, 0.66] }, desk: { 'desk-1-top': [258, 784, 0.5], 'desk-2-top': [554, 784, 0.5], 'desk-3-top': [850, 784, 0.5], 'desk-4-top': [1146, 784, 0.5] }, floor: { 'floor-1': [304, 586, 0.84, 'back'], 'floor-2': [600, 586, 0.84, 'back'] }, wall: { 'wall-1': [872, 70, 0.9] } }
     }
   };
+
+  // What is different for older children. The rooms stay the same, but the class needs something else from the teacher.
+  // The school work itself stays easy, because the child who plays is the teacher and not the pupil.
+  var AGES = {
+    'math-corner': {
+      '9-10': { board: { drawing: 'fractions', tap: 'Show Adam with two pizzas', tag: [742, 88, 'Pizzas'], zoom: 'pizzas' }, 'basket-1': { item: 'pizzaPart', parts: 2 }, 'basket-2': { item: 'pizzaPart', parts: 3 },
+        cast: [{ who: 'kai', spot: 'table-left', mood: 'bored', arms: 'chin' }, { who: 'teacher', spot: 'teacher', mood: 'thinking' }] },
+      '11-12': { board: { drawing: 'balance', tap: 'Show Adam on the balance', tag: [742, 88, 'Balance'], zoom: 'balance' }, 'basket-1': { item: 'scale' }, 'basket-2': { item: 'appleBag' },
+        cast: [{ who: 'kai', spot: 'table-left', mood: 'worried', arms: 'hold' }, { who: 'teacher', spot: 'teacher', mood: 'thinking' }] }
+    },
+    'group-table': {
+      '9-10': { poster: { item: 'coinPot', tap: 'Share out the coins', tag: [585, 822, 'Coins'], zoom: 'split' },
+        cast: [{ who: 'teacher', spot: 'teacher', mood: 'thinking' }, { who: 'kai', spot: 'seat-1', mood: 'cross', arms: 'hold' }, { who: 'zuri', spot: 'seat-2', mood: 'cross', arms: 'down' }, { who: 'mika', spot: 'seat-3', mood: 'worried', arms: 'chin' }, { who: 'ravi', spot: 'seat-4', mood: 'thinking', arms: 'down' }] },
+      '11-12': { poster: { item: 'coinPot', tap: 'Share out the trip money', tag: [585, 822, 'Coins'], zoom: 'trip' },
+        cast: [{ who: 'teacher', spot: 'teacher', mood: 'thinking' }, { who: 'kai', spot: 'seat-1', mood: 'excited', arms: 'raise' }, { who: 'zuri', spot: 'seat-2', mood: 'smile', arms: 'down' }, { who: 'mika', spot: 'seat-3', mood: 'smile', arms: 'chin' }, { who: 'ravi', spot: 'seat-4', mood: 'worried', arms: 'hold' }] }
+    },
+    classroom: {
+      '9-10': { board: { drawing: 'sunPlant' }, sprout: { tap: 'Show the class two plants', tag: [176, 352, 'Plants'], zoom: 'lab' },
+        cast: [{ who: 'teacher', spot: 'teacher', mood: 'worried' }, { who: 'kai', spot: 'desk-1', mood: 'confused' }, { who: 'isla', spot: 'desk-2', mood: 'bored' }, { who: 'mika', spot: 'desk-3', mood: 'worried' }, { who: 'malik', spot: 'desk-4', mood: 'bored' }] },
+      '11-12': { board: { drawing: 'sunPlant' }, sprout: { item: 'brokenPot', size: 1.1, tap: 'Look around for a new idea', tag: [176, 352, 'Ideas'], zoom: 'ideas' },
+        cast: [{ who: 'teacher', spot: 'teacher', mood: 'surprised' }, { who: 'kai', spot: 'desk-1', mood: 'surprised', arms: 'down' }, { who: 'isla', spot: 'desk-2', mood: 'thinking' }, { who: 'mika', spot: 'desk-3', mood: 'worried' }, { who: 'malik', spot: 'desk-4', mood: 'surprised', arms: 'down' }] }
+    }
+  };
+
+  var FRESH = { 'math-corner': { gone: ['basket-1', 'basket-2'] }, 'group-table': { gone: ['poster'] }, classroom: { gone: ['sprout', 'watering-can'] } };
 
   // The teacher owl from the Jobs page, with feelings. She stands on the floor here, so the branch is gone.
   // eyes: [look x, look y, size] or 'closed'     wings: how far the left and right wing are lifted
@@ -386,6 +453,14 @@
     return (root.KidventureKids ? root.KidventureKids.draw(p.who, { mood: p.mood, arms: arms, place: spot[3] === 'desk' ? 'desk' : 'stand' }) : '') +
       (p.holds && hand ? at(hand[0], hand[1], arms === 'raise' ? 12 : 0, item({ item: p.holds }), 0.85) : '');
   }
+  // The same room for one age: PLACES holds the youngest version, AGES says what is different for the older ones
+  // fresh = a new story: the same room without the things from the ready story
+  function placeFor(id, age, fresh) {
+    var place = PLACES[id], more = (AGES[id] || {})[age];
+    if (place && fresh) return Object.assign({}, place, { things: place.things.filter(function (t) { return FRESH[id].gone.indexOf(t.id) === -1; }).map(function (t) { return t.id === 'board' ? Object.assign({}, t, { drawing: '', tap: 'Draw on the board', tag: [t.tag[0], t.tag[1], 'Draw'], zoom: 'draw' }) : t; }) });
+    if (!place || !more) return place;
+    return Object.assign({}, place, { cast: more.cast || place.cast, things: place.things.map(function (t) { return more[t.id] ? Object.assign({}, t, more[t.id]) : t; }) });
+  }
   function item(t) { return t.art || (ITEMS[t.item] ? ITEMS[t.item](t) : ''); }
   function thing(id, art, tap, open) {
     return '<g class="scene-thing' + (tap ? ' scene-tap' : '') + (open ? ' is-open' : '') + '" data-thing="' + id + '"' + (tap ? ' data-tap="' + id + '" role="button" tabindex="0" aria-label="' + tap + '"' : '') + '>' + art + '</g>';
@@ -395,6 +470,11 @@
     var w = t.tag[2].length * 17 + 46;
     return '<g class="scene-tag" data-tap="' + t.id + '" aria-hidden="true"><g transform="translate(' + t.tag[0] + ' ' + t.tag[1] + ')"><g class="scene-tag-size"><g class="scene-tag-bob">' + box(-w / 2, -25, w, 50, 25, '#FFE58F', 4.5) + words(0, 10, 29, t.tag[2]) + '</g></g></g></g>';
   }
+  // Someone's name. Plain words, because only things you can tap have a label shape.
+  function nameTag(x, y, text, who) {
+    return '<g class="scene-name" data-name="' + who + '" aria-hidden="true"><g transform="translate(' + x + ' ' + y + ')"><g class="scene-name-size">' + words(0, 10, 30, text).replace('<text ', '<text stroke="' + PAPER + '" stroke-width="9" stroke-linejoin="round" paint-order="stroke" ') + '</g></g></g>';
+  }
+  function nameOf(who, names) { return names[who] || (who === 'teacher' ? 'Ms. Hannah' : (root.KidventureKids.list.filter(function (x) { return x.id === who; })[0] || {}).name || ''); }
   function findSpot(place, id) { for (var group in place.spots) if (place.spots[group][id]) return place.spots[group][id]; return null; }
 
   // ---------------------------------------------------------------
@@ -405,10 +485,10 @@
   var MOST_NEW_PROPS = 3; // keeps the room tidy
   function checkPlan(plan, age) {
     plan = plan && typeof plan === 'object' ? plan : {};
-    var id = Object.prototype.hasOwnProperty.call(PLACES, plan.place) ? plan.place : 'classroom', place = PLACES[id], used = {}, seen = {}, notes = [];
+    var id = Object.prototype.hasOwnProperty.call(PLACES, plan.place) ? plan.place : 'classroom', place = placeFor(id, age, plan.fresh), used = {}, seen = {}, notes = [];
     function has(box, key) { return typeof key === 'string' && Object.prototype.hasOwnProperty.call(box, key); }
     function list(x) { return Array.isArray(x) ? x.filter(function (y) { return y && typeof y === 'object'; }) : []; }
-    function allowed(name) { return has(PROPS, name) && PROPS[name][1] <= oldest(age); }
+    function allowed(name) { return has(PROPS, name) && fits(name, age); }
     var kids = root.KidventureKids ? root.KidventureKids.list.map(function (k) { return k.id; }) : [];
     var moods = root.KidventureKids ? root.KidventureKids.moods.map(function (m) { return m.id; }) : [];
     var arms = root.KidventureKids ? root.KidventureKids.arms : [];
@@ -438,15 +518,18 @@
     });
     return { place: id, people: people, props: props, remove: Array.isArray(plan.remove) ? plan.remove : [], notes: notes };
   }
+  // One gallery for every job, but medicine never turns up in a classroom
+  var NOT_AT_SCHOOL = ['injection', 'medicineBottle', 'syrupAndSpoon', 'pillBox', 'dripStand', 'medicineFridge', 'medicineShelf', 'xRay'];
+  function fits(name, age) { return NOT_AT_SCHOOL.indexOf(name) === -1 && PROPS[name][1] <= oldest(age) && (age !== '11-12' || TOO_YOUNG.indexOf(name) === -1); }
   function oldest(age) { return age === '6-8' ? 8 : age === '9-10' ? 10 : age ? 12 : 12; }
 
   function svg(placeId, options) {
-    var place = PLACES[placeId], o = options || {};
+    var o = options || {}, place = placeFor(placeId, o.age, o.fresh);
     if (!place) return '';
     var plan = o.plan || { people: place.cast || [], props: [], remove: [] }, changes = o.changes || {}, used = o.used || {}, taken = {}, tags = '';
     plan.props.forEach(function (p) { taken[p.spot] = true; });
     function put(first) {
-      var t = Object.assign({}, first, (changes.things || {})[first.id]), spot = t.spot ? findSpot(place, t.spot) : [t.x, t.y, 1];
+      var t = Object.assign({}, first, (changes.things || {})[first.id], { age: o.age }), spot = t.spot ? findSpot(place, t.spot) : [t.x, t.y, 1];
       if (t.tag && !used[t.id]) tags += tag(t);
       var art = thing(t.id, at(spot[0], spot[1], 0, item(t), (t.size || 1) * spot[2]), t.tap, t.id === 'door' && o.open);
       return t.also ? art.replace('data-thing=', 'data-tap="' + t.also + '" style="cursor:pointer" data-thing=') : art;
@@ -460,13 +543,15 @@
         for (var s in place.people) {
           var spot = place.people[s];
           if (spot[3] === 'seat') out += thing(s, at(spot[0], 700, 0, ITEMS.chair(), 0.88)); // chairs behind the table
+          if (s === 'table-middle' && sitting[s]) out += thing(s, at(606, 690, 0, ITEMS.chair())); // a second child in the maths corner
           if (spot[3] === 'desk' && !sitting[s]) out += thing(s, at(spot[0], spot[1] + 236 * spot[2], 0, ITEMS.desk(), spot[2])); // a desk nobody is using
         }
         return out + many(cast, function (first) { var p = Object.assign({}, first, (changes.people || {})[first.who]), s = place.people[p.spot]; return thing('person-' + p.who, at(s[0], s[1], 0, person(p, s), p.who === 'teacher' ? 1 : s[2])); });
       }
       return gone(t.id) || (t.also && gone(t.also)) ? '' : put(t);
     }) + props(false);
-    return '<svg class="kidventure-scene" viewBox="0 0 1200 900" role="group" aria-label="' + place.where + '" xmlns="http://www.w3.org/2000/svg">' + place.room() + art + tags + '</svg>';
+    return '<svg class="kidventure-scene" viewBox="0 0 1200 900" role="group" aria-label="' + place.where + '" xmlns="http://www.w3.org/2000/svg">' + place.room() + art +
+      (o.names && o.people !== false ? many(plan.people, function (p) { var n = (place.names || {})[p.spot]; return n ? nameTag(n[0], n[1], nameOf(p.who, o.names), p.who) : ''; }) : '') + tags + '</svg>';
   }
 
   // ---------------------------------------------------------------
@@ -489,65 +574,117 @@
   ];
   function card(work, x, y, turn, size) { return at(x, y, turn, box(-112, -82, 224, 164, 8, PAPER) + box(-100, -70, 200, 140, 4, work.paper, 0) + work.art() + box(-100, -70, 200, 140, 4, 'none', 3.4) + dot(0, -80, 9, CORAL, 4), size); }
 
+  // THREE BOOKS for every age. Two pages at a time: [words, paper colour, picture].
+  // ask: the left page is a question and the right page stays covered until the child taps it.
+  function sock(x, y, turn, a, b, size) { return at(x, y, turn, shape('M-13 -30H13V6Q14 14 24 16Q38 18 36 28Q34 36 22 35H2Q-13 34 -13 18Z', a, 4) + line('M-11 -10H11M-11 2H11', 5, b) + line('M-13 -30H13', 6), size); }
+  function face(who, mood, x, y, size) { return at(x, y, 0, root.KidventureKids.draw(who, { mood: mood, place: 'face', mark: false }), size || 0.42); }
+  function moon(x, y) { return shape('M' + x + ' ' + (y - 16) + 'A17 17 0 1 0 ' + (x + 16) + ' ' + (y + 6) + 'A14 14 0 0 1 ' + x + ' ' + (y - 16) + 'Z', YELLOW, 3.6); }
+  function bird(x, y, size) { return at(x, y, 0, shape('M20 -2L40 -14L36 10Z', BLUE, 4) + shape('M-26 4C-28 -20 -12 -32 4 -28C24 -24 30 -4 24 10C18 26 -20 28 -26 4Z', SKY, 4) + shape('M-2 0Q12 -8 20 2Q12 18 0 12Z', BLUE, 3.6) + shape('M-26 -8L-42 -4L-26 2Z', ORANGE, 3.6) + dot(-11, -10, 4, INK, 0) + line('M-4 24V34M8 24V34', 3.6), size); }
+  function nest(x, y, size) { return at(x, y, 0, shape('M-62 -6H62Q54 34 0 34T-62 -6Z', WOOD_DARK, 4) + line('M-46 8L-20 2M-10 14L22 6M20 22L46 6M-30 22L-8 26', 4, CORAL) + line('M-26 10L0 6M4 24L30 16M-48 -2L-30 -2M34 0L52 -2', 4, BLUE), size); }
+  function octopus() { return shape('M-34 6C-44 -52 44 -52 34 6C52 14 62 40 48 44C42 32 34 30 28 28C32 46 22 56 14 52C16 40 8 32 0 32C-8 32 -16 40 -14 52C-22 56 -32 46 -28 28C-34 30 -42 32 -48 44C-62 40 -52 14 -34 6Z', PINK) + dot(-13, -10, 6, INK, 0) + dot(13, -10, 6, INK, 0) + line('M-8 6Q0 13 8 6', 3.6); }
+  function heart(x, y, size) { return at(x, y, 0, shape('M0 18C-26 2 -24 -18 -10 -18C-4 -18 0 -14 0 -9C0 -14 4 -18 10 -18C24 -18 26 2 0 18Z', RED, 4), size); }
+  function fish(x, y, size) { return at(x, y, 0, shape('M22 0L46 -18V18Z', CORAL, 4) + shape('M-34 0C-22 -26 14 -26 28 0C14 26 -22 26 -34 0Z', ORANGE, 4) + dot(-17, -5, 4, INK, 0) + line('M0 -10Q8 0 0 10', 3.4), size); }
+  function snail() { return shape('M-66 40Q-76 14 -60 8Q-44 6 -42 24H50Q64 26 66 40Z', PEACH) + line('M-62 8L-68 -10M-54 8L-50 -10', 4) + dot(-68, -12, 4, INK, 0) + dot(-50, -12, 4, INK, 0) + dot(12, -6, 34, PLUM) + line('M12 -6m-20 0a20 20 0 1 1 20 20a12 12 0 1 1 -10 -20', 4); }
+  function bat(x, y, size) { return at(x, y, 0, shape('M-12 -4C-34 -34 -62 -26 -74 -4Q-60 -8 -54 6Q-42 -4 -36 12Q-24 2 -14 16ZM12 -4C34 -34 62 -26 74 -4Q60 -8 54 6Q42 -4 36 12Q24 2 14 16Z', PLUM, 4) + shape('M-18 6C-18 -12 -16 -18 -14 -32L-4 -20H4L14 -32C16 -18 18 -12 18 6C18 28 -18 28 -18 6Z', PLUM, 4) + dot(-7, -5, 5, WHITE, 3) + dot(7, -5, 5, WHITE, 3) + dot(-7, -5, 2.2, INK, 0) + dot(7, -5, 2.2, INK, 0) + line('M-5 9Q0 13 5 9', 3.2), size); }
+  function ask(who) { return function () { return face(who, 'thinking', -22, 6, 0.46) + words(66, 22, 74, '?'); }; }
+  var NIGHT = PLUM;
   var BOOKS = [
-    { name: 'Seeds', color: MINT, pages: [['A seed sleeps in the soil.', '#DDF1FD', function () { return flat('M-100 70V6H100V70Z', BROWN) + '<ellipse cx="0" cy="36" rx="12" ry="16" fill="#F0CFA0" stroke="' + INK + '" stroke-width="4.5"/>' + dot(66, -40, 16, YELLOW, 4) + line('M-100 6H100', 4.5); }], ['Water and sun help it grow.', '#DDF1FD', function () { return flat('M-100 70V36H100V70Z', BROWN) + line('M-100 36H100', 4.5) + line('M0 36V-20M0 14Q-22 14 -28 -4M0 4Q22 4 28 -14', 5, GREEN) + flower(0, -32, PINK, 1) + dot(66, -40, 16, YELLOW, 4) + shape('M-66 -44C-76 -28 -75 -18 -66 -18C-57 -18 -56 -28 -66 -44Z', SKY, 4); }]] },
-    { name: 'Rain', color: SKY, pages: [['Tiny drops make a cloud.', '#EAF4FD', function () { return cloud(0, -8, 1.4) + dot(-24, 46, 5, SKY, 3.4) + dot(2, 54, 5, SKY, 3.4) + dot(28, 46, 5, SKY, 3.4); }], ['The drops fall. It is raining!', '#DCE9F8', function () { return cloud(0, -34, 1.2) + line('M-40 8L-46 26M-12 8L-18 26M16 8L10 26M44 8L38 26', 6, BLUE) + '<ellipse cx="0" cy="54" rx="60" ry="10" fill="' + SKY + '" stroke="' + INK + '" stroke-width="4"/>'; }]] },
-    { name: 'Space', color: PLUM, pages: [['A rocket flies up, up, up.', '#CFC6F0', function () { return rocket(0, 2, 20, 1.15) + at(-64, -34, 0, shape(STAR, YELLOW, 4), 0.7) + at(66, 36, 0, shape(STAR, YELLOW, 4), 0.6); }], ['This planet has a big ring.', '#CFC6F0', function () { return dot(0, 0, 34, ORANGE) + '<ellipse cx="0" cy="4" rx="62" ry="15" transform="rotate(-14 0 4)" fill="none" stroke="' + INK + '" stroke-width="13"/><ellipse cx="0" cy="4" rx="62" ry="15" transform="rotate(-14 0 4)" fill="none" stroke="' + YELLOW + '" stroke-width="5.5"/>' + flat('M-32 -11A34 34 0 0 1 32 -11Q0 8 -32 -11Z', ORANGE); }]] }
+    { name: ['The Sock', 'Thief'], color: MINT, end: 'Ravi was angry until he found out why. It’s good to ask first.', cover: function () { return sock(-34, -6, -6, CORAL, YELLOW, 1.3) + sock(26, -6, 6, BLUE, WHITE, 1.3); }, pages: [
+      ['Ravi’s socks kept going missing.', SKY, function () { return line('M-96 -40Q0 -24 96 -40', 4) + sock(-56, 0, 0, CORAL, YELLOW, 1) + sock(6, 6, 0, PLUM, WHITE, 1) + '<path d="M50 -30V36" fill="none" stroke="' + INK + '" stroke-width="3.6" stroke-dasharray="2 9" stroke-linecap="round"/>' + words(66, 14, 34, '?'); }],
+      ['“Someone is stealing them!” he said.', CORAL, function () { return face('ravi', 'cross', 0, 10, 0.52); }],
+      ['He stayed up all night to catch the thief.', NIGHT, function () { return moon(66, -34) + dot(24, -50, 3, YELLOW, 0) + dot(90, -58, 3, YELLOW, 0) + face('ravi', 'cross', -40, 20, 0.36) + shape('M2 68C-8 40 16 26 30 34C34 10 72 10 76 34C92 34 100 54 94 68Z', GREEN) + dot(44, 48, 8, WHITE, 3.6) + dot(66, 48, 8, WHITE, 3.6) + dot(42, 48, 3, INK, 0) + dot(64, 48, 3, INK, 0); }],
+      ['The thief was a little bird.', NIGHT, function () { return flat('M-100 70V48Q0 34 100 48V70Z', GREEN) + bird(4, 8, 1.35) + sock(-58, 34, -76, PLUM, WHITE, 0.75); }],
+      ['Her eggs were cold. She used the socks to keep them warm.', SKY, function () { return line('M-92 52Q0 64 92 46', 10, BROWN) + many([-30, 0, 30], function (x) { return '<ellipse cx="' + x + '" cy="0" rx="17" ry="22" fill="' + PAPER + '" stroke="' + INK + '" stroke-width="4"/>'; }) + sock(-58, 2, -66, CORAL, YELLOW, 0.8) + sock(54, 4, 62, PLUM, WHITE, 0.8) + nest(0, 20, 1.25); }],
+      ['Now Ravi knew why. He wasn’t angry anymore.', PINK, function () { return face('ravi', 'smile', 0, 10, 0.52); }],
+      ['So he gave her his warmest sock.', YELLOW, function () { return face('ravi', 'happy', -36, 4, 0.48) + sock(54, 4, 8, BLUE, WHITE, 1.2); }],
+      ['And soon there were three baby birds.', SKY, function () { return line('M-92 54Q0 66 92 48', 10, BROWN) + many([-34, 0, 34], function (x) { return bird(x, 2, 0.62); }) + nest(0, 26, 1.25) + heart(74, -40, 0.7); }]
+    ] },
+    { name: ['True or', 'false?'], color: SKY, ask: true, cover: function () { return at(0, 2, 0, octopus(), 1.05); }, pages: [
+      ['An octopus has three hearts.', SKY, function () { return at(0, 0, 0, octopus(), 1.15); }], ['True! And its blood is blue.', MINT, function () { return heart(-54, 0, 1.4) + heart(0, 0, 1.4) + heart(54, 0, 1.4); }],
+      ['A goldfish forgets things in three seconds.', SKY, function () { return fish(0, 6, 1.5) + dot(-72, -24, 6, WHITE, 3) + dot(-64, -44, 4, WHITE, 3); }], ['False. It can remember for months.', PINK, function () { return fish(-34, 26, 1.05) + dot(12, -4, 5, WHITE, 3.4) + dot(24, -16, 7, WHITE, 3.4) + at(46, -26, 0, cloud(0, 0, 0.85) + at(0, 4, 0, shape(STAR, YELLOW, 3), 0.9)); }],
+      ['A snail has thousands of teeth.', MINT, function () { return snail(); }], ['True! They are tiny, and they sit on its tongue.', MINT, function () { return shape('M-62 -34H62Q66 46 0 50Q-66 46 -62 -34Z', RED) + many([0, 1, 2, 3], function (r) { return many([-3, -2, -1, 0, 1, 2, 3].slice(r > 2 ? 2 : r > 1 ? 1 : 0, r > 2 ? 5 : r > 1 ? 6 : 7), function (c) { return shape('M' + (c * 15 - 5) + ' ' + (r * 17 - 24) + 'h10l-5 12Z', WHITE, 2.6); }); }); }],
+      ['Bats can’t see.', NIGHT, function () { return moon(66, -36) + bat(-6, 8, 1.05); }], ['False. They see well, and many also find things by sound.', PINK, function () { return bat(-32, 4, 0.72) + line('M34 -14Q42 0 34 14M50 -24Q64 0 50 24M66 -34Q86 0 66 34', 4.5); }]
+    ] },
+    { name: ['Silly', 'riddles'], color: PLUM, ask: true, riddle: true, cover: function () { return words(0, 46, 130, '?'); }, pages: [
+      ['What gets wetter the more it dries?', YELLOW, ask('zuri')], ['A towel.', SKY, function () { return line('M-70 -44H70', 8) + shape('M-44 -44H44V46H-44Z', CORAL) + line('M-42 22H42M-42 32H42', 5, WHITE); }],
+      ['What has two hands but can’t clap?', MINT, ask('mika')], ['A clock.', PINK, function () { return at(0, -56, 0, ITEMS.clock({}), 1.28); }],
+      ['What has a neck but no head?', PINK, ask('isla')], ['A bottle.', MINT, function () { return at(0, 58, 0, ITEMS.waterBottle({}), 1.22); }],
+      ['What goes up but never comes down?', SKY, ask('malik')], ['Your age.', YELLOW, function () { return box(-56, 2, 112, 50, 8, PINK) + shape('M-56 14V10Q-56 -4 -44 -4H44Q56 -4 56 10V14Q42 28 28 14Q14 28 0 14Q-14 28 -28 14Q-42 28 -56 14Z', WHITE, 4) + many([-30, 0, 30], function (x, i) { return box(x - 5, -34, 10, 30, 3, [BLUE, MINT, CORAL][i], 3.6) + shape('M' + x + ' -54C' + (x - 9) + ' -44 ' + (x - 6) + ' -36 ' + x + ' -36C' + (x + 6) + ' -36 ' + (x + 9) + ' -44 ' + x + ' -54Z', ORANGE, 3.2); }); }]
+    ] }
   ];
 
+  // Older children see work that older children would make
+  var OLDER_WORK = [
+    { by: 'Zuri', what: 'Zuri mapped the way to school.', paper: '#E7F5ED', art: function () { return flat('M-100 70V20Q-50 6 -10 30T100 14V70Z', MINT) + flat('M20 -70H100V-20Q60 -8 20 -34Z', SKY) + line('M-80 48Q-40 40 -34 8T14 -4T58 38', 5, INK) .replace('/>', ' stroke-dasharray="3 11"/>') + box(-92, 34, 26, 24, 4, CORAL, 3.6) + shape('M-96 34L-79 20L-62 34Z', YELLOW, 3.6) + shape('M58 40C46 22 46 8 58 8C70 8 70 22 58 40Z', RED, 3.6) + dot(58, 19, 4, WHITE, 0) + line('M-70 -52V-28M-70 -52L-76 -43M-70 -52L-64 -43', 3.6); } },
+    { by: 'Isla', what: 'Isla showed how a volcano works.', paper: '#DDF1FD', art: function () { return shape('M-78 62L-20 -26H20L78 62Z', WOOD_DARK) + flat('M-28 60Q0 34 28 60Z', RED) + line('M0 52V-24', 11, RED) + shape('M-20 -26Q-10 -14 0 -26T20 -26L26 -12Q14 0 8 -12Q-4 8 -12 -10Q-22 0 -27 -14Z', CORAL, 3.6) + cloud(4, -48, 0.55) + line('M34 22H84M-14 46L-84 20', 3, INK); } },
+    { by: 'Noor', what: 'Noor drew a short comic.', paper: '#FFF3DC', art: function () { return box(-90, -58, 84, 54, 3, SKY, 3.6) + box(6, -58, 84, 54, 3, PINK, 3.6) + box(-90, 6, 180, 54, 3, YELLOW, 3.6) + dot(-60, -24, 11, PEACH, 3.4) + shape('M-42 -48H-14V-32H-30L-38 -24V-32H-42Z', WHITE, 3) + dot(34, -24, 11, PEACH, 3.4) + dot(66, -24, 11, MINT, 3.4) + at(0, 34, 0, shape('M-26 -4L-10 -8L-6 -22L6 -10L24 -18L18 -2L30 10L10 10L0 22L-8 10L-26 14L-18 4Z', CORAL, 3.4)); } },
+    { by: 'Bao', what: 'Bao made a bulb light up.', paper: '#FDE8F2', art: function () { return line('M-52 26H-76V-30H-18M18 -30H76V26H34', 4.5) + box(-52, 10, 86, 34, 7, MINT) + box(34, 19, 9, 16, 2, YELLOW, 3.4) + line('M-34 27H-20M4 27H18M11 20V34', 4) + dot(0, -40, 21, YELLOW) + box(-10, -24, 20, 14, 3, WHITE, 3.6) + line('M-34 -56L-28 -52M34 -56L28 -52M0 -70V-66', 4); } },
+    { by: 'Ravi', what: 'Ravi measured the rain for five days.', paper: '#EAF4FD', art: function () { return line('M-82 -54V52H86', 4.5) + many([[-58, 34], [-28, 62], [2, 22], [32, 84], [62, 48]], function (b, i) { return box(b[0] - 11, 52 - b[1], 22, b[1], 3, [BLUE, SKY, BLUE, PLUM, SKY][i], 3.6); }); } },
+    { by: 'Anya', what: 'Anya designed a bridge.', paper: '#DCD5F5', art: function () { return flat('M-100 70V44Q-50 34 0 44T100 44V70Z', SKY) + line('M-96 22H96', 9) + line('M-40 40V-50M40 40V-50', 8, CORAL) + line('M-96 18Q-60 -4 -40 -48Q0 34 40 -48Q60 -4 96 18', 4) + line('M-20 -8V20M0 4V20M20 -8V20M-62 -2V20M62 -2V20', 3); } }
+  ];
+  function workFor(age) { return age === '9-10' || age === '11-12' ? OLDER_WORK : CLASS_WORK; }
   function button(attr, label, art) { return '<g ' + attr + ' class="zoom-tap" role="button" tabindex="0" aria-label="' + label + '">' + art + '</g>'; }
+  // A yellow button inside a picture
+  function pill(x, y, w, text, color) { return box(x - w / 2, y - 36, w, 72, 36, color || '#FFE58F', 5) + words(x, y + 14, 40, text); }
   function near(e, picture) { var p = picture.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(picture.getScreenCTM().inverse()); }
 
   var CLOSEUPS = {
     // Share six apples between two baskets, on the board. You can also draw.
     sharing: {
-      title: 'The board', hello: 'Put the apples in the baskets. Can you make it fair?',
+      title: 'The board', hello: 'Here is a small one for Adam. Move an apple to show him.',
       art: function () {
         return backdrop('#EFF9F3', '#E7F5ED') + box(40, 34, 1120, 800, 34, MINT) + '<g class="board-page"><rect x="78" y="72" width="1044" height="724" rx="16" fill="' + PAPER + '" stroke="' + INK + '" stroke-width="5"/><g class="board-ink"></g></g>' +
           '<g class="zoom-stuff"></g>' + box(20, 806, 1160, 40, 20, MINT) + pens(300, 772);
       },
       start: function (z) {
-        var where = [0, 0, 0, 0, 0, 0], stuff = z.picture.querySelector('.zoom-stuff'), drag = null;
+        var where = z.explain ? [1, 1, 1, 1, 2, 2] : [1, 1, 1, 2], X = [0, 360, 840], stuff = z.picture.querySelector('.zoom-stuff'), drag = null;
         function count(n) { return where.filter(function (w) { return w === n; }).length; }
         function spot(i) {
           if (!where[i]) return [250 + i * 140, 210];
           var order = where.slice(0, i).filter(function (w) { return w === where[i]; }).length;
-          return [(where[i] === 1 ? 360 : 840) + [-74, 0, 74, -38, 38, 0][order], [512, 512, 512, 448, 448, 384][order]];
+          return [X[where[i]] + (order % 3 - 1) * 74 + (order > 2 ? 18 : 0), 512 - Math.floor(order / 3) * 62];
         }
-        function basket(x, n) { return '<g class="front">' + at(x, 690, 0, ITEMS.basket({}) + box(-19, -44, 38, 36, 9, PAPER, 3) + words(0, -16, 28, n), 2) + '</g>'; }
+        function basket(n) { return '<g class="front" data-basket="' + n + '">' + at(X[n], 690, 0, ITEMS.basket({}) + box(-19, -44, 38, 36, 9, PAPER, 3) + words(0, -16, 28, count(n)), 2) + '</g>'; }
         function paint(focus) {
-          stuff.innerHTML = many(where, function (w, i) { var s = spot(i); return button('data-apple="' + i + '"', 'Apple ' + (i + 1) + (w ? ', in basket ' + w : ''), '<g transform="translate(' + s + ')">' + apple(0, 0, 1.75) + '</g>'); }) + basket(360, count(1)) + basket(840, count(2));
+          stuff.innerHTML = many(where, function (w, i) { var s = spot(i); return button('data-apple="' + i + '"', 'Apple ' + (i + 1) + (w ? ', in basket ' + w : ''), '<g transform="translate(' + s + ')">' + apple(0, 0, 1.75) + '</g>'); }) + basket(1) + basket(2);
           if (focus !== undefined) stuff.querySelector('[data-apple="' + focus + '"]').focus({ preventScroll: true });
         }
         function put(i, place, focus) {
           where[i] = place; paint(focus ? i : undefined);
           var left = count(0), a = count(1), b = count(2);
-          if (left) z.say(left === 6 ? 'Put the apples in the baskets.' : left === 1 ? 'One more apple to go.' : left + ' more apples to go.', 'smile');
-          else if (a === b) z.say('Three and three. Both baskets are the same!', 'excited');
-          else z.say('One basket has ' + Math.max(a, b) + ' and one has ' + Math.min(a, b) + '. What can we move?', 'thinking');
-          if (!left) z.room({ things: { 'basket-1': { apples: a }, 'basket-2': { apples: b } }, people: a === b ? { kai: { mood: 'happy', arms: 'cheer' } } : { kai: { mood: 'confused', arms: 'chin' } } });
+          if (left) z.say(left === 1 ? 'One more apple to go.' : left + ' more apples to go.', 'thinking', 'kai');
+          else if (a === b) z.say('Two and two. Both are the same!', 'happy', 'kai');
+          else z.say('One has ' + Math.max(a, b) + ' and one has ' + Math.min(a, b) + '. Is that the same?', 'confused', 'kai');
+          z.done(!left && a === b && 'same', '', 'They used a smaller example, 3 apples and 1 apple, and made it 2 and 2, so Adam could see that both baskets need the same.');
         }
         paint();
         drawing(z.picture);
         z.on('pointerdown', function (e) { var g = e.target.closest('[data-apple]'); if (!g) return; e.preventDefault(); drag = { i: +g.dataset.apple, g: g, from: near(e, z.picture), moved: false }; stuff.insertBefore(g, null); z.picture.setPointerCapture(e.pointerId); });
         z.on('pointermove', function (e) { if (!drag) return; var p = near(e, z.picture); drag.to = p; if (Math.hypot(p.x - drag.from.x, p.y - drag.from.y) > 14) drag.moved = true; if (drag.moved) drag.g.setAttribute('transform', 'translate(' + (p.x - drag.from.x) + ' ' + (p.y - drag.from.y) + ')'); });
-        z.on('pointerup', function () { if (!drag) return; var d = drag; drag = null; put(d.i, d.moved ? (d.to.y > 330 ? (d.to.x < 600 ? 1 : 2) : 0) : (where[d.i] + 1) % 3); });
+        z.on('pointerup', function () { if (!drag) return; var d = drag; drag = null; put(d.i, d.moved ? (d.to.y > 330 ? (d.to.x < 600 ? 1 : 2) : 0) : (where[d.i] === 1 ? 2 : 1)); });
         z.on('pointercancel', function () { if (drag) { drag = null; paint(); } });
-        z.keys(function (g) { if (g.dataset.apple) put(+g.dataset.apple, (where[+g.dataset.apple] + 1) % 3, true); else pickPen(g); });
+        z.keys(function (g) { if (g.dataset.apple) put(+g.dataset.apple, where[+g.dataset.apple] === 1 ? 2 : 1, true); else pickPen(g); });
       }
+    },
+
+    // An empty board to draw on
+    draw: {
+      title: 'The board', hello: 'Draw something for your class.',
+      art: function () { return backdrop('#FFF8F0', '#FFF3E6') + box(40, 34, 1120, 800, 34, MINT) + '<g class="board-page"><rect x="78" y="72" width="1044" height="724" rx="16" fill="' + PAPER + '" stroke="' + INK + '" stroke-width="5"/><g class="board-ink"></g></g>' + box(20, 806, 1160, 40, 20, MINT) + pens(300, 772); },
+      start: function (z) { drawing(z.picture); z.keys(pickPen); }
     },
 
     // Look at what the children made
     classWork: {
       title: 'The soft board', hello: 'Look what the class made. Tap one to see it.',
-      art: function () {
+      art: function (age) {
         return backdrop('#F6F0FD', '#F1E9FB') + box(40, 40, 1120, 820, 34, WOOD_DARK) + box(76, 76, 1048, 748, 14, '#F8E2C4') +
-          many(CLASS_WORK, function (w, i) { return button('data-card="' + i + '"', w.what, card(w, 256 + (i % 3) * 344, 268 + Math.floor(i / 3) * 370, [-3, 2, -2, 3, -2, 2][i], 1.32)); }) + '<g class="zoom-stuff"></g>';
+          many(workFor(age), function (w, i) { return button('data-card="' + i + '"', w.what, card(w, 256 + (i % 3) * 344, 268 + Math.floor(i / 3) * 370, [-3, 2, -2, 3, -2, 2][i], 1.32)); }) + '<g class="zoom-stuff"></g>';
       },
       start: function (z) {
         var top = z.picture.querySelector('.zoom-stuff'), last = null;
         function press(g) {
-          if (g.dataset.card) { last = g; var w = CLASS_WORK[+g.dataset.card]; top.innerHTML = '<rect width="1200" height="900" fill="' + INK + '" opacity=".45"/>' + button('data-shut="1"', w.what + ' Tap to close', '<g class="card-big">' + card(w, 600, 450, 0, 4) + '</g>'); top.firstChild.setAttribute('data-shut', 1); z.say(w.what, 'happy'); top.querySelector('.zoom-tap').focus({ preventScroll: true }); }
+          if (g.dataset.card) { last = g; var w = workFor(z.age)[+g.dataset.card]; top.innerHTML = '<rect width="1200" height="900" fill="' + INK + '" opacity=".45"/>' + button('data-shut="1"', w.what + ' Tap to close', '<g class="card-big">' + card(w, 600, 450, 0, 4) + '</g>'); top.firstChild.setAttribute('data-shut', 1); z.say(w.what, 'happy'); top.querySelector('.zoom-tap').focus({ preventScroll: true }); }
           else { top.innerHTML = ''; z.say('Tap another one.', 'smile'); if (last) last.focus({ preventScroll: true }); }
         }
         z.on('click', function (e) { var g = e.target.closest('[data-card], [data-shut]'); if (g) press(g); });
@@ -557,25 +694,25 @@
 
     // One poster, one red marker, four children. Pick who goes, then colour one part.
     poster: {
-      title: 'The poster', hello: 'There is only one red marker. Tap a child, then tap a part to colour.',
+      title: 'The poster', hello: 'What if they spoil my house?', who: 'kai', mood: 'worried',
       art: function () {
         function part(id, label, art) { return '<g class="zoom-tap pencil-part" data-colour="' + id + '" role="button" tabindex="0" aria-label="Colour the ' + label + '">' + art + '</g>'; }
         var f = function (x, y) { return dot(x, y, 26, RED, 0) + many([0, 72, 144, 216, 288], function (a) { return at(x, y, a, '<ellipse cx="0" cy="-26" rx="15" ry="19" fill="' + RED + '" stroke="' + INK + '" stroke-width="4.5"/>'); }); };
         return backdrop(WOOD, '#E7C195') + at(600, 318, 0, shape('M-540 -286Q-260 -294 0 -286T540 -290L534 268Q260 276 0 268T-536 272Z', PAPER)) +
           flat('M74 580V470Q280 420 480 462T860 456T1126 462V580Z', MINT) + line('M74 470Q280 420 480 462T860 456T1126 462', 5) +
           box(480, 270, 240, 206, 4, CREAM, 5) + box(516, 306, 54, 50, 6, SKY, 5) + box(630, 306, 54, 50, 6, SKY, 5) + line('M600 152V84', 5) + dot(160, 130, 44, YELLOW, 5) + line('M250 540V450M940 540V446', 6, GREEN) + line('M900 250Q960 330 930 400', 4) +
-          part('roof', 'roof', shape('M448 274L600 152L752 274Z', RED, 5)) + part('flag', 'flag', shape('M600 84L672 106L600 128Z', RED, 5)) + part('door', 'door', box(568, 376, 64, 100, 8, RED, 5)) +
-          part('kite', 'kite', shape('M900 90L968 162L900 254L832 162Z', RED, 5)) + part('flower-1', 'first flower', f(250, 440)) + part('flower-2', 'second flower', f(940, 434)) + '<g class="front">' + dot(250, 440, 15, YELLOW, 4.5) + dot(940, 434, 15, YELLOW, 4.5) + '</g><g class="zoom-stuff"></g>';
+          part('roof', 'roof and the flag', shape('M448 274L600 152L752 274Z', RED, 5) + shape('M600 84L672 106L600 128Z', RED, 5)) + part('door', 'door', box(568, 376, 64, 100, 8, RED, 5)) +
+          part('kite', 'kite', shape('M900 90L968 162L900 254L832 162Z', RED, 5)) + part('flowers', 'flowers', f(250, 440) + f(940, 434)) + '<g class="front">' + dot(250, 440, 15, YELLOW, 4.5) + dot(940, 434, 15, YELLOW, 4.5) + '</g><g class="zoom-stuff"></g>';
       },
       start: function (z) {
-        var kids = ['kai', 'zuri', 'mika', 'ravi'], turns = { kai: 0, zuri: 0, mika: 0, ravi: 0 }, now = null, stuff = z.picture.querySelector('.zoom-stuff');
+        var kids = ['kai', 'zuri', 'mika', 'ravi'], turns = { kai: 0, zuri: 0, mika: 0, ravi: 0 }, now = 'kai', first = z.startMoods, stuff = z.picture.querySelector('.zoom-stuff');
         function name(k) { return z.names[k] || (root.KidventureKids.list.filter(function (x) { return x.id === k; })[0] || {}).name; }
         function waiting() { return kids.filter(function (k) { return !turns[k]; }); }
         function paint(focus) {
           var most = Math.max.apply(null, kids.map(function (k) { return turns[k]; }));
           stuff.innerHTML = many(kids, function (k, i) {
-            var x = 180 + i * 280, mood = turns[k] ? 'happy' : most > 1 ? 'sad' : 'smile';
-            return button('data-kid="' + k + '" aria-pressed="' + (now === k) + '"', name(k) + (turns[k] ? ', had a turn' : ', still waiting'), '<circle cx="' + x + '" cy="752" r="122" fill="' + (now === k ? YELLOW : PAPER) + '" stroke="' + INK + '" stroke-width="5"/>' + at(x, 752, 0, root.KidventureKids.draw(k, { mood: mood, place: 'face', mark: false }), 0.86) + (now === k ? at(x + 112, 846, 14, markerPen('#E85D5D'), 1.7) : ''));
+            var x = 180 + i * 280, mood = turns[k] ? 'happy' : most > 1 ? 'sad' : first[k];
+            return button('data-kid="' + k + '" aria-pressed="' + (now === k) + '"', name(k) + (turns[k] ? ', had a turn' : ', still waiting'), '<circle cx="' + x + '" cy="728" r="110" fill="' + (now === k ? YELLOW : PAPER) + '" stroke="' + INK + '" stroke-width="5"/>' + at(x, 730, 0, root.KidventureKids.draw(k, { mood: mood, place: 'face', mark: false }), 0.77) + words(x, 884, 40, name(k)) + (now === k ? at(x + 106, 822, 14, markerPen('#E85D5D'), 1.6) : ''));
           });
           if (focus) stuff.querySelector('[data-kid="' + focus + '"]').focus({ preventScroll: true });
         }
@@ -583,10 +720,12 @@
           if (g.dataset.kid) { now = g.dataset.kid; paint(key && now); z.say(turns[now] && waiting().length ? name(now) + ' had a turn. Is someone still waiting?' : name(now) + ' has the marker. Tap a part to colour.', turns[now] && waiting().length ? 'thinking' : 'smile'); return; }
           if (!g.dataset.colour || g.classList.contains('is-coloured')) return;
           if (!now) { z.say('Who goes first? Tap a child.', 'smile'); return; }
-          g.classList.add('is-coloured'); turns[now]++; now = null; paint();
+          g.classList.add('is-coloured'); var just = now; turns[now]++; now = null; paint();
           var left = waiting(), done = !z.picture.querySelector('[data-colour]:not(.is-coloured)');
-          if (!left.length) { z.say(done ? 'The poster is done, and everyone helped!' : 'Everyone had a turn!', 'excited'); z.room({ people: { kai: { mood: 'happy' }, zuri: { mood: 'happy' }, mika: { mood: 'happy' }, ravi: { mood: 'happy', arms: 'cheer' } } }); }
-          else if (done) z.say('The poster is done. But ' + left.map(name).join(' and ') + ' did not get a turn.', 'worried');
+          if (done) z.done(left.length ? 'left' : 'all', left[0], left.length ? left.map(name).join(' and ') + ' did not get a turn with the marker.' : 'Every child coloured one part of the poster.');
+          if (!left.length) z.say('Everyone had a turn!', 'excited');
+          else if (done) z.say('I didn’t get a turn.', 'sad', left[0]);
+          else if (turns[just] > 1) z.say('I’m still waiting.', 'sad', left[0]);
           else z.say('Nice! Who goes next?', 'happy');
         }
         paint();
@@ -597,15 +736,22 @@
 
     // Pick up the can and hold it over the pot
     plant: {
-      title: 'The plant', hello: 'Pick up the can. Hold it over the pot.',
+      title: 'The plant', hello: 'Pick up the can. Hold it over the pot.', cards: ['Sprout', 'Leaves', 'Flower'],
       art: function () {
         return '<rect width="1200" height="900" fill="' + PEACH + '"/>' + box(60, 40, 1080, 700, 30, SKY, 6) + flat('M640 250A40 40 0 0 1 664 180A60 60 0 0 1 770 156A50 50 0 0 1 846 206A24 24 0 0 1 846 250Z', WHITE) + dot(210, 170, 58, YELLOW, 0) + flat('M64 736V560Q260 470 470 560T1136 530V736Z', MINT) + flat('M560 736Q760 560 1136 620V736Z', GREEN) + line('M600 44V736M64 330H1136', 26) + line('M600 44V736M64 330H1136', 16, PEACH) + box(60, 40, 1080, 700, 30, 'none', 6) + box(10, 726, 1180, 70, 30, PEACH, 6) +
           '<g class="zoom-stuff"></g>';
       },
       start: function (z) {
         var stage = z.state.plant || 0, home = [880, 730], can = home.slice(), pour = null, drag = null, auto = 0, stuff = z.picture.querySelector('.zoom-stuff');
-        stuff.innerHTML = '<g class="pot"></g><g class="drops"></g>' + button('data-can="1"', 'Pick up the can and water the plant', '<g class="can"></g>');
+        stuff.innerHTML = '<g class="cards"></g><g class="pot"></g><g class="drops"></g>' + button('data-can="1"', 'Pick up the can and water the plant', '<g class="can"></g>');
         var pot = stuff.querySelector('.pot'), drops = stuff.querySelector('.drops'), art = stuff.querySelector('.can');
+        // the hard words from the board turn into pictures, one by one
+        function cards() {
+          stuff.querySelector('.cards').innerHTML = many(CLOSEUPS.plant.cards, function (word, i) {
+            var x = 640 + i * 188, known = stage > i;
+            return box(x - 82, 66, 164, 226, 16, PAPER, 5) + (known ? at(x, 232, 0, ITEMS.growing({ stage: i + 1 }), i === 2 ? 1 : 1.05) + words(x, 278, 40, word) : many([0, 1, 2, 3, 4, 5], function (r) { var y = 104 + r * 32; return line('M' + (x - 56) + ' ' + y + 'q14 -9 28 0t28 0t28 0' + (r % 3 === 2 ? '' : 't28 0'), 4, '#8C7FA3'); }));
+          });
+        }
         function paint() {
           pot.innerHTML = at(350, 730, 0, ITEMS.growing({ stage: stage }), 2.6);
           art.setAttribute('transform', 'translate(' + can + ') rotate(' + (pour ? -26 : 0) + ')'); if (!art.firstChild) art.innerHTML = at(0, 0, 0, ITEMS.wateringCan(), 2.4);
@@ -613,15 +759,14 @@
         }
         function grow() {
           if (stage < 3) stage++;
-          z.state.plant = stage; paint();
-          z.say(['', 'A little sprout! Keep going.', 'It is getting taller.', 'It took time, and now it is a flower!'][stage], stage === 3 ? 'excited' : 'happy');
+          z.state.plant = stage; paint(); cards();
+          z.say(['', 'Look! That is a sprout.', 'It gets taller. Now it has leaves!', 'And now it is a flower!'][stage], 'happy', ['', 'mika', 'malik', 'isla'][stage]);
           z.room({ things: { sprout: { stage: stage } } });
-          if (stage === 3) stop();
+          if (stage === 3) { stop(); z.done('grown', '', 'They watered the plant. The class watched it grow, and simple pictures took the place of the hard words on the board.'); z.room({ things: { board: { drawing: 'simple' } } }); }
         }
         function stop() { clearInterval(pour); pour = null; paint(); }
         function check() { var over = can[0] > 480 && can[0] < 740 && can[1] < 640 && stage < 3; if (over && !pour) { pour = setInterval(grow, 1000); z.say('That is it. Keep pouring.', 'smile'); } else if (!over && pour) stop(); }
-        paint();
-        if (stage === 3) z.say('Your flower is all grown.', 'happy');
+        paint(); cards();
         z.on('pointerdown', function (e) { if (!e.target.closest('[data-can]') || auto) return; e.preventDefault(); var p = near(e, z.picture); drag = { x: p.x - can[0], y: p.y - can[1], start: p }; z.picture.setPointerCapture(e.pointerId); });
         z.on('pointermove', function (e) { if (!drag) return; var p = near(e, z.picture); if (Math.hypot(p.x - drag.start.x, p.y - drag.start.y) > 14) drag.moved = true; can = [Math.min(1080, Math.max(330, p.x - drag.x)), Math.min(730, Math.max(300, p.y - drag.y))]; check(); paint(); });
         function drop() { if (!drag) return; var tap = !drag.moved; drag = null; stop(); can = home.slice(); paint(); if (tap) byItself(); }
@@ -632,28 +777,321 @@
       }
     },
 
+    // AGES 9-10: cut two pizzas so Adam can see that more slices means smaller slices
+    pizzas: {
+      title: 'The board', hello: 'My guess is 1/3. Go on, cut them!', who: 'kai',
+      art: function () { return backdrop('#EFF9F3', '#E7F5ED') + box(40, 34, 1120, 800, 34, MINT) + box(78, 72, 1044, 724, 16, PAPER, 5) + '<g class="zoom-stuff"></g>' + box(20, 806, 1160, 40, 20, MINT); },
+      start: function (z) {
+        var cut = z.demo || [1, 1], stuff = z.picture.querySelector('.zoom-stuff');
+        function pizza(n) {
+          var x = n ? 860 : 340, c = cut[n], circle = at(x, 320, 0, c === 1 ? dot(0, 0, 219, '#E3B27C') + dot(0, 0, 210, PAPER, 4) + dot(-70, -60, 20, RED, 3) + dot(80, -30, 20, RED, 3) + dot(-20, 90, 20, RED, 3) : slices(210, c, [0]));
+          return '<g data-pizza="' + n + '">' + button('data-cut="' + n + '"', (n ? 'Right' : 'Left') + ' pizza, ' + (c === 1 ? 'whole' : c + ' slices') + '. ' + (c === 4 ? 'Start again' : 'Cut it'), circle + '<g class="zoom-do">' + pill(x, 744, 250, c === 1 ? 'Cut in 2' : c === 4 ? 'New pizza' : 'Cut in ' + (c + 1)) + '</g>') +
+            (c > 1 ? words(x - 24, 640, 60, '1') + words(x + 24, 640, 60, c) + line('M' + (x + 8) + ' 592L' + (x - 8) + ' 646', 6) : words(x, 640, 48, 'Whole')) + '</g>';
+        }
+        function paint(focus) { stuff.innerHTML = pizza(0) + pizza(1); if (focus !== undefined) stuff.querySelector('[data-cut="' + focus + '"]').focus({ preventScroll: true }); }
+        function press(g, key) {
+          var n = +g.dataset.cut; cut[n] = cut[n] === 4 ? 1 : cut[n] + 1; paint(key ? n : undefined);
+          var small = Math.min(cut[0], cut[1]), big = Math.max(cut[0], cut[1]);
+          z.done(small === 2 && big === 3 && 'saw', '', 'They cut two pizzas, one into 2 and one into 3, and Adam saw that the 1/3 slice is smaller.');
+          if (small === 1) z.say(big === 1 ? 'Now they are both whole again.' : 'So one slice is 1/' + big + '. What about the other pizza?', 'thinking', 'kai');
+          else if (small === big) z.say('Those slices are the same size.', 'smile', 'kai');
+          else if (small === 2 && big === 3) { z.say('Oh! The 1/3 slice is smaller. More slices means smaller ones.', 'happy', 'kai'); z.room({ people: { kai: { mood: 'happy', arms: 'cheer' } } }); }
+          else z.say('So 1/' + big + ' is smaller than 1/' + small + '. What about 1/3 and 1/2?', 'thinking', 'kai');
+        }
+        paint();
+        z.on('click', function (e) { var g = e.target.closest('[data-cut]'); if (g) press(g); });
+        z.keys(function (g) { press(g, true); });
+      }
+    },
+
+    // AGES 11-12: take the same off both sides, so Adam can see what is in the bag
+    balance: {
+      title: 'The board', hello: 'Take one apple off each side. You can stop there, or go on.',
+      art: function () { return backdrop('#EFF9F3', '#E7F5ED') + box(40, 34, 1120, 800, 34, MINT) + box(78, 72, 1044, 724, 16, PAPER, 5) + '<g class="zoom-stuff"></g>' + box(20, 806, 1160, 40, 20, MINT); },
+      start: function (z) {
+        var sides = [[1, 3], [0, 8]], IN_BAG = 5, stuff = z.picture.querySelector('.zoom-stuff');
+        function weight(n) { return sides[n][0] * IN_BAG + sides[n][1]; }
+        function pan(n) {
+          var x = n ? 880 : 320, y = 480 + Math.sign(weight(n) - weight(1 - n)) * 34, bags = sides[n][0], out = '', i;
+          if (bags) out += button('data-take="' + n + '0"', 'Take the bag off', at(x - 118, y, 0, bag(1.15)));
+          for (i = 0; i < sides[n][1]; i++) out += button('data-take="' + n + '1"', 'Take an apple off the ' + (n ? 'right' : 'left'), apple(x + (n ? -114 : -26) + (i % 4) * 74, y - 34 - Math.floor(i / 4) * 68, 1.5));
+          return '<g data-pan="' + n + '">' + line('M' + (x - 190) + ' ' + y + 'L' + x + ' ' + (y - 230) + 'L' + (x + 190) + ' ' + y, 4) + shape('M' + (x - 200) + ' ' + y + 'H' + (x + 200) + 'Q' + (x + 180) + ' ' + (y + 44) + ' ' + x + ' ' + (y + 44) + 'T' + (x - 200) + ' ' + y + 'Z', YELLOW, 5) + out + '</g>';
+        }
+        function paint(focus) {
+          var tilt = Math.sign(weight(1) - weight(0)) * 34;
+          stuff.innerHTML = line('M600 250V640M500 644H700', 13) + line('M320 ' + (250 - tilt) + 'L880 ' + (250 + tilt), 13) + dot(600, 250, 15, CORAL, 5) + pan(0) + pan(1) + '<g class="zoom-do">' + button('data-reset="1"', 'Put everything back', pill(600, 736, 270, 'Start again', PAPER)) + '</g>';
+          if (focus) { var g = stuff.querySelector(focus) || stuff.querySelector('[data-reset]'); g.focus({ preventScroll: true }); }
+        }
+        function press(g, key) {
+          var d = g.dataset;
+          if (d.reset) { sides = [[1, 3], [0, 8]]; paint(key && '[data-reset]'); z.say('Okay, back to the start.', 'smile', 'kai'); z.done(false); return; }
+          sides[+d.take[0]][+d.take[1]]--; paint(key && '[data-take="' + d.take + '"]');
+          var level = weight(0) === weight(1), solved = level && sides[0][0] && !sides[0][1];
+          z.done(level && sides[0][0] && (solved ? 'all' : 'step'), '', solved ? 'They solved the whole puzzle for Adam while he watched.' : 'They showed Adam the first step, taking an apple off both sides, and left the rest for him.');
+          if (!sides[0][0]) z.say('Wait, I still want to know what’s in the bag.', 'confused', 'kai');
+          else if (!level) z.say('Now it tips. That can’t be right.', 'confused', 'kai');
+          else if (sides[0][1]) z.say('It’s level again. So you can take the same off both sides?', 'thinking', 'kai');
+          else { z.say('Oh, so it’s 5. You did that really fast.', 'surprised', 'kai'); }
+        }
+        paint();
+        z.on('click', function (e) { var g = e.target.closest('.zoom-tap'); if (g) press(g); });
+        z.keys(function (g) { press(g, true); });
+      }
+    },
+
+    // AGES 9-10: 12 coins from the lemonade stand. There is more than one fair way, and somebody always has a point.
+    split: {
+      title: 'The coins', hello: 'Tap a child to give them a coin.',
+      art: function () { return backdrop(WOOD, '#E7C195') + '<g class="zoom-stuff"></g>'; },
+      start: function (z) {
+        var CUPS = { kai: 2, zuri: 6, mika: 2, ravi: 2 };
+        coins(z, 12, null, function (k) { return [k === 'kai' ? 'His idea' : '', CUPS[k] + ' cups']; }, function (n) {
+          var none = Object.keys(n).filter(function (k) { return !n[k]; })[0], m = n.mika;
+          if (none) return ['I helped too. Why do I get nothing?', 'sad', none, 'little'];
+          if (n.kai === 3 && n.zuri === 3 && m === 3) return ['The same for everyone? But I sold half the cups.', 'thinking', 'zuri', 'same'];
+          if (m !== n.ravi) return ['We sold the same. Why don’t we get the same?', 'confused', m < n.ravi ? 'mika' : 'ravi', 'little'];
+          if (n.zuri <= m) return ['I sold the most. Why don’t I get more?', 'sad', 'zuri', 'little'];
+          if (n.kai < m) return ['The stand was my idea. Why do I get the least?', 'sad', 'kai', 'little'];
+          if (m === 1 && n.kai > 1) return ['Only 1 coin for me? I helped too.', 'sad', 'ravi', 'little'];
+          if (n.kai > n.zuri) return ['Adam gets more than me? I sold the most.', 'cross', 'zuri', 'most'];
+          if (n.kai === m) return ['It only goes by the cups. But the stand was my idea.', 'worried', 'kai', 'work'];
+          return ['Zuri did the most work, and Adam had the idea. I get it.', 'happy', 'ravi', 'fair'];
+        });
+      }
+    },
+
+    // AGES 11-12: everyone needs 5 coins for the trip. The same for everyone means that Ravi stays home.
+    trip: {
+      title: 'The trip money', hello: 'Only you can see this list. Tap a child to give them a coin.',
+      art: function () { return backdrop(WOOD, '#E7C195') + '<g class="zoom-stuff"></g>'; },
+      start: function (z) {
+        var HAS = { kai: 3, zuri: 4, mika: 4, ravi: 1 };
+        coins(z, 8, HAS, function (k) { return ['', 'Has ' + HAS[k]]; }, function (n) {
+          var short = ['ravi', 'kai', 'zuri', 'mika'].filter(function (k) { return HAS[k] + n[k] < 5; }), who = short[0], name = who === 'kai' ? 'Adam' : who && who.charAt(0).toUpperCase() + who.slice(1);
+          // the owl says it only to the child who plays, because nobody else sees the list
+          if (who) return [(n.kai === 2 && n.zuri === 2 && n.mika === 2 ? 'Everyone got 2. But ' : '') + name + ' still needs ' + (5 - HAS[who] - n[who]) + (n.kai === 2 && n.zuri === 2 && n.mika === 2 ? '.' : ' more, so ' + name + ' can’t go.'), 'worried', 'teacher', 'short', who];
+          return ['Now everyone has 5 coins. But they didn’t all get the same.', 'thinking', 'teacher', 'all'];
+        });
+      }
+    },
+
+    // AGES 9-10: two plants, one grown by the window and one in a cupboard. The child picks who guesses, then shows them.
+    // In the dark a young plant grows long, pale and weak, because it is looking for light.
+    lab: {
+      title: 'The two plants', hello: 'I grew these two at home. Who gets to guess first?',
+      art: function () { return '<rect width="1200" height="900" fill="' + PEACH + '"/><g class="zoom-stuff"></g>'; },
+      start: function (z) {
+        var kids = ['kai', 'mika', 'isla', 'malik'], guessed = {}, shown = false, stuff = z.picture.querySelector('.zoom-stuff');
+        var GUESS = { kai: ['Maybe they’re both the same?', 'confused'], mika: ['The dark one is longer. It wants to find the light.', 'thinking'], isla: ['The dark one is tiny. Plants need light.', 'smile'], malik: ['Easy. The window one is bigger.', 'smile'] };
+        function name(k) { return z.names[k] || k.charAt(0).toUpperCase() + k.slice(1); }
+        function pot(x, y) { return shape('M' + (x - 60) + ' ' + (y - 66) + 'H' + (x + 60) + 'L' + (x + 46) + ' ' + y + 'H' + (x - 46) + 'Z', ORANGE, 5) + box(x - 70, y - 84, 140, 30, 11, ORANGE, 5); }
+        function leaf(x, y, side, size, color) { return at(x, y, 0, shape(side > 0 ? 'M0 0C14 -30 44 -34 56 -26C48 -2 24 8 0 0Z' : 'M0 0C-14 -30 -44 -34 -56 -26C-48 -2 -24 8 0 0Z', color, 4.5), size); }
+        function byWindow(x, y) { return line('M' + x + ' ' + (y - 80) + 'V' + (y - 236), 14, INK) + line('M' + x + ' ' + (y - 80) + 'V' + (y - 236), 7, GREEN) + many([[-104, 1], [-128, -1], [-164, 1], [-190, -1]], function (l) { return leaf(x, y + l[0], l[1], 1.15, GREEN); }) + leaf(x, y - 232, 1, 0.8, MINT) + leaf(x, y - 232, -1, 0.8, MINT) + pot(x, y); }
+        function inDark(x, y) { var d = 'M' + x + ' ' + (y - 80) + 'C' + (x - 26) + ' ' + (y - 210) + ' ' + (x + 10) + ' ' + (y - 390) + ' ' + (x + 92) + ' ' + (y - 356); return line(d, 11, INK) + line(d, 4.5, '#E9E3A0') + leaf(x - 8, y - 190, -1, 0.42, '#E9E3A0') + leaf(x + 12, y - 290, 1, 0.42, '#E9E3A0') + leaf(x + 90, y - 356, 1, 0.5, '#E9E3A0') + pot(x, y); }
+        function paint(focus) {
+          stuff.innerHTML = many(['By the window', 'In the cupboard'], function (title, n) {
+            var x = 310 + n * 580;
+            return box(x - 262, 28, 524, 504, 28, ['#FFF3B0', PLUM][n], 5) + words(x, 82, 42, title) +
+              (shown ? n ? inDark(x, 512) : byWindow(x, 512) : box(x - 120, 170, 240, 342, 22, CREAM, 5) + words(x, 380, 110, '?'));
+          }) + many(kids, function (k, i) {
+            var x = 180 + i * 280;
+            return button('data-guess="' + k + '" aria-pressed="' + Boolean(guessed[k]) + '"', 'Let ' + name(k) + ' guess', '<circle cx="' + x + '" cy="752" r="86" fill="' + (guessed[k] ? '#A7E8C6' : PAPER) + '" stroke="' + INK + '" stroke-width="5"/>' + at(x, 754, 0, root.KidventureKids.draw(k, { mood: guessed[k] ? GUESS[k][1] : z.startMoods[k], place: 'face', mark: false }), 0.6) + words(x, 882, 40, name(k)));
+          }) + (Object.keys(guessed).length && !shown ? button('data-show="1"', 'Show the plants', pill(600, 602, 380, 'Show the plants')) : '');
+          if (focus) stuff.querySelector(focus).focus({ preventScroll: true });
+        }
+        function press(g, key) {
+          if (shown) return;
+          if (g.dataset.guess) { var k = g.dataset.guess; guessed[k] = true; paint(key && '[data-guess="' + k + '"]'); z.say(GUESS[k][0], GUESS[k][1], k); return; }
+          shown = true; paint();
+          var quick = guessed.isla || guessed.malik, lost = guessed.kai || guessed.mika;
+          if (guessed.mika) z.say('I was right! The dark one is longer!', 'excited', 'mika'); else z.say('Wait, the dark one is longer? But it looks so weak.', 'surprised', 'isla');
+          z.room({ things: { sprout: { stage: 2 } } });
+          z.done(quick && lost ? 'both' : quick ? 'quick' : 'lost', quick ? 'kai' : 'isla', 'They showed two plants, one from the window (short, green, strong) and one from a dark cupboard (long, pale, weak). Only these children got to guess first: ' + Object.keys(guessed).map(name).join(', ') + '.');
+        }
+        paint();
+        z.on('click', function (e) { var g = e.target.closest('.zoom-tap'); if (g) press(g); });
+        z.keys(function (g) { press(g, true); });
+      }
+    },
+
+    // AGES 11-12: the pot broke. Make a new lesson from two things that are still in the room.
+    ideas: {
+      title: 'A new lesson', hello: 'What can you still use? Pick two things for your new lesson.',
+      art: function () { return backdrop('#FFF8F0', '#FFF3E6') + '<g class="zoom-stuff"></g>'; },
+      start: function (z) {
+        // name, picture, then what a child says about it: [who, mood, words]
+        var THINGS = [
+          ['Broken plant', function () { return at(0, 34, 0, ITEMS.brokenPot(), 1.5); }, ['malik', 'surprised', 'Look, you can see the roots now!']],
+          ['Magnifier', function () { return at(0, 44, 0, ITEMS.magnifier({}), 1.25); }, ['kai', 'thinking', 'What are we going to look at?']],
+          ['Seeds', function () { return at(0, 48, 0, ITEMS.seeds(), 1.2); }, ['mika', 'happy', 'Can we each plant one and keep it?']],
+          ['Pens', function () { return at(-34, 46, -8, ITEMS.redMarker(), 1.4) + at(4, 46, 0, ITEMS.blueMarker(), 1.4) + at(42, 46, 8, ITEMS.greenMarker(), 1.4); }, ['kai', 'smile', 'I could draw what it looked like before.']],
+          ['The class', function () { return face('isla', 'happy', -52, 10, 0.44) + face('malik', 'smile', 54, 10, 0.44); }, ['isla', 'excited', 'I’ll be the roots. Malik, you be the sun!']],
+          ['A book', function () { return at(0, 40, 0, ITEMS.storyBook({}), 1.3); }, ['isla', 'bored', 'So we just sit and read?']]
+        ];
+        var PAIRS = { '01': ['malik', 'excited', 'The roots have tiny hairs! I’ve never seen that.'], '03': ['mika', 'happy', 'I can draw the roots. They’re usually hidden.'], '04': ['isla', 'excited', 'We’re the plant now. Adam, you’re the stem.'], '02': ['mika', 'smile', 'That one broke, so we grow some new ones. I like that.'], '05': ['kai', 'smile', 'The book shows the roots, and we have real ones.'], '12': ['malik', 'surprised', 'There’s a tiny line where the plant comes out.'], '13': ['kai', 'smile', 'I’ll draw it big, so everyone can see.'], '14': ['mika', 'smile', 'We can take turns looking.'], '15': ['malik', 'thinking', 'The book is better than looking at nothing.'], '23': ['mika', 'happy', 'I’ll draw what mine will look like in a month.'], '24': ['isla', 'happy', 'First we act it out, then we plant one. Deal.'], '25': ['kai', 'smile', 'The book says how deep to plant them.'], '34': ['isla', 'excited', 'You draw it, we act it, they guess!'], '35': ['isla', 'bored', 'So we copy a picture from a book?'], '45': ['malik', 'smile', 'You read, and we act it out. That could work.'] };
+        var picked = pickTwo(z, THINGS, 'Your new lesson', chosen);
+        // what kind of lesson it is: planting, acting, looking at the roots, only reading, or drawing
+        function kind() { function has(n) { return picked.indexOf(n) !== -1; } return has(2) ? 'grow' : has(4) ? 'act' : has(0) ? 'roots' : has(5) ? 'book' : 'draw'; }
+        function chosen() {
+          z.done(picked.length === 2 && kind(), '', 'Their new lesson uses two things: ' + picked.map(function (p) { return THINGS[p][0].toLowerCase(); }).join(' and ') + '.');
+          if (!picked.length) { z.say('Pick two things to make a new lesson.', 'smile'); return; }
+          var r = picked.length === 1 ? THINGS[picked[0]][2] : PAIRS[picked.slice().sort().join('')];
+          z.say(r[2], r[1], r[0]);
+          if (picked.length === 2) z.room({ people: r[1] === 'bored' ? { isla: { mood: 'bored' }, kai: { mood: 'smile' } } : { kai: { mood: 'happy' }, isla: { mood: 'happy' }, mika: { mood: 'smile' }, malik: { mood: 'happy' } } });
+        }
+      }
+    },
+
+    // NEW STORIES. Three activities that fit any problem. z.task says who and what:
+    // pick = two things that can help (items), order = who goes first (kids), share = giving things out (kids, item, total)
+    pick: {
+      title: 'What can help', art: function () { return backdrop('#FFF8F0', '#FFF3E6') + '<g class="zoom-stuff"></g>'; },
+      start: function (z) {
+        var things = z.task.items.map(function (id, i) { return [label(id), function () { return fitted[i]; }]; });
+        // every thing gets the same size on its card, a pen and an easel too
+        var spare = z.picture.querySelector('.zoom-stuff'), fitted = z.task.items.map(function (id) {
+          spare.innerHTML = item({ item: id });
+          var b = spare.getBBox(), k = Math.min(1.5, 200 / b.width, 142 / b.height);
+          return at(-(b.x + b.width / 2) * k, -8 - (b.y + b.height / 2) * k, 0, spare.innerHTML, k);
+        });
+        var picked = pickTwo(z, things, 'This can help', function () {
+          var names = picked.map(function (p) { return things[p][0].toLowerCase(); });
+          z.done(picked.length === 2 && 'done', '', 'Picked these two things to help: ' + names.join(' and ') + '.');
+          z.say(picked.length === 2 ? 'You picked two. You can still change them.' : picked.length ? 'One more.' : z.task.hello, picked.length === 2 ? 'happy' : 'smile');
+        });
+      }
+    },
+    order: {
+      title: 'Who goes first', art: function () { return backdrop('#F6F0FD', '#F1E9FB') + '<g class="zoom-stuff"></g>'; },
+      start: function (z) {
+        var kids = z.task.kids, line_ = [], stuff = z.picture.querySelector('.zoom-stuff'), r = kids.length > 2 ? 122 : 170;
+        function name(k) { return nameOf(k, z.names); }
+        function paint(focus) {
+          stuff.innerHTML = many(kids, function (k, i) {
+            var x = 600 + (i - (kids.length - 1) / 2) * (kids.length > 2 ? 280 : 460), n = line_.indexOf(k);
+            return button('data-line="' + k + '" aria-pressed="' + (n !== -1) + '"', name(k) + (n === -1 ? '' : ', number ' + (n + 1)), dot(x, 300, r, n === -1 ? PAPER : '#E2F8EC', 5) + at(x, 304, 0, root.KidventureKids.draw(k, { mood: z.task.moods[k] || 'smile', place: 'face', mark: false }), r / 142) + words(x, 300 + r + 66, 48, name(k)) + (n === -1 ? '' : dot(x + r * 0.74, 300 - r * 0.74, 36, GREEN, 4.5) + words(x + r * 0.74, 316 - r * 0.74, 46, n + 1)));
+          }) + box(48, 640, 1104, 190, 30, PAPER, 5) + many(kids, function (k, i) {
+            var w = 1040 / kids.length, x = 80 + w * (i + 0.5);
+            return line_[i] ? box(x - w / 2 + 14, 684, w - 28, 100, 28, '#E2F8EC', 5) + words(x, 750, 42, (i + 1) + '. ' + name(line_[i])) : '<rect x="' + (x - w / 2 + 14) + '" y="684" width="' + (w - 28) + '" height="100" rx="28" fill="none" stroke="' + INK + '" stroke-width="4" stroke-dasharray="3 12" stroke-linecap="round" opacity=".6"/>' + words(x, 750, 42, (i + 1) + '.');
+          });
+          if (focus) stuff.querySelector(focus).focus({ preventScroll: true });
+        }
+        function press(g, key) {
+          var k = g.dataset.line, n = line_.indexOf(k), all;
+          if (n === -1) line_.push(k); else line_.splice(n, 1);
+          all = line_.length === kids.length; paint(key && '[data-line="' + k + '"]');
+          z.done(all && 'done', '', 'Chose this order: ' + line_.map(function (x, i) { return (i + 1) + '. ' + name(x); }).join(', ') + '.');
+          z.say(all ? 'That’s your order. Tap a child to change it.' : line_.length ? 'And who is next?' : z.task.hello, all ? 'happy' : 'smile');
+        }
+        paint();
+        z.on('click', function (e) { var g = e.target.closest('[data-line]'); if (g) press(g); });
+        z.keys(function (g) { press(g, true); });
+      }
+    },
+    share: {
+      title: 'Share it out', art: function () { return backdrop(WOOD, '#E7C195') + '<g class="zoom-stuff"></g>'; },
+      start: function (z) {
+        coins(z, z.task.total, null, function () { return ['', '']; }, function (n) {
+          var by = Object.keys(n).sort(function (a, b) { return n[a] - n[b]; }), low = by[0], top = by[by.length - 1];
+          if (n[low] === n[top]) return ['We all got the same.', 'smile', low, 'done'];
+          return [n[low] ? 'I got ' + n[low] + ', and ' + nameOf(top, z.names) + ' got ' + n[top] + '.' : 'There is nothing left for me.', n[low] ? 'thinking' : 'sad', low, 'done'];
+        });
+      }
+    },
+
     // Take a book from the shelf
     books: {
-      title: 'The books', hello: 'Pick a book. It may give you an idea.',
+      title: 'The books', hello: 'Pick a book.',
       art: function () {
         return backdrop('#FFF8F0', '#FFF3E6') + box(60, 60, 1080, 780, 36, PEACH, 6) + box(110, 110, 980, 640, 14, '#C99C86', 5) + box(70, 730, 1060, 44, 16, PEACH, 6) +
-          many(BOOKS, function (b, i) { var x = 330 + i * 270; return button('data-book="' + i + '"', 'Read the book about ' + b.name, box(x - 105, 300, 210, 432, 16, b.color, 6) + line('M' + (x - 72) + ' 302V730', 5) + box(x - 48, 350, 134, 62, 14, PAPER, 5) + words(x + 19, 393, 36, b.name) + at(x + 18, 560, 0, box(-70, -78, 140, 156, 12, PAPER, 5) + '<g transform="scale(.66)">' + b.pages[1][2]() + '</g>')); }) + '<g class="zoom-stuff"></g>';
+          many(BOOKS, function (b, i) { var x = 285 + i * 315; return button('data-book="' + i + '"', 'Read ' + b.name.join(' '), box(x - 138, 232, 276, 500, 18, b.color, 6) + line('M' + (x - 104) + ' 234V730', 5) + words(x + 16, 306, 50, b.name[0]) + words(x + 16, 360, 50, b.name[1]) + box(x - 84, 396, 202, 290, 16, PAPER, 5) + at(x + 17, 541, 0, b.cover(), 1.15)); }) + '<g class="zoom-stuff"></g>';
       },
       start: function (z) {
-        var top = z.picture.querySelector('.zoom-stuff'), last = null;
-        function page(p, x) {
-          var w = p[0].split(' '), half = Math.ceil(w.length / 2);
-          return at(x, 380, 0, box(-100, -70, 200, 140, 8, p[1], 2.4) + p[2]() + box(-100, -70, 200, 140, 8, 'none', 2.4), 2.15) + words(x, 610, 36, w.slice(0, half).join(' ')) + words(x, 656, 36, w.slice(half).join(' '));
+        var top = z.picture.querySelector('.zoom-stuff'), last = null, book = null, at_ = 0, seen = false;
+        function wrap(text) { var out = ['']; text.split(' ').forEach(function (w) { var n = out.length - 1; if ((out[n] + ' ' + w).length > 21) out.push(w); else out[n] += (out[n] ? ' ' : '') + w; }); return out; }
+        function page(p, x) { return at(x, 290, 0, box(-100, -70, 200, 140, 8, p[1], 0) + p[2]() + box(-100, -70, 200, 140, 8, 'none', 2.4), 2.1) + many(wrap(p[0]), function (t, i) { return words(x, 500 + i * 48, 42, t); }); }
+        function covered(x) { return button('data-turn-over="1"', 'Tap to see the answer', box(x - 210, 143, 420, 294, 16, '#EFE4FC', 5) + words(x, 330, 120, '?') + words(x, 500, 42, 'Tap to see')); }
+        function arrow(x, way, name) { return button('data-page="' + way + '"', name, dot(x, 756, 48, '#FFE58F', 5) + line('M' + (x - way * 9) + ' 736L' + (x + way * 11) + ' 756L' + (x - way * 9) + ' 776', 8)); }
+        function open(focus) {
+          var left = book.pages[at_ * 2], right = book.pages[at_ * 2 + 1], many_ = book.pages.length / 2;
+          top.innerHTML = '<rect data-shut="1" width="1200" height="900" fill="' + INK + '" opacity=".45"/><g class="' + (focus ? 'fade-in' : 'card-big') + '">' + box(50, 60, 1100, 610, 26, book.color, 6) + shape('M600 100Q340 70 80 90V630Q340 610 600 640Q860 610 1120 630V90Q860 70 600 100Z', PAPER, 5) + line('M600 100V640', 5) +
+            page(left, 340) + (book.ask && !seen ? covered(860) : page(right, 860)) + '</g>' + (at_ ? arrow(440, -1, 'Page before') : '') + box(510, 722, 180, 68, 34, PAPER, 5) + words(600, 770, 38, (at_ + 1) + ' of ' + many_) + (at_ < many_ - 1 ? arrow(760, 1, 'Next page') : '') + button('data-shut="1"', 'Close the book', pill(1010, 756, 180, 'Close', PAPER));
+          var g = null; (focus || ['[data-turn-over]', '[data-page="1"]']).concat('[data-shut][role]').forEach(function (q) { g = g || top.querySelector(q); }); g.focus({ preventScroll: true });
+          if (book.ask) z.say(seen ? (at_ === many_ - 1 ? 'That was the last one. Want another book?' : (book.riddle ? 'Did you guess it? Try the next one.' : 'Did you know that? Try the next one.')) : 'What do you think? Tap the page to find out.', seen ? 'happy' : 'thinking');
+          else z.say(at_ === many_ - 1 ? book.end : at_ ? 'What happens next?' : 'I love this story.', at_ ? 'thinking' : 'excited');
         }
         function press(g) {
-          if (g.dataset.book) { last = g; var b = BOOKS[+g.dataset.book]; top.innerHTML = '<rect data-shut="1" width="1200" height="900" fill="' + INK + '" opacity=".45"/>' + button('data-shut="1"', b.pages[0][0] + ' ' + b.pages[1][0] + ' Tap to close', '<g class="card-big">' + box(50, 150, 1100, 610, 26, b.color, 6) + shape('M600 190Q340 160 80 180V720Q340 700 600 730Q860 700 1120 720V180Q860 160 600 190Z', PAPER, 5) + line('M600 190V730', 5) + page(b.pages[0], 340) + page(b.pages[1], 860) + '</g>'); z.say(+g.dataset.book ? 'Good choice. Tap the book to close it.' : 'Pictures make it easy to see. That gives me an idea!', +g.dataset.book ? 'smile' : 'excited'); top.querySelector('.zoom-tap').focus({ preventScroll: true }); }
+          var d = g.dataset;
+          if (d.book) { last = g; book = BOOKS[+d.book]; at_ = 0; seen = false; open(); }
+          else if (d.page) { at_ += +d.page; seen = false; open(book.ask ? ['[data-turn-over]'] : ['[data-page="' + d.page + '"]', '[data-page="' + -d.page + '"]']); }
+          else if (d.turnOver) { seen = true; open(['[data-page="1"]']); }
           else { top.innerHTML = ''; z.say('Pick another book, or go back.', 'smile'); if (last) last.focus({ preventScroll: true }); }
         }
-        z.on('click', function (e) { var g = e.target.closest('[data-book], [data-shut]'); if (g) press(g); });
+        z.on('click', function (e) { var g = e.target.closest('[data-book], [data-shut], [data-page], [data-turn-over]'); if (g) press(g); });
         z.keys(press);
       }
     }
   };
+
+  // ---- six cards, and two of them can be picked. Returns the list of what is picked.
+  function pickTwo(z, things, title, changed) {
+    var picked = [], stuff = z.picture.querySelector('.zoom-stuff');
+    function paint(focus) {
+      stuff.innerHTML = many(things, function (t, i) {
+        var x = 220 + (i % 3) * 380, y = i < 3 ? 40 : 330, on = picked.indexOf(i);
+        return button('data-idea="' + i + '" aria-pressed="' + (on !== -1) + '"', t[0], box(x - 172, y, 344, 264, 26, on === -1 ? PAPER : '#E2F8EC', 5) + at(x, y + 112, 0, t[1](), 1.12) + words(x, y + 238, 42, t[0]) + (on === -1 ? '' : dot(x + 142, y + 28, 30, GREEN, 4.5) + words(x + 142, y + 42, 38, on + 1)));
+      }) + box(48, 640, 1104, 216, 30, PAPER, 5) + words(600, 700, 42, title) + many([0, 1], function (n) { var x = 330 + n * 540; return picked[n] === undefined ? '<rect x="' + (x - 220) + '" y="736" width="440" height="88" rx="28" fill="none" stroke="' + INK + '" stroke-width="4" stroke-dasharray="3 12" stroke-linecap="round" opacity=".6"/>' + words(x, 795, 40, n ? 'Then...' : 'First...') : box(x - 220, 736, 440, 88, 28, '#E2F8EC', 5) + words(x, 795, 42, things[picked[n]][0]); }) + line('M582 762L606 780L582 798', 7);
+      if (focus) stuff.querySelector(focus).focus({ preventScroll: true });
+    }
+    function press(g, key) {
+      var i = +g.dataset.idea, on = picked.indexOf(i);
+      if (on !== -1) picked.splice(on, 1); else { if (picked.length === 2) picked.length = 0; picked.push(i); }
+      paint(key && '[data-idea="' + i + '"]'); changed();
+    }
+    paint();
+    z.on('click', function (e) { var g = e.target.closest('[data-idea]'); if (g) press(g); });
+    z.keys(function (g) { press(g, true); });
+    return picked;
+  }
+
+  // ---- giving coins to four children. has = what each one already has (then everybody needs 5), judge = who answers when the pot is empty
+  function coins(z, total, has, notes, judge) {
+    var task = z.task || {}, kids = task.kids || ['kai', 'zuri', 'mika', 'ravi'], thing_ = task.item ? label(task.item).toLowerCase() : 'coin', none = {}; // task = a new story shares something else
+    kids.forEach(function (k) { none[k] = 0; });
+    var given = z.demo || (z.state.coins = z.state.coins || none), stuff = z.picture.querySelector('.zoom-stuff'), last = null;
+    function name(k) { return z.names[k] || (root.KidventureKids.list.filter(function (x) { return x.id === k; })[0] || {}).name; }
+    function left() { return kids.reduce(function (n, k) { return n - given[k]; }, total); }
+    function coin(x, y, color) { return color && task.item ? at(x, y + 21, 0, item({ item: task.item }), 0.5) : color ? dot(x, y, 22, color, 4) + dot(x, y, 13, 'none', 3) : '<circle cx="' + x + '" cy="' + y + '" r="21" fill="none" stroke="' + INK + '" stroke-width="3.5" stroke-dasharray="2 9" stroke-linecap="round" opacity=".6"/>'; }
+    function paint(focus) {
+      var out = '<g data-pot="1">' + box(36, 24, 1128, 112, 30, PAPER, 5) + words(1030, 97, 46, left() + (z.explain ? ' coins' : ' left'));
+      for (var i = 0; i < total; i++) out += coin(92 + i * 70, 80, i < left() ? '#FFD966' : '');
+      out += '</g>';
+      stuff.innerHTML = out + many(kids, function (k, c) {
+        var x = 171 + c * 286, own = has ? has[k] : 0, all = own + given[k], note = notes(k), mood = last && last[2] === k ? last[1] : left() ? 'smile' : has ? (all < 5 ? 'sad' : 'happy') : 'smile', row = '', most = has ? 6 : 8;
+        for (var j = 0; j < Math.max(has ? 5 : 0, all); j++) row += coin(x - 98 + (j % 5) * 49, 566 + Math.floor(j / 5) * 56, j < own ? '#FFD966' : j < all ? '#A7E8C6' : '');
+        return '<g data-column="' + k + '">' + box(x - 132, 158, 264, z.explain ? 590 : 712, 28, PAPER, 5) + button('data-give="' + k + '"', 'Give ' + name(k) + (task.item ? ' one' : ' a coin'), dot(x, 264, 92, has && all >= 5 ? '#E2F8EC' : '#FFF8F0', 5) + at(x, 266, 0, root.KidventureKids.draw(k, { mood: mood, place: 'face', mark: false }), 0.64) + words(x, 404, 44, name(k))) +
+          words(x, 454, 40, note[1]) + words(x, 502, 40, note[0]) + row + words(x, 706, 40, has ? (all >= 5 ? 'Can go' : 'Needs ' + (5 - all)) : z.explain ? '' : task.item ? all : all + (all === 1 ? ' coin' : ' coins')) +
+          '<g class="zoom-do">' + (given[k] ? button('data-back-coin="' + k + '"', 'Take one back from ' + name(k), dot(x - 62, 794, 48, PAPER, 5) + line('M' + (x - 80) + ' 794h36', 8)) : '') + (left() && all < most ? button('data-give="' + k + '" data-plus="1"', 'Give ' + name(k) + (task.item ? ' one' : ' a coin'), dot(x + 62, 794, 48, '#FFE58F', 5) + line('M' + (x + 44) + ' 794h36M' + (x + 62) + ' 776v36', 8)) : '') + '</g></g>';
+      });
+      if (focus) { var g = stuff.querySelector(focus); if (g) g.focus({ preventScroll: true }); }
+    }
+    function press(g, key) {
+      var k = g.dataset.give || g.dataset.backCoin, most = has ? 6 - has[k] : 8;
+      if (g.dataset.give && !left()) { z.say('There is nothing left. Take one back first.', 'thinking'); return; }
+      if (g.dataset.give && given[k] >= most) { z.say(name(k) + ' has enough now.', 'thinking'); return; }
+      given[k] += g.dataset.give ? 1 : -1; last = left() ? null : judge(given);
+      paint(key && (g.dataset.give ? '[data-give="' + k + '"]' : '[data-back-coin="' + k + '"], [data-give="' + k + '"]'));
+      if (last) {
+        z.say.apply(null, last);
+        ready();
+      } else { z.done(false); z.say(task.item ? left() + ' left.' : left() === 1 ? 'One coin left.' : left() + ' coins left.', 'smile'); }
+    }
+    function ready() { z.done(last[3], last[4] || last[2], task.item ? 'Shared ' + total + ' like this (' + thing_ + '): ' + kids.map(function (k) { return name(k) + ' got ' + given[k]; }).join(', ') + '.' : 'They shared the ' + total + (has ? ' extra' : '') + ' coins like this: ' + kids.map(function (k) { return name(k) + ' got ' + given[k]; }).join(', ') + '.'); }
+    if (!z.explain && !left()) { last = judge(given); ready(); } // the child came back to change it
+    paint();
+    z.on('click', function (e) { var g = e.target.closest('.zoom-tap'); if (g) press(g); });
+    z.keys(function (g) { press(g, true); });
+  }
 
   // ---- the pens and the wiper on the board
   function pens(x, y) {
@@ -687,9 +1125,11 @@
   //   onSay(words, mood)   the teacher says something      onZoom(title or '')   a close-up opened or closed
   //   Returns: change({ people: {...}, things: {...} }) to update the room, and back() to leave a close-up.
   // ---------------------------------------------------------------
+  // A pointing hand: the tip of the finger is at 0, 0
+  var HAND = shape('M-10 8C-10 -6 12 -6 12 8V52C16 44 32 44 34 56C40 48 54 50 55 62C62 56 74 60 74 72V104C74 132 56 146 30 146C6 146 -4 136 -16 118L-42 80C-50 66 -34 56 -24 66L-10 82Z', WHITE, 5) + line('M12 52V78M34 58V80M55 64V82', 4);
   function play(box, placeId, options) {
-    var o = Object.assign({}, options), place = PLACES[placeId], state = {}, changes = { people: {}, things: {} }, used = {}, inside = null, calm = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches, alive = true;
-    function say(words, mood) { if (o.onSay) o.onSay(words, mood || 'smile'); }
+    var o = Object.assign({}, options), place = placeFor(placeId, o.age, o.fresh), state = {}, changes = { people: {}, things: {} }, used = {}, inside = null, tour = null, calm = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches, alive = true;
+    function say(words, mood, who) { if (o.onSay) o.onSay(words, mood || 'smile', who || 'teacher'); } // who: the teacher, or the child who answers
     function merge(more) { ['people', 'things'].forEach(function (k) { for (var id in (more || {})[k] || {}) changes[k][id] = Object.assign({}, changes[k][id], more[k][id]); }); }
     function draw(from) {
       box.innerHTML = svg(placeId, Object.assign({}, o, { changes: changes, used: used, open: state.open }));
@@ -701,7 +1141,7 @@
     }
     function press(id, picture) {
       var t = place.things.filter(function (x) { return x.id === id; })[0];
-      if (!t || picture.classList.contains('zooming')) return;
+      if (!t || picture.classList.contains('zooming') || (changes.things[id] || {}).tap === '') return; // '' = this activity is over
       used[id] = true;
       var tag = picture.querySelector('.scene-tag[data-tap="' + id + '"]'); if (tag) tag.remove();
       var g = picture.querySelector('[data-thing="' + id + '"]');
@@ -713,27 +1153,73 @@
     function zoom(t, picture) {
       picture.style.transformOrigin = (t.tag[0] / 12) + '% ' + (t.tag[1] / 9) + '%';
       picture.classList.add('zooming');
-      setTimeout(function () { if (alive && picture.isConnected) enter(t); }, calm ? 0 : 380);
+      setTimeout(function () { if (alive && picture.isConnected) enter(t); }, calm ? 0 : 260);
     }
-    function enter(t) {
+    function enter(t, main, task) {
       var c = CLOSEUPS[t.zoom], ends = [];
-      box.innerHTML = '<svg class="kidventure-scene zoom-in" viewBox="0 0 1200 900" role="group" aria-label="' + c.title + '" xmlns="http://www.w3.org/2000/svg">' + c.art() + '</svg>';
+      box.innerHTML = '<svg class="kidventure-scene zoom-in" viewBox="0 0 1200 900" role="group" aria-label="' + c.title + '" xmlns="http://www.w3.org/2000/svg">' + c.art(o.age) + '</svg>';
       var picture = box.querySelector('svg');
       inside = { thing: t.id, ends: ends };
       if (o.onZoom) o.onZoom(c.title);
-      say(c.hello, 'smile');
+      if (c.hello || task) say(c.hello || task.hello, c.mood || 'smile', c.who);
       c.start({
-        picture: picture, say: say, state: state, names: o.names || {}, room: merge,
+        picture: picture, say: say, state: state, task: task, age: o.age, names: o.names || {}, room: merge, startMoods: startMoods(placeId, o.age),
+        done: function (key, who, note) { if (main && o.onDone) o.onDone(key ? { key: key, who: who || '', note: note } : null); },
         on: function (name, run) { picture.addEventListener(name, run); },
         keys: function (run) { picture.addEventListener('keydown', function (e) { var g = e.target.closest('.zoom-tap'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); run(g); } }); },
         end: function (run) { ends.push(run); }
       });
     }
     function leave() { if (!inside) return ''; var id = inside.thing; inside.ends.forEach(function (run) { run(); }); inside = null; if (o.onZoom) o.onZoom(''); return id; }
+    // The owl explains the problem: one part of the picture is lit and the rest is dark.
+    // beat: { view: 'room' | 'close' | [x, y, width] (a closer look at the room), light: ['person-kai', '[data-pan="0"]'], tap: true, demo: what the close-up starts with }
+    function explain(beat, onTap) {
+      leave();
+      var view = JSON.stringify([beat.view || 'room', beat.demo || 0]), picture = box.querySelector('svg');
+      if (tour !== view) {
+        tour = view;
+        if (beat.view === 'close') {
+          var c = CLOSEUPS[beat.zoom], none = function () {};
+          box.innerHTML = '<svg class="kidventure-scene" viewBox="0 0 1200 900" xmlns="http://www.w3.org/2000/svg">' + c.art(o.age) + '</svg>';
+          picture = box.querySelector('svg');
+          c.start({ picture: picture, say: none, state: {}, age: o.age, names: o.names || {}, room: none, startMoods: startMoods(placeId, o.age), done: none, on: none, keys: none, end: function (run) { run(); }, demo: beat.demo, explain: true });
+        } else {
+          box.innerHTML = svg(placeId, Object.assign({}, o, { changes: changes, used: used }));
+          picture = box.querySelector('svg');
+          if (Array.isArray(beat.view)) picture.classList.add('is-near');
+          if (Array.isArray(beat.view)) picture.setAttribute('viewBox', beat.view.join(' ') + ' ' + beat.view[2] * 0.75);
+        }
+        picture.classList.add('is-demo', 'zoom-in');
+        picture.querySelectorAll('[tabindex]').forEach(function (g) { g.removeAttribute('tabindex'); g.removeAttribute('role'); });
+      }
+      picture.querySelectorAll('.scene-light').forEach(function (g) { g.remove(); });
+      var v = picture.viewBox.baseVal, lit = '', where = null, table = picture.querySelector('[data-thing="table"]');
+      var cut = table ? '<clipPath id="above-table"><rect x="0" y="0" width="1200" height="' + (table.getBBox().y + 4) + '"/></clipPath>' : ''; // the legs stay behind the table
+      (beat.light || []).forEach(function (l) {
+        picture.querySelectorAll(l.charAt(0) === '[' ? l : '[data-thing="' + l + '"]').forEach(function (e) { lit += table && /^person-(?!teacher)/.test(l) ? '<g clip-path="url(#above-table)">' + e.outerHTML + '</g>' : e.outerHTML; where = where || e.getBBox(); });
+        if (/^person-/.test(l)) lit += (picture.querySelector('[data-name="' + l.slice(7) + '"]') || { outerHTML: '' }).outerHTML;
+      });
+      if (!lit) return;
+      var g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'scene-light');
+      var dark = !(beat.tap && /^person-/.test(beat.light[0])); // a person is easy to find: the hand is enough
+      g.innerHTML = cut + '<rect opacity="' + (dark ? .55 : 0) + '" x="' + (v.x - 5) + '" y="' + (v.y - 5) + '" width="' + (v.width + 10) + '" height="' + (v.height + 10) + '" fill="' + INK + '"/><g class="scene-lit">' + lit + '</g>' +
+        (beat.tap ? at(Math.min(v.x + v.width - 90, where.x + where.width * 0.66), Math.min(v.y + v.height - 130, where.y + where.height * 0.62), 0, '<g class="scene-hand">' + HAND + '</g>', 1.15) : '');
+      picture.appendChild(g);
+      if (beat.tap) {
+        g.classList.add('is-tap'); g.setAttribute('role', 'button'); g.setAttribute('tabindex', '0'); g.setAttribute('aria-label', beat.tap);
+        g.addEventListener('click', onTap);
+        g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap(); } });
+      }
+    }
     draw();
     return {
+      explain: explain,
+      // The main activity of the story. Afterwards it is closed, so what the child did there stays the way it was.
+      // In a new story there is no thing in the room for it, so the task says what to do: { type: 'pick', hello, items }
+      act: function (id, task) { leave(); tour = null; if (task) { enter({ id: 'task', zoom: task.type }, true, task); return; } enter(place.things.filter(function (x) { return x.id === id; })[0], true); },
+      close: function (id) { var t = { things: {} }; t.things[id] = { tap: '', tag: null }; leave(); merge(t); },
       back: function () { var id = leave(); if (!id) return; var picture = draw(true), g = picture.querySelector('[data-thing="' + id + '"]'); if (g) g.focus({ preventScroll: true }); },
-      change: function (more, plan) { merge(more); if (plan) o.plan = plan; if (!inside) draw(); },
+      change: function (more, plan) { merge(more); if (plan) o.plan = plan; if (!inside && !tour && !box.querySelector('.zooming')) draw(); }, // while zooming in, the new picture waits until the child comes back
       stop: function () { alive = false; leave(); }
     };
   }
@@ -742,16 +1228,17 @@
   // WORDS FOR THE AI
   // ---------------------------------------------------------------
   var AGE_RULES = {
-    '6-8': 'Age 6 to 8. One small problem. One feeling. Very short sentences and everyday words.',
-    '9-10': 'Age 9 to 10. One problem with two sides. Children in the story can want different things.',
-    '11-12': 'Age 11 to 12. A richer problem with a hidden reason, a trade-off and a result later on. Still plain words.'
+    '6-8': 'Age 6 to 8. One clear problem with one child or one group. Someone knows or wants something different, and says so soon. Very short sentences and everyday words.',
+    '9-10': 'Age 9 to 10. Two sides that both make sense. The child has to listen to both and find something that works for both.',
+    '11-12': 'Age 11 to 12. No perfect answer. Each choice helps someone and costs something, and later the child sees what it did to the whole group. Still plain words.'
   };
   // What is in this room and what the AI may add. Goes into the AI's instructions.
-  function forAI(placeId, age) {
-    var place = PLACES[placeId], kids = root.KidventureKids;
+  function forAI(placeId, age, fresh) {
+    var place = placeFor(placeId, age, fresh), kids = root.KidventureKids;
     if (!place) return '';
     function spots(group) { return Object.keys(place.spots[group] || {}).join(', ') || 'none'; }
-    function names(kind) { return Object.keys(PROPS).filter(function (n) { return PROPS[n][0] === kind && PROPS[n][1] <= oldest(age); }).map(function (n) { return n + ' (' + PROPS[n][2] + ')'; }).join('; '); }
+    function names(kind) { return Object.keys(PROPS).filter(function (n) { return PROPS[n][0] === kind && !PROPS[n][3] && fits(n, age); }).map(function (n) { return n + ' (' + PROPS[n][2] + ')'; }).join('; ') + more(kind); }
+    function more(kind) { var list = Object.keys(PROPS).filter(function (n) { return PROPS[n][0] === kind && PROPS[n][3] && fits(n, age); }); return list.length ? '; ' + list.join(', ') : ''; }
     return 'ROOM: ' + placeId + ' - ' + place.where + '.\n' +
       'SKILLS THIS STORY MUST TEACH: ' + place.skills.join(', ') + '. Whatever the child answers, bring the story back to these skills in the next step. Do not drag it out.\n' +
       'READER: ' + (AGE_RULES[age] || AGE_RULES['9-10']) + '\n' +
@@ -808,10 +1295,15 @@
     return PALETTE.map(function (p) { var q = rgb(p); return [Math.pow(c[0] - q[0], 2) + Math.pow(c[1] - q[1], 2) + Math.pow(c[2] - q[2], 2), p]; }).sort(function (a, b) { return a[0] - b[0]; })[0][1];
   }
 
+  function startMoods(id, age) { var out = {}; placeFor(id, age).cast.forEach(function (c) { out[c.who] = c.mood; }); return out; }
+
   root.TeacherScenes = {
     places: Object.keys(PLACES).map(function (id) { var p = PLACES[id]; return { id: id, bubble: p.bubble, skill: p.skill, title: p.title, where: p.where, skills: p.skills }; }),
     props: Object.keys(PROPS).map(function (id) { return { id: id, kind: PROPS[id][0], age: PROPS[id][1], about: PROPS[id][2] }; }),
+    fits: function (id, age) { return Object.prototype.hasOwnProperty.call(PROPS, id) && fits(id, age); }, label: label,
     prop: function (id) { return ITEMS[id] ? ITEMS[id]({}) : ''; },
+    // how each person looks when the story starts: { kai: 'confused', teacher: 'thinking' }
+    startMoods: startMoods,
     teacherFace: teacherFace, teacherMoods: Object.keys(TEACHER_MOODS),
     svg: svg, play: play, checkPlan: checkPlan, forAI: forAI, artPrompt: artPrompt, checkArt: checkArt
   };
