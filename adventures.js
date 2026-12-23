@@ -1655,7 +1655,7 @@ function getAgeCriteria(ageGroup) {
 // Plays Hoot's lines with the AI voice from api/voice.js. If a clip is slow or fails,
 // Hoot falls back to the friendliest voice built into the browser, so the game never waits.
 var KIDVENTURE_VOICE_URL = KIDVENTURE_API_URL.replace(/\/generate$/, '/voice');
-var HOOT_VOICE_WAIT_MS = 10000;
+var HOOT_VOICE_WAIT_MS = 15000;
 
 // Hoot's fixed show lines (no AI needed, so they need no signature).
 // Keep these exactly the same as FIXED_LINES in lib/voice-signing.js.
@@ -2182,10 +2182,14 @@ function pickFriendlyBrowserVoice() {
   return voices[0] || null;
 }
 
-// Backup plan: read the line with the browser's own voice
+// Backup plan: read the line with the browser's own voice (never while Leda audio is playing)
 function speakWithBrowserVoice(text, myPlayId) {
   return new Promise(function (resolve) {
     if (!('speechSynthesis' in window) || myPlayId !== hootVoicePlayId) return resolve();
+    if (hootVoiceAudio) {
+      hootVoiceAudio.onended = hootVoiceAudio.onerror = null;
+      try { hootVoiceAudio.pause(); hootVoiceAudio.currentTime = 0; } catch (err) {}
+    }
     try {
       var utterance = new SpeechSynthesisUtterance(text);
       var voice = pickFriendlyBrowserVoice();
@@ -2259,6 +2263,9 @@ async function hootSayNow(text, token, playerLabel) {
       if (hootVoiceFinish === finish) hootVoiceFinish = null;
       if (myPlayId !== hootVoicePlayId) return resolve();
       speakWithBrowserVoice(spoken, myPlayId).then(resolve);
+    }
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (err) {}
     }
     hootVoiceFinish = finish;
     audio.onended = finish;
