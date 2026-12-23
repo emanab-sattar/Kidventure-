@@ -1085,7 +1085,6 @@ function startLoadingAdventure(panel, worldName, opts) {
     if (state.cart.length >= 10) { say('Cart full! Time to pay.'); return; }
     state.cartParked = false; // the cart comes with you again
     state.cart.push(el.getAttribute('data-item'));
-    state.pickedItemX = state.groundX; // don't immediately pop up "Take" after just adding it
     state.hint = null;
     renderCart();
     flash(el, 700);
@@ -1282,10 +1281,6 @@ function startLoadingAdventure(panel, worldName, opts) {
     }
     if (worldName === 'town-market') {
       if (state.groundX > 66) return state.cart.length ? { label: 'Pay', act: checkout } : null;
-      if (state.pickedItemX !== undefined && state.pickedItemX !== null) {
-        if (Math.abs(state.groundX - state.pickedItemX) < 3.5) return null;
-        state.pickedItemX = null;
-      }
       var item = nearest('[data-item]', 5);
       if (item) return { label: 'Take', act: function () { pickItem(item); } };
     }
