@@ -1243,7 +1243,7 @@ function drawPrivacyPanel() {
           '<p>Hoot\'s promise: We keep as little as we can, and we tell you what we use.</p>' +
         '</div>' +
         '<div class="privacy-info-card"><h3>No Photos Saved</h3><p>When you show objects to invent a game, we never save the photos. Sketches in the Inventors Lab are only used once to draw a model, and we do not save them.</p></div>' +
-        '<div class="privacy-info-card"><h3>Our AI Helpers</h3><p>To make games and stories, what a child types, and any photo or sketch they choose to show, is sent to Google Gemini. Groq, or Mistral if Groq is busy, checks that the words are safe for children. The microphone uses the speech tool in your browser. Please do not type names, addresses or phone numbers.</p></div>' +
+        '<div class="privacy-info-card"><h3>Our AI Helpers</h3><p>To make games and stories, what a child types, and any photo or sketch they choose to show, is sent to Google Gemini. Groq checks that the words are safe for children. The microphone uses the speech tool in your browser. Please do not type names, addresses or phone numbers.</p></div>' +
         '<div class="privacy-info-card"><h3>No Voice Recordings or Child Notes Saved</h3><p>Voice prompts are never recorded, and personal notes typed by kids are never saved in activity history.</p></div>' +
         '<div class="privacy-info-card"><h3>Minimal Account Info</h3><p>Only an adult email (for sign-in and password reset), a playful nickname or class name, an age group, and completed adventure summaries are kept.</p></div>' +
         '<div class="privacy-info-card"><h3>Adult Control Anytime</h3><p>Parents or educators manage all profiles and can delete history or the full account at any time.</p></div>' +
