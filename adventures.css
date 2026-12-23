@@ -3604,14 +3604,19 @@
   border-top: 3px solid #3A9BD9;
 }
 
-/* the deck at the top of the slide (trophy sits directly on it, no brown bowl) */
+/* the deck at the top of the slide (trophy and cat sit directly on it, no brown bowl) */
 .score-tower.world-slide .climb-lane::before {
   top: 44px;
-  width: 78px;
+  width: 112px;
   height: 14px;
   border-radius: 7px;
   background: #FFB347;
   box-shadow: inset 0 -4px 0 #F08A24;
+}
+
+.score-tower.world-slide .tree-cat {
+  top: 6px;
+  right: calc(50% - 58px);
 }
 
 .score-tower.world-slide .climb-trophy::after {
@@ -3865,8 +3870,13 @@
 /* smaller worlds when lots of players share the board */
 .show-arena.is-crowd .score-tower.world-slide .climb-lane::before {
   top: 32px;
-  width: 58px;
+  width: 82px;
   height: 10px;
+}
+
+.show-arena.is-crowd .score-tower.world-slide .tree-cat {
+  top: 6px;
+  right: calc(50% - 43px);
 }
 
 .show-arena.is-crowd .score-tower.world-mountain .climb-lane::before {
