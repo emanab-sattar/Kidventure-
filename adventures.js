@@ -1518,11 +1518,11 @@ async function scanAndCropImage(imageObj) {
     var identifyPrompt =
       'Look carefully at this image for a children offline play website. ' +
       'People in the photo were already covered on the device with plain flat purple patches. The patches are fine and are NOT objects. ' +
-      '1) Check if it has personal info (any person, face, body, or hand that is still visible and not covered, ID cards, phone numbers, addresses, school logos) or unsafe items (weapons, knives, alcohol, chemicals). If any person still shows, set "safe" to false. ' +
-      '2) Be 100% literal and strict: inspect shape, material, surface details, and whole-object context. List up to 5 foreground everyday household objects, toys, or craft materials you can POSITIVELY recognize directly with at least 90% certainty, using specific short names (like "plastic water bottle", "white sneaker", "red paper cup"). ' +
+      '1) Check if it has personal info (any uncovered person, face, body, or hand clearly visible, ID cards, phone numbers, addresses, school logos) or unsafe items (weapons, knives, alcohol, chemicals). If any person or unsafe item shows, set "safe" to false. ' +
+      '2) List up to 5 foreground everyday household objects, toys, shoes, bottles, cups, books, or craft materials you can clearly see in the photo, using specific short names (like "plastic water bottle", "white sneaker", "red paper cup", "milk bottle", "shoe", "cup"). ' +
+      'Casual home lighting, slight angles, or objects near the edge of the photo are completely fine—do NOT reject a normal everyday photo just because lighting is not perfect. ' +
       'Ignore walls, floors, carpets, tables, shadows, and flat purple patches. ' +
-      'If an object is blurry, dark, cropped, partially covered by a purple patch, or ambiguous, DO NOT guess its name and DO NOT default to generic guesses like "hat", "cap", "ball", "shoe", "bowl", "cup", or "toy"—leave that uncertain object OUT of "objects". ' +
-      'If you cannot directly recognize at least one clear everyday object with high certainty, set "uncertain" to true and "objects" to []. ' +
+      'Only set "uncertain" to true and "objects" to [] if the photo is truly blank, pitch-dark, extremely blurry, or has zero recognizable everyday objects. ' +
       '3) Give one box [ymin, xmin, ymax, xmax] with numbers from 0 to 1000 covering ALL recognized main objects. ' +
       'Reply with ONLY valid JSON: ' +
       '{"safe": true, "uncertain": false, "reason": "", "objects": ["exact item 1", "exact item 2"], "box": [100, 100, 900, 900]}';
@@ -1548,7 +1548,7 @@ async function scanAndCropImage(imageObj) {
           .filter(function (obj) { return obj && obj.length >= 2 && !vagueNames.test(obj); })
       : [];
 
-    if (!info || info.uncertain === true || cleanedObjects.length === 0) {
+    if (!info || cleanedObjects.length === 0) {
       return {
         ok: false,
         error: 'Hoot could not clearly recognize the objects in that photo. Please try a clearer, well-lit photo!'
@@ -1626,24 +1626,28 @@ async function scanAndCropImages(imagesList) {
 function getAgeCriteria(ageGroup) {
   if (ageGroup === '9-10') {
     return (
-      'Age 9-10 (Clever Builders): Require 2- to 3-step planning, logical deduction, memory chains, or solving a real constraint ' +
-      '(limited moves, limited items, secret rules, or strict balance). Include a meaningful risk-reward choice or penalty for guessing wrong—never a babyish or repetitive task.'
+      'Age 9-10 (Clever Builders — Physical + Brain): Combine a real physical skill (precision sliding/tossing, non-dominant hand control, steady balance, one-foot hold, or timed setup) ' +
+      'WITH a real intellectual challenge (3- to 5-step memory chains, logical deduction, secret rule/pattern cracking, spatial planning, or exact prediction vs. real measurement). ' +
+      'Include a meaningful risk-reward choice, limited moves/seconds, and a real penalty for guessing wrong or dropping. NEVER write babyish counting, pointing, or single-step filler.'
     );
   }
   if (ageGroup === '11-12') {
     return (
-      'Age 11-12 (Master Solvers): Require multi-step strategy, deduction/bluffing, resource limits, or engineering trade-offs ' +
-      '(e.g., speed vs. precision, risk vs. safety, fewer guesses for bigger rewards). Add a real setback rule when a player misses and rounds that noticeably escalate.'
+      'Age 11-12 (Master Solvers — Tough Physical + Strategy): Combine demanding physical coordination (tight target control, eyes-closed spatial recall, non-dominant hand/one-foot handicap, precision engineering/balancing, or speed vs. accuracy trade-offs) ' +
+      'WITH multi-step strategy (deduction/bluffing, resource/move limits, tactical blocking, math/distance estimation under pressure, or escalating constraint puzzles). ' +
+      'Add a sharp setback when a player misses (lose a point, add a handicap, or shorten the next timer) and make each round clearly tougher than the last.'
     );
   }
   if (ageGroup === '6-12') {
     return (
-      'Age 6-12 (Mixed Crew): Build a sharp core challenge that younger kids can follow (clear clue, memory, or balance move) ' +
-      'plus a built-in harder rule or stricter limit for older players (extra constraint, fewer tries, or secret twist) so everyone is genuinely challenged.'
+      'Age 6-12 (Mixed Crew — Active + Clever): Build an exciting physical + brain challenge (precision aim, balance test, sneaky swap memory, secret pattern, or distance/time bet) ' +
+      'that younger kids can grasp right away, PLUS a built-in harder rule or stricter limit for older kids (smaller target, fewer tries, non-dominant hand, or longer memory sequence) so everyone feels genuinely challenged.'
     );
   }
   return (
-    'Age 6-8 (Early Explorers): Focus on real bite-sized challenges—spotting sneaky changes, remembering a short sequence, guessing from clues, careful balancing, or copying a tricky pattern—with a clear miss rule so it feels like a real game, not just a pretend action.'
+    'Age 6-8 (Early Explorers — Active + Thinking): Combine playful physical action (careful balance, gentle precision slide/roll around a blocker, steady carry, or pose hold) ' +
+    'WITH a real mini brain challenge (remember a 3-step sequence, spot what changed/moved while eyes were shut, predict before testing, or solve a clue). ' +
+    'NEVER write dumb filler like placing two items down and counting to 2. Include a clear win test and miss rule so it feels like a real exciting game.'
   );
 }
 
@@ -5152,8 +5156,8 @@ var SCENE_LAYOUTS = {
     { piece: 'rainbow', left: 4, top: 15, width: 14 },
     { piece: 'bookcase', left: 4, bottom: 41, width: 17 },
     { piece: 'window', left: 31, top: 11, width: 38 },
-    { piece: 'clock', right: 21, top: 13, width: 6 },
-    { piece: 'frame', right: 17, top: 27, width: 9 },
+    { piece: 'clock', right: 18.6, top: 10.5, width: 5.8 },
+    { piece: 'frame', right: 17, top: 30, width: 9 },
     { piece: 'plant', right: 3, bottom: 40, width: 11 }
   ],
   garden: [
