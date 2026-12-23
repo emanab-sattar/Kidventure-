@@ -77,19 +77,31 @@ async function verifySupabaseUser(accessToken) {
   }
 
   var cleanUrl = supabaseUrl.replace(/\/+$/, '');
-  var response = await fetch(cleanUrl + '/auth/v1/user', {
-    method: 'GET',
-    headers: {
-      apikey: supabaseSecretKey,
-      Authorization: 'Bearer ' + accessToken
-    }
-  });
+  var response;
+  try {
+    response = await fetch(cleanUrl + '/auth/v1/user', {
+      method: 'GET',
+      headers: {
+        apikey: supabaseSecretKey,
+        Authorization: 'Bearer ' + accessToken
+      }
+    });
+  } catch (netErr) {
+    console.error('[api/generate] Supabase auth fetch failed:', netErr && netErr.message ? netErr.message : netErr);
+    return { ok: false, status: 503, error: 'Could not reach login service right now. Please try again in a moment!' };
+  }
 
   if (!response.ok) {
     return { ok: false, status: 401, error: 'Your session expired. Please log in again.' };
   }
 
-  var userData = await response.json();
+  var userData;
+  try {
+    userData = await response.json();
+  } catch (jsonErr) {
+    console.error('[api/generate] Supabase auth returned invalid JSON');
+    return { ok: false, status: 502, error: 'Login service hiccuped. Please try again in a moment!' };
+  }
   if (!userData || !userData.id) {
     return { ok: false, status: 401, error: 'Could not verify your account. Please log in again.' };
   }
@@ -271,7 +283,13 @@ async function askGroqSafetyCheck(rules, textToCheck, groqKey) {
     return { safe: false, serviceError: true };
   }
 
-  var groqData = await groqResponse.json();
+  var groqData;
+  try {
+    groqData = await groqResponse.json();
+  } catch (groqJsonErr) {
+    console.error('[api/generate] Groq returned invalid JSON:', groqJsonErr && groqJsonErr.message ? groqJsonErr.message : groqJsonErr);
+    return { safe: false, serviceError: true };
+  }
   var rawAnswer = '';
   if (groqData && groqData.choices && groqData.choices.length > 0) {
     rawAnswer = String((groqData.choices[0].message && groqData.choices[0].message.content) || '')
@@ -486,7 +504,16 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    var geminiData = await geminiResponse.json();
+    var geminiData;
+    try {
+      geminiData = await geminiResponse.json();
+    } catch (geminiJsonErr) {
+      console.error('[api/generate] Gemini returned invalid JSON:', geminiJsonErr && geminiJsonErr.message ? geminiJsonErr.message : geminiJsonErr);
+      return res.status(502).json({
+        ok: false,
+        error: 'Hoot is taking a quick nap. Please try again in a moment!'
+      });
+    }
     var aiText = extractAiText(geminiData);
 
     if (!aiText) {
@@ -521,6 +548,7 @@ module.exports = async function handler(req, res) {
 
     return res.status(200).json(reply);
   } catch (error) {
+    console.error('[api/generate] Unhandled error:', error && error.stack ? error.stack : error);
     return res.status(500).json({
       ok: false,
       error: 'Something went wrong while creating your adventure. Please try again!'
