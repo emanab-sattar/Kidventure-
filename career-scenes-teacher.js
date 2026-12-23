@@ -153,6 +153,8 @@
       return stage === 0 ? shape('M-26 -54Q0 -70 26 -54Z', BROWN) + ITEMS.emptyPot() : stage === 1 ? ITEMS.sprout() : stage === 2 ? line('M0 -46V-104', 5) + many([[-1, -70], [1, -84], [-1, -100], [1, -104]], function (l) { return shape('M0 ' + l[1] + 'C' + l[0] * 6 + ' ' + (l[1] - 22) + ' ' + l[0] * 30 + ' ' + (l[1] - 24) + ' ' + l[0] * 36 + ' ' + (l[1] - 18) + 'C' + l[0] * 32 + ' ' + l[1] + ' ' + l[0] * 14 + ' ' + (l[1] + 6) + ' 0 ' + l[1] + 'Z', GREEN, 4); }) + ITEMS.emptyPot() : ITEMS.flowerPot();
     },
     emptyPot: function () { return shape('M-36 -50H36L28 0H-28Z', ORANGE) + box(-42, -58, 84, 18, 8, ORANGE); },
+    lightPlant: function () { return line('M0 -46V-116', 9) + line('M0 -46V-116', 4, GREEN) + many([[-1, -66], [1, -80], [-1, -98], [1, -112]], function (l) { return shape('M0 ' + l[1] + 'C' + l[0] * 6 + ' ' + (l[1] - 22) + ' ' + l[0] * 30 + ' ' + (l[1] - 24) + ' ' + l[0] * 36 + ' ' + (l[1] - 18) + 'C' + l[0] * 32 + ' ' + l[1] + ' ' + l[0] * 14 + ' ' + (l[1] + 6) + ' 0 ' + l[1] + 'Z', GREEN); }) + ITEMS.emptyPot(); },
+    darkPlant: function () { var d = 'M0 -46C-14 -100 6 -186 42 -176'; return line(d, 9) + line(d, 4, '#E9E3A0') + many([[-5, -96, -1], [4, -138, 1], [42, -176, 1]], function (l) { return shape('M' + l[0] + ' ' + l[1] + 'q' + l[2] * 6 + ' -14 ' + l[2] * 22 + ' -10q' + -l[2] * 6 + ' 12 ' + -l[2] * 22 + ' 10Z', '#E9E3A0'); }) + ITEMS.emptyPot(); },
     sprout: function () { return line('M0 -46V-78', 5) + shape('M0 -76C-6 -98 -28 -100 -34 -96C-32 -78 -14 -70 0 -76ZM0 -76C6 -98 28 -100 34 -96C32 -78 14 -70 0 -76Z', GREEN) + shape('M-36 -50H36L28 0H-28Z', ORANGE) + box(-42, -58, 84, 18, 8, ORANGE) ; },
     wateringCan: function () { return line('M36 -58C76 -66 76 -14 38 -16', 15) + line('M36 -58C76 -66 76 -14 38 -16', 6.5, SKY) + shape('M-36 -22L-78 -64L-88 -56L-40 -6Z', SKY) + at(-84, -62, -45, box(-17, -8, 34, 14, 6, YELLOW, 4)) + shape('M-40 -70H40V-10Q40 0 30 0H-30Q-40 0 -40 -10Z', SKY); },
     sideTable: function () { return shadow(0, 0, 112) + box(-92, -120, 20, 120, 8, WOOD_DARK) + box(72, -120, 20, 120, 8, WOOD_DARK) + box(-112, -140, 224, 30, 14, WOOD); },
@@ -878,21 +880,21 @@
     // AGES 9-10: two plants, one grown by the window and one in a cupboard. The child picks who guesses, then shows them.
     // In the dark a young plant grows long, pale and weak, because it is looking for light.
     lab: {
-      title: 'The two plants', hello: 'I grew these two at home. Who gets to guess first?',
+      title: 'The two plants', hello: 'Which plant do you think grew taller? Let the class guess first.',
       art: function () { return '<rect width="1200" height="900" fill="' + PEACH + '"/><g class="zoom-stuff"></g>'; },
       start: function (z) {
         var kids = ['kai', 'mika', 'isla', 'malik'], guessed = {}, shown = false, stuff = z.picture.querySelector('.zoom-stuff');
-        var GUESS = { kai: ['Maybe they’re both the same?', 'confused'], mika: ['The dark one is longer. It wants to find the light.', 'thinking'], isla: ['The dark one is tiny. Plants need light.', 'smile'], malik: ['Easy. The window one is bigger.', 'smile'] };
+        var GUESS = { kai: ['I think they’re both the same. They got the same water.', 'confused'], mika: ['I think the one in the cupboard. Maybe it grew tall to look for light.', 'thinking'], isla: ['The one by the window. Plants need light to grow.', 'smile'], malik: ['Easy. The one by the window.', 'smile'] };
         function name(k) { return z.names[k] || k.charAt(0).toUpperCase() + k.slice(1); }
         function pot(x, y) { return shape('M' + (x - 60) + ' ' + (y - 66) + 'H' + (x + 60) + 'L' + (x + 46) + ' ' + y + 'H' + (x - 46) + 'Z', ORANGE, 5) + box(x - 70, y - 84, 140, 30, 11, ORANGE, 5); }
         function leaf(x, y, side, size, color) { return at(x, y, 0, shape(side > 0 ? 'M0 0C14 -30 44 -34 56 -26C48 -2 24 8 0 0Z' : 'M0 0C-14 -30 -44 -34 -56 -26C-48 -2 -24 8 0 0Z', color, 4.5), size); }
         function byWindow(x, y) { return line('M' + x + ' ' + (y - 80) + 'V' + (y - 236), 14, INK) + line('M' + x + ' ' + (y - 80) + 'V' + (y - 236), 7, GREEN) + many([[-104, 1], [-128, -1], [-164, 1], [-190, -1]], function (l) { return leaf(x, y + l[0], l[1], 1.15, GREEN); }) + leaf(x, y - 232, 1, 0.8, MINT) + leaf(x, y - 232, -1, 0.8, MINT) + pot(x, y); }
         function inDark(x, y) { var d = 'M' + x + ' ' + (y - 80) + 'C' + (x - 26) + ' ' + (y - 210) + ' ' + (x + 10) + ' ' + (y - 390) + ' ' + (x + 92) + ' ' + (y - 356); return line(d, 11, INK) + line(d, 4.5, '#E9E3A0') + leaf(x - 8, y - 190, -1, 0.42, '#E9E3A0') + leaf(x + 12, y - 290, 1, 0.42, '#E9E3A0') + leaf(x + 90, y - 356, 1, 0.5, '#E9E3A0') + pot(x, y); }
         function paint(focus) {
-          stuff.innerHTML = many(['By the window', 'In the cupboard'], function (title, n) {
+          stuff.innerHTML = many(['By the window: light', 'In a cupboard: no light'], function (title, n) {
             var x = 310 + n * 580;
-            return box(x - 262, 28, 524, 504, 28, ['#FFF3B0', PLUM][n], 5) + words(x, 82, 42, title) +
-              (shown ? n ? inDark(x, 512) : byWindow(x, 512) : box(x - 120, 170, 240, 342, 22, CREAM, 5) + words(x, 380, 110, '?'));
+            return '<g data-plant="' + n + '">' + box(x - 262, 28, 524, 504, 28, ['#FFF3B0', PLUM][n], 5) + words(x, 82, 42, title) +
+              (shown ? n ? inDark(x, 512) : byWindow(x, 512) : box(x - 120, 170, 240, 342, 22, CREAM, 5) + words(x, 380, 110, '?')) + '</g>';
           }) + many(kids, function (k, i) {
             var x = 180 + i * 280;
             return button('data-guess="' + k + '" aria-pressed="' + Boolean(guessed[k]) + '"', 'Let ' + name(k) + ' guess', '<circle cx="' + x + '" cy="752" r="86" fill="' + (guessed[k] ? '#A7E8C6' : PAPER) + '" stroke="' + INK + '" stroke-width="5"/>' + at(x, 754, 0, root.KidventureKids.draw(k, { mood: guessed[k] ? GUESS[k][1] : z.startMoods[k], place: 'face', mark: false }), 0.6) + words(x, 882, 40, name(k)));
@@ -904,8 +906,8 @@
           if (g.dataset.guess) { var k = g.dataset.guess; guessed[k] = true; paint(key && '[data-guess="' + k + '"]'); z.say(GUESS[k][0], GUESS[k][1], k); return; }
           shown = true; paint();
           var quick = guessed.isla || guessed.malik, lost = guessed.kai || guessed.mika;
-          if (guessed.mika) z.say('I was right! The dark one is longer!', 'excited', 'mika'); else z.say('Wait, the dark one is longer? But it looks so weak.', 'surprised', 'isla');
-          z.room({ things: { sprout: { stage: 2 } } });
+          if (guessed.mika) z.say('I was right! The one from the cupboard is taller. But why is it so pale?', 'excited', 'mika'); else z.say('Wait, the one from the cupboard is taller? But why does it look so weak?', 'surprised', 'isla');
+          z.room({ things: { sprout: { item: 'lightPlant' }, 'watering-can': { item: 'darkPlant' } } }); // the class can still see both plants
           z.done(quick && lost ? 'both' : quick ? 'quick' : 'lost', quick ? 'kai' : 'isla', 'They showed two plants, one from the window (short, green, strong) and one from a dark cupboard (long, pale, weak). Only these children got to guess first: ' + Object.keys(guessed).map(name).join(', ') + '.');
         }
         paint();

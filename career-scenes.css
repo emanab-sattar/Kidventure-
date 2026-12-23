@@ -162,3 +162,4 @@
   .story-idea .button-yellow { flex: 1; }
 }
 .story-side [data-done]:disabled { opacity: 0.45; cursor: default; }
+@media (min-width: 861px) and (max-height: 760px) { .story-page .kidventure-kid { width: 185px; } .story-page svg { width: 160px; } }

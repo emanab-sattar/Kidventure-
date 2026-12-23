@@ -76,7 +76,7 @@
     classroom: {
       '9-10': {
         about: 'Half the class gets it, and half is lost. Teach them both.',
-        facts: 'Adam, Isla, Mika and Malik sit at four desks. The lesson is about why plants need light. Isla and Malik know it already and were bored. Adam and Mika were lost. The teacher grew two plants at home and has just shown them: the one from the window is short, green and strong, and the one from a dark cupboard is long, pale and weak, because it was looking for light. The board shows a sun and a plant.',
+        facts: 'Adam, Isla, Mika and Malik sit at four desks. The lesson is about why plants need light. Isla and Malik know it already and were bored. Adam and Mika were lost. The teacher brought two plants of the same kind from home. Both got the same water. One stood by the window: it had light, so it could make food, and it is short, green and strong. The other stood in a dark cupboard: it grew tall to look for light, but without light it could not make food, so it is pale and weak. The class guessed which one grew taller, and then the teacher showed them both. The board shows a sun and a plant.',
         steps: ['Give both halves of the class something real to think about.', 'Let the children explain it, and not only the teacher.', 'Make sure that Adam and Mika do not feel slow.', 'Find out if everyone really understands.'],
         twists: ['Malik answers so quickly that nobody else gets time to think.', 'Mika pretends to understand, because Isla sits next to her.', 'Isla knows the words, but she cannot say why it happens.', 'Adam is afraid to ask in front of Malik.', 'Malik wants to help, but he just tells people the answer.']
       },
@@ -342,34 +342,28 @@
         }
       },
       '9-10': {
-        skill: 'Creativity', rest: 'check', kind: 'You had two halves of a class to think about, and you kept looking for a way.', more: 'When you explain something, let the other person guess first. Guessing makes people curious.',
+        skill: 'Creativity', rest: 'check', most: 5, kind: 'You had two halves of a class to think about, and you kept looking for a way.', more: 'When you explain something, let the other person guess first. Guessing makes people curious.',
         after: {
-          both: ['malik|Longer, but so weak. I didn’t know that.', 'happy', 'kai:thinking isla:surprised:down mika:happy malik:surprised:down', 'why', 'You let both halves of the class guess. The bored ones and the lost ones all had something to think about.'],
-          quick: ['kai|Nobody asked Mika and me what we think.', 'worried', 'kai:sad mika:sad isla:smile malik:smile', 'left', ['Only Isla and Malik got to guess. Adam and Mika felt that the lesson wasn’t for them.', 'Ask the ones who are lost to guess first. Their ideas are useful too.']],
-          lost: ['isla|Can we guess too? We’re just sitting here.', 'worried', 'isla:bored malik:bored kai:smile mika:smile', 'left', ['Isla and Malik didn’t get to guess. They felt left out, so they were bored again.', 'Give the quick ones a real question too. Then everyone has something to think about.']]
+          both: ['malik|The plant with no light grew taller? But it looks so weak.', 'happy', 'kai:thinking isla:surprised:down mika:happy malik:surprised:down', 'why', 'You let both halves of the class guess. The bored ones and the lost ones all had something to think about.'],
+          quick: ['kai|Mika and I didn’t get to guess.', 'worried', 'kai:sad mika:sad isla:smile malik:smile', 'left', ['Only Isla and Malik got to guess. Adam and Mika felt that the lesson wasn’t for them.', 'Ask the ones who are lost to guess first. Their ideas are useful too.']],
+          lost: ['isla|Malik and I didn’t get to guess. We’re just sitting here.', 'worried', 'isla:bored malik:bored kai:smile mika:smile', 'left', ['Isla and Malik didn’t get to guess. They felt left out, so they were bored again.', 'Give the quick ones a real question too. Then everyone has something to think about.']]
         },
         q: {
-          left: ['Half the class feels left out. What do you do?', [
-            ['Ask @name what they see', '@|The dark one is long and pale. It looks ill.', 'happy', '@:thinking:raise', 'why', 'You brought @name back in with a real question. That made the lesson for everyone again.'],
-            ['Make pairs, one from each half', 'mika|Malik, why is the dark one so long?', 'happy', 'mika:happy:raise malik:thinking kai:smile isla:smile', 'why', 'You made pairs from both halves of the class. Now they could help each other.'],
-            ['Go on, there’s no time', '@|Then why are we even here?', 'worried', '@:cross', 'skip', ['You went on without them. They felt that they didn’t matter, so they stopped listening.', 'Stop for one minute and ask them something. It saves you time later.']]]],
-          skip: ['They’ve stopped listening. How do you get them back?', [
-            ['Let @name hold the plants', '@|It’s so floppy! Why is it like that?', 'happy', '@:surprised:raise', 'why', 'You gave @name something to do and not just something to hear. That woke everyone up.'],
-            ['Say sorry and let them guess', '@|I think it was looking for the light.', 'happy', '@:thinking:chin', 'why', 'You said sorry and gave them their turn. They had a really good guess.']]],
-          why: ['The dark plant is long but weak. Who should explain why?', [
-            ['Malik, but only with clues', 'malik|Okay, Mika. What does a plant make with light?', 'proud', 'malik:smile:raise mika:thinking kai:thinking isla:smile', 'check', 'You asked Malik for clues, not answers. He had a real job, and the others got time to think.'],
-            ['Mika, from what she sees', 'mika|It’s pale because it’s hungry. No light, no food!', 'excited', 'mika:excited:raise kai:happy isla:smile malik:smile', 'check', 'You trusted Mika to work it out, and she did. She won’t forget it now.'],
-            ['You, because it’s quicker', 'isla|We could have found that out ourselves.', 'thinking', 'isla:bored malik:bored kai:confused', 'told', ['You explained it yourself, so nobody had to think about it. Isla and Malik were bored again.', 'Let the class explain it first. You can still help at the end.']]]],
-          told: ['They heard you, but they’re not thinking about it. What do you change?', [
-            ['Ask them a question back', 'kai|So it grew long to look for light, and then it got hungry?', 'happy', 'kai:happy:raise isla:smile malik:smile', 'check', 'You turned your answer into a question. Then Adam put it together by himself.'],
-            ['Let them draw both plants', 'malik|Mine is so long that it doesn’t fit on the page!', 'happy', 'malik:happy:raise isla:happy kai:smile', 'check', 'You gave them something to do with it. Drawing made them look closely.']]],
-          check: ['How do you find out if everyone really gets it?', [
-            ['Ask about a plant under a box', 'kai|It would grow long and pale, looking for light!', 'proud', 'kai:proud:raise mika:happy isla:happy malik:smile', 'end', 'You asked a new question that they couldn’t just repeat. Adam’s answer showed that he really understood.'],
-            ['Let each pair plan a new test', 'isla|Half light, half dark. Mika, what’s your guess?', 'excited', 'isla:excited:raise mika:happy kai:happy malik:happy', 'end', 'You let them plan their own test. Isla and Mika worked together, and nobody was bored or lost.'],
+          left: ['Two children feel left out. What do you do?', [
+            ['Ask @name to compare the plants', '@|The plant from the cupboard is taller. But it’s pale, and it can’t stand up.', 'happy', '@:thinking:raise', 'why', 'You brought @name back in with a real question. That made the lesson for everyone again.'],
+            ['Let pairs look at the plants', 'mika|Malik, look! The one from the cupboard is taller, but it’s so thin.', 'happy', 'mika:happy:raise malik:thinking kai:smile isla:smile', 'why', 'You made pairs from both halves of the class. Now they could help each other.'],
+            ['Go on with the lesson', '@|Okay. Then I’ll just wait until it’s over.', 'worried', '@:bored', 'why', ['You went on without them. They felt that they didn’t matter, so they stopped listening.', 'Stop for one minute and ask them something. It saves you time later.']]]],
+          why: ['Why did the plant in the cupboard get tall but weak? Who should explain it?', [
+            ['Malik gives Mika a clue', 'mika|Oh! It grew tall to look for light. But with no light it couldn’t make food, so it’s weak.', 'proud', 'mika:excited:raise malik:proud kai:thinking isla:smile', 'check', 'You asked Malik for a clue, not the answer. He had a real job, and Mika got time to think.'],
+            ['Adam says what he thinks', 'kai|It got tall to look for light. But it found no light, so it had no food. Is that why it’s weak?', 'excited', 'kai:excited:raise mika:happy isla:smile malik:smile', 'check', 'You trusted Adam to work it out, and he did. He won’t forget it now.'],
+            ['You explain it yourself', 'isla|You said that no light means no food. We could have found that out ourselves.', 'thinking', 'isla:bored malik:bored kai:confused mika:worried', 'check', ['You explained it yourself, so nobody had to think about it. Isla and Malik were bored again.', 'Let the class explain it first. You can still help at the end.']]]],
+          check: ['How will you find out if everyone understands why plants need light?', [
+            ['Ask about a plant in a box', 'kai|There’s no light in a box. So it would get tall and weak, like the one from the cupboard!', 'proud', 'kai:proud:raise mika:happy isla:happy malik:smile', 'end', 'You asked a new question that they couldn’t just repeat. Adam’s answer showed that he really understood.'],
+            ['Let everyone draw both plants', 'mika|I drew the sun next to the green one. It makes food with the light!', 'excited', 'mika:excited:raise isla:happy kai:happy malik:happy', 'end', 'You let everyone show it in a drawing. You could see that Mika understood, and nobody was bored.'],
             ['Ask “Any questions?”', 'mika|Um, no.', 'thinking', 'mika:worried:down', 'um', ['Mika had a question. But she was too shy to say it in front of everyone.', 'Give people something to do or draw. That shows you what they understand.']]]],
-          um: ['Mika didn’t sound sure. What do you do?', [
-            ['Let everyone write one question', 'mika|Mine is: can the pale one get better?', 'happy', 'mika:smile:raise kai:smile isla:smile malik:thinking', 'end', 'You found a way to ask that wasn’t scary. Mika had a great question all along.'],
-            ['Let the pairs talk about it', 'malik|Mika wants to put the pale one in the window. Can we?', 'happy', 'malik:happy:raise mika:happy kai:smile isla:smile', 'end', 'You let them talk in pairs first. That made it easier for Mika to share her idea.']]]
+          um: ['Mika looks unsure, but she didn’t ask anything. What do you do?', [
+            ['Let everyone write a question', 'mika|Mine is: will the weak plant get better if it gets light now?', 'happy', 'mika:smile:raise kai:smile isla:smile malik:thinking', 'end', 'You found a way to ask that wasn’t scary. Mika had a great question all along.'],
+            ['Let them talk in pairs first', 'malik|Mika wants to put the weak plant by the window, so it can make food. Can we?', 'happy', 'malik:happy:raise mika:happy kai:smile isla:smile', 'end', 'You let them talk in pairs first. That made it easier for Mika to share her idea.']]]
         }
       },
       '11-12': {
@@ -422,7 +416,7 @@
     },
     classroom: {
       '6-8': ['You are teaching your class how a plant grows. This is new for them.', 'There are a lot of hard words on the board. Adam and Mika are lost, and Isla and Malik are bored.', 'Water the plant, so the class can see it grow.'],
-      '9-10': ['You are teaching your class why plants need light.', 'Isla and Malik know it already, so they are bored. Adam and Mika are lost.', 'Choose who guesses. Then show the class both plants.'],
+      '9-10': ['You are teaching your class why plants need light.', 'Isla and Malik know it already, so they are bored. Adam and Mika are lost.', 'Tap a child to hear their guess. Then show the class both plants.'],
       '11-12': ['Today’s lesson is about plants. Mika grew one at home, and the class was going to look at it.', 'But the pot just fell over and broke. It was nobody’s fault. The class is waiting, and you have only ten minutes.', 'Make a new lesson with two things that are still in the room.']
     }
   };
@@ -496,11 +490,12 @@
         ['This is new for the class. And there are so many hard words.', [], [316, 14, 500]],
         ['Adam and Mika are lost.', ['person-kai', 'person-mika']],
         ['And Isla and Malik are bored.', ['person-isla', 'person-malik']]] },
-      '9-10': { tap: 'board', act: 'sprout', steps: [
+      '9-10': { tap: 'board', act: 'sprout', zoom: 'lab', steps: [
         ['You are teaching why plants need light. Tap the board to see your lesson.'],
-        ['A plant needs light to make its food.', [], [316, 14, 500]],
-        ['Isla and Malik know this already, so they are bored.', ['person-isla', 'person-malik']],
-        ['But Adam and Mika are lost.', ['person-kai', 'person-mika']]] },
+        ['This is your lesson: a plant needs light to make its food.', [], [316, 14, 500]],
+        ['Isla and Malik know this already, so they are bored. Adam and Mika don’t understand it yet.', []],
+        ['So you brought two plants to show them. This one stood by the window, so it got light.', ['[data-plant="0"]'], 'close'],
+        ['The other one stood in a dark cupboard, so it got no light. Both plants got the same water.', ['[data-plant="1"]'], 'close']] },
       '11-12': { tap: 'sprout', act: 'sprout', steps: [
         ['Today your class was going to look at a real plant. Tap it to see what happened.'],
         ['The pot just fell over and broke. It was nobody’s fault.', [], [0, 110, 360]],
@@ -750,6 +745,7 @@
   // Without this, Gemini asks the same thing again and again and forgets the secret.
   function partOfStory(game, answer) {
     var n = game.log.filter(function (l) { return !l.off; }).length + (answer ? 1 : 0);
+    if (!game.made && sceneOf(game).story.most) n += 2; // a short story: everybody has seen the problem, so it gets to the reason sooner
     return 'WHERE WE ARE NOW, step ' + (n + 1) + ': ' + (game.solved ? 'AFTER THE END. The problem is solved and the child wants to go on. The same children use what they learned once more, with the same things. Keep it light.' :
       n < 2 ? 'FIND OUT. A first piece of the truth comes to light.' :
       n < 3 ? 'THE TRUTH. What the teacher just did leads someone to say the real reason out loud, if it was not said yet. The others now see the problem in another way.' :
@@ -1210,9 +1206,12 @@
     function next(me, answer, early) {
       var turns = me.log.filter(function (l) { return !l.off; }).length + 1;
       if (answer && answer.typed && (turns >= MOST_TURNS + 3 || me.log.length >= 24)) { early = true; answer = null; } // long enough: end it kindly
-      var last = early || (Boolean(answer) && !answer.typed && (me.solved || turns >= MOST_TURNS)), began = Date.now();
+      // A short story ("most") goes on with our own words after our own choices. An idea of the child changes it, with Gemini.
+      var most = (!me.made && sceneOf(me).story.most) || 0, ours = most && answer && !answer.typed && pickedFrom(me, answer.text),
+          full = Boolean(most && answer && !ours && turns >= most);
+      var last = !ours && (early || full || (Boolean(answer) && !answer.typed && (me.solved || turns >= MOST_TURNS))), began = Date.now();
       // After Gemini failed once in this story, ready choices no longer wait for it
-      var job = me.ready && !me.made && !last && !(answer && answer.typed) ? Promise.resolve({ step: null, why: me.why, prompt: '' }) : getStep(me, answer, last);
+      var job = ours ? Promise.resolve({ step: null, why: 'Our own story.', prompt: '' }) : me.ready && !me.made && !last && !(answer && answer.typed) ? Promise.resolve({ step: null, why: me.why, prompt: '' }) : getStep(me, answer, last);
       return job.then(function (r) {
         if (!alive || game !== me) return;
         me.busy = '';
@@ -1234,7 +1233,7 @@
           show(); return;
         }
         me.missed = false;
-        var step = r.step || readyStep(me, answer, early);
+        var step = r.step || readyStep(me, answer, early || full);
         step.gemini = Boolean(r.step);
         var off = /off|real|unsafe|private/.test(step.answer) && answer && answer.typed && !last && me.now.choices.length > 0;
         if (off) sameQuestion(me, step); // eating the apple does not change the story
