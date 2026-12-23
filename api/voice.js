@@ -181,9 +181,8 @@ module.exports = async function handler(req, res) {
     var spokenText = voiceSigning.fillPlayer(text, playerLabel);
 
     var model = process.env.GEMINI_TTS_MODEL || DEFAULT_TTS_MODEL;
-    // The voice the kids picked, if it is one of Hoot's voices; otherwise the default
-    var pickedVoice = typeof body.voice === 'string' ? body.voice : '';
-    var voiceName = voiceSigning.isHootVoice(pickedVoice) ? pickedVoice : (process.env.HOOT_VOICE || DEFAULT_HOOT_VOICE);
+    // Hoot always uses the Leda voice
+    var voiceName = DEFAULT_HOOT_VOICE;
 
     var geminiBody = {
       contents: [{ role: 'user', parts: [{ text: HOOT_STYLE + spokenText }] }],
