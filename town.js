@@ -601,10 +601,18 @@ function townItemArt(kind) {
   switch (kind) {
     case 'apples': return townFruit(-6, -5.6, 5.4, '#FF6B6B') + townFruit(6, -5.6, 5.4, '#FF6B6B') + townFruit(0, -14.4, 5.4, '#FF6B6B', true);
     case 'bananas': return '<g class="adv-abs" transform="translate(-13 -25) scale(.26)">' + ANIMATION_DRAWINGS.banana + '</g>'; // the same pretty banana as the game cartoon
-    case 'carrots': return [-4.4, 4.4].map(function (x, i) {
-      return '<g class="adv-abs" transform="rotate(' + (i ? 10 : -10) + ' ' + x + ' 0)"><path d="M' + (x - 2) + ' -21l-1.6 -4M' + x + ' -21v-5M' + (x + 2) + ' -21l1.6 -4" stroke="#6CC46A" stroke-width="2" stroke-linecap="round"/>' +
-        '<path d="M' + (x - 4) + ' -20q4 -2.4 8 0l-3.2 19q-.8 1.6 -1.6 0z" fill="#FF9F45" ' + T + '/>' +
-        '<path d="M' + (x - 2.6) + ' -15h2.4M' + (x + 0.4) + ' -10h2M' + (x - 1.8) + ' -6h1.6" stroke="#E07B22" stroke-width="1" stroke-linecap="round"/></g>';
+    case 'carrots': return [[-4.8, -12], [4.6, 11]].map(function (c, i) {
+      var x = c[0];
+      return '<g class="adv-abs" transform="translate(' + x + ' -1) rotate(' + c[1] + ')">' +
+        // lush leafy green carrot top (rounded leaves, not thin sticks)
+        '<path d="M0 -18c-3 -3 -5 -7 -2 -9c2 -1 4 2 2 9z" fill="#6CC46A" stroke="#514168" stroke-width="1.1" stroke-linejoin="round"/>' +
+        '<path d="M0 -18c-1.4 -4 -0.4 -9 1.6 -9c2 0 2 5 -1.6 9z" fill="#8AE07E" stroke="#514168" stroke-width="1.1" stroke-linejoin="round"/>' +
+        '<path d="M0 -18c2.6 -2.6 5.6 -5 5 -2.2c-.5 2 -2.6 2.8 -5 2.2z" fill="#58B258" stroke="#514168" stroke-width="1.1" stroke-linejoin="round"/>' +
+        // plump rounded tapered carrot body standing down to y = 0
+        '<path d="M-5.2 -15.5q0 -3.8 5.2 -3.8t5.2 3.8l-3.2 14q-.7 2.2 -2 2.2t-2 -2.2z" fill="#FF9436" ' + T + '/>' +
+        // soft highlight & crisp ridge marks so it reads instantly as a carrot
+        '<path d="M-2.8 -14.5l1 8.5" stroke="#FFC987" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<path d="M-3.4 -11.5h2.6M0.2 -8.2h2.4M-2.2 -4.8h2" stroke="#D96818" stroke-width="1.15" stroke-linecap="round"/></g>';
     }).join('');
     case 'grapes': return '<path d="M1 -19l1 -4" stroke="#7A5230" stroke-width="1.4" stroke-linecap="round"/>' + townLeaf(2, -21, -20) +
       [[-4.4, -15], [2.6, -15.6], [-7, -9], [0, -9], [6.4, -9.6], [-3.4, -3.4], [3.4, -3.6]].map(function (g) {
@@ -779,7 +787,7 @@ function drawTownMarketArt() {
     '<path d="M276 160h128l-8 -14h-112z" fill="#FF6B9A" ' + L + '/>' + advRepeat(8, function (i) { return '<path d="M' + (284 + i * 15) + ' 146l-3 14" stroke="#FFFFFF" stroke-width="4"/>'; }) +
     '<path d="M284 160v28M396 160v28" stroke="#514168" stroke-width="2"/>' +
     [['watermelon', 300], ['oranges', 340], ['pears', 380]].map(function (f) { return townTap('item', ' data-item="' + f[0] + '"', f[1], 188, '<rect x="-18" y="-28" width="36" height="44" fill="transparent"/>' + townItemArt(f[0])) + townCoin(f[1], 198, TOWN_ITEMS[f[0]].price); }).join('') +
-    townTap('item', ' data-item="tomatoes"', 430, 228, '<rect x="-18" y="-34" width="36" height="36" fill="transparent"/>' + '<rect x="-14" y="-16" width="28" height="16" rx="2" fill="#C98B5A" ' + L + '/>' + '<g transform="translate(0 -16)">' + townItemArt('tomatoes') + '</g>') + townCoin(430, 220, TOWN_ITEMS.tomatoes.price) +
+    townTap('item', ' data-item="tomatoes"', 414, 228, '<rect x="-18" y="-34" width="36" height="36" fill="transparent"/>' + '<rect x="-14" y="-16" width="28" height="16" rx="2" fill="#C98B5A" ' + L + '/>' + '<g transform="translate(0 -16)">' + townItemArt('tomatoes') + '</g>') + townCoin(414, 220, TOWN_ITEMS.tomatoes.price) +
     // the checkout: the cashier, the till and the belt
     townPerson(560, 196, 2.0, { skin: '#E0A97E', shirt: '#2FAF6E', hair: '#2E2238', cls: 'town-cashier' }) +
     '<rect x="468" y="170" width="150" height="58" fill="#B7A9F0" ' + L + '/>' +
