@@ -320,8 +320,28 @@
       window.location.href = './progress.html';
     }
 
+    function soloAvatarKey() {
+      return labSaveKey(user) + '-avatar';
+    }
+
+    function loadLabSoloAvatar() {
+      try {
+        var saved = localStorage.getItem(soloAvatarKey());
+        return saved && LAB_TEAM_ANIMALS.indexOf(saved) !== -1 ? saved : '';
+      } catch (err) {
+        return '';
+      }
+    }
+
+    function saveLabSoloAvatar(animal) {
+      if (!user || LAB_TEAM_ANIMALS.indexOf(animal) === -1) return;
+      try { localStorage.setItem(soloAvatarKey(), animal); } catch (err) { /* private mode */ }
+    }
+
     function currentSoloAvatar() {
       if (lab.soloAvatar && LAB_TEAM_ANIMALS.indexOf(lab.soloAvatar) !== -1) return lab.soloAvatar;
+      var saved = user ? loadLabSoloAvatar() : '';
+      if (saved) return saved;
       if (user && user.avatar && LAB_TEAM_ANIMALS.indexOf(user.avatar) !== -1) return user.avatar;
       return 'bunny';
     }
@@ -487,58 +507,77 @@
       // Mode 1: a brand-new mission with an animal client
       if (lab.loadingMode === 'challenge') {
         var avoidText = usedChallengeTitles.length > 0 ? 'Do NOT repeat any of these previous missions: ' + usedChallengeTitles.join(', ') + '. ' : '';
-        var problemTypes = ['building a strong bridge or span over a gap', 'protecting a soft object from a gentle drop or bump', 'balancing an uneven load without tipping', 'sending a clear signal or message across a room', 'sorting different-sized items automatically', 'measuring or comparing weight or distance', 'making a wind-powered mover or sail', 'building a ramp or chute that steers something to a target', 'making a grabber or reach-extender tool', 'building a tall stand that resists a wiggle or push', 'making a lever or catapult to gently toss a paper ball', 'designing a two-part helper that carries and stops safely', 'making a directional shadow signal or pointer'];
+        var problemTypes = [
+          'building a strong bridge or span over a gap that holds uneven weight',
+          'protecting a soft object from a gentle drop AND a side bump',
+          'balancing a lopsided load so it stays level without tipping',
+          'sending a clear two-part signal or message across a room using sound or motion',
+          'sorting different-sized items automatically down one track',
+          'measuring or comparing weight or distance accurately without a ruler or scale',
+          'making a wind-powered mover that steers around an obstacle to a target',
+          'building a curved ramp or self-braking chute that lands an item inside a small zone',
+          'making a mechanical grabber or reach-extender that picks up two different shapes',
+          'building a tall tower with the fewest parts that resists a wiggle and holds a load',
+          'making a lever or launcher that hits a specific landing zone consistently',
+          'designing a two-stage helper that carries an item, stops on cue, and releases it safely',
+          'building a counterweight lifter that raises a small toy from floor level without touching the toy',
+          'making a directional pointer or weather vane that reacts to a gentle breeze and returns to steady'
+        ];
         var chosenType = problemTypes[Math.floor(Math.random() * problemTypes.length)];
-        var extraSkills = ['physical (careful hands, fine motor building)', 'social (planning or testing with a family member or friend)', 'emotional (patience, trying again after a design fails)'];
+        var extraSkills = ['physical (steady hands, fine motor assembly, careful aiming)', 'social (planning, role-sharing, or testing with a family member or friend)', 'emotional (staying calm after a failed test, diagnosing why it failed, and improving)'];
         var chosenSkill = extraSkills[Math.floor(Math.random() * extraSkills.length)];
+        var ageDifficultyRule = ageGroup === '6-8'
+          ? 'AGES 6-8 CHALLENGE: Give an exciting, hands-on puzzle with ONE clear physical test AND ONE simple constraint (for example: holds 2 small toys through 3 gentle shakes, rolls a paper ball around a shoe obstacle into a target zone, or stands taller than a cup during 3 puffs of air). Make it genuinely fun and tricky enough that the first try might wobble or miss!'
+          : ageGroup === '9-10'
+            ? 'AGES 9-10 CHALLENGE: Make it a real multi-part engineering puzzle with a specific measurable target AND TWO competing constraints (for example: spans a book-wide gap while holding 3 blocks without sagging, slides a toy into a narrow landing zone without overshooting, or lifts a toy off the floor without touching it directly). A flat sheet or single cup must FAIL—the child needs real structure (triangles, braces, counterweights, angled guides, or levers).'
+            : 'AGES 11-12 CHALLENGE: Run it like a junior engineering contest! Include a clear numeric target, TWO real constraints, and a design trade-off where improving one part risks breaking another (for example: tallest free-standing tower using only 2 of the 3 items that holds 2 blocks through 5 firm floor taps; self-braking ramp that launches a paper ball across a gap and stops inside a hand-width zone; mechanical arm that lifts and releases 2 different items from arm\'s length; or a pivoting bridge that opens and re-closes while holding weight). Require real redesign and iteration.';
 
         var challengePrompt =
           'You are Hoot, a friendly inventor guide for a child aged ' + ageGroup + '. ' +
           SAFETY_RULES +
-          'Create ONE genuinely challenging inventor mission. An animal client has a tricky engineering problem, and the child builds a clever solution offline with household items, tests it 5 times, then shows it and explains how it works. ' +
-          'It must build real engineering thinking, problem-solving, logic, and iteration—NOT an easy 1-minute craft like simply putting toys in a cup or setting things on a flat sheet. ' +
+          'Create ONE genuinely clever, engaging, and challenging inventor mission. An animal client has an urgent, playful, story-driven engineering problem, and the child builds an original solution offline with everyday items, tests it 5 times, diagnoses what fails, and shows how it works. ' +
+          'It must spark real curiosity, engineering thinking, logic, physics intuition, and iteration—NEVER a dull 1-minute craft like simply putting toys in a cup, folding a plain tray, or taping things to a flat sheet. ' +
           'Kind of problem: ' + chosenType + '. Extra skill to emphasize: ' + chosenSkill + '. ' +
 
           'CORE RULE: the title, story, client, goal, test, materials, and safety tip must all describe the SAME single mission. ' +
-          'Decide the goal first: what the finished build must DO, with a concrete, testable challenge the child can test alone at home. ' +
-          'Then write a title and story that only explain that goal. Every detail in the story must be something the child can build, test, or use. ' +
+          'Decide the measurable goal first: what the finished build must DO and what counts as a clear win versus a clear fail. ' +
+          'Then write a punchy title and lively story with playful stakes (like a surprise breeze, a wobbling obstacle, a tiny landing zone, or a big deadline in the client\'s world). Every detail in the story must matter to the build or test. ' +
 
           'CLIENT: "client" is one animal from this list: ' + LAB_CLIENTS.join(', ') + '. "clientName" is a short, fun first name (1 word). ' +
-          '"say" is what the client says to the child: 1 short sentence, under 14 words, asking for help with exactly the goal. The client has the problem, and the child is the inventor who helps. ' +
+          '"say" is what the client says to the child: 1 lively sentence, under 14 words, asking for help with exactly the goal. The client has the problem, and the child is the inventor who solves it. ' +
 
           'HOME TEST RULE: the child must be able to test the build at home with safe items and no machines. ' +
           'The thing being moved, protected, or held must be a safe stand-in the child owns (a paper ball, a toy, a block, a plastic cup), never anything glass, breakable, tiny, or swallowable. ' +
           'The child tries it 5 times, so one try must be quick, repeatable, done on the floor, and must not break anything. ' +
-          '"howToTest": 1 short sentence saying how to do one try with a clear action (tilt, shake, blow, push, drop, or signal). "testQuestion": a yes or no question with a clear pass condition the child checks after each try (for example: "Did all 3 blocks stay on after 5 gentle shakes?"). ' +
+          '"howToTest": 1 crisp sentence saying how to run one fair, repeatable try with a clear action (tilt, shake, blow, push, drop, or ring/signal) and measurable distance, count, or target. ' +
+          '"testQuestion": a strict yes-or-no question with a clear pass/fail rule the child checks after each try (for example: "Did all 3 blocks stay on across the gap during 5 firm table taps without sagging?"). ' +
 
-          'OPEN-ENDED RULE: no instructions and no build plan, and many different ways to solve it. ' +
+          'OPEN-ENDED RULE: no instructions and no build plan—many clever designs should be possible. ' +
           '"materials": exactly 3 soft, light, unbreakable household items. Choose them from this list when you can: ' + LAB_MATERIAL_POOL.join(', ') + '. ' +
-          'Paper, cardboard, and tape are always allowed, so do not list them. The 3 items must be a surprising, loose mix that makes the child think—not the obvious parts of one ready-made solution—and each must be usable in this mission. No cutting, no tools, no chemicals. ' +
-          '"planQuestions": 3 short questions (under 9 words each) that push real engineering thinking (such as what could fail first, how to balance weight, or how to brace a weak spot). Never give the answer. ' +
-          '"buildTip": 1 short sentence with a real structural hint (such as folding paper into triangles or making a wide base), never the whole solution. ' +
-          '"twist": a noticeably harder level 2 for the SAME goal and the same build, adding a real new engineering test on the floor (for example: one extra block plus a gentle shake, moving it twice as far, using a smaller base, or testing with a steady blow of air). ' +
+          'Paper, cardboard, and tape are always allowed, so do not list them. Pick a surprising, creative mix that forces clever thinking (never 3 obvious parts of one ready-made solution), and make sure each item can genuinely help solve this mission. No cutting, no tools, no chemicals. ' +
+          '"planQuestions": 3 sharp questions (under 10 words each) that push real engineering thinking (such as what is the weakest spot, how to counter the failure force, or what trade-off you must make). Never give away the answer. ' +
+          '"buildTip": 1 short sentence with a real structural/physics principle hint (like triangles stopping wobble, wide bases lowering tipping, friction slowing a slide, or levers trading distance for lift), never the whole solution. ' +
+          '"twist": a noticeably harder Level 2 for the SAME goal and build that introduces a NEW failure mode or constraint—NOT just "add one more item" every time (for example: add a steady crosswind blow test, double the gap or distance, shrink the landing target by half, remove one support leg, or trigger it hands-free). ' +
           '"safetyReminder": one short sentence naming the biggest real risk in THIS mission. ' + grownUpRule +
           '"testAction": the one move the test makes, so the game can act it out: tilt (tip it a little), shake (wiggle it), blow (wind or air), push (a gentle push), drop (let it fall or land), or ring (a signal, sound or message reaching someone). ' +
           '"testLoad": how many small things sit on or in the invention during the test, a whole number from 0 to 3 (0 when nothing sits on it). The twist also has an "action" from the same list. ' +
 
           'SETTING: the story must happen in ' + LAB_WORLD_WORDS[labWorldFor()] + ', because that is the picture the child sees. The client lives there or is visiting. ' +
-          'PROPS: "props" shows THE PROBLEM from the story inside the client\'s world, so a child sees it at a glance (for example: the tilted shelf with snacks sliding off, the cracked egg nest, the door nobody hears). Give 1 prop, or 2 only if both are named in the story. ' +
+          'PROPS: "props" shows THE PROBLEM from the story inside the client\'s world, so a child sees it at a glance (for example: the tilted shelf with snacks sliding off, the cracked nest, the blocked gap). Give 1 prop, or 2 only if both are named in the story. ' +
           'Never add a random object, fruit, or food the story does not name, and nothing that would not be in that world (no apples on an iceberg). ' +
           'Each has "name" (1 or 2 words) and "drawing": one of ' + Object.keys(ANIMATION_DRAWINGS).slice(0, 30).join(', ') + ' only if it is exactly that thing, otherwise "". ' +
           'Only when "drawing" is "", add "shapes": a cute, colourful, easy-to-recognise drawing of the problem with 8 to 16 shapes (show what goes wrong, like things sliding off with little motion lines) on a 100 by 100 canvas standing at y = 94, using {"s": "circle", "x", "y", "r"}, {"s": "ellipse", "x", "y", "rx", "ry"}, {"s": "rect", "x", "y", "w", "h", "round"}, {"s": "poly", "points": [[x, y], ...]}, {"s": "line", "points": [[x, y], ...], "width"}, each with a "color" from: ' + SHAPE_COLOR_NAMES.join(', ') + '. ' +
-          'Avoid overused or overly easy ideas: plain baskets, flat trays, open cups that just hold things, lost or runaway things to catch. ' +
+          'Avoid boring or overused ideas: plain baskets, flat trays, open cups that just hold things, static holders with no real test force, or lost things to catch. ' +
           avoidText + 'Do not repeat an earlier setting, client, or kind of problem, even with a new title. ' +
 
           'AGE AND LANGUAGE: ' + getAgeCriteria(ageGroup) + ' ' +
           'Use only everyday words a child aged ' + ageGroup + ' knows, and one idea per sentence. ' +
-          'DIFFICULTY BY AGE: for ages 6-8, give a fun, real building challenge with one clear test (like holding 2 toys during a tilt or reaching a target a hand-span away). ' +
-          'For ages 9-12, make it truly challenging like a junior engineering contest: include a specific measurable target AND a real constraint (for example: holds 3 blocks across a book-wide gap, survives 5 gentle pushes without sliding off, moves a paper ball 3 steps without touching it, or keeps something safe from a knee-high drop) where a single flat piece will FAIL. ' +
-          'For ages 9-12, require a clever multi-part solution (balance, bracing, hinge, ramp, lever, or counterweight) where the child has to make real design trade-offs. ' +
-          'The younger the child, the shorter the story and goal. No grown-up or technical words. ' + readingRule + ' ' +
+          ageDifficultyRule + ' ' +
+          'The younger the child, the shorter the story and goal. No grown-up jargon. ' + readingRule + ' ' +
 
-          'CHECK BEFORE REPLYING: (a) the title, the client\'s words, and the goal all match, (b) every story detail is usable in the build, ' +
-          '(c) the child can test it 5 times at home with the listed items plus paper, cardboard, and tape, (d) the twist keeps the same goal and build, ' +
-          '(e) the safety tip is about this build, (f) nothing breaks the SAFETY RULES. If any check fails, rewrite. ' +
+          'CHECK BEFORE REPLYING: (a) the title, client\'s words, goal, and test all match, (b) a lazy flat sheet or single cup would FAIL the test, (c) the story has fun stakes and every detail connects to the build, ' +
+          '(d) the child can test it 5 times safely at home with the listed items plus paper, cardboard, and tape, (e) the twist adds a genuinely new constraint or failure mode, ' +
+          '(f) the safety tip fits this build, (g) nothing breaks the SAFETY RULES. If any check fails, rewrite. ' +
 
           'Reply with ONLY valid JSON, in this order: ' +
           '{"problemType": "2-4 words naming the kind of problem", ' +
@@ -1673,9 +1712,10 @@
       panel.className = 'room-play-area hq-panel';
       var errorCard = card.querySelector('.room-error-card');
       if (errorCard) {
+        errorCard.classList.add('has-hq');
         var note = document.createElement('p');
         note.className = 'hq-error-note';
-        note.textContent = 'While you wait, explore Hoot\'s Big Lab!';
+        note.textContent = 'Take a quick break in Hoot\'s Big Lab while you get ready to try again!';
         errorCard.appendChild(note);
         errorCard.appendChild(panel);
       } else {
@@ -1886,6 +1926,10 @@
         if (LAB_TEAM_ANIMALS.indexOf(picked) !== -1) {
           lab.soloAvatar = picked;
           lab.teams[0].animal = picked;
+          if (lab.teams[1].animal === picked) {
+            lab.teams[1].animal = picked === 'fox' ? 'bunny' : 'fox';
+          }
+          saveLabSoloAvatar(picked);
           playHootSound('tap');
           drawLabPage();
           var againAnimal = root.querySelector('[data-act="solo-animal"][data-animal="' + picked + '"]');
@@ -2049,7 +2093,8 @@
         lab.save = loadLabSave(user);
         labBackground = 'spooky'; // every visit starts with the default background; picking one changes it for this visit
         lab.resume = loadLabResumeRaw(user) ? loadLabResume() : null; // a mission left unfinished last time (Resume brings back its background)
-        var other = user.avatar && LAB_TEAM_ANIMALS.indexOf(user.avatar) !== -1 ? user.avatar : 'bunny';
+        var savedAvatar = loadLabSoloAvatar();
+        var other = savedAvatar || (user.avatar && LAB_TEAM_ANIMALS.indexOf(user.avatar) !== -1 ? user.avatar : 'bunny');
         lab.soloAvatar = other;
         lab.teams[0].animal = other;
         lab.teams[1].animal = other === 'fox' ? 'bunny' : 'fox';
