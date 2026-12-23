@@ -10,10 +10,10 @@ var DEFAULT_HOOT_VOICE = 'Leda'; // youthful and bright; try others with HOOT_VO
 // How Hoot should sound: a super cheerful, playful owl hosting a show for young kids.
 // (Said before every line, never read out on its own.)
 var HOOT_STYLE =
-  'Say this as Hoot, a playful, super cheerful owl hosting a game show for young children. ' +
-  'Smile the whole time so the smile comes through. Use a bright, bouncy, sing-song voice full of energy, ' +
-  'with a little giggle in it. Speak slowly and very clearly and stretch the fun words. ' +
-  'Sound amazed and delighted when you praise, and wonderfully curious when you ask a question:\n';
+  'Read this as Hoot, a warm, lively owl storyteller hosting a fun game show for kids aged 6 to 12. ' +
+  'Sound like you are telling an exciting story right to the child—expressive, friendly, smiling, and full of spark! ' +
+  'Build gentle suspense on dares and guesses, cheer with real joy on wins, and slow down slightly so every rule is super clear and easy to follow. ' +
+  'Never sound flat, robotic, or rushed:\n';
 
 // Helper 1: Read the data sent from our HTML page
 function getRequestData(req) {
