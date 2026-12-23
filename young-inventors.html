@@ -470,13 +470,13 @@
 
     // The drawing rules for Hoot's picture of the child's invention (only numbers and colour names come back)
     function shapesGuide() {
-      return 'DRAWING: "shapes" must faithfully convert the child\'s ACTUAL uploaded photo of what they built into a detailed, colourful Kidventure-style cartoon sticker (NOT their earlier plan sketch and NOT a generic box). ' +
-        'Use 24 to 42 layered shapes on a 100 by 100 canvas (x goes right, y goes down), standing squarely on the floor at y = 94 and filling most of the canvas (width 68 to 88). ' +
+      return 'DRAWING: "shapes" must turn what the child built in the photo into a cute, chunky, flat-pastel Kidventure-style cartoon sticker sketch (like a friendly kids\' picture-book illustration—NOT a filtered photo, NOT photorealistic, NOT their earlier plan sketch, and NOT a generic box). ' +
+        'Use 24 to 42 clean, bold layered shapes on a 100 by 100 canvas (x goes right, y goes down), standing squarely on the floor at y = 94 and filling most of the canvas (width 68 to 88). ' +
         'Shapes: {"s": "circle", "x", "y", "r"}, {"s": "ellipse", "x", "y", "rx", "ry"}, {"s": "rect", "x", "y", "w", "h", "round"}, {"s": "poly", "points": [[x, y], ...] (3 to 10 points)}, {"s": "line", "points": [[x, y], ...], "width": 2 to 8}. ' +
         'Every shape has a "color" from: ' + SHAPE_COLOR_NAMES.join(', ') + '. ' +
-        'PHOTO-TO-DRAWING RULES: trace the exact silhouette, proportions, part count, tilts, angles, and positions seen in the photo (plus any details the child explained). Ignore hands, people, tables, walls, and background clutter. ' +
-        'Layer strictly from back to front: (1) back panels/supports in colors closest to the real build (brown for cardboard, white for paper, blue/pink/yellow/green/orange for cups, toys, tape, LEGO), (2) main body/frame, (3) every attached piece (ramps, flaps, bridges, handles, wheels, arches, lids, rubber bands, strings, stacked cups) joined at the exact real spot, (4) crisp crafting details (inner hollows, rims, cardboard ridges, fold creases, short white tape strips at seams, dots/buttons, shadows in dark/darkblue/darkpink/darkgreen/gold, and any snacks/blocks/toys sitting on or inside it). ' +
-        'Draw ONLY the real invention and what it holds: NO sparkles, stars, glitter, floating dots, text, or people. ';
+        'CARTOON SKETCH RULES: capture the recognizable silhouette, part count, tilts, handles, lids, ramps, cups, and proportions of the real build using simplified, chunky, cheerful flat-color cartoon shapes with generous rounding and cute Kidventure palette colors (swap dull greys/glare for clean pastel blue, cream, mint, yellow, coral, or soft dark outlines). Ignore hands, people, tables, walls, lighting reflections, and background clutter. ' +
+        'Layer strictly from back to front: (1) main back panels/supports in cheerful cartoon colors matching the real parts, (2) chunky main body/frame, (3) every attached piece (ramps, flaps, bridges, handles, wheels, arches, lids, rubber bands, strings, stacked cups, spouts) joined at the right spot, (4) playful flat cartoon details (inner hollows, rims, fold creases, short white tape strips, dots/buttons, crisp dark/darkblue/darkpink/darkgreen/gold outline/shadow accents, and any snacks/blocks/toys resting on or inside it). ' +
+        'Draw ONLY the cartoon invention and what it holds: NO photorealism, NO sparkles, stars, glitter, floating dots, text, or people. ';
     }
 
     // The client's things from the story: a drawing we have, or the AI's shapes (numbers and colour names only, checked)
@@ -659,11 +659,9 @@
           }
           croppedBase64 = scanResult.croppedBase64;
           mimeType = scanResult.mimeType;
-          if (typeof cartoonizeBuildPhoto === 'function' && lab.images[0] && lab.images[0].previewUrl) {
-            lab.buildCartoonUrl = await cartoonizeBuildPhoto(lab.images[0].previewUrl, scanResult.firstBox, 320);
-            lab.buildShelfCartoonUrl = await cartoonizeBuildPhoto(lab.images[0].previewUrl, scanResult.firstBox, 140, 0.78);
-            if (!stillWaiting()) return;
-          }
+          // Never store or display a filtered real photo; only the AI's Kidventure-style cartoon SVG shapes are shown and saved.
+          lab.buildCartoonUrl = '';
+          lab.buildShelfCartoonUrl = '';
         }
         var photoWarning = unsafeInPhoto
           ? 'WARNING: the photo seems to show something unsafe (' + unsafeInPhoto + '). In "praise", kindly say this item is not safe for kids to use and to ask a grown-up. Do not use it in any idea or in the drawing. '
@@ -848,8 +846,7 @@
         name: lab.cardName || lab.review.name,
         client: lab.mission.client,
         stars: starCount,
-        shapes: lab.review.shapes,
-        cartoonUrl: lab.buildShelfCartoonUrl || ''
+        shapes: lab.review.shapes
       });
       storeLabSave(user, save);
       lab.result = { stars: stars, starCount: starCount, badges: earned, xp: xp, rankUp: labRankFor(save.xp).index > before.index };
@@ -1253,11 +1250,8 @@
       return '';
     }
 
-    // Shows the cartoonized version of the child's actual uploaded build photo (Stage, Twist, Award card & Shelf).
+    // Shows the Kidventure-style cartoon SVG sketch of the child's invention (Stage, Twist, Award card & Shelf).
     function buildArtHtml(small, fallbackShapes) {
-      if (lab.buildCartoonUrl) {
-        return '<img class="lab-cartoon-img' + (small ? ' is-small' : '') + '" src="' + lab.buildCartoonUrl + '" alt="Cartoon of your built invention" />';
-      }
       var shapes = fallbackShapes || (lab.review && lab.review.shapes) || (lab.model && lab.model.shapes) || null;
       if (shapes) return small ? labSmallShapesSvg(shapes) : drawShapesSvg(shapes);
       var sketch = lab.sketchInkUrl || lab.sketchUrl;
@@ -1588,9 +1582,7 @@
       var rank = labRankFor(save.xp);
       var items = save.shelf.slice().reverse();
       var slots = items.map(function (item) {
-        var art = item.cartoonUrl
-          ? '<img class="lab-shelf-cartoon" src="' + item.cartoonUrl + '" alt="" />'
-          : labSmallShapesSvg(item.shapes);
+        var art = labSmallShapesSvg(item.shapes);
         return '<li class="lab-shelf-item"><span class="lab-shelf-art">' + art + '</span><span class="lab-shelf-name">' + makeTextSafe(item.name) + '</span>' +
           '<span class="lab-shelf-stars" aria-label="' + item.stars + ' stars">' + labStarSvg(item.stars >= 1, 14) + labStarSvg(item.stars >= 2, 14) + labStarSvg(item.stars >= 3, 14) + '</span></li>';
       });
