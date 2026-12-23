@@ -17,6 +17,10 @@
   <style>
     .field-error { color: #d62839; font-size: 0.9rem; font-weight: 700; margin: 6px 0 0; }
     textarea.invalid { border-color: #d62839 !important; background: #fff5f5 !important; }
+    #show-risk-btn.is-active { background: #ffe08a !important; border-color: #c96a1b !important; color: #514168 !important; box-shadow: 0 4px 0 #c96a1b; }
+    #show-twist-btn.is-active { background: #e8dcff !important; border-color: #6b46c1 !important; color: #4b3a6b !important; }
+    .play-card-twist.is-bonus { background: #f2ebff; border-color: #7b4fd6; }
+    .play-card-twist.is-risk { background: #fff0d1; border-color: #c96a1b; }
   </style>
   </head>
 
@@ -100,33 +104,35 @@
     // Says what makes a good game for each age group
     function getGameDesignGuide(ageGroup) {
       if (ageGroup === '6-8') {
-        return 'AGE DESIGN (6-8): ONE clear main rule, short turns, and a real mini-challenge (spot a physical change, remember 2-3 object moves, aim around an obstacle, or hold steady balance) with a clear miss consequence. Keep language playful and easy to follow. 4 or 5 steps in total. ';
+        return 'AGE DESIGN (6-8): Pair an active PHYSICAL skill (steady carry, careful balance, precision slide/roll past a gap, or pose freeze) with a real THINKING challenge (3-step memory sequence, spot what secretly moved, clue guessing, or distance/time bet) plus a clear miss rule and round escalation. NEVER write trivial counting-to-2 filler. 4 or 5 steps in total. ';
       }
       if (ageGroup === '9-10') {
-        return 'AGE DESIGN (9-10): require sharper thinking—escalating physical memory chains, tricky spatial paths, prediction vs test, limited moves, and a real risk-reward choice each turn. Teams or head-to-head rounds work great. Make misses cost momentum. 5 or 6 steps in total. ';
+        return 'AGE DESIGN (9-10): Combine demanding PHYSICAL coordination (non-dominant hand, balance-on-one-foot, precision trick shot, or timed floor relay) WITH SHARP INTELLECTUAL play (4-step memory chains, spatial logic puzzles, secret pattern rules, exact prediction vs. real measurement, and limited moves/seconds). Risk-reward choices and real miss penalties required. 5 or 6 steps in total. ';
       }
       if (ageGroup === '11-12') {
-        return 'AGE DESIGN (11-12): design a genuinely clever physical strategy or skill-and-deduction game with multi-step planning, tactical blocking/placement, limited moves or tight constraints, and escalating rounds. Choices must carry real trade-offs and misses create real setbacks. 5 or 6 steps in total. ';
+        return 'AGE DESIGN (11-12): Design an intense PHYSICAL + STRATEGY challenge combining precision motor control/engineering/eyes-closed spatial recall/handicaps WITH multi-step planning, tactical blocking, deduction or bluffing, strict move/time budgets, and meaningful trade-offs. Every miss creates a real setback and every round escalates. 5 or 6 steps in total. ';
       }
-      return 'AGE DESIGN (6-12 mixed): keep the core rule clear for younger kids while adding a real built-in hard twist or stricter limit (extra move, eyes closed, or tighter target) for older players. 5 or 6 steps in total. ';
+      return 'AGE DESIGN (6-12 mixed): Pair a genuinely exciting physical + brain core rule (precision test, sneaky swap memory, balance bet, or secret rule) with a built-in harder tier constraint for older kids (tighter distance, non-dominant hand, fewer tries, or longer memory sequence) so nobody is bored. 5 or 6 steps in total. ';
     }
 
     // What makes a game FUN and not lame. Used in every game prompt, so the AI checks its idea against it.
     var FUN_RULES =
       'THE FUN TEST (a great game passes all 6): ' +
-      '(1) SURPRISE & TENSION: nobody knows how a turn will end. Something is swapped, hidden behind objects, predicted before testing, balanced carefully, or raced cleanly against the turn timer. ' +
-      '(2) EVERYONE PLAYS: while one player has their turn, the others have a physical job (judge the balance, place the blocker, watch for movement, swap items while eyes stay shut, count out loud). Nobody just waits. ' +
-      '(3) A REAL CHOICE: the player decides something that matters, like whether to go for an easy spot or a hard spot, which object to use as a tool, or how high to push their luck. ' +
-      '(4) A BIG MOMENT: every turn builds to a clear test or reveal ("3, 2, 1... let go!" or "open your eyes and spot what moved!"). ' +
-      '(5) FRESH EVERY ROUND: each round escalates (add one extra step to the sequence, move the target farther, switch hands, or add one obstacle), so round 3 is noticeably tougher than round 1. ' +
-      '(6) 100% REAL-WORLD OFFLINE PLAY (CRITICAL): kids PUT THE SCREEN DOWN and physically handle their real objects! Hoot is ONLY an announcer BEFORE and AFTER turns—Hoot NEVER picks a secret item, NEVER answers yes-or-no questions, NEVER guesses, and NEVER interacts during gameplay! ' +
-      'BANNED BAD GAMES (NEVER write any of these): ' +
-      '- Never write "Hoot picks a secret item", "ask yes-or-no questions", "guess what someone is thinking", or any screen/chat/Q&A game. ' +
-      '- Never write a boring 1-line toss like "Toss the sock into the cup for 1 point." (no strategy, no escalation). ' +
-      'GREAT GAMES look like these (only to show real physical quality, NEVER copy them): ' +
-      '"Sneaky Swap": line up 3 objects, study the order for 3 seconds, close your eyes while another player (or your non-dominant hand behind a pillow in 1 player) swaps two items, then touch-check or name the exact swap. Wrong guess resets the streak! ' +
-      '"Bridge Bet": call out how many seconds your shoe-and-bottle tower will stand (or how many bottle-lengths the ball will roll between two shoes) BEFORE trying; earn a point ONLY if your real objects hit your own prediction. ' +
-      'Before writing, silently think of 3 very different physical games using ONLY the uploaded items, pick the most fun and clever one, and output ONLY that winner. ';
+      '(1) PHYSICAL + BRAIN TOGETHER (CRITICAL): EVERY game MUST combine a real PHYSICAL skill (precision slide/roll/toss, steady balancing, one-foot hold, non-dominant hand, quick floor footwork, eyes-closed placement, or timed carry) AND a real INTELLECTUAL challenge (memory chain, logic/pattern cracking, exact prediction vs. real test, deduction, risk-reward bet, or multi-step planning). ' +
+      '(2) SURPRISE, TENSION & ESCALATION: nobody knows how a turn will end. Something is swapped, predicted before testing, balanced against a countdown, or raced cleanly against the turn timer—and every round gets noticeably harder (add a step, move farther, switch hands, shrink the time, or add an obstacle). ' +
+      '(3) EVERYONE PLAYS: while one player has their turn, the others have an active physical job (place the obstacle, swap items secretly while eyes stay closed, measure/judge the result, guard the zone, or count down). Nobody just sits and watches. ' +
+      '(4) A REAL CHOICE: each turn forces a meaningful decision (safe vs. risky target, which object to balance first, how high to bet your prediction, or which move order to plan). ' +
+      '(5) A BIG REVEAL / TEST MOMENT: every turn builds to a clear test or reveal ("3, 2, 1... let go!" or "open your eyes and prove what moved!"). ' +
+      '(6) 100% REAL-WORLD OFFLINE PLAY (CRITICAL): kids PUT THE SCREEN DOWN and physically handle their real objects! Hoot is ONLY an announcer/scorekeeper BEFORE and AFTER turns—Hoot NEVER picks a secret item, NEVER answers yes-or-no questions, NEVER guesses, and NEVER interacts during gameplay! ' +
+      'BANNED STUPID GAMES (NEVER write any of these): ' +
+      '- NEVER write "place one object down, close your eyes, add the second object, point and count the total" or ANY trivial counting-to-2/3 filler! ' +
+      '- NEVER write passive single-action turns ("hold it up", "point at it", "say its name", "put it on the floor and count"). ' +
+      '- NEVER write "Hoot picks a secret item", "ask yes-or-no questions", "guess what someone is thinking", or any screen/chat/Q&A game. ' +
+      '- NEVER write a boring 1-line toss like "Toss the sock into the cup for 1 point." (no strategy, no brain challenge, no escalation). ' +
+      'GREAT GAMES look like these (only to show real physical+brain quality, NEVER copy them): ' +
+      '"Sneaky Swap Duel": arrange the real objects in a pattern, study for 3 seconds, balance on one foot or turn away while another player (or your non-dominant hand behind your back in solo) swaps two positions and flips one; recreate the exact original setup + name the swap within 15 seconds. Wrong move loses your streak! ' +
+      '"Blindfold Bridge Bet": predict both the distance (in shoe-lengths) AND exact hold time before placing/sliding your objects; test with your non-dominant hand under a countdown—hit both predictions to earn a point, miss and slide back one step! ' +
+      'Before writing, silently invent 3 very different physical+brain games using ONLY the uploaded items, reject any simple or babyish idea, and output ONLY the smartest, most exciting winner. ';
 
     // Checks that a note is short, has real words, and has no web links or email addresses
     function checkTextQuality(rawText, maxLength) {
@@ -616,7 +622,7 @@
       'I Played This Offline!': 'لعبتها بدون شاشة!', 'Back to Game Plan': 'العودة إلى خطة اللعبة', 'Start the Show!': 'ابدأ العرض!',
       'Hear Hoot': 'استمع إلى هووت', 'Play time! Use your real things.': 'وقت اللعب! استخدم أغراضك الحقيقية.',
       'Put the screen down and play. Come back to tap who got a point!': 'ضع الشاشة جانبًا والعب. ثم عُد واضغط لمن حصل على نقطة!',
-      'Hard mode twist:': 'تحدي المستوى الصعب:', 'Start the timer first!': 'شغّل المؤقت أولاً!', 'Take turns, or play in teams': 'بالدور أو في فرق', 'Play as': 'نلعب كـ', 'Players': 'لاعبين', 'Teams': 'فرق', '2 to 8': 'من 2 إلى 8', '2 to 4, great for a class': 'من 2 إلى 4، رائع للصف', 'Split into teams. Teams take turns, and everyone on the team can help!': 'انقسموا إلى فرق. الفرق تلعب بالدور، وكل من في الفريق يمكنه المساعدة!', 'VS': 'ضد', 'Climb to the trophy!': 'اصعد إلى الكأس!', 'Climb the water slide!': 'اصعد الزحليقة المائية!',
+      'Hard mode twist:': 'تحدي المستوى الصعب:', 'Bonus twist:': 'تحدٍ إضافي:', 'Bonus Twist': 'تحدٍ إضافي', 'Risk It!': 'خاطر بنقطتين!', 'Risking +2!': 'مخاطرة +2!', 'Risk mode ON: Got It = +2 points, Missed It = -1 point!': 'المخاطرة مفعلة: نجاح = +2، إخفاق = -1!', 'Undo Last': 'تراجع', 'Start the timer first!': 'شغّل المؤقت أولاً!', 'Take turns, or play in teams': 'بالدور أو في فرق', 'Play as': 'نلعب كـ', 'Players': 'لاعبين', 'Teams': 'فرق', '2 to 8': 'من 2 إلى 8', '2 to 4, great for a class': 'من 2 إلى 4، رائع للصف', 'Split into teams. Teams take turns, and everyone on the team can help!': 'انقسموا إلى فرق. الفرق تلعب بالدور، وكل من في الفريق يمكنه المساعدة!', 'VS': 'ضد', 'Climb to the trophy!': 'اصعد إلى الكأس!', 'Climb the water slide!': 'اصعد الزحليقة المائية!',
       'Hike to the summit!': 'تسلّق إلى القمة!', 'Turn': 'الدور', 'Go!': 'انطلق!', 'seconds': 'ثانية', 'Start Timer': 'ابدأ المؤقت',
       'Reset': 'إعادة', 'Pause': 'إيقاف مؤقت', 'Keep Going': 'تابع', 'Hoot is listening': 'هووت يستمع',
       'First to the top of Hoot\'s Tree': 'الأول إلى قمة شجرة هووت', 'First down the water slide!': 'الأول في نزول الزحليقة!',
@@ -770,6 +776,118 @@
       show.lastTimePenalty = 0;
       show.shields = show.players.map(function () { return false; });
       show.hintsUsed = show.players.map(function () { return false; });
+      show.history = [];
+      show.riskActive = false;
+      show.activeTwist = '';
+      show.twistIndex = 0;
+    }
+
+    // Fresh physical + brain bonus twists matched to age group (used by the Bonus Twist button)
+    var BONUS_TWISTS_BY_AGE = {
+      '6-8': [
+        'Use your non-dominant hand for the whole turn!',
+        'Count backwards from 5 out loud before you make your move!',
+        'Freeze like a statue for 3 full seconds after your move!',
+        'Say your exact plan out loud before touching any object!',
+        'Take one giant step farther back from the starting spot!',
+        'Close your eyes for 3 seconds right before you test your move!'
+      ],
+      '9-10': [
+        'Use your non-dominant hand while balancing on one foot!',
+        'Beat your own move in half the normal time!',
+        'Memorize the exact spots, look away for 5 seconds, then do it!',
+        'Add a countdown prediction (exact seconds or steps) before starting!',
+        'Complete the entire turn completely silently—zero words allowed!',
+        'Do one extra reverse step at the end without knocking anything over!'
+      ],
+      '11-12': [
+        'Non-dominant hand + one-foot balance for the entire attempt!',
+        'Predict both your time AND your distance error before moving!',
+        'Close your eyes during the placement/aim phase after studying for 4 seconds!',
+        'Strict move limit: finish using 2 fewer touches than usual!',
+        'Complete the challenge backwards in reverse order from last step to first!',
+        'Speed-precision lock: cut 10 seconds off the clock AND hold steady for 3 seconds!'
+      ],
+      '6-12': [
+        'Older players use their non-dominant hand; younger players step back one shoe-length!',
+        'Call out a prediction before you touch anything—only score if you beat it!',
+        'Eyes closed for 3 full seconds right before your big move!',
+        'Zero-wobble rule: if an object shifts twice, restart the step!',
+        'Say the steps backwards from memory before you start!',
+        'Beat the move while balancing on your tiptoes!'
+      ]
+    };
+
+    function drawPlayCardExtras() {
+      var twistEl = document.getElementById('play-card-bonus-twist');
+      var riskEl = document.getElementById('play-card-risk-note');
+      if (twistEl) {
+        if (show && show.activeTwist) {
+          twistEl.innerHTML = '<strong>Bonus twist:</strong> ' + makeTextSafe(show.activeTwist);
+          twistEl.hidden = false;
+        } else {
+          twistEl.hidden = true;
+        }
+      }
+      if (riskEl) {
+        var dropAmt = show && showLevel().slide ? hardPenaltyFor(currentAgeGroup()).slide + 1 : 1;
+        riskEl.textContent = hootLanguage === 'ar'
+          ? 'المخاطرة مفعلة: نجاح = +2، إخفاق = -' + dropAmt + '!'
+          : 'Risk mode ON: Got It = +2 points, Missed It = -' + dropAmt + (dropAmt === 1 ? ' point!' : ' points!');
+        riskEl.hidden = !(show && show.riskActive);
+      }
+    }
+
+    function cycleBonusTwist() {
+      if (!show) return;
+      var age = currentAgeGroup();
+      var pool = [];
+      if (gameState.gamePlan && gameState.gamePlan.makeItHarder) {
+        pool.push(gameState.gamePlan.makeItHarder);
+      }
+      var ageTwists = BONUS_TWISTS_BY_AGE[age] || BONUS_TWISTS_BY_AGE['6-8'];
+      for (var i = 0; i < ageTwists.length; i++) {
+        if (pool.indexOf(ageTwists[i]) === -1) pool.push(ageTwists[i]);
+      }
+      show.activeTwist = pool[show.twistIndex % pool.length];
+      show.twistIndex = (show.twistIndex + 1) % pool.length;
+      drawPlayCardExtras();
+      drawShowControls();
+      playHootSound('sparkle');
+      setCaption('Bonus twist!', show.activeTwist);
+      sayLine(show.activeTwist, show.current);
+    }
+
+    function toggleRiskMode() {
+      if (!show || show.phase !== 'playing') return;
+      show.riskActive = !show.riskActive;
+      drawPlayCardExtras();
+      drawShowControls();
+      playHootSound(show.riskActive ? 'hop' : 'tap');
+      if (show.riskActive) {
+        var dropAmt = showLevel().slide ? hardPenaltyFor(currentAgeGroup()).slide + 1 : 1;
+        setCaption('Risk mode ON!', 'Brave move! Succeed for +2 points, miss and drop ' + dropAmt + (dropAmt === 1 ? ' point!' : ' points!'));
+      } else {
+        setCaption('Play time!', 'Back to normal points: +1 for a great turn.');
+      }
+    }
+
+    function undoLastTurn() {
+      if (!show || !show.history || !show.history.length) return;
+      var prev = show.history.pop();
+      show.scores = prev.scores.slice();
+      show.streaks = prev.streaks.slice();
+      show.bestStreak = prev.bestStreak.slice();
+      show.misses = prev.misses.slice();
+      show.slides = prev.slides.slice();
+      show.comebacks = prev.comebacks.slice();
+      show.shields = prev.shields.slice();
+      show.timePenalty = prev.timePenalty.slice();
+      show.riskActive = false;
+      show.phase = 'playing';
+      hideWinBanner();
+      drawPlayCardExtras();
+      goToTurn(prev.current);
     }
 
     function sayLine(text, playerIndex) {
@@ -1213,8 +1331,10 @@
       show.current = playerIndex;
       show.phase = 'playing';
       if (show.players.length === 1) show.soloName = nextSoloName(); // a new kind name each turn
+      show.riskActive = false;
       setOfflineTurn(true);
       resetTurnTimer();
+      drawPlayCardExtras();
       drawScoreboard();
       drawShowControls();
       setBanner(show.players.length > 1 ? playerName(playerIndex) + '\'s turn!' : 'Your turn!', playerIndex);
@@ -1276,13 +1396,31 @@
       show.runId = show.runId + 1;
       var myRun = show.runId;
       var playerIndex = show.current;
+      var risk = !!show.riskActive;
+      // Save snapshot so players can undo an accidental tap
+      if (!show.history) show.history = [];
+      show.history.push({
+        current: playerIndex,
+        scores: show.scores.slice(),
+        streaks: show.streaks.slice(),
+        bestStreak: show.bestStreak.slice(),
+        misses: show.misses.slice(),
+        slides: show.slides.slice(),
+        comebacks: show.comebacks.slice(),
+        shields: show.shields.slice(),
+        timePenalty: show.timePenalty.slice()
+      });
+      if (show.history.length > 10) show.history.shift();
+      show.riskActive = false;
       show.phase = 'busy';
       if (gameAnimation) gameAnimation.stop();
+      drawPlayCardExtras();
       drawShowControls();
       if (gotIt) {
         var leader = Math.max.apply(null, show.scores);
         if (leader - show.scores[playerIndex] >= 2) show.comebacks[playerIndex] += 1;
-        show.scores[playerIndex] = show.scores[playerIndex] + 1;
+        var pointsWon = risk ? 2 : 1;
+        show.scores[playerIndex] = Math.min(showGoal(), show.scores[playerIndex] + pointsWon);
         show.streaks[playerIndex] = show.streaks[playerIndex] + 1;
         var streak = show.streaks[playerIndex];
         show.bestStreak[playerIndex] = Math.max(show.bestStreak[playerIndex], streak);
@@ -1298,10 +1436,10 @@
         }
         drawScoreboard(playerIndex);
         playHootSound('hop');
-        setTimeout(function () { playHootSound(streak >= 2 ? 'sparkle' : 'gotPoint'); }, 450);
-        if (streak >= 2) setTimeout(function () { playHootSound('gotPoint'); }, 800);
+        setTimeout(function () { playHootSound(streak >= 2 || risk ? 'sparkle' : 'gotPoint'); }, 450);
+        if (streak >= 2 || risk) setTimeout(function () { playHootSound('gotPoint'); }, 800);
         var pointLine = nextHootLine(lineKey);
-        setCaption(playerName(playerIndex) + ' · +1 point' + (streak >= 2 ? ' · ' + streak + ' in a row' : ''), pointLine);
+        setCaption(playerName(playerIndex) + ' · +' + pointsWon + (pointsWon === 1 ? ' point' : ' points') + (streak >= 2 ? ' · ' + streak + ' in a row' : ''), pointLine);
         await Promise.all([
           sayLine(pointLine, playerIndex),
           new Promise(function (resolve) { setTimeout(resolve, 1600); }) // time to watch the hop
@@ -1313,14 +1451,15 @@
         var slid = null;
         var drop = 0;
         var timerDropNote = '';
-        if (showLevel().slide) {
-          var penalty = hardPenaltyFor(currentAgeGroup());
-          if (show.shields[playerIndex]) {
+        if (showLevel().slide || risk) {
+          var penalty = showLevel().slide ? hardPenaltyFor(currentAgeGroup()) : { slide: 1, timerDrop: 0 };
+          var wantDrop = risk && showLevel().slide ? penalty.slide + 1 : penalty.slide;
+          if (show.shields[playerIndex] && !risk) {
             show.shields[playerIndex] = false;
             missKey = 'shieldSave';
           } else {
             if (show.scores[playerIndex] > 0) {
-              drop = Math.min(show.scores[playerIndex], penalty.slide);
+              drop = Math.min(show.scores[playerIndex], wantDrop);
               show.scores[playerIndex] = show.scores[playerIndex] - drop;
               show.slides[playerIndex] += 1;
               missKey = 'slide';
@@ -1507,10 +1646,16 @@
             ? '<button type="button" id="show-skip-practice-btn" class="button button-white"><span>Skip Practice</span>' + drawSmallIcon('arrow-right', 'small-icon') + '</button>'
             : '');
       } else if (show.phase === 'playing') {
+        var gotLabel = show.riskActive ? 'Got It! +2' : 'Got It! +1';
         html =
-          '<button type="button" id="show-got-btn" class="button button-mint button-large">' + drawSmallIcon('check', 'small-icon') + '<span>Got It! +1</span></button>' +
+          '<button type="button" id="show-got-btn" class="button button-mint button-large">' + drawSmallIcon('check', 'small-icon') + '<span>' + gotLabel + '</span></button>' +
           '<button type="button" id="show-miss-btn" class="button button-white button-large">' + drawSmallIcon('rotate-ccw', 'small-icon') + '<span>Missed It</span></button>' +
           '<p class="timer-first-hint" id="timer-first-hint" hidden>Start the timer first!</p>' +
+          '<button type="button" id="show-twist-btn" class="button button-white' + (show.activeTwist ? ' is-active' : '') + '">' + drawSmallIcon('sparkles', 'small-icon') + '<span>Bonus Twist</span></button>' +
+          '<button type="button" id="show-risk-btn" class="button button-white' + (show.riskActive ? ' is-active' : '') + '" aria-pressed="' + !!show.riskActive + '">' + drawSmallIcon('star', 'small-icon') + '<span>' + (show.riskActive ? 'Risking +2!' : 'Risk It!') + '</span></button>' +
+          (show.history && show.history.length
+            ? '<button type="button" id="show-undo-btn" class="button button-white">' + drawSmallIcon('arrow-left', 'small-icon') + '<span>Undo Last</span></button>'
+            : '') +
           (canShowHint(show.current)
             ? '<button type="button" id="show-demo-btn" class="button button-white">' + drawSmallIcon('eye', 'small-icon') + '<span>Show Me How' + (showLevel().hints === 'once' ? ' (1 left)' : '') + '</span></button>'
             : '');
@@ -1546,6 +1691,9 @@
         skipStep(false);
       });
       bind('show-demo-btn', function () { showTurnDemo(); });
+      bind('show-twist-btn', function () { cycleBonusTwist(); });
+      bind('show-risk-btn', function () { toggleRiskMode(); });
+      bind('show-undo-btn', function () { undoLastTurn(); });
       bind('show-got-btn', function () { finishTurn(true); });
       bind('show-miss-btn', function () { finishTurn(false); });
       bind('show-again-btn', function () { playAgain(); });
@@ -2431,6 +2579,12 @@
           (show.level === 'hard' && gameState.gamePlan.makeItHarder
             ? '<p class="play-card-twist"><strong>Hard mode twist:</strong> ' + makeTextSafe(gameState.gamePlan.makeItHarder) + '</p>'
             : '') +
+          '<p class="play-card-twist is-bonus" id="play-card-bonus-twist"' + (show.activeTwist ? '' : ' hidden') + '>' +
+            (show.activeTwist ? '<strong>Bonus twist:</strong> ' + makeTextSafe(show.activeTwist) : '') +
+          '</p>' +
+          '<p class="play-card-twist is-risk" id="play-card-risk-note"' + (show.riskActive ? '' : ' hidden') + '>' +
+            makeTextSafe('Risk mode ON: Got It = +2 points, Missed It = -' + (showLevel().slide ? hardPenaltyFor(currentAgeGroup()).slide + 1 : 1) + ((showLevel().slide ? hardPenaltyFor(currentAgeGroup()).slide + 1 : 1) === 1 ? ' point!' : ' points!')) +
+          '</p>' +
           '</div>' +
           (gameState.gamePlan.animation ? '<div class="anim-stage" id="anim-stage" role="img" aria-label="Cartoon of ' + makeTextSafe(gameState.gamePlan.title) + '"></div>' : '') +
           '</div>' +
