@@ -357,14 +357,17 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ ok: false, error: 'Method not allowed.' });
   }
 
+  var errStage = 'start';
   try {
     // Require a valid Supabase user session token
+    errStage = 'auth';
     var accessToken = getBearerToken(req);
     var authResult = await verifySupabaseUser(accessToken);
     if (!authResult.ok) {
       return res.status(authResult.status).json({ ok: false, error: authResult.error });
     }
 
+    errStage = 'config';
     var geminiKey = process.env.GEMINI_API_KEY;
     var groqKey = process.env.GROQ_API_KEY;
 
@@ -372,6 +375,7 @@ module.exports = async function handler(req, res) {
       return res.status(500).json({ ok: false, error: 'AI service is not configured yet.' });
     }
 
+    errStage = 'body';
     var body = getRequestData(req);
     if (!body || typeof body !== 'object') {
       return res.status(400).json({ ok: false, error: 'Invalid request body.' });
@@ -421,6 +425,7 @@ module.exports = async function handler(req, res) {
     }
 
     // 1. Check child text input with Groq before calling Gemini
+    errStage = 'input-check';
     if (userText.trim()) {
       var inputCheck = await isInputSafe(userText.trim(), groqKey);
       if (inputCheck.serviceError) {
@@ -439,6 +444,7 @@ module.exports = async function handler(req, res) {
     }
 
     // 2. Build Gemini request (send all uploaded object photos)
+    errStage = 'gemini';
     var parts = [{ text: prompt }];
     for (var pIdx = 0; pIdx < imagesToSend.length; pIdx++) {
       parts.push({
@@ -525,6 +531,7 @@ module.exports = async function handler(req, res) {
     }
 
     // 3. Check AI output with Groq before returning it to the child
+    errStage = 'output-check';
     var outputCheck = await isOutputSafe(aiText, groqKey);
     if (outputCheck.serviceError) {
       return res.status(502).json({
@@ -541,17 +548,24 @@ module.exports = async function handler(req, res) {
     }
 
     // 4. Sign Hoot's lines so api/voice.js will only read text that passed the checks above
+    errStage = 'sign';
     var reply = { ok: true, text: aiText };
     if (wantVoice) {
-      reply.voiceTokens = voiceSigning.signHootLines(authResult.user.id, aiText);
+      try {
+        reply.voiceTokens = voiceSigning.signHootLines(authResult.user.id, aiText);
+      } catch (signErr) {
+        console.error('[api/generate] Voice signing failed:', signErr && signErr.message ? signErr.message : signErr);
+        reply.voiceTokens = {};
+      }
     }
 
     return res.status(200).json(reply);
   } catch (error) {
-    console.error('[api/generate] Unhandled error:', error && error.stack ? error.stack : error);
+    var safeErrName = error && typeof error.name === 'string' ? error.name.replace(/[^A-Za-z0-9_]/g, '').slice(0, 32) : 'Error';
+    console.error('[api/generate] Unhandled error at stage=' + errStage + ':', error && error.stack ? error.stack : error);
     return res.status(500).json({
       ok: false,
-      error: 'Something went wrong while creating your adventure. Please try again!'
+      error: 'Something went wrong while creating your adventure. Please try again! [' + errStage + ': ' + safeErrName + ']'
     });
   }
 };
