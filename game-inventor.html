@@ -148,10 +148,14 @@
       '(5) EVERYONE PLAYS: In 2+ player games, waiting kids have a fun job (set the spot, swap two items, count down, or say "Freeze!"). In 1-player solo mode, try to beat your own score or timer. ' +
       '(6) 100% REAL-WORLD OFFLINE PLAY (CRITICAL): Kids PUT THE SCREEN DOWN and play with real objects! Hoot ONLY talks before and after turns—Hoot NEVER picks a secret, answers yes/no questions, or plays during the turn! ' +
       '(7) NO BORING GAMES: Never write dull "toss sock in cup for 1 pt", "hold it up", or plain "say its name". ' +
+      'REAL-WORLD SENSE CHECK (CRITICAL): Every game MUST make 100% real-world sense the very first time a kid reads it! ' +
+      'NEVER tell a solo player to make up a secret and then "guess" their own secret! (You already know your own secret—that makes zero sense!) ' +
+      'NEVER add random, pointless filler steps (like "cover the box with the sock and check your score"—covering a box does NOT check a score!). ' +
+      'Every single step must physically cause the next step, and the steps MUST clearly say what earns 1 point (example: "You get 1 point if it lands inside the box" or "You get 1 point if it stays stacked for 5 seconds"). ' +
       'EXAMPLES (only to show depth, NEVER copy): ' +
-      '"Sneaky Swap": Look at 3 spots for 3 seconds, turn away while a friend swaps 2 items (or mix them with your eyes closed), put them back right, and flip the order in Round 2! ' +
-      '"Guess & Slide": Guess where the bottle will stop before you slide it! Pick the close spot (safe 1 pt) or the far spot (risky 2 pts)—miss and tweak one thing on your next turn! ' +
-      'Silently think of 3 fun games using ONLY the listed items, pick the most fun and easy-to-understand winner, and double-check every word is simple! ';
+      '"Sneaky Swap" (2+ players): Look at 3 spots for 3 seconds, turn away while a friend swaps 2 items, then put them back right—1 point if you get them all right! ' +
+      '"Guess & Slide" (1+ players): Pick a spot on the floor where you think the bottle will stop, then slide it! Safe close spot = 1 point, far spot = 2 points if it stops past the line! ' +
+      'Silently pretend to play your game from step 1 to the end using ONLY the listed items—if ANY step sounds confusing, impossible, or pointless, throw it out and fix it! ';
 
     // Checks that a note is short, has real words, and has no web links or email addresses
     function checkTextQuality(rawText, maxLength) {
@@ -606,7 +610,10 @@
 
     function tokenFor(text) {
       var tokens = (gameState.gamePlan && gameState.gamePlan.voiceTokens) || {};
-      return text && typeof tokens[text] === 'string' ? tokens[text] : '';
+      if (!text) return '';
+      if (typeof tokens[text] === 'string' && tokens[text]) return tokens[text];
+      var key = String(text).trim();
+      return typeof tokens[key] === 'string' ? tokens[key] : '';
     }
 
     // What Hoot calls a player out loud (never a typed name)
@@ -1960,7 +1967,8 @@
         lang: p.lang === 'ar' ? 'ar' : 'en',
         instructions: Array.isArray(p.instructions) ? p.instructions : [],
         appliedModification: p.appliedModification || '',
-        animation: p.animation || null
+        animation: p.animation || null,
+        voiceTokens: (p.voiceTokens && typeof p.voiceTokens === 'object') ? p.voiceTokens : {}
       };
       var showSnap = null;
       if (gameState.step === 'play' && show) {
@@ -2014,7 +2022,10 @@
       if (planHasUnsafeItem(d.gamePlan)) return null;
       var plan = d.gamePlan;
       if (!plan.title || !Array.isArray(plan.turn) || !plan.turn.length) return null;
-      plan.voiceTokens = {}; // voice tokens expire after 30 minutes
+      var tokenAgeMs = d.savedAt ? (Date.now() - Number(d.savedAt)) : Infinity;
+      plan.voiceTokens = (tokenAgeMs >= 0 && tokenAgeMs < 25 * 60 * 1000 && plan.voiceTokens && typeof plan.voiceTokens === 'object')
+        ? plan.voiceTokens
+        : {}; // voice tokens expire after 30 minutes
       var count = Math.max(1, Math.min(MAX_SHOW_PLAYERS, Math.round(Number(d.playerCount)) || 1));
       var avatars = (Array.isArray(d.playerAvatars) ? d.playerAvatars : []).slice(0, MAX_SHOW_PLAYERS).map(function (a) {
         return ANIMATION_AVATARS.indexOf(a) !== -1 ? a : 'owl';
@@ -2415,7 +2426,8 @@
           '(b) ZERO steps ask Hoot to pick a secret, answer questions, or play—the screen goes DOWN during play, ' +
           '(c) "soloTurn" works 100% alone with only the real objects and no partner, ' +
           '(d) the game hooks curiosity (predict/reveal), gives a real trade-off choice, blends body + brain + creativity + resilience, and escalates each round, ' +
-          '(e) it avoids "non-dominant hand", is clearly different from earlier games, and passes all 7 fun tests + SAFETY RULES. ' +
+          '(e) it avoids "non-dominant hand", is clearly different from earlier games, and passes all 7 fun tests + SAFETY RULES, ' +
+          '(f) REAL-WORLD SENSE CHECK: pretend to play it yourself! A solo player NEVER hides/makes a secret and then "guesses" their own secret, ZERO random filler steps (like "cover the box with a sock and check your score"), every step physically leads to the next, and it clearly says how you win 1 point. ' +
           'If any check fails, redesign the game. ' +
 
           'The difficulty field must look like "Ages ' + ageGroup + ' - Medium" but use the ONE word (Easy, Medium, or Challenge) that fits best. ' +
@@ -2526,6 +2538,7 @@
             getAgeCriteria(ageGroup) + ' ' +
             readingRule + ' Do NOT put "Step 1:" inside the instructions text. ' +
             showRule +
+            'REAL-WORLD SENSE CHECK: Silently pretend to play it yourself from start to finish! A solo player NEVER makes a secret and then "guesses" their own secret, ZERO random filler steps (like "cover the box with a sock and check your score"), every step connects logically to the next, and it clearly says what earns 1 point. If ANY step sounds confusing or silly in real life, rewrite it! ' +
             buildCartoonRule((lastPlan.materials || []).join(' ')) +
             languageRule() +
             'Reply with ONLY valid JSON: ' +
