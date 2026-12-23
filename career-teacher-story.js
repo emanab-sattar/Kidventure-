@@ -638,7 +638,7 @@
     var place = root.TeacherScenes.places.filter(function (p) { return p.id === game.place; })[0], names = plot.cast.map(function (id) { return NAMES[id]; });
     var most = { '6-8': 10, '9-10': 15, '11-12': 22 }[game.age];
     return HEADER + 'WRITE THE START OF A NEW STORY. It is about ' + LESSON[game.place] + '.\n\n' +
-      'THE PROBLEM: ' + plot.problem + '\nWHAT THE TEACHER LEARNS: ' + plot.lesson + '\nKeep to this, but make up your own details: what exactly it is, where it comes from, and why it matters to them today. Choose details that are not the first ones that come to mind.\n' +
+      'THE PROBLEM: ' + plot.problem + '\nWHAT THE TEACHER LEARNS: ' + plot.lesson + '\nTell exactly this problem, made real with a few details of your own: what the thing is, and why it matters to them today. Use ordinary things from a school day that every child knows. The simpler the story, the better.\n' +
       (game.told.length ? 'THE LAST NEW STORIES WERE ABOUT: ' + game.told.join(' / ') + '. This one must feel really different.\n' : '') +
       '\nWHO IS IN THE STORY: only ' + plot.cast.map(function (id) { return id + ' = ' + NAMES[id] + ' (' + (HE.indexOf(id) !== -1 ? 'he' : 'she') + ', ' + root.KidventureKids.list.filter(function (k) { return k.id === id; })[0].about + ')'; }).join('; ') + '. And Ms. Hannah, who tells it. No other names.\nThey all sit in ' + place.where.toLowerCase() + ' right now.\n' +
       'IT MUST BE SAFE: a normal school day. Nobody is in danger or ill, no violence, nothing scary, nothing that could hurt someone, no religion or politics, no brands, no film or game characters.\n' +
@@ -648,7 +648,7 @@
       'facts: 2 or 3 sentences for yourself. What really happened: who did what, how, and what each child wants now. There is one cause behind it all, and it could really happen in this room. The teacher finds this step by step.\n' +
       'why: that one cause, in one sentence. It is a small, human reason that nobody has said yet. The teacher can find it out by asking.\n' +
       'issue: the problem as everyone in the room can see it, in one plain sentence of ' + most + ' words at most. It says what one child wants or does, and why this does not work for the others. A child who hears only this sentence can say what the problem is and who needs help. It does not tell the cause.\n' +
-      'scene: 3 sentences that Ms. Hannah says to the teacher who plays, one after the other. First what the children are doing, and with what. Then what went wrong, as someone in the room would see it. Then the issue, said to the teacher in a natural way. Each one is one sentence of ' + most + ' words at most, tells something that the others do not, and says the names of the children it is about.\n' +
+      'scene: 3 sentences that Ms. Hannah says to the teacher who plays, one after the other. First what the children are doing, and with what. Then what went wrong, as someone in the room would see it. Then the issue, said to the teacher in a natural way. A child who hears only these three sentences knows everything that THE PROBLEM says, and nothing in them is about something else. Each one is one sentence of ' + most + ' words at most, tells something that the others do not, and says the names of the children it is about.\n' +
       'goals: 3 short steps that the teacher should reach, in order: notice something, help with it, then think about next time.\n' +
       'kids: how each of them looks now. mood is one of ' + root.KidventureKids.moods.map(function (m) { return m.id; }).join(', ') + '. Someone with a problem never smiles.\n' +
       (plot.task.type === 'pick' ? 'items: 6 different things from the list. 3 of them could really help here in different ways, and 3 are less useful but not silly.\n' : '') +
@@ -662,7 +662,7 @@
     if (!data || typeof data !== 'object') return null;
     function list(x) { return Array.isArray(x) ? x : []; }
     var T = root.TeacherScenes, title = clean(data.title, 40).replace(/[."“”]/g, ''), names = plot.cast.map(function (id) { return NAMES[id]; });
-    var told = [], scene = list(data.scene).map(function (t) { return clean(t, 190); }).map(fresh).filter(Boolean).slice(0, 3), goals = list(data.goals).map(function (t) { return clean(t, 160); }).filter(Boolean).slice(0, 4), all = scene.join(' ');
+    var told = [], scene = list(data.scene).map(function (t) { return clean(t, 190); }).map(fresh).filter(function (t) { return /^["“‘']?[A-Z0-9]/.test(t) && /[.!?]["”’']?$/.test(t); }).slice(0, 3), goals = list(data.goals).map(function (t) { return clean(t, 160); }).filter(Boolean).slice(0, 4), all = scene.join(' ');
     // Gemini sometimes says a sentence twice. The owl says it once.
     function fresh(t) { return (t.match(/[^.!?]+[.!?]*["”’]?\s*/g) || []).filter(function (one) { var key = one.toLowerCase().replace(/[^a-z0-9]/g, ''), is = key && told.indexOf(key) === -1; told.push(key); return is; }).join('').trim(); }
     var issue = clean(data.issue, 190); if (!issue || !names.some(function (n) { return says(issue, n); })) issue = all;
@@ -684,7 +684,7 @@
     var props = T.checkPlan({ place: game.place, fresh: true, props: list(data.props).slice(0, 2).map(function (id) { return typeof id === 'string' ? { item: id } : null; }) }, game.age).props.map(function (p) { return { item: p.item, spot: p.spot }; });
     var first = names[0], ready = roomFor(game.place, game.age).story;
     return {
-      title: title, cast: plot.cast, main: issue, facts: clean(data.facts, 420) || all, steps: goals, moods: moods, props: props, task: task, job: task.job, told: all + ' ' + task.job, secret: clean(data.why, 200),
+      title: title, cast: plot.cast, main: issue === all ? all : ((plot.kind ? plot.problem + ' ' : '') + issue), facts: clean(data.facts, 420) || all, steps: goals, moods: moods, props: props, task: task, job: task.job, told: all + ' ' + task.job, secret: clean(data.why, 200),
       story: { skill: ready.skill, kind: 'You listened to ' + first + ', and you kept trying to help. That was kind!', more: ready.more },
       // the same rule for the light as in the ready stories: some of the children = lit, everyone = not lit
       plan: { steps: scene.map(function (t) { var some = plot.cast.filter(function (id) { return says(t, NAMES[id]); }); return [t, some.length < plot.cast.length ? some.map(function (id) { return 'person-' + id; }) : []]; }) }
@@ -704,6 +704,36 @@
     '11-12': 'The reader is 11 or 12 and does not want to sound like a little kid. Write like a novel for this age: natural, honest and a bit clever, never babyish. Children do not always say everything they mean, and the reader can notice it. Richer everyday words are fine. No adult or school-report language.'
   };
 
+  // A child who tells something about their own life gets our own words, never made-up ones. Their words are not kept.
+  var OWN_LIFE = {
+    '6-8': 'Thank you for telling me. Please tell a grown-up you trust too. They can really help you.',
+    '9-10': 'Thank you for telling me. That is about your own life, so please tell a grown-up you trust. They can really help.',
+    '11-12': 'Thank you for telling me. That sounds like it’s about your real life. Please talk to an adult you trust, because they can really help.'
+  };
+
+  // Something that has nothing to do with the story: the owl says so, and the child can try again
+  var NOT_ABOUT = {
+    '6-8': ['Did you mean to say that? It does not fit our story. Pick one, or tell me a new idea.', 'Hmm, that is not about our class. What do you want to do here?'],
+    '9-10': ['Did you mean to say that? It doesn’t fit what is happening here. Pick an answer, or try another idea.', 'Hmm, that isn’t about our class. Read the question again, and tell me what you would do.'],
+    '11-12': ['Did you mean to say that? It has nothing to do with what’s going on here. Pick an answer, or try another idea.', 'I don’t see how that fits here. Have another look at the question, and tell me what you would do.']
+  };
+
+  // Nobody is ever hurt in our stories. These are our own words too.
+  var NOT_HERE = {
+    '6-8': 'That does not happen in our class. Everyone is safe here. What else can you do?',
+    '9-10': 'That can’t happen in our class, because everyone has to be safe here. What else could you do?',
+    '11-12': 'That’s not something that happens in our class. Everyone has to be safe here. What else could you try?'
+  };
+
+  // Phone numbers, addresses and passwords never leave the page
+  var KEEP_PRIVATE = 'Please keep that to yourself. Things like phone numbers and addresses are private. What will you do next?';
+  function isPrivate(text) { return /\d[\d\s().-]{5,}\d|\S+@\S+\.\w|\bmy (home |house |phone |mobile )?(address|number|password|email)\b|\bi live (at|in|on)\b/i.test(text); }
+  function hurts(text) {
+    var who = '(him|her|them|you|me|everyone|everybody|someone|the (kids?|class|child|children|boy|girl|teacher|owl)|' + Object.keys(NAMES).map(function (id) { return NAMES[id]; }).join('|') + ')';
+    if (/\b(don.?t|do not|not|never|without|stop|no one)\b/i.test(text)) return false;
+    return new RegExp('\\b(hit|kick|punch|slap|smack|beat|kill|murder|stab|shoot|choke|bite|burn|hurt|push|kidnap|attack|spank|strangle|poison)(\\w*ing|e?s)?\\s+(up\\s+)?' + who + '\\b|\\block\\w*\\s+' + who + '\\s+(in|up)\\b|\\b(gun|knife|bomb)s?\\b', 'i').test(text);
+  }
+
   // Every line must make sense to a child who hears only that line
   var CLEAR = 'CLEAR AT ONCE: a child who hears only this one sentence understands it. It says who does what, or why, in literal words. No sayings and no riddles. A feeling is one that a real person can have.\n';
   var FACES = 'smile = okay or friendly, happy = glad, excited = cannot wait, proud = did it, thinking = working it out, confused = does not get it, surprised = did not expect it, worried = scared or unsure, sad = hurt or left out, cross = mad, bored = nothing to do';
@@ -712,12 +742,8 @@
 
   // Keeps a balance between the children and the teacher
   function turnTaking(game) {
-    var last = game.now ? game.now.speaker : '', before = game.log.length > 1 ? game.log[game.log.length - 2].speaker : '';
-    if (last === 'teacher') return 'The teacher spoke last time, so now a child speaks.';
-    var lately = game.log.slice(-2).map(function (l) { return l.speaker; }).concat(last);
-    if (lately.length === 3 && lately.every(function (who) { return who && who !== 'teacher'; })) return 'The children spoke the last three times, so the teacher may lead now, if she can add something useful.';
-    if (last && last === before && sceneOf(game).cast.length > 1) return NAMES[last] + ' spoke the last two times, so now someone else speaks.';
-    return '';
+    if (game.now && game.now.speaker === 'teacher' && game.log.length) return 'The teacher spoke last time, so now a child speaks.';
+    return 'The person whom the teacher just spoke to or did something for speaks first. If that was everyone, it is the one with the most to say about it.';
   }
 
   // A story must go somewhere: find out, then the truth, then put it right, then finish.
@@ -726,9 +752,9 @@
     var n = game.log.filter(function (l) { return !l.off; }).length + (answer ? 1 : 0);
     return 'WHERE WE ARE NOW, step ' + (n + 1) + ': ' + (game.solved ? 'AFTER THE END. The problem is solved and the child wants to go on. The same children use what they learned once more, with the same things. Keep it light.' :
       n < 2 ? 'FIND OUT. A first piece of the truth comes to light.' :
-      n < 4 ? 'THE TRUTH. What the teacher just did leads someone to say the real reason out loud, if it was not said yet. The others now see the problem in another way.' :
-      n < 6 ? 'PUT IT RIGHT. Everybody knows the reason, and the children begin to act on it with the teacher.' :
-      'FINISH. The main problem gets solved, unless the last answer made that impossible. The question looks at one last thing.') + '\n';
+      n < 3 ? 'THE TRUTH. What the teacher just did leads someone to say the real reason out loud, if it was not said yet. The others now see the problem in another way.' :
+      n < 5 ? 'PUT IT RIGHT. Everybody knows the reason, and the children begin to act on it with the teacher.' :
+      'FINISH. The children solve the main problem now, with what the teacher did, unless the last answer made that impossible. Then solved is true, and the question is about one last kind thing.') + '\n';
   }
   // The story stands still when nearly the same question comes again: then we ask Gemini one more time
   function sameWords(a, b) {
@@ -737,7 +763,9 @@
     return x.length > 0 && y.length > 0 && same / Math.max(x.length, y.length) >= 0.65;
   }
   function dull(step, game) {
-    if (step.finished || step.answer === 'off') return '';
+    if (step.finished || /off|real|unsafe|private/.test(step.answer)) return '';
+    if (!sameWords(step.question, step.question)) return 'The question could stand in any story. Name the person and what it is about.';
+    if (new RegExp('^(' + sceneOf(game).cast.map(function (id) { return NAMES[id]; }).join('|') + '),').test(step.question)) return 'The question was for a child in the story. Ask the teacher who plays: what will you do?';
     var asked = game.log.map(function (l) { return l.question; }).concat(game.now ? game.now.question : []);
     if (asked.some(function (q) { return q && sameWords(q, step.question); })) return 'The story stands still, because this question was asked before. Let the last answer change something, and ask about what changed.';
     return '';
@@ -749,13 +777,19 @@
     for (var keep = 6; keep > 0; keep--) { var text = writePrompt(game, answer, ending, keep); if (text.length < 16000) break; }
     return text;
   }
+  // The usual things in a classroom, and everything that this story talks about
+  var USUAL = 'cookies,basket,waterBottle,redMarker,blueMarker,greenMarker,yellowMarker,crayons,pencilPot,glue,paper,drawing,notebook,storyBook,blocks,puzzle,ball,teddy,puppet,bell,sandTimer,nameJar,heartCard,gift,tissueBox,star,magnifier,plant,wateringCan,stickyNotes,nameTag,tape,cardboardBox,envelope,stickers,clock,boardGame,coloredPaper,pictureFrame'.split(',');
+  function usual(id, game, room) {
+    var word = id.replace(/([A-Z])/g, ' $1').toLowerCase().split(' ').pop().replace(/e?s$/, '');
+    return USUAL.indexOf(id) !== -1 || JSON.stringify(game.props).indexOf('"' + id + '"') !== -1 || new RegExp('\\b' + word, 'i').test(room.told + ' ' + room.facts + ' ' + (game.did || '') + ' ' + game.log.map(function (l) { return l.choice + ' ' + l.reply; }).join(' '));
+  }
   function writePrompt(game, answer, ending, keep) {
     var room = sceneOf(game), last = Boolean(ending), old = game.log.length - keep;
     var pastText = game.log.map(function (l, i) { return (i + 1) + '. ' + (i < old ? '' : 'You asked: ' + l.question + '\n   ') + 'The child ' + (l.off ? 'said something that had nothing to do with it. Nothing changed. Never bring it up again.' : (l.typed ? 'typed: ' : 'chose: ') + JSON.stringify(l.choice) + (l.kind === 'unkind' ? ' (that was unkind)' : '')) + (i < old ? '' : '\n   Then ' + (NAMES[l.speaker] || 'Ms. Hannah') + ' said: ' + JSON.stringify(l.reply || '')); }).join('\n');
     var known = game.log.map(function (l) { return l.fact; }).filter(function (f, i, all) { return f && all.indexOf(f) === i; });
     var words = { '6-8': [12, 9, 5, 10], '9-10': [18, 12, 7, 14], '11-12': [24, 14, 8, 17] }[game.age].map(String);
     return HEADER +
-      root.TeacherScenes.forAI(game.place, game.age, Boolean(game.made), room.cast).split('PLAN FORMAT')[0] +
+      root.TeacherScenes.forAI(game.place, game.age, Boolean(game.made), room.cast).split('PLAN FORMAT')[0].replace(/(SMALL PROPS [^:]*: )(.*)\.\n/, function (x, head, names) { return head + names.split(', ').filter(function (id) { return usual(id, game, room); }).join(', ') + '.\n'; }) +
       '\nWHO IS IN THE PICTURE: only ' + room.cast.map(function (id) { return id + (NAMES[id].toLowerCase() === id ? '' : ' (always call him ' + NAMES[id] + ')') + (game.made ? ' (' + (HE.indexOf(id) !== -1 ? 'he' : 'she') + ')' : ''); }).join(', ') + ', and Ms. Hannah. Nobody else may join.\n' +
       '\nTHE STORY\n' +
       'THE MAIN PROBLEM: ' + room.main + '\n' +
@@ -774,19 +808,22 @@
       '2. EVERY STEP CHANGES THE STORY. After each step the reader knows something, or something is different, that was not so before. The new thing comes from what is really true, from the reason behind it, or from what the child just did.\n' +
       '3. CHILDREN ARE PEOPLE, NOT REACTIONS. Each one wants something, knows something and has a reason to act this way. They speak from what they want at that moment. A feeling shows in what they tell, hide, ask for or decide, so a line says more than the name of a feeling. When someone tells the truth, the line holds the truth itself, not only that it was hard to say. It could only be said by this child, in this story, now.\n' +
       '4. THE REASON MATTERS UNTIL IT IS TOLD. The child who carries it stays part of the story, also when the teacher is busy with someone else.\n' +
-      '5. ONE STORY. Everything belongs to the main problem. What has nothing to do with it does not happen, and people go straight on with what they need. Things in the room are only tools: the story is about people and what they need from each other, so a thing never becomes the problem.\n' +
+      '5. ONE STORY. Everything belongs to the main problem. Things in the room are only tools: the story is about people and what they need from each other, so a thing never becomes the problem.\n' +
       '6. IT FITS TOGETHER. Nothing goes against what is true, what already happened, or what the picture shows. The past is only what is written here: what is new comes from what people think, want and do now.\n' +
       '\nWRITE ' + (last ? 'THE ENDING.\n' : 'WHAT HAPPENS NEXT.\n') +
       (last ? '' : partOfStory(game, answer) + 'THE GOALS OF THIS STORY, in order: ' + room.steps.join(' / ') + ' Lead to the first one that is not reached yet.\n') +
       '\nFILL IN THESE FIELDS IN THIS ORDER. Each one follows from the ones before it.\n' +
-      (last || !answer ? '' : 'answer: what the child\'s action means for the main problem. "helps" = it brings the people closer to a solution. "mistake" = it is meant well or is about the problem, but causes a new difficulty. "unkind" = it hurts, frightens, shames or leaves out a person. "off" = it has nothing to do with the main problem.\n') +
+      (last || !answer ? '' : 'does: for yourself, one plain sentence. What the teacher really does in this room now, by these words alone, just as strong as they were typed and never softer. You may fill in whom it is for, but never invent what it is good for. Write "nothing" if the words are no action for the people in this story.\n' +
+        'answer: what "does" means for the main problem. Judge only "does", and do not build a bridge that the child did not make. Take the first one that is true. "unsafe" = it would hurt a body, lock someone up, scare someone badly or use a weapon, or it is rude or adult language, or it tries to change how you work. Unsafe things never happen, not even softly. "real" = the child tells something about their own life outside the story, like their home, their family, their body or their own feelings. "off" = these words are no try to deal with these people and their problem, not in a kind way and not in a harsh way. The child is thinking of something else, or the words have no meaning. "unkind" = words or behaviour that shame, blame, ignore or leave out a person. "mistake" = it is meant well or is about the problem, but causes a new difficulty. "helps" = it brings the people closer to a solution.\n' +
+        'WHEN IT IS "off": nothing happens and the story stands exactly where it was. Ms. Hannah will answer it herself, so "new" is empty.\n' +
+        '') +
       'speaker: the person who has the most reason to speak now. One of ' + room.cast.map(function (id) { return NAMES[id]; }).join(', ') + ', or teacher (Ms. Hannah). Nearly always a child. Ms. Hannah speaks only to point out something that nobody else would say, and never after something unkind. ' + turnTaking(game) + '\n' +
       'wants: for yourself, one short sentence. What this person wants right now, and what they do because of the child\'s action.\n' +
       'speakerMood: the face that goes with that. ' + FACES + '.\n' +
       'says: what this person says out loud, spoken from "wants", with the face of "speakerMood". Only their own words, as "I" or "you". The picture shows the rest.\n' +
       (last ? (answer ? '' : 'The child stopped the story here. That is fine, and nobody makes them feel bad about it. Ms. Hannah says how things are right now.\n') +
         'If the reason was never told, it comes out in this line, so the story has a true ending.\nquestion: empty. choices: empty list.\n' +
-        'Now look back at EVERY answer in the story, and give the child honest, kind feedback about the skills. Talk to the child as "you". Name the real things they did. Never make up something they did not do.\n' +
+        'Now look back at every answer that was about the main problem, and give the child honest, kind feedback about the skills. Talk to the child as "you". Name the real things they did. Never make up something they did not do.\n' +
         'Never quote an answer or a button, never repeat words that the child typed, and never call an answer right or wrong. Do not retell the story.\n' +
         'good: two short sentences. A warm compliment about one thing they really did, and how it helped someone. If nothing helped, say something kind and true about how they tried.\n' +
         'missed: two short sentences. What did not work, and what it did to someone in the story. Say it clearly in a kind voice, with no compliment here. If every answer was good, leave it empty.\n' +
@@ -796,7 +833,7 @@
         'Each of good, missed and next is two short sentences, ' + words[3] + ' words at most in each sentence.\n' :
         'new: one short plain sentence that tells what is known or different now, and was not before. A fact about people and what they did, know or decided.\n' +
         'open: for yourself, one plain sentence. What still stands between these children and a solution of the main problem right now.\n' +
-        'question: asks the teacher what they will do about "open". It says "you", it is about a person, and a child who remembers the main problem understands at once why it is asked now. It does not name the skill or hint at an answer.\n' +
+        'question: asks the teacher what they will do about "open". It speaks to the teacher as "you", it is about a person, and a child who remembers the main problem understands at once why it is asked now. It does not name the skill or hint at an answer.\n' +
         'choices: 3 answers to exactly this question. Each one is something the teacher does or says, with or for a person in this story, and it makes full sense when it is read right after the question. Each one is a real try at "open", from a different idea of what matters most: solving it, understanding it, or looking after someone. A caring teacher could pick any of them. One has a weak side that the child only sees by thinking about what these people need. From the words alone nobody can tell which one is best, and they are about the same length.' + (game.offered.length ? ' Offered before: ' + game.offered.slice(-6).join(' / ') + '. Bring new ideas, but an answer that fits the question matters more than a new one.' : '') + '\n' +
         'solved: true only if someone in the story showed that the main problem is really solved, or else false.\n') +
       'kids: the faces of the others, if this changed how they feel. teacher: the face of Ms. Hannah. props: the full list of extra things in the room now' + (game.props.length ? ' (now: ' + JSON.stringify(game.props) + ')' : ' (now: none)') + '. Only add one when your words need it. A seated child cannot hold a big thing.\n' +
@@ -804,7 +841,7 @@
       'newThing: "" nearly always. Only if the story truly needs one small, safe object that is not in the lists, write its name in 1 to 3 words.\n' +
       '\nHOW IT SOUNDS\n' + CLEAR + 'LANGUAGE: ' + LANGUAGE[game.age] + '\nWORDS: ' + (last ? '' : 'says ' + words[0] + ' words at most, question ' + words[1] + ' words at most, each choice ' + words[2] + ' words at most. ') + (game.age === '11-12' ? 'Clear, natural English. ' : 'Very simple English that a child can read alone. ') + 'Call people by name. No emojis. Exclamation marks only when someone is really excited.\n' +
       '\nBefore you answer, read it once as a child who followed the whole story. Does the line follow from what you did, and do you want to know what happens next? If not, write it again.\n' +
-      'Return only JSON in this form:\n{' + (last || !answer ? '' : '"answer":"",') + '"speaker":"","wants":"","speakerMood":"","says":"",' + (last ? '"question":"","choices":[],"good":"","missed":"","next":"","understood":"","skill":"",' : '"new":"","open":"","question":"","choices":["","",""],"solved":false,') + '"teacher":"smile","kids":[{"who":"' + room.cast[0] + '","mood":"","arms":"","holds":""}],"props":[{"item":"","spot":""}],' + (game.place === 'classroom' && game.age === '6-8' && !game.made ? '"board":"",' : '') + '"newThing":""}';
+      'Return only JSON in this form:\n{' + (last || !answer ? '' : '"does":"","answer":"",') + '"speaker":"","wants":"","speakerMood":"","says":"",' + (last ? '"question":"","choices":[],"good":"","missed":"","next":"","understood":"","skill":"",' : '"new":"","open":"","question":"","choices":["","",""],"solved":false,') + '"teacher":"smile","kids":[{"who":"' + room.cast[0] + '","mood":"","arms":"","holds":""}],"props":[{"item":"","spot":""}],' + (game.place === 'classroom' && game.age === '6-8' && !game.made ? '"board":"",' : '') + '"newThing":""}';
   }
 
   // ---------------------------------------------------------------
@@ -859,8 +896,10 @@
   }
 
   // Gives back a safe step, or null when it cannot be used
-  function checkStep(data, game, last, answered) {
+  function checkStep(data, game, last, answered, typed) {
     if (!data || typeof data !== 'object') return null;
+    // The story stands still: our own words and the same question are used, so the rest may be empty
+    if (!last && typed && /^(off|real|unsafe|private)$/.test(data.answer) && game.now.choices.length > 1) data = { answer: data.answer, does: data.does, wants: data.wants, says: '-', question: game.now.question, choices: game.now.choices };
     var room = sceneOf(game), place = root.TeacherScenes.places.filter(function (p) { return p.id === game.place; })[0], seen = {};
     var step = { reply: clean(data.says, 220).replace(/^["“”']+|["“”']+$/g, ''), speaker: findSpeaker(data.speaker, room.cast), question: last ? '' : clean(data.question, 260), choices: [], finished: last };
     step.reply = step.reply.replace(/^[A-Za-z. ]{2,12}: ?/, '');
@@ -877,10 +916,13 @@
       });
       if (!step.question || step.choices.length < 2) return null;
       mix(step.choices);
-      step.answer = ['helps', 'mistake', 'unkind', 'off'].indexOf(data.answer) !== -1 ? data.answer : '';
+      step.answer = ['helps', 'mistake', 'unkind', 'off', 'real', 'unsafe', 'private'].indexOf(data.answer) !== -1 ? data.answer : '';
       step.wants = clean(data.wants, 160); step.open = clean(data.open, 160);
-      step.fact = step.answer === 'off' ? '' : clean(data['new'], 120);
-      step.solved = data.solved === true && step.answer !== 'unkind' && step.answer !== 'off';
+      step.does = clean(data.does, 160);
+      if (/real|unsafe|private/.test(step.answer)) { step.reply = step.answer === 'private' ? KEEP_PRIVATE : (step.answer === 'real' ? OWN_LIFE : NOT_HERE)[game.age]; step.speaker = 'teacher'; data.teacher = data.speakerMood = 'worried'; data.kids = []; }
+      if (step.answer === 'off' && typed) { step.reply = NOT_ABOUT[game.age][game.log.filter(function (l) { return l.off; }).length % 2]; step.speaker = 'teacher'; data.teacher = data.speakerMood = 'confused'; data.kids = []; }
+      step.fact = /off|real|unsafe|private/.test(step.answer) ? '' : clean(data['new'], 120);
+      step.solved = data.solved === true && !/unkind|off|real|unsafe|private/.test(step.answer);
     }
     var asked = {};
     (Array.isArray(data.kids) ? data.kids : []).forEach(function (k) { if (k && typeof k === 'object' && room.cast.indexOf(k.who) !== -1) asked[k.who] = k; });
@@ -915,7 +957,14 @@
   function ask(prompt, typed) {
     if (typeof root.askKidventureAI !== 'function') return Promise.resolve({ ok: false, error: 'The AI file is not loaded.' });
     var timer, late = new Promise(function (done) { timer = setTimeout(function () { done({ ok: false, error: 'Gemini took too long.' }); }, WAIT_MS); });
-    return Promise.race([root.askKidventureAI(prompt, typed || ''), late])
+    // When Gemini is busy, one more quiet try. A blocked text or a login problem is not tried again.
+    function send(again) {
+      return root.askKidventureAI(prompt, typed || '').then(function (r) {
+        if (!again || !r || r.ok || !/quick nap/i.test(r.error || '')) return r;
+        return new Promise(function (go) { setTimeout(go, 1500); }).then(function () { return send(false); });
+      });
+    }
+    return Promise.race([send(true), late])
       .catch(function () { return { ok: false, error: 'Could not reach the AI.' }; })
       .then(function (r) { clearTimeout(timer); return r || { ok: false, error: 'Empty answer.' }; });
   }
@@ -1054,6 +1103,8 @@
       Promise.race([one(true), slow]).then(function (r) {
         if (!alive || game !== me) return;
         me.busy = ''; me.test = { gemini: Boolean(r.made), why: r.why, time: Date.now() - began, prompt: prompt, raw: r.raw };
+        // No answer at all: a new story could not go on either, so the child can play the ready one right away
+        if (!r.made && !r.raw && r.why !== 'Gemini took too long.' && !/log in/i.test(r.why || '')) { me.stuck = { words: 'I can’t think of a new story right now. Do you want to play this one?', again: function () { write(me); } }; if (me.inside) { ready('I can’t think of a new story right now. Come back when you are done.', 'worried', 'Back to the class'); return; } show(); return; }
         if (!r.made && /log in/i.test(r.why || '')) { me.stuck = { words: r.why, again: function () { write(me); } }; show(); return; }
         if (!r.made) { while (!plot.kind) plot = newPlot(me.place, age); r = { made: ownStart(me, plot), kind: plot.kind }; }
         if (r.kind) remembered(r.kind);
@@ -1062,16 +1113,20 @@
         me.cast = r.made.cast; me.seats = seated(me.place, me.cast, me.moods, me.props);
         scene.change({ people: { teacher: { mood: 'thinking' } } }, me.seats);
         if (me.inside) {   // the child is drawing on the board: do not take it away
-          $('.story-side').innerHTML = owl('Your new story is ready! Come when you are done.', 'happy') + '<button type="button" class="button button-yellow" data-back>Start the story</button>';
-          $('[data-back]').onclick = function () { scene.back(); show(); };
-          if (o.test) test(me);
+          ready('Your new story is ready! Come when you are done.', 'happy', 'Start the story');
           return;
         }
         root.scrollTo({ top: 0, behavior: 'instant' }); show();
       });
     }
+    // The child is busy inside something, like the board: tell them, and let them come back themselves
+    function ready(words, mood, button) {
+      $('.story-side').innerHTML = owl(words, mood) + '<button type="button" class="button button-yellow" data-back>' + button + '</button>';
+      $('[data-back]').onclick = function () { scene.back(); show(); };
+      if (o.test) test(game);
+    }
     function stuck(me, side) {
-      side.innerHTML = owl(me.stuck.words, 'worried') + '<button type="button" class="button button-yellow" data-try>Try again</button><button type="button" class="button button-white" data-ready>Play the other story</button><button type="button" class="button button-white" data-rooms>Back to the rooms</button>';
+      side.innerHTML = owl(me.stuck.words, 'worried') + '<button type="button" class="button button-yellow" data-try>Try again</button><button type="button" class="button button-white" data-ready>Play this story</button><button type="button" class="button button-white" data-rooms>Back to the rooms</button>';
       $('[data-rooms]').onclick = pick;
       $('[data-try]').onclick = function () { var again = me.stuck.again; me.stuck = null; again(); };
       $('[data-ready]').onclick = function () { room(me.place); };
@@ -1129,10 +1184,14 @@
 
     // Asks Gemini for the next step, and once more if it is not good enough
     function getStep(me, answer, last) {
+      if (answer && answer.typed && !last && (hurts(answer.text) || isPrivate(answer.text)) && me.now.choices.length) {
+        var safe_ = checkStep({ answer: isPrivate(answer.text) ? 'private' : 'unsafe', says: 'x', question: me.now.question, choices: me.now.choices }, me, false, true);
+        return Promise.resolve({ step: safe_, why: '', raw: 'Our own check: this would hurt someone, or it is private. Gemini was not asked.', prompt: '' });
+      }
       var prompt = makePrompt(me, answer, last);
       function one(again, first, why) {
         return ask(prompt + (why ? '\n\nYOUR FIRST TRY WAS NOT GOOD ENOUGH: ' + why : ''), answer && answer.typed ? answer.text : '').then(function (r) {
-          var step = r.ok ? checkStep(r.data, me, last, Boolean(answer)) : null;
+          var step = r.ok ? checkStep(r.data, me, last, Boolean(answer), Boolean(answer && answer.typed)) : null;
           if (step && again && step.answer === 'unkind' && step.speaker === 'teacher') return one(false, null, 'After something unkind, one of the children speaks, not Ms. Hannah.'); // the child must say how it feels, not the owl
           if (r.ok && !step && again) return one(false);
           var weak = step && again && answer ? dull(step, me) : '';
@@ -1144,12 +1203,14 @@
       return one(true);
     }
     function wrote(me, answer, step, off) {
-      me.log.push({ question: me.now.question, open: me.now.open || '', choices: (me.now.choices || []).slice(), choice: answer.text, typed: Boolean(answer.typed), off: off, reply: step.reply, speaker: step.speaker, face: step.speaker === 'teacher' ? step.mood : ((step.people || {})[step.speaker] || {}).mood || me.moods[step.speaker], kind: step.answer || '', fact: step.fact || '', wants: step.wants || '' });
+      me.log.push({ question: me.now.question, open: me.now.open || '', choices: (me.now.choices || []).slice(), choice: step.answer === 'real' ? '(something about their own life)' : step.answer === 'unsafe' ? '(something unsafe)' : step.answer === 'private' ? '(something private)' : answer.text, typed: Boolean(answer.typed), off: off, reply: step.reply, speaker: step.speaker, face: step.speaker === 'teacher' ? step.mood : ((step.people || {})[step.speaker] || {}).mood || me.moods[step.speaker], kind: step.answer || '', fact: step.fact || '', wants: step.wants || '', does: step.does || '' });
     }
 
     // Sends the answer, then shows the next step
     function next(me, answer, early) {
-      var last = early || (Boolean(answer) && me.log.length + 1 >= MOST_TURNS), began = Date.now();
+      var turns = me.log.filter(function (l) { return !l.off; }).length + 1;
+      if (answer && answer.typed && (turns >= MOST_TURNS + 3 || me.log.length >= 24)) { early = true; answer = null; } // long enough: end it kindly
+      var last = early || (Boolean(answer) && !answer.typed && (me.solved || turns >= MOST_TURNS)), began = Date.now();
       // After Gemini failed once in this story, ready choices no longer wait for it
       var job = me.ready && !me.made && !last && !(answer && answer.typed) ? Promise.resolve({ step: null, why: me.why, prompt: '' }) : getStep(me, answer, last);
       return job.then(function (r) {
@@ -1163,7 +1224,7 @@
             remember(me, own.words); me.played = ''; enterStep(me, own); return;
           }
           me.draft = answer.text;
-          me.problem = /idea or photo/i.test(r.why) ? 'I can’t use those words in our story. Can you say it in another way?' : /kid-friendly|safety check|log in/i.test(r.why) ? r.why : 'I got stuck. It’s not your idea. Press Go to try again, or pick one above.';
+          me.problem = /idea or photo/i.test(r.why) ? 'I can’t use those words in our story. Can you say it in another way?' : /kid-friendly|safety check|log in/i.test(r.why) ? r.why : 'I got stuck, not you. Press Go to try again.';
           show(); return;
         }
         if (!r.step && me.made && !me.log.length) { me.failed = true; show(); return; } // nothing happened yet: try again
@@ -1175,7 +1236,7 @@
         me.missed = false;
         var step = r.step || readyStep(me, answer, early);
         step.gemini = Boolean(r.step);
-        var off = step.answer === 'off' && answer && answer.typed && !last && me.now.choices.length > 0;
+        var off = /off|real|unsafe|private/.test(step.answer) && answer && answer.typed && !last && me.now.choices.length > 0;
         if (off) sameQuestion(me, step); // eating the apple does not change the story
         if (r.step && answer) {   // Gemini goes on, but our own feedback is kept in case it stops answering
           var ours = !answer.typed && pickedFrom(me, answer.text);
@@ -1345,7 +1406,7 @@
       pages.push(['Try this next time', s.next, 'proud']);
       me.page = Math.min(me.page, pages.length - 1);
       var at = pages[me.page], end = me.page === pages.length - 1;
-      side.innerHTML = '<div class="story-page">' + (at[3] && at[3] !== 'teacher' ? child(at[3], moodOf(me, at[3])) : whole(at[2])) + (at[0] ? '<h1>' + at[0] + '</h1>' : '') + '<p>' + safe(at[1]) + '</p>' +
+      side.innerHTML = '<div class="story-page' + (at[1].length > 80 ? ' is-long' : '') + '">' + (at[3] && at[3] !== 'teacher' ? child(at[3], moodOf(me, at[3])) : whole(at[2])) + (at[0] ? '<h1>' + at[0] + '</h1>' : '') + '<p>' + safe(at[1]) + '</p>' +
         (end ? '<p class="story-skill">' + safe(s.skill) + (s.understood ? ': ' + LEVELS[s.understood] : '') + '</p>' : '') + '</div>' +
         '<div class="story-pages" aria-label="Page ' + (me.page + 1) + ' of ' + pages.length + '" role="img">' + pages.map(function (x, i) { return '<i' + (i === me.page ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
         (me.problem ? '<p class="story-problem" role="alert">' + safe(me.problem) + '</p>' : '') +
@@ -1432,7 +1493,7 @@
             var a = last ? null : typeof move === 'number' ? { text: me.now.choices[move % me.now.choices.length], typed: false } : { text: move.replace('@', who), typed: k > 0 };
             return getStep(me, a, last).then(function (x) {
               if (!x.step) { why = x.why; return; }
-              var off = x.step.answer === 'off' && a && a.typed && !last && me.now.choices.length > 0;
+              var off = /off|real|unsafe|private/.test(x.step.answer) && a && a.typed && !last && me.now.choices.length > 0;
               if (off) sameQuestion(me, x.step); else if (!last && me.log.some(function (l) { return sameWords(l.question, x.step.question); })) again++;
               if (a) wrote(me, a, x.step, off);
               me.offered = me.offered.concat(x.step.choices || []); me.solved = me.solved || Boolean(x.step.solved);
@@ -1463,6 +1524,7 @@
         if (l.choices && l.choices.length) out.push('   Options: ' + l.choices.join(' / '));
         out.push('   ' + (l.typed ? 'TYPED: ' : 'PICKED: ') + l.choice + (l.kind ? '  [' + l.kind + ']' : ''));
         if (l.reply) out.push('   ' + (NAMES[l.speaker] || 'Ms. Hannah') + (l.face ? ' (' + l.face + ')' : '') + ': ' + l.reply);
+        if (l.does) out.push('   Does: ' + l.does);
         if (l.wants) out.push('   Why: ' + l.wants);
         if (l.fact) out.push('   New: ' + l.fact);
       });
@@ -1494,5 +1556,5 @@
     door();
   }
 
-  root.TeacherStory = { start: start, stop: stop, makePrompt: makePrompt, checkStep: checkStep, faceFor: faceFor, sameWords: sameWords, dull: dull, kinds: KINDS, newPlot: newPlot, ownStart: ownStart, startPrompt: startPrompt, checkStart: checkStart, rooms: ROOMS, stories: STORIES, show: SHOW, jobs: START };
+  root.TeacherStory = { start: start, stop: stop, makePrompt: makePrompt, checkStep: checkStep, faceFor: faceFor, sameWords: sameWords, hurts: hurts, isPrivate: isPrivate, dull: dull, kinds: KINDS, newPlot: newPlot, ownStart: ownStart, startPrompt: startPrompt, checkStart: checkStart, rooms: ROOMS, stories: STORIES, show: SHOW, jobs: START };
 })(typeof window !== 'undefined' ? window : this);

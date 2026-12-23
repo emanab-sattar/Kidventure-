@@ -79,6 +79,8 @@
 .story-choice:focus-visible, .story-idea input:focus-visible { outline: 3px solid #514168; outline-offset: 2px; }
 .story-idea { display: flex; gap: 8px; margin: 0; }
 .story-idea input { flex: 1; min-width: 0; height: 46px; padding: 0 16px; border-radius: 16px; border: 2px solid rgba(81, 65, 104, 0.22); background: #FFFCF7; font: 500 17px "Fredoka", "Nunito", sans-serif; color: #514168; }
+.story-side:has(> .story-problem) { gap: 8px; }
+.story-side:has(> .story-problem) .story-problem { padding: 5px 14px; }
 .story-problem { font-size: 16px; background: #FDE8F2; border: 1px solid rgba(81, 65, 104, 0.22); border-radius: 16px; padding: 8px 14px; }
 .story-end { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .story-dots { display: flex; gap: 8px; justify-content: center; }
@@ -116,7 +118,7 @@
 .story-bubble { position: relative; flex: 1; min-width: 0; padding: 12px 18px; border-radius: 22px; background: #F7F1FE; border: 2px solid rgba(81, 65, 104, 0.22); }
 .story-bubble::before { content: ""; position: absolute; left: -9px; top: calc(50% - 8px); width: 14px; height: 14px; background: #F7F1FE; border: solid rgba(81, 65, 104, 0.22); border-width: 0 0 2px 2px; transform: rotate(45deg); }
 /* small laptops */
-@media (min-width: 861px) and (max-height: 760px) { .story-owl p { font-size: 18px; } .story-side h1 { font-size: 22px; line-height: 1.25; } .story-side { padding: 14px 20px; gap: 10px; } .story-bubble { padding: 8px 16px 10px; } .story-owl svg { width: 160px; } .story-owl.is-child svg { width: 133px; } .story-choices { gap: 7px; } .story-choice { min-height: 42px; padding: 8px 18px; } .story-page svg { width: 170px; } .story-page .kidventure-kid { width: 218px; } }
+@media (min-width: 861px) and (max-height: 760px) { .story-owl p { font-size: 18px; } .story-side h1 { font-size: 22px; line-height: 1.25; } .story-side { padding: 14px 20px; gap: 10px; } .story-bubble { padding: 8px 16px 10px; } .story-owl svg { width: 160px; } .story-owl.is-child svg { width: 133px; } .story-side:has(> .story-problem) .story-owl.is-child svg { width: 118px; } .story-choices { gap: 7px; } .story-choice { min-height: 42px; padding: 8px 18px; } .story-page svg { width: 170px; } .story-page .kidventure-kid { width: 218px; } .story-page.is-long { gap: 7px; } .story-page.is-long svg { width: 128px; } .story-page.is-long .kidventure-kid { width: 134px; } .story-page.is-long p { font-size: 20px; } }
 .story-icon { width: 20px; height: 20px; flex: none; }
 .story-mic { padding: 0; width: 46px; flex: none; }
 .story-mic.is-on { background: #FFE58F; animation: scene-bob 0.9s ease-in-out infinite; }
