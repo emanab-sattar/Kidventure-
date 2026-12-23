@@ -113,6 +113,121 @@ function extractAiText(data) {
   return '';
 }
 
+// Helper 5b: Retry transient upstream errors (429/5xx) with short backoff and safe error logging
+function parseRetryDelayMs(response, attempt) {
+  var header = response && response.headers ? response.headers.get('retry-after') : '';
+  var seconds = header ? Number(header) : NaN;
+  if (isFinite(seconds) && seconds > 0) {
+    return Math.max(400, Math.min(2500, Math.round(seconds * 1000)));
+  }
+  return attempt === 1 ? 900 : 1600;
+}
+
+async function readSafeUpstreamError(response) {
+  try {
+    var text = await response.text();
+    if (!text) return '';
+    try {
+      var data = JSON.parse(text);
+      var msg = (data && data.error && (data.error.message || data.error.type || data.error.code)) || '';
+      return String(msg).replace(/\s+/g, ' ').slice(0, 180);
+    } catch (e) {
+      return text.replace(/\s+/g, ' ').slice(0, 120);
+    }
+  } catch (err) {
+    return '';
+  }
+}
+
+async function fetchWithRetry(url, options, label, maxRetries) {
+  var retries = typeof maxRetries === 'number' ? maxRetries : 1;
+  var lastResponse = null;
+  for (var attempt = 1; attempt <= retries + 1; attempt++) {
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, 18000) : null;
+    try {
+      var reqOpts = Object.assign({}, options, controller ? { signal: controller.signal } : {});
+      var response = await fetch(url, reqOpts);
+      if (timer) clearTimeout(timer);
+      if (response.ok) return response;
+      lastResponse = response;
+      var retryable = response.status === 429 || response.status === 500 || response.status === 502 || response.status === 503 || response.status === 504;
+      if (!retryable || attempt > retries) return response;
+      var waitMs = parseRetryDelayMs(response, attempt);
+      console.error('[api/generate] ' + label + ' returned status ' + response.status + ', retrying in ' + waitMs + 'ms');
+      await new Promise(function (resolve) { setTimeout(resolve, waitMs); });
+    } catch (err) {
+      if (timer) clearTimeout(timer);
+      console.error('[api/generate] ' + label + ' request error:', err && err.name ? err.name : 'network');
+      if (attempt > retries) return lastResponse;
+      await new Promise(function (resolve) { setTimeout(resolve, 900); });
+    }
+  }
+  return lastResponse;
+}
+
+// Helper 5c: Compact whitespace and pure numeric geometry inside "shapes" arrays
+// so Groq checks 100% of every word/string without burning TPM quota on raw coordinates.
+var PURE_SHAPE_NUM_KEYS = { x: 1, y: 1, r: 1, rx: 1, ry: 1, w: 1, h: 1, round: 1, width: 1 };
+
+function isNumericPointList(val) {
+  if (!Array.isArray(val)) return false;
+  for (var i = 0; i < val.length; i++) {
+    var pt = val[i];
+    if (!Array.isArray(pt) || pt.length !== 2 || typeof pt[0] !== 'number' || typeof pt[1] !== 'number') return false;
+  }
+  return true;
+}
+
+function isPureShapeObject(obj) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
+  var keys = Object.keys(obj);
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i];
+    var v = obj[k];
+    if (k === 's' || k === 'color') {
+      if (typeof v !== 'string') return false;
+    } else if (k === 'points') {
+      if (!isNumericPointList(v)) return false;
+    } else if (PURE_SHAPE_NUM_KEYS[k]) {
+      if (typeof v !== 'number') return false;
+    } else {
+      return false;
+    }
+  }
+  return true;
+}
+
+function stripNumericShapeCoords(value) {
+  if (Array.isArray(value)) return value.map(stripNumericShapeCoords);
+  if (!value || typeof value !== 'object') return value;
+  var out = {};
+  var keys = Object.keys(value);
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i];
+    var v = value[k];
+    if (k === 'shapes' && Array.isArray(v) && v.length > 0 && v.every(isPureShapeObject)) {
+      var words = {};
+      for (var j = 0; j < v.length; j++) {
+        if (typeof v[j].s === 'string') words[v[j].s] = 1;
+        if (typeof v[j].color === 'string') words[v[j].color] = 1;
+      }
+      out[k] = Object.keys(words);
+    } else {
+      out[k] = stripNumericShapeCoords(v);
+    }
+  }
+  return out;
+}
+
+function compactTextForSafetyCheck(rawText) {
+  try {
+    return JSON.stringify(stripNumericShapeCoords(JSON.parse(rawText)));
+  } catch (err) {
+    return rawText;
+  }
+}
+
 // Helper 6: Ask Groq to check text (returns { safe: true } ONLY if Groq clearly says SAFE)
 async function askGroqSafetyCheck(rules, textToCheck, groqKey) {
   if (!groqKey) {
@@ -123,33 +238,45 @@ async function askGroqSafetyCheck(rules, textToCheck, groqKey) {
     model: 'openai/gpt-oss-20b',
     reasoning_effort: 'low',
     temperature: 0,
+    max_completion_tokens: 512,
     messages: [
       { role: 'system', content: rules },
       { role: 'user', content: textToCheck }
     ]
   };
 
-  var groqResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: 'Bearer ' + groqKey
+  var groqResponse = await fetchWithRetry(
+    'https://api.groq.com/openai/v1/chat/completions',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + groqKey
+      },
+      body: JSON.stringify(groqBody)
     },
-    body: JSON.stringify(groqBody)
-  });
+    'Groq',
+    1
+  );
 
-  if (!groqResponse.ok) {
-    console.error('[api/generate] Groq safety check failed with status:', groqResponse.status);
+  if (!groqResponse || !groqResponse.ok) {
+    var groqErr = groqResponse ? await readSafeUpstreamError(groqResponse) : 'no response';
+    console.error('[api/generate] Groq safety check failed:', groqResponse ? groqResponse.status : 'timeout', groqErr);
     return { safe: false, serviceError: true };
   }
 
   var groqData = await groqResponse.json();
   var answer = '';
   if (groqData && groqData.choices && groqData.choices.length > 0) {
-    answer = String(groqData.choices[0].message.content || '')
+    answer = String((groqData.choices[0].message && groqData.choices[0].message.content) || '')
       .trim()
       .toUpperCase()
       .replace(/[^A-Z]/g, '');
+  }
+
+  if (answer !== 'SAFE' && answer !== 'UNSAFE') {
+    var finish = groqData && groqData.choices && groqData.choices[0] ? groqData.choices[0].finish_reason : '';
+    console.error('[api/generate] Groq returned unexpected safety token length:', answer.length, 'finish:', finish);
   }
 
   return { safe: answer === 'SAFE', serviceError: false };
@@ -179,7 +306,7 @@ async function isOutputSafe(aiText, groqKey) {
     'Ordinary children toys (such as LEGO bricks, building blocks, toy cars, or toy helicopters with plastic rotors/propellers) are SAFE for ages 6 to 12. ' +
     'Otherwise reply SAFE.';
 
-  return await askGroqSafetyCheck(rules, aiText, groqKey);
+  return await askGroqSafetyCheck(rules, compactTextForSafetyCheck(aiText), groqKey);
 }
 
 module.exports = async function handler(req, res) {
@@ -308,18 +435,41 @@ module.exports = async function handler(req, res) {
       }
     };
 
-    var geminiUrl =
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' +
-      encodeURIComponent(geminiKey);
+    var primaryModel = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+    var fallbackModel = process.env.GEMINI_FALLBACK_MODEL || 'gemini-2.5-flash-lite';
+    var modelsToTry = fallbackModel && fallbackModel !== primaryModel ? [primaryModel, fallbackModel] : [primaryModel];
+    var geminiResponse = null;
 
-    var geminiResponse = await fetch(geminiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(geminiBody)
-    });
+    for (var mIdx = 0; mIdx < modelsToTry.length; mIdx++) {
+      var modelName = modelsToTry[mIdx];
+      var geminiUrl =
+        'https://generativelanguage.googleapis.com/v1beta/models/' +
+        encodeURIComponent(modelName) +
+        ':generateContent?key=' +
+        encodeURIComponent(geminiKey);
 
-    if (!geminiResponse.ok) {
-      console.error('[api/generate] Gemini request failed with status:', geminiResponse.status);
+      geminiResponse = await fetchWithRetry(
+        geminiUrl,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(geminiBody)
+        },
+        'Gemini(' + modelName + ')',
+        1
+      );
+
+      if (geminiResponse && geminiResponse.ok) break;
+      var status = geminiResponse ? geminiResponse.status : 0;
+      var canFallback = status === 0 || status === 404 || status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
+      if (!canFallback || mIdx === modelsToTry.length - 1) break;
+      var firstErr = geminiResponse ? await readSafeUpstreamError(geminiResponse) : 'timeout';
+      console.error('[api/generate] Gemini(' + modelName + ') failed with status:', status, firstErr, '— trying fallback', modelsToTry[mIdx + 1]);
+    }
+
+    if (!geminiResponse || !geminiResponse.ok) {
+      var finalErr = geminiResponse ? await readSafeUpstreamError(geminiResponse) : 'timeout';
+      console.error('[api/generate] Gemini request failed with status:', geminiResponse ? geminiResponse.status : 'timeout', finalErr);
       return res.status(502).json({
         ok: false,
         error: 'Hoot is taking a quick nap. Please try again in a moment!'
