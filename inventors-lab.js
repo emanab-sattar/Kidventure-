@@ -889,13 +889,19 @@ var LAB_GEAR_SVG = function (fill) {
   return '<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="21" fill="' + fill + '" stroke="#514168" stroke-width="9" stroke-dasharray="7.5 6"/>' +
     '<circle cx="30" cy="30" r="21" fill="none" stroke="' + fill + '" stroke-width="4"/><circle cx="30" cy="30" r="17" fill="' + fill + '" stroke="#514168" stroke-width="2.5"/><circle cx="30" cy="30" r="6" fill="#FFFFFF" stroke="#514168" stroke-width="2.5"/></svg>';
 };
-// A hanging workshop lamp: a cord from the ceiling, a round pink shade and a warm glowing bulb
-var LAB_LAMP_SVG = '<svg viewBox="0 0 80 104" aria-hidden="true"><path d="M40 0V46" stroke="#514168" stroke-width="3"/>' +
-  '<rect x="33" y="42" width="14" height="10" rx="3" fill="#7A6A96" stroke="#514168" stroke-width="2.6"/>' +
-  '<path d="M6 88Q6 52 40 50Q74 52 74 88Z" fill="#FF8FB1" stroke="#514168" stroke-width="3" stroke-linejoin="round"/>' +
-  '<path d="M16 76Q18 62 32 57" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".8"/>' +
-  '<rect x="3" y="84" width="74" height="8" rx="4" fill="#FFD23F" stroke="#514168" stroke-width="2.6"/>' +
-  '<path d="M27 92A13 11 0 0 0 53 92Z" fill="#FFF4B0" stroke="#514168" stroke-width="2.6" stroke-linejoin="round"/></svg>';
+// A sleek, cozy hanging workshop lamp: cord from the ceiling, brass cap, warm peach-to-gold dome shade, and glowing bulb
+var LAB_LAMP_SVG = '<svg viewBox="0 0 96 76" aria-hidden="true">' +
+  '<defs>' +
+  '<linearGradient id="labLampShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFA6B8"/><stop offset="68%" stop-color="#FFCA99"/><stop offset="100%" stop-color="#FFE08A"/></linearGradient>' +
+  '<radialGradient id="labLampGlow" cx="50%" cy="62%" r="48%"><stop offset="0%" stop-color="#FFF7B8" stop-opacity="0.9"/><stop offset="55%" stop-color="#FFE89C" stop-opacity="0.32"/><stop offset="100%" stop-color="#FFE89C" stop-opacity="0"/></radialGradient>' +
+  '</defs>' +
+  '<ellipse cx="48" cy="60" rx="44" ry="16" fill="url(#labLampGlow)"/>' +
+  '<path d="M48 0V20" stroke="#514168" stroke-width="2.8" stroke-linecap="round"/>' +
+  '<rect x="40" y="16" width="16" height="9" rx="3.5" fill="#FFE08A" stroke="#514168" stroke-width="2.4"/>' +
+  '<path d="M16 54C16 32 30 23 48 23C66 23 80 32 80 54Z" fill="url(#labLampShade)" stroke="#514168" stroke-width="2.8" stroke-linejoin="round"/>' +
+  '<path d="M26 44C28 34 36 29 46 28" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" opacity=".78"/>' +
+  '<rect x="13" y="51" width="70" height="6" rx="3" fill="#FFD66B" stroke="#514168" stroke-width="2.4"/>' +
+  '<path d="M37 57A11 9.5 0 0 0 59 57Z" fill="#FFF9C4" stroke="#514168" stroke-width="2.2" stroke-linejoin="round"/></svg>';
 var LAB_TAPE_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="56" r="34" fill="#FFE58F" stroke="#514168" stroke-width="4"/><circle cx="50" cy="56" r="16" fill="#FFFCF5" stroke="#514168" stroke-width="4"/><path d="M78 72l18 10v10L74 80" fill="#FFF3B8" stroke="#514168" stroke-width="4" stroke-linejoin="round"/><path d="M30 40a26 26 0 0 1 14-8" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/></svg>';
 
 // ===== Photo-to-Cartoon Converter (pure browser Canvas, exact silhouette & colors of the uploaded build) =====
