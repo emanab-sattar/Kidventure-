@@ -633,7 +633,7 @@
     var place = root.TeacherScenes.places.filter(function (p) { return p.id === game.place; })[0], names = plot.cast.map(function (id) { return NAMES[id]; });
     var most = { '6-8': 10, '9-10': 15, '11-12': 22 }[game.age];
     return HEADER + 'WRITE THE START OF A NEW STORY. It is about ' + LESSON[game.place] + '.\n\n' +
-      'THE PROBLEM: ' + plot.problem + '\nWHAT THE TEACHER LEARNS: ' + plot.lesson + '\nTell exactly this problem, made real with a few details of your own: what the thing is, and why it matters to them today. Use ordinary things from a school day that every child knows. The simpler the story, the better.\n' +
+      'THE PROBLEM: ' + plot.problem + '\nWHAT THE TEACHER LEARNS: ' + plot.lesson + '\n' + skillText(game.place, game.age) + 'The problem gives the teacher a reason to use all three, but no sentence names a skill.\nTell exactly this problem, made real with a few details of your own: what the thing is, and why it matters to them today. Use ordinary things from a school day that every child knows. The simpler the story, the better.\n' +
       (game.told.length ? 'THE LAST NEW STORIES WERE ABOUT: ' + game.told.join(' / ') + '. This one must feel really different.\n' : '') +
       '\nWHO IS IN THE STORY: only ' + plot.cast.map(function (id) { return id + ' = ' + NAMES[id] + ' (' + (HE.indexOf(id) !== -1 ? 'he' : 'she') + ', ' + root.KidventureKids.list.filter(function (k) { return k.id === id; })[0].about + ')'; }).join('; ') + '. And Ms. Hannah, who tells it. No other names.\nThey all sit in ' + place.where.toLowerCase() + ' right now.\n' +
       'IT MUST BE SAFE: a normal school day. Nobody is in danger or ill, no violence, nothing scary, nothing that could hurt someone, no religion or politics, no brands, no film or game characters.\n' +
@@ -684,6 +684,32 @@
       // the same rule for the light as in the ready stories: some of the children = lit, everyone = not lit
       plan: { steps: scene.map(function (t) { var some = plot.cast.filter(function (id) { return says(t, NAMES[id]); }); return [t, some.length < plot.cast.length ? some.map(function (id) { return 'person-' + id; }) : []]; }) }
     };
+  }
+  // ---------------------------------------------------------------
+  // THE SKILLS. Every room and age has its main skill (skill in STORIES) and these two mini skills. New stories use the same ones.
+  // [name, how a teacher shows it]
+  // ---------------------------------------------------------------
+  var MAIN_HOW = { Patience: 'gives people time, and helps without doing it for them', Fairness: 'finds a way that is right for everyone, and not only for the loud ones', Creativity: 'finds a new way when the first one does not work' };
+  var MINI = {
+    'math-corner': {
+      '6-8': [['Giving small hints', 'gives a small hint and not the answer'], ['Cheering someone up', 'sees that somebody is sad, and helps them want to try again']],
+      '9-10': [['Asking good questions', 'asks what somebody thinks before explaining anything'], ['Trying another way', 'shows it differently when words do not help']],
+      '11-12': [['Knowing when to step back', 'helps a little and then lets the other person go on alone'], ['Building confidence', 'helps somebody trust themselves again']]
+    },
+    'group-table': {
+      '6-8': [['Noticing who is left out', 'sees who has no turn or says nothing'], ['Listening', 'asks what is wrong and waits for the answer']],
+      '9-10': [['Listening to both sides', 'hears everybody before deciding'], ['Making a plan together', 'lets the group agree on what happens next time']],
+      '11-12': [['Being honest kindly', 'tells the truth in a way that hurts nobody'], ['Protecting feelings', 'helps somebody without embarrassing them in front of others']]
+    },
+    classroom: {
+      '6-8': [['Noticing who needs help', 'sees the child who is lost or quiet'], ['Not giving up', 'tries again when something did not work']],
+      '9-10': [['Including everyone', 'gives every child a real part in it'], ['Letting others think', 'lets the children find the answer or the idea themselves']],
+      '11-12': [['Staying calm', 'thinks first when something goes wrong'], ['Choosing what matters most', 'decides what must happen now and what can wait']]
+    }
+  };
+  function skillText(place, age) {
+    var main = STORIES[place][age].skill, mini = MINI[place][age];
+    return 'THE SKILLS OF THIS STORY. They are fixed. Main skill: ' + main + ', the teacher ' + MAIN_HOW[main] + '. Mini skill 1: ' + mini[0][0] + ', the teacher ' + mini[0][1] + '. Mini skill 2: ' + mini[1][0] + ', the teacher ' + mini[1][1] + '. ';
   }
   var LEVELS = { yes: 'you’ve got it', partly: 'you’re getting there', 'not yet': 'let’s keep trying' };
   var NAMES = { kai: 'Adam', zuri: 'Zuri', mika: 'Mika', ravi: 'Ravi', isla: 'Isla', malik: 'Malik', noor: 'Noor', finn: 'Finn', luna: 'Luna', diego: 'Diego', imani: 'Imani', bao: 'Bao', anya: 'Anya', tama: 'Tama', yara: 'Yara' };
@@ -785,7 +811,7 @@
     var known = game.log.map(function (l) { return l.fact; }).filter(function (f, i, all) { return f && all.indexOf(f) === i; });
     var words = { '6-8': [12, 9, 5, 10], '9-10': [18, 12, 7, 14], '11-12': [24, 14, 8, 17] }[game.age].map(String);
     return HEADER +
-      root.TeacherScenes.forAI(game.place, game.age, Boolean(game.made), room.cast).split('PLAN FORMAT')[0].replace(/(SMALL PROPS [^:]*: )(.*)\.\n/, function (x, head, names) { return head + names.split(', ').filter(function (id) { return usual(id, game, room); }).join(', ') + '.\n'; }) +
+      root.TeacherScenes.forAI(game.place, game.age, Boolean(game.made), room.cast).split('PLAN FORMAT')[0].replace(/SKILLS THIS STORY MUST TEACH: [^\n]*/, function () { return skillText(game.place, game.age) + 'Over the whole story the child needs all three. A question never names a skill. Whatever the child answers, bring the story back to these skills in the next step. Do not drag it out.'; }).replace(/(SMALL PROPS [^:]*: )(.*)\.\n/, function (x, head, names) { return head + names.split(', ').filter(function (id) { return usual(id, game, room); }).join(', ') + '.\n'; }) +
       '\nWHO IS IN THE PICTURE: only ' + room.cast.map(function (id) { return id + (NAMES[id].toLowerCase() === id ? '' : ' (always call him ' + NAMES[id] + ')') + (game.made ? ' (' + (HE.indexOf(id) !== -1 ? 'he' : 'she') + ')' : ''); }).join(', ') + ', and Ms. Hannah. Nobody else may join.\n' +
       '\nTHE STORY\n' +
       'THE MAIN PROBLEM: ' + room.main + '\n' +
@@ -825,7 +851,7 @@
         'missed: two short sentences. What did not work, and what it did to someone in the story. Say it clearly in a kind voice, with no compliment here. If every answer was good, leave it empty.\n' +
         'next: two short sentences. First one clear thing to do next time that fits "missed", then a few encouraging words about trying it. If "missed" is empty, give one small idea for real life.\n' +
         'understood: "yes" if the answers show they understood the real problem, "partly" if some do, "not yet" if they do not.\n' +
-        'skill: the one skill from the list that this story was most about.\nEach sentence is about a child or a moment in this story, so it could not stand under any other story. ' +
+        'skill: the main skill, ' + room.story.skill + '.\nEach sentence is about a child or a moment in this story, so it could not stand under any other story. ' +
         'Each of good, missed and next is two short sentences, ' + words[3] + ' words at most in each sentence.\n' :
         'new: one short plain sentence that tells what is known or different now, and was not before. A fact about people and what they did, know or decided.\n' +
         'open: for yourself, one plain sentence. What still stands between these children and a solution of the main problem right now.\n' +
@@ -904,7 +930,7 @@
       ['good', 'missed', 'next'].forEach(function (k) { step[k] = clean(data[k], 230); });
       if (!step.good || !step.next) return null;
       step.understood = has(LEVELS, String(data.understood).toLowerCase()) ? String(data.understood).toLowerCase() : 'partly';
-      step.skill = place.skills.filter(function (s) { return s.toLowerCase() === String(data.skill || '').toLowerCase().trim(); })[0] || room.story.skill;
+      step.skill = room.story.skill;
     } else {
       (Array.isArray(data.choices) ? data.choices : []).forEach(function (c) {
         var t = clean(c && typeof c === 'object' ? c.text || c.label : c, 110).replace(/^([A-C1-3][).:]\s*)/, ''), key = t.toLowerCase();
@@ -1396,6 +1422,12 @@
       if ($('[data-read]')) $('[data-read]').onclick = function () { say([line[1], job]); };
     }
 
+    // The two mini skills on the last page. A child who was only unkind did not practise them.
+    function minis(me) {
+      var real = me.log.filter(function (l) { return !l.off; });
+      if (real.length && real.every(function (l) { return l.kind === 'unkind'; })) return '';
+      return '<div class="story-minis"><b>You also practiced</b>' + MINI[me.place][age].map(function (m) { return '<span>' + safe(m[0]) + '</span>'; }).join('') + '</div>';
+    }
     // The ending: one short thing at a time
     function ending(me, side, reads) {
       var s = me.now, pages = [];
@@ -1406,7 +1438,7 @@
       me.page = Math.min(me.page, pages.length - 1);
       var at = pages[me.page], end = me.page === pages.length - 1;
       side.innerHTML = '<div class="story-page' + (at[1].length > 80 ? ' is-long' : '') + '">' + (at[3] && at[3] !== 'teacher' ? child(at[3], moodOf(me, at[3])) : whole(at[2])) + (at[0] ? '<h1>' + at[0] + '</h1>' : '') + '<p>' + safe(at[1]) + '</p>' +
-        (end ? '<p class="story-skill">' + safe(s.skill) + (s.understood ? ': ' + LEVELS[s.understood] : '') + '</p>' : '') + '</div>' +
+        (end ? '<p class="story-skill">' + safe(s.skill) + (s.understood ? ': ' + LEVELS[s.understood] : '') + '</p>' + minis(me) : '') + '</div>' +
         '<div class="story-pages" aria-label="Page ' + (me.page + 1) + ' of ' + pages.length + '" role="img">' + pages.map(function (x, i) { return '<i' + (i === me.page ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
         (me.problem ? '<p class="story-problem" role="alert">' + safe(me.problem) + '</p>' : '') +
         '<div class="story-end">' + (end ?
