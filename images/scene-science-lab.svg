@@ -1,0 +1,58 @@
+<svg viewBox="0 0 640 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Cheerful pastel discovery science lab wall & floor -->
+  <rect width="640" height="222" fill="#E2F8EC"/>
+  <rect y="222" width="640" height="78" fill="#FFFCF7"/>
+  <line x1="0" y1="222" x2="640" y2="222" stroke="#514168" stroke-width="2.5" stroke-opacity="0.22"/>
+  <rect y="180" width="640" height="42" fill="#E3F3FE" fill-opacity="0.72"/>
+  <line x1="0" y1="180" x2="640" y2="180" stroke="#A9D9FA" stroke-width="4"/>
+
+  <!-- Left arched lab window -->
+  <rect x="42" y="34" width="128" height="114" rx="22" fill="#FFFFFF" stroke="#514168" stroke-width="3"/>
+  <rect x="52" y="44" width="108" height="94" rx="14" fill="#EAF6FE"/>
+  <circle cx="88" cy="76" r="16" fill="#FFE58F" stroke="#514168" stroke-width="2.2"/>
+  <line x1="106" y1="34" x2="106" y2="148" stroke="#514168" stroke-width="2.4" stroke-opacity="0.3"/>
+  <line x1="42" y1="92" x2="170" y2="92" stroke="#514168" stroke-width="2.4" stroke-opacity="0.3"/>
+
+  <!-- Pastel atom discovery poster centered -->
+  <rect x="256" y="32" width="128" height="98" rx="18" fill="#FFFFFF" stroke="#514168" stroke-width="3"/>
+  <circle cx="320" cy="80" r="9" fill="#F8B9D5" stroke="#514168" stroke-width="2.2"/>
+  <ellipse cx="320" cy="80" rx="34" ry="12" transform="rotate(-24 320 80)" stroke="#514168" stroke-width="2.2" fill="none"/>
+  <ellipse cx="320" cy="80" rx="34" ry="12" transform="rotate(24 320 80)" stroke="#514168" stroke-width="2.2" fill="none"/>
+  <circle cx="294" cy="68" r="4" fill="#FFE58F"/>
+  <circle cx="346" cy="92" r="4" fill="#A9D9FA"/>
+
+  <!-- Right flask shelf -->
+  <rect x="444" y="106" width="150" height="12" rx="6" fill="#EBDCCB" stroke="#514168" stroke-width="2.8"/>
+  <!-- Cute rounded flasks on shelf -->
+  <path d="M468 74H480V86L490 104C491 106 489 108 486 108H462C459 108 457 106 458 104L468 86Z" fill="#FFFCF7" stroke="#514168" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M463 94H485L489 104C490 105 488 107 485 107H463C460 107 458 105 459 104Z" fill="#F8B9D5"/>
+  <rect x="506" y="70" width="22" height="36" rx="8" fill="#A9D9FA" stroke="#514168" stroke-width="2.4"/>
+  <rect x="509" y="64" width="16" height="7" rx="3" fill="#FFFFFF" stroke="#514168" stroke-width="2"/>
+  <path d="M550 74H562V86L572 104C573 106 571 108 568 108H544C541 108 539 106 540 104L550 86Z" fill="#FFFCF7" stroke="#514168" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M545 94H567L571 104C572 105 570 107 567 107H545C542 107 540 105 541 104Z" fill="#FFE58F"/>
+
+  <!-- Cute lab table on left with microscope -->
+  <rect x="34" y="198" width="144" height="18" rx="8" fill="#FFFFFF" stroke="#514168" stroke-width="3"/>
+  <rect x="46" y="216" width="14" height="36" rx="5" fill="#A9D9FA" stroke="#514168" stroke-width="2.6"/>
+  <rect x="152" y="216" width="14" height="36" rx="5" fill="#A9D9FA" stroke="#514168" stroke-width="2.6"/>
+  <!-- Simple friendly microscope -->
+  <rect x="82" y="186" width="44" height="12" rx="6" fill="#DCC6F5" stroke="#514168" stroke-width="2.5"/>
+  <path d="M114 186C122 172 118 156 106 150" stroke="#514168" stroke-width="5" stroke-linecap="round"/>
+  <rect x="92" y="144" width="14" height="28" rx="5" transform="rotate(-24 92 144)" fill="#A7E8C6" stroke="#514168" stroke-width="2.5"/>
+  <circle cx="96" cy="180" r="6" fill="#FFE58F" stroke="#514168" stroke-width="2"/>
+
+  <!-- Right potted curiosity fern -->
+  <ellipse cx="566" cy="252" rx="28" ry="6" fill="#514168" fill-opacity="0.08"/>
+  <path d="M566 210C554 192 544 176 550 166C558 164 568 178 566 210Z" fill="#A7E8C6" stroke="#514168" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M566 210C578 190 590 174 584 162C576 160 564 178 566 210Z" fill="#8CDCB2" stroke="#514168" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M542 212H590L584 248C583 252 579 254 574 254H558C553 254 549 252 548 248Z" fill="#EFE4FC" stroke="#514168" stroke-width="2.8" stroke-linejoin="round"/>
+  <rect x="537" y="206" width="58" height="10" rx="5" fill="#DCC6F5" stroke="#514168" stroke-width="2.6"/>
+
+  <!-- Soft center floor rug -->
+  <ellipse cx="320" cy="262" rx="190" ry="24" fill="#FFFFFF" fill-opacity="0.88" stroke="#A7E8C6" stroke-width="4"/>
+
+  <!-- Floating playful science bubbles -->
+  <circle cx="212" cy="126" r="7" fill="#A9D9FA" fill-opacity="0.5" stroke="#514168" stroke-width="2"/>
+  <circle cx="422" cy="64" r="6" fill="#F8B9D5" fill-opacity="0.6" stroke="#514168" stroke-width="2"/>
+  <path d="M412 150L414.5 143L417 150L424 152.5L417 155L414.5 162L412 155L405 152.5L412 150Z" fill="#FFE58F"/>
+</svg>

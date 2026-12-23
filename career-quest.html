@@ -6,7 +6,7 @@
     <title>Career Quest | Kidventure</title>
     <meta
       name="description"
-      content="Explore interactive real-world roleplay missions as a Doctor, Engineer, Astronaut, or Scientist on Kidventure."
+      content="Explore jobs made for your age with Hoot the Owl and friendly mentors on Kidventure."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,16 +16,16 @@
     />
     <link rel="stylesheet" href="./styles.css" />
     <link rel="stylesheet" href="./adventures.css" />
- </head>
+    <link rel="stylesheet" href="./career-quest.css" />
+    <link rel="stylesheet" href="./career-scenes.css" />
+  </head>
   <body>
-    <!-- Main page wrapper with shared header, Career Quest area, and footer -->
     <div class="page-wrapper">
       <div id="skip-link"></div>
       <header id="site-header"></header>
 
-      <!-- Main content box where JavaScript draws the career picker and story steps -->
       <main id="main-content" class="page-content">
-        <section id="career-quest-root" class="adventure-page"></section>
+        <section id="career-quest-root" class="cq-shell"></section>
       </main>
 
       <footer id="site-footer"></footer>
@@ -35,470 +35,1679 @@
     <script src="./supabase-client.js"></script>
     <script src="./shared.js"></script>
     <script src="./adventures.js"></script>
+    <script src="./career-data.js"></script>
+    <script src="./career-engine.js"></script>
+    <script src="./career-teacher.js"></script>
+    <script src="./kidventure-kids.js"></script>
+    <script src="./career-props.js"></script>
+    <script src="./career-scenes-teacher.js"></script>
+    <script src="./career-teacher-story.js"></script>
     <script>
       var user = null;
       var root = document.getElementById('career-quest-root');
+      var voiceService = window.KIDVENTURE_VOICE_SERVICE;
+      var teacherRoom = window.KIDVENTURE_TEACHER_ROOM;
+      var adamScenario = window.KIDVENTURE_ADAM_SCENARIO;
+      var turnExec = window.KIDVENTURE_TURN_EXECUTOR;
+      var turnLocal = window.KIDVENTURE_TURN_LOCAL;
 
-      // Checks that a note is short, has real words, and has no web links or email addresses
-      function checkTextQuality(rawText, maxLength) {
-        var text = String(rawText || '').trim();
-        if (!text) return '';
-        if (text.length > maxLength) {
-          return 'That is a bit long! Please keep it under ' + maxLength + ' characters (about ' + Math.round(maxLength / 6) + ' words).';
-        }
-        if (/(https?:\/\/|www\.)|\S+@\S+|\b[\w-]+\.(com|net|org|io|co|app|me|ly|xyz|info|edu|gov|uk|ae)\b/i.test(text)) {
-          return 'Please do not type web links or email addresses here.';
-        }
-        var letters = text.match(/\p{L}/gu);
-        if (!letters || letters.length < 2) {
-          return 'Please use a few words to describe it, not just numbers, symbols, or emojis.';
-        }
-        return '';
-      }
+      var urlParams = new URLSearchParams(window.location.search);
 
-      // Items that are sharp, pointed, or hot, so they can never be used in a mission note
-      var UNSAFE_ITEMS = ['chopstick', 'knife', 'knive', 'scissor', 'skewer', 'needle', 'fork', 'razor', 'blade', 'matchstick', 'matchbox', 'candle', 'screwdriver', 'hammer', 'nail', 'magnet', 'battery', 'batteries', 'water bead', 'orbeez', 'balloon', 'cord', 'cable', 'charger', 'lighter', 'bleach', 'detergent', 'cleaner', 'medicine', 'pill', 'glass'];
-
-      // Returns the unsafe item found in some text, or '' if the text is fine
-      function findUnsafeItem(text) {
-        var lower = String(text || '').toLowerCase();
-        for (var i = 0; i < UNSAFE_ITEMS.length; i++) {
-          if (new RegExp('\\b' + UNSAFE_ITEMS[i] + '(e?s)?\\b').test(lower)) return UNSAFE_ITEMS[i];
-        }
-        return '';
-      }
-
+      // What the child has picked so far on this page
       var questState = {
-        step: 'select',
+        step: 'intro',
+        selectedLevel: 'all',
+        filtersOpen: false, // phones only: is the filter panel showing?
+        selectedCategory: 'all',
+        selectedCareerId: '',
         profession: '',
-        selectError: '',
-        loadingError: '',
-        scenario: null,
-        chosenChoiceId: '',
-        targetScene: 1,
-        choiceError: '',
-        choicesHistory: [],
-        notes: '',
-        saved: false
+        // Transient Room 2B interactive classroom state
+        teacherRoomState: null,
+        // Transient Teacher Scenario 1 ("Help Adam Learn") state (never persists raw text)
+        adamScenarioState: null,
+        adamSaved: false,
+        adamSaveError: '',
+        adamSaving: false,
+        // Transient Teacher Scenario 2 ("Everyone Gets a Turn") classroom state (never persists raw text)
+        turnSession: null,
+        turnPicks: [],
+        turnIdeaOpen: false,
+        turnIdeaDraft: '',
+        turnIdeaError: '',
+        turnSaved: false,
+        turnSaveError: '',
+        turnSaving: false,
+        turnActionTimers: []
       };
 
-      // Takes the child back to the My Progress page
-      function goBackToProgress() {
-        window.location.href = './progress.html';
+      function stopVoiceIfSpeaking() {
+        if (voiceService && typeof voiceService.stop === 'function') {
+          voiceService.stop();
+        }
       }
 
-      // Builds the top Back button, name tag, and mint Career Quest banner
-      function makeBannerHtml() {
-        return (
-          '<div class="top-bar-row">' +
-            '<button type="button" data-go-back class="back-button back-button-mint">' +
-              drawSmallIcon('arrow-left', 'small-icon') +
-              '<span>Back to Adventures</span>' +
-            '</button>' +
-            '<div class="user-tag">' +
+      function getAuthoritativeProfileAge() {
+        if (user && user.ageGroup) {
+          return normalizeAgeGroup(user.ageGroup);
+        }
+        return '';
+      }
+
+      // The story level comes from the account age. Mixed-ages accounts get the easiest one.
+      function getExplorationAgeTier() {
+        return getEffectiveTierForAge(getAuthoritativeProfileAge());
+      }
+
+      function getSafetyAgeTier() {
+        return getExplorationAgeTier();
+      }
+
+      function getCurrentCareer() {
+        var career = null;
+        if (questState.selectedCareerId) {
+          career = getCareerById(questState.selectedCareerId);
+        } else if (questState.profession) {
+          career = getCareerByProfession(questState.profession);
+        }
+        // Never open a career that is hidden for this account's age, even from a typed link
+        return isCareerForAge(career, getAuthoritativeProfileAge()) ? career : null;
+      }
+
+      // Names shown in My Progress for each way of helping Adam
+      var ADAM_CHOICE_LABELS = {
+        'give-answer': 'Give Adam the answer',
+        'use-objects': 'Explain using objects',
+        'repeat': 'Repeat the explanation',
+        'ask-adam': 'Ask what he does not understand',
+        'pretend-game': 'Play a sharing game',
+        'board-baskets': 'Draw two baskets on the board',
+        'board-drawing': 'Draw it on the board',
+        'creative-teaching': 'Try a creative new way'
+      };
+
+      // Turns a list of picked choices into the shape progress.html shows
+      function makeChoicesHistory(question, choiceTitles) {
+        return choiceTitles.map(function (title, index) {
+          return { sceneNumber: index + 1, question: question, choiceTitle: title };
+        });
+      }
+
+      function buildTopBar(backLabel, backActionName) {
+        var userChipHtml = '';
+        if (user && user.nickname) {
+          var ageText = user.ageGroup === '6-12' ? 'Mixed ages (6–12)' : ('Ages ' + user.ageGroup);
+          userChipHtml =
+            '<div class="cq-user-chip">' +
               '<span>' + makeTextSafe(user.nickname) + '</span>' +
               ' &middot; ' +
-              '<span>Ages ' + makeTextSafe(user.ageGroup) + '</span>' +
-            '</div>' +
-          '</div>' +
-          '<div class="banner-card banner-mint">' +
-            '<div class="banner-grid">' +
-              '<div>' +
-                '<p class="small-label">Career Quest</p>' +
-                '<h1 class="banner-title">What Do You Want to Be Today?</h1>' +
-                '<p class="banner-desc">Pick a career, make real-world problem-solving choices, and see how each decision shapes your mission!</p>' +
-              '</div>' +
-              '<div class="banner-art">' + buildActivityOwlSvg('career-explorer') + '</div>' +
-            '</div>' +
+              '<span>' + makeTextSafe(ageText) + '</span>' +
+            '</div>';
+        }
+        return (
+          '<div class="cq-topbar">' +
+            '<button type="button" data-nav-action="' + makeTextSafe(backActionName) + '" class="back-button back-button-mint">' +
+              drawSmallIcon('arrow-left', 'small-icon') +
+              '<span>' + makeTextSafe(backLabel) + '</span>' +
+            '</button>' +
+            userChipHtml +
           '</div>'
         );
       }
 
-      // Draws whichever step of Career Quest is currently open
-      function drawCareerPage() {
-        if (!user || !root) return;
-        var bodyHtml = '';
-
-        if (questState.step === 'select') {
-          var selectErrorHtml = '';
-          if (questState.selectError) {
-            selectErrorHtml = '<div role="alert" class="error-box">' + drawSmallIcon('circle-alert', 'medium-icon') + '<span>' + makeTextSafe(questState.selectError) + '</span></div>';
-          }
-
-          var defaultSelected = questState.profession ? '' : 'selected';
-          var optionsHtml = '<option value="" disabled ' + defaultSelected + '>Select a profession...</option>';
-          for (var i = 0; i < CAREER_LIST.length; i++) {
-            var professionName = CAREER_LIST[i];
-            var selectedText = questState.profession === professionName ? 'selected' : '';
-            optionsHtml += '<option value="' + makeTextSafe(professionName) + '" ' + selectedText + '>' + makeTextSafe(professionName) + '</option>';
-          }
-
-          bodyHtml =
-            '<form id="career-select-form" class="panel-card" novalidate>' +
-              '<div>' +
-                '<h2 class="panel-title">Choose Your Career Quest</h2>' +
-                '<p class="panel-subtitle">Pick a profession below to begin your interactive mission!</p>' +
-              '</div>' +
-              selectErrorHtml +
-              '<div class="field-group">' +
-                '<label for="career-select" class="field-label">Select a Profession</label>' +
-                '<select id="career-select" name="career_profession" class="select-input" required>' + optionsHtml + '</select>' +
-              '</div>' +
-              '<div class="panel-footer">' +
-                '<button type="button" data-go-back class="button button-white">' + drawSmallIcon('arrow-left', 'small-icon') + '<span>Back to Adventures</span></button>' +
-                '<div class="footer-actions">' +
-                  '<button type="submit" class="button button-mint button-large"><span>Start Mission</span>' + drawSmallIcon('arrow-right', 'small-icon') + '</button>' +
-                '</div>' +
-              '</div>' +
-            '</form>';
-        } else if (questState.step === 'loading') {
-          bodyHtml = '<div id="discovery-room-box"></div>';
-        } else if (questState.step === 'mission' && questState.scenario && questState.profession) {
-          var scene = questState.scenario;
-          var sceneLabel = scene.profession + ' - Scene ' + scene.stepNumber + ' of 2';
-          var sceneBoxTitle = 'Scenario';
-          if (scene.stepNumber === 3) {
-            sceneLabel = scene.profession + ' - Mission Summary';
-            sceneBoxTitle = 'Mission Result';
-          }
-
-          var bottomHtml = '';
-          if (scene.stepNumber < 3) {
-            var choiceErrorHtml = '';
-            if (questState.choiceError) {
-              choiceErrorHtml = '<div role="alert" class="error-box">' + drawSmallIcon('circle-alert', 'medium-icon') + '<span>' + makeTextSafe(questState.choiceError) + '</span></div>';
+      function attachNavHandlers() {
+        var navButtons = root.querySelectorAll('[data-nav-action]');
+        for (var i = 0; i < navButtons.length; i++) {
+          navButtons[i].onclick = function () {
+            var action = this.getAttribute('data-nav-action');
+            stopVoiceIfSpeaking();
+            if (action === 'home') {
+              window.location.href = './index.html';
+            } else if (action === 'intro') {
+              questState.step = 'intro';
+              drawCareerPage();
+              window.scrollTo(0, 0);
+            } else if (action === 'select') {
+              questState.step = 'select';
+              drawCareerPage();
+              window.scrollTo(0, 0);
+            } else if (action === 'mentor') {
+              questState.step = 'mentor';
+              drawCareerPage();
+              window.scrollTo(0, 0);
             }
+          };
+        }
+      }
 
-            var choicesHtml = '';
-            for (var c = 0; c < scene.choices.length; c++) {
-              var choice = scene.choices[c];
-              var isSelected = questState.chosenChoiceId === choice.id;
-              var buttonClass = 'choice-button';
-              if (isSelected) {
-                buttonClass += ' selected';
-              }
-              choicesHtml +=
-                '<button type="button" data-career-choice="' + makeTextSafe(choice.id) + '" aria-pressed="' + isSelected + '" class="' + buttonClass + '">' +
-                  '<div>' +
-                    '<p class="choice-title">' + makeTextSafe(choice.label) + '</p>' +
-                    '<p class="choice-sub">' + makeTextSafe(choice.summary) + '</p>' +
+      // Hoot in the space helmet, the same drawing as on the home page.
+      // It is written out here so the eyes can blink (see .cq-hoot-closed in career-quest.css).
+      function drawSpaceHoot() {
+        return (
+          '<svg viewBox="46 -20 228 228" fill="none" role="img" aria-label="Hoot dressed as an astronaut" xmlns="http://www.w3.org/2000/svg">' +
+          '<ellipse cx="160" cy="180" rx="76" ry="8" fill="#514168" fill-opacity="0.09"/>' +
+          '<path d="M78 34L80.5 26L83 34L91 36.5L83 39L80.5 47L78 39L70 36.5L78 34Z" fill="#FFE58F"/>' +
+          '<path d="M249 114L251 108L253 114L259 116L253 118L251 124L249 118L243 116L249 114Z" fill="#F8B9D5"/>' +
+          '<circle cx="69" cy="104" r="12" fill="#FFE58F" stroke="#514168" stroke-width="2.4"/><circle cx="74.5" cy="100.5" r="9.5" fill="#FFFCF7"/>' +
+          '<g transform="translate(220, 26) scale(0.82)"><circle cx="22" cy="22" r="15" fill="#FFC5A6" stroke="#514168" stroke-width="2.8"/><ellipse cx="22" cy="24" rx="28" ry="8" transform="rotate(-18 22 24)" stroke="#514168" stroke-width="2.6"/></g>' +
+          '<g transform="translate(72, 18) scale(0.74)">' +
+          '<path d="M62 128C42 138 38 172 58 186C70 194 82 182 82 162C82 146 74 132 62 128Z" fill="#8CDCB2" stroke="#514168" stroke-width="3.5" stroke-linejoin="round"/>' +
+          '<path d="M178 128C198 112 210 120 202 144C196 164 176 168 164 156" fill="#8CDCB2" stroke="#514168" stroke-width="3.5" stroke-linejoin="round"/>' +
+          '<path d="M64 134C64 102 88 86 120 86C152 86 176 102 176 134C176 178 156 206 120 206C84 206 64 178 64 134Z" fill="#A7E8C6" stroke="#514168" stroke-width="3.5"/>' +
+          '<path d="M82 144C82 126 98 118 120 118C142 118 158 126 158 144C158 176 144 198 120 198C96 198 82 176 82 144Z" fill="#FFF8EE"/>' +
+          '<polygon points="120,144 125,154 136,155 128,162 130,173 120,167 110,173 112,162 104,155 115,154" fill="#FFE58F" stroke="#514168" stroke-width="2.2" stroke-linejoin="round"/>' +
+          '<path d="M94 203C90 210 86 214 91 216C96 218 100 212 102 206M102 206C103 213 105 217 109 216C113 215 111 209 109 204" fill="#F4BA7E" stroke="#514168" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<path d="M146 203C150 210 154 214 149 216C144 218 140 212 138 206M138 206C137 213 135 217 131 216C127 215 129 209 131 204" fill="#F4BA7E" stroke="#514168" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<line x1="120" y1="12" x2="120" y2="-4" stroke="#514168" stroke-width="3.2" stroke-linecap="round"/>' +
+          '<circle cx="120" cy="-6" r="6" fill="#FFE58F" stroke="#514168" stroke-width="2.6"/>' +
+          '<circle cx="120" cy="80" r="68" fill="#A9D9FA" fill-opacity="0.22" stroke="#514168" stroke-width="3.4"/>' +
+          '<path d="M66 64C58 46 66 36 84 48C89 51 92 56 94 60" fill="#8CDCB2" stroke="#514168" stroke-width="3.5" stroke-linejoin="round"/>' +
+          '<path d="M174 64C182 46 174 36 156 48C151 51 148 56 146 60" fill="#8CDCB2" stroke="#514168" stroke-width="3.5" stroke-linejoin="round"/>' +
+          '<ellipse cx="120" cy="86" rx="60" ry="49" fill="#A7E8C6" stroke="#514168" stroke-width="3.5"/>' +
+          '<path d="M72 86C72 64 90 54 108 62C115 65 120 71 120 71C120 71 125 65 132 62C150 54 168 64 168 86C168 109 148 124 120 124C92 124 72 109 72 86Z" fill="#FFF6EA"/>' +
+          '<ellipse cx="81" cy="103" rx="9" ry="5.5" fill="#FFD6E7"/>' +
+          '<ellipse cx="159" cy="103" rx="9" ry="5.5" fill="#FFD6E7"/>' +
+          '<g class="cq-hoot-open"><circle cx="96" cy="87" r="17" fill="#FFFFFF" stroke="#514168" stroke-width="3"/><circle cx="96" cy="87" r="9.5" fill="#514168"/><circle cx="92" cy="83" r="3.6" fill="#FFFFFF"/><circle cx="99" cy="91" r="1.8" fill="#FFFFFF"/>' +
+          '<circle cx="144" cy="87" r="17" fill="#FFFFFF" stroke="#514168" stroke-width="3"/><circle cx="144" cy="87" r="9.5" fill="#514168"/><circle cx="140" cy="83" r="3.6" fill="#FFFFFF"/><circle cx="147" cy="91" r="1.8" fill="#FFFFFF"/></g>' +
+          '<g class="cq-hoot-closed"><circle cx="96" cy="87" r="16.5" fill="#A7E8C6" stroke="#514168" stroke-width="3"/><path d="M82 89C89 95 103 95 110 89" stroke="#514168" stroke-width="3" stroke-linecap="round"/><circle cx="144" cy="87" r="16.5" fill="#A7E8C6" stroke="#514168" stroke-width="3"/><path d="M130 89C137 95 151 95 158 89" stroke="#514168" stroke-width="3" stroke-linecap="round"/></g>' +
+          '<path d="M113 96C116 93 124 93 127 96C129 99 124 108 120 109C116 108 111 99 113 96Z" fill="#F6BD7A" stroke="#514168" stroke-width="2.8" stroke-linejoin="round"/>' +
+          '<path d="M68 46C80 28 104 20 124 22" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-opacity="0.8"/>' +
+          '</g>' +
+          '</svg>'
+        );
+      }
+
+      function drawIntroScreen() {
+        var safetyTier = getSafetyAgeTier();
+        var introMsg = safetyTier === '6-8'
+          ? "Hello, adventurer! Have you ever wondered what it's like to be a doctor, teacher, chef, or astronaut? Let's explore!"
+          : "Hello, adventurer! Ready to step into real jobs, meet friendly mentors, and try a full day in the life? Let's begin!";
+
+        root.innerHTML =
+          '<div class="cq-screen">' +
+            buildTopBar('Back to Home', 'home') +
+            '<div class="cq-intro-card">' +
+              '<div class="cq-intro-grid">' +
+                '<div class="cq-intro-visual">' +
+                  '<div class="cq-intro-owl-frame">' +
+                    '<button type="button" id="cq-intro-owl" class="cq-hoot-btn" aria-label="Tap Hoot">' + drawSpaceHoot() + '</button>' +
                   '</div>' +
+                '</div>' +
+                '<div class="cq-intro-copy">' +
+                  '<p class="cq-intro-kicker">Career Quest</p>' +
+                  '<h1 class="cq-intro-title">Ready to Explore Real Jobs?</h1>' +
+                  '<div class="cq-speech-bubble">' + makeTextSafe(introMsg) + '</div>' +
+                  '<div class="cq-intro-actions">' +
+                    '<button type="button" id="cq-start-btn" class="button button-yellow button-large">' +
+                      '<span>See the Jobs</span>' +
+                      drawSmallIcon('arrow-right', 'small-icon') +
+                    '</button>' +
+                    '<button type="button" data-nav-action="home" class="button button-white button-large">' +
+                      '<span>Back Home</span>' +
+                    '</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        attachNavHandlers();
+
+        // Tap Hoot for a little hop
+        var hoot = document.getElementById('cq-intro-owl');
+        hoot.onclick = function () {
+          hoot.classList.remove('owl-bouncing');
+          void hoot.offsetWidth; // lets the hop play again on every tap
+          hoot.classList.add('owl-bouncing');
+        };
+
+        document.getElementById('cq-start-btn').onclick = function () {
+          questState.step = 'select';
+          drawCareerPage();
+          window.scrollTo(0, 0);
+        };
+      }
+
+      function drawSelectionScreen() {
+        var profileAge = getAuthoritativeProfileAge();
+        var storyAge = getExplorationAgeTier();
+        var levels = getLevelsForAge(profileAge);
+        var availableCareers = getCareersForAge(profileAge, questState.selectedLevel);
+        var availableCategories = getCategoriesForCareers(availableCareers);
+
+        var catCounts = {};
+        for (var q = 0; q < availableCareers.length; q++) {
+          var cid = availableCareers[q].categoryId;
+          catCounts[cid] = (catCounts[cid] || 0) + 1;
+        }
+        // This level has no jobs of the picked kind, so show them all
+        if (questState.selectedCategory !== 'all' && !catCounts[questState.selectedCategory]) {
+          questState.selectedCategory = 'all';
+        }
+
+        var filteredCareers = [];
+        for (var k = 0; k < availableCareers.length; k++) {
+          if (questState.selectedCategory === 'all' || availableCareers[k].categoryId === questState.selectedCategory) {
+            filteredCareers.push(availableCareers[k]);
+          }
+        }
+
+        // First filter: the level. Only shown when this age has more than one.
+        var levelsHtml = '';
+        if (levels.length > 1) {
+          [{ id: 'all', label: 'All Jobs', note: 'See every job' }].concat(levels).forEach(function (level) {
+            var isPicked = level.id === questState.selectedLevel;
+            levelsHtml +=
+              '<button type="button" data-pick-level="' + makeTextSafe(level.id) + '" aria-pressed="' + isPicked + '" class="cq-level-btn' + (isPicked ? ' active' : '') + '">' +
+                '<span class="cq-level-text">' +
+                  '<span class="cq-level-name">' + makeTextSafe(level.label) + '</span>' +
+                  '<span class="cq-level-note">' + makeTextSafe(level.note) + '</span>' +
+                '</span>' +
+                '<span class="cq-filter-count">' + getCareersForAge(profileAge, level.id).length + '</span>' +
+              '</button>';
+          });
+        }
+
+        // Second filter: the kind of job
+        var chipsHtml =
+          '<button type="button" data-category-filter="all" aria-pressed="' + (questState.selectedCategory === 'all') + '" class="cq-filter-chip' + (questState.selectedCategory === 'all' ? ' active' : '') + '">' +
+            '<span class="cq-kind-name">All</span><span class="cq-filter-count">' + availableCareers.length + '</span>' +
+          '</button>';
+        for (var c = 0; c < availableCategories.length; c++) {
+          var cat = availableCategories[c];
+          var catActive = questState.selectedCategory === cat.id ? ' active' : '';
+          chipsHtml +=
+            '<button type="button" data-category-filter="' + makeTextSafe(cat.id) + '" aria-pressed="' + !!catActive + '" class="cq-filter-chip' + catActive + '">' +
+              '<span class="cq-kind-dot" aria-hidden="true" style="background-color:' + makeTextSafe(cat.bg) + ';"></span>' +
+              '<span class="cq-kind-name">' + makeTextSafe(cat.label) + '</span><span class="cq-filter-count">' + (catCounts[cat.id] || 0) + '</span>' +
+            '</button>';
+        }
+
+        // A heading only shows when one group is picked. All is one plain list.
+        var cardsHtml = '';
+        if (questState.selectedCategory !== 'all' && filteredCareers.length) {
+          cardsHtml = '<h2 class="cq-group-title">' + makeTextSafe(filteredCareers[0].categoryLabel) + '</h2>';
+        }
+        for (var i = 0; i < filteredCareers.length; i++) {
+          var career = filteredCareers[i];
+          var desc = getCareerDescription(career, storyAge);
+          var isTeacher = career.id === 'teacher';
+          var badgeHtml = isTeacher
+            ? '<span class="cq-status-tag cq-status-playable">Room 2B</span>'
+            : '<span class="cq-status-tag cq-status-preview">Coming Soon</span>';
+          var btnLabel = isTeacher
+            ? ('Meet ' + career.mentor.shortName)
+            : ('Preview ' + career.mentor.shortName);
+          var mentorSvg = buildCareerOwlSvg(career.mentor.design, {
+            pose: career.mentor.design.defaultPose || 'greeting',
+            expression: career.mentor.design.defaultExpression || 'friendly',
+            className: 'cq-card-mentor-svg',
+            alt: career.mentor.name + ', ' + career.title + ' owl'
+          });
+
+          cardsHtml +=
+            '<article class="cq-career-card" style="background-color:' + makeTextSafe(career.cardBg) + ';border-top-color:' + makeTextSafe(career.accentBar || career.buttonBg) + ';" tabindex="0" role="button" data-pick-career="' + makeTextSafe(career.id) + '" aria-label="' + makeTextSafe(career.title + ' — ' + desc) + '">' +
+              '<div class="cq-card-art">' +
+                badgeHtml +
+                mentorSvg +
+              '</div>' +
+              '<h3 class="cq-card-title">' + makeTextSafe(career.title) + '</h3>' +
+              '<p class="cq-card-tagline">' + makeTextSafe(desc) + '</p>' +
+              '<div class="cq-card-footer">' +
+                '<span class="cq-card-btn' + (isTeacher ? ' cq-card-btn-ready' : '') + '">' +
+                  '<span>' + makeTextSafe(btnLabel) + '</span>' +
                   drawSmallIcon('arrow-right', 'small-icon') +
-                '</button>';
-            }
+                '</span>' +
+              '</div>' +
+            '</article>';
+        }
 
-            bottomHtml =
-              choiceErrorHtml +
-              '<div class="detail-box-list">' +
-                '<h3 class="detail-box-title">' + makeTextSafe(scene.question) + '</h3>' +
-                '<div class="choice-list">' + choicesHtml + '</div>' +
-              '</div>' +
-              '<div class="detail-box detail-cream detail-box-list">' +
-                '<div>' +
-                  '<h4 class="detail-box-title-small">Share Your Own Idea (Optional)</h4>' +
-                  '<p class="detail-box-hint">Type or speak what you would do in this mission!</p>' +
+        // Phones: the button that opens the panel also says what is picked
+        var pickedNames = [];
+        levels.forEach(function (level) { if (level.id === questState.selectedLevel) pickedNames.push(level.label); });
+        availableCategories.forEach(function (cat) { if (cat.id === questState.selectedCategory) pickedNames.push(cat.label); });
+
+        document.body.classList.add('cq-list-page');
+        root.innerHTML =
+          '<div class="cq-screen cq-browse-screen">' +
+            buildTopBar('Back', 'intro') +
+            '<div class="cq-browse">' +
+              '<div class="cq-side-shade" data-close-filters></div>' +
+              '<aside class="cq-side" id="cq-side" aria-label="Find a job" tabindex="-1">' +
+                (levelsHtml
+                  ? '<h2 class="cq-filter-title" id="cq-level-title">Pick a level</h2>' +
+                    '<div class="cq-level-bar" role="group" aria-labelledby="cq-level-title">' + levelsHtml + '</div>'
+                  : '') +
+                '<h2 class="cq-filter-title" id="cq-kind-title">Pick what you like</h2>' +
+                '<div class="cq-filter-bar" role="group" aria-labelledby="cq-kind-title">' + chipsHtml + '</div>' +
+                '<button type="button" class="button button-yellow cq-side-done" data-close-filters>' +
+                  'See ' + filteredCareers.length + (filteredCareers.length === 1 ? ' job' : ' jobs') +
+                '</button>' +
+              '</aside>' +
+              '<div class="cq-jobs">' +
+                '<h1 class="cq-select-title">Who will you be today?</h1>' +
+                '<div class="cq-career-grid">' + cardsHtml + '</div>' +
+                '<div class="cq-find-bar">' +
+                  '<button type="button" id="cq-find-btn" class="button button-yellow button-large" aria-controls="cq-side">' +
+                    '<span>Find a job</span>' +
+                    (pickedNames.length ? '<span class="cq-find-picked">' + makeTextSafe(pickedNames.join(', ')) + '</span>' : '') +
+                  '</button>' +
                 '</div>' +
-                '<div class="field-group">' +
-                  '<label for="mission-notes-textarea" class="field-label">Your mission notes (Text or Voice)</label>' +
-                  '<textarea id="mission-notes-textarea" rows="2" placeholder="e.g., I would check on everyone first, then plan my own rescue step!" class="textarea-input">' + makeTextSafe(questState.notes) + '</textarea>' +
-                '</div>' +
-                '<div id="mission-voice-box"></div>' +
               '</div>' +
-              '<div class="panel-footer">' +
-                '<button type="button" data-change-career class="button button-white"><span>Change Profession</span></button>' +
-                '<button type="button" id="continue-scene-btn" class="button button-mint button-large"><span>Continue</span>' + drawSmallIcon('arrow-right', 'small-icon') + '</button>' +
-              '</div>';
+            '</div>' +
+          '</div>';
+
+        attachNavHandlers();
+
+        var sidePanel = document.getElementById('cq-side');
+        var findButton = document.getElementById('cq-find-btn');
+
+        // Phones: slide the filter panel up or down. On computers it is always showing.
+        function showFilters(open) {
+          questState.filtersOpen = open;
+          sidePanel.classList.toggle('is-open', open);
+          document.body.classList.toggle('cq-filters-open', open);
+          findButton.setAttribute('aria-expanded', open);
+          if (open) {
+            sidePanel.setAttribute('role', 'dialog');
+            sidePanel.setAttribute('aria-modal', 'true');
           } else {
-            var noteBoxHtml = '';
-            if (questState.notes.trim()) {
-              noteBoxHtml = '<div class="note-banner">Your mission note: &ldquo;' + makeTextSafe(questState.notes.trim()) + '&rdquo;</div>';
+            sidePanel.removeAttribute('role');
+            sidePanel.removeAttribute('aria-modal');
+          }
+        }
+        showFilters(questState.filtersOpen);
+        findButton.onclick = function () {
+          showFilters(true);
+          sidePanel.focus({ preventScroll: true });
+        };
+        root.querySelectorAll('[data-close-filters]').forEach(function (closer) {
+          closer.onclick = function () {
+            showFilters(false);
+            findButton.focus({ preventScroll: true });
+          };
+        });
+        sidePanel.onkeydown = function (evt) {
+          if (!questState.filtersOpen) return;
+          if (evt.key === 'Escape') {
+            showFilters(false);
+            findButton.focus({ preventScroll: true });
+          } else if (evt.key === 'Tab') {
+            // Keep the keyboard inside the open panel
+            var panelButtons = sidePanel.querySelectorAll('button');
+            var edge = evt.shiftKey ? panelButtons[0] : panelButtons[panelButtons.length - 1];
+            if (document.activeElement === edge || (evt.shiftKey && document.activeElement === sidePanel)) {
+              evt.preventDefault();
+              panelButtons[evt.shiftKey ? panelButtons.length - 1 : 0].focus();
             }
+          }
+        };
 
-            var saveButtonHtml = '<button type="button" id="complete-mission-btn" class="button button-yellow">' + drawSmallIcon('star', 'small-icon') + '<span>Complete Mission</span></button>';
-            if (questState.saved) {
-              saveButtonHtml = '<button type="button" data-go-back class="button button-yellow">' + drawSmallIcon('circle-check', 'small-icon') + '<span>Saved! View My Progress</span></button>';
+        // Draw the cards again, and keep the keyboard on the button that was pressed
+        function useFilter(attribute, stateKey) {
+          root.querySelectorAll('[' + attribute + ']').forEach(function (button) {
+            button.onclick = function () {
+              var picked = button.getAttribute(attribute);
+              var panelScroll = sidePanel.scrollTop;
+              questState[stateKey] = picked;
+              drawSelectionScreen();
+              document.getElementById('cq-side').scrollTop = panelScroll;
+              var sameButton = root.querySelector('[' + attribute + '="' + picked + '"]');
+              if (sameButton) sameButton.focus({ preventScroll: true });
+              // Go back up so the first owls in the new list can be seen
+              window.scrollTo({ top: 0, behavior: 'instant' });
+            };
+          });
+        }
+        useFilter('data-pick-level', 'selectedLevel');
+        useFilter('data-category-filter', 'selectedCategory');
+
+        var pickCards = root.querySelectorAll('[data-pick-career]');
+        for (var p = 0; p < pickCards.length; p++) {
+          pickCards[p].onclick = function () {
+            var picked = getCareerById(this.getAttribute('data-pick-career'));
+            if (!picked) return;
+            questState.selectedCareerId = picked.id;
+            questState.profession = picked.profession;
+            questState.step = 'mentor';
+            drawCareerPage();
+            window.scrollTo(0, 0);
+          };
+          pickCards[p].onkeydown = function (evt) {
+            if (evt.key === 'Enter' || evt.key === ' ') {
+              evt.preventDefault();
+              this.click();
             }
+          };
+        }
+      }
 
-            bottomHtml =
-              noteBoxHtml +
-              '<div class="panel-footer">' +
-                '<div class="footer-actions">' +
-                  '<button type="button" id="retry-choices-btn" class="button button-white">' + drawSmallIcon('refresh-cw', 'small-icon') + '<span>Try Different Choices</span></button>' +
-                  '<button type="button" data-change-career class="button button-mint"><span>Change Profession</span></button>' +
+      function drawMentorScreen() {
+        var career = getCurrentCareer();
+        if (!career) {
+          questState.step = 'select';
+          drawSelectionScreen();
+          return;
+        }
+        var greeting = getMentorGreeting(career, getExplorationAgeTier());
+        var mentor = career.mentor;
+
+        // The new Teacher story. The older classroom below is only used if the new files did not load.
+        if (career.id === 'teacher' && window.TeacherStory && window.TeacherScenes && window.KidventureKids) {
+          document.body.classList.add('cq-story-page');
+          TeacherStory.start(root, {
+            age: getExplorationAgeTier(),
+            top: buildTopBar,
+            onNav: attachNavHandlers,
+            test: urlParams.get('check') === '1',
+            save: function (story) {
+              return saveNewAdventure({
+                feature: 'career-explorer',
+                title: 'Teacher: ' + story.title,
+                details: { profession: 'Teacher', choicesHistory: story.choices, outcomeMessage: story.outcome }
+              });
+            }
+          });
+          return;
+        }
+
+        if (career.id === 'teacher' && teacherRoom) {
+          var entranceSvg = teacherRoom.renderEntranceSvg(mentor.design, buildCareerOwlSvg);
+          root.innerHTML =
+            '<div class="cq-screen tr-screen">' +
+              buildTopBar('Back to Jobs', 'select') +
+              '<div class="cq-mentor-card tr-entrance-card">' +
+                '<div class="tr-entrance-stage">' + entranceSvg + '</div>' +
+                '<div class="cq-mentor-body tr-entrance-body">' +
+                  '<div class="cq-mentor-meta">' +
+                    '<p class="cq-mentor-role">' + makeTextSafe(career.title) + ' &middot; Room 2B</p>' +
+                    '<h1 class="cq-mentor-name">Meet ' + makeTextSafe(mentor.name) + '</h1>' +
+                  '</div>' +
+                  '<div class="cq-mentor-bubble">&ldquo;' + makeTextSafe(greeting) + '&rdquo;</div>' +
+                  (adamScenario
+                    ? '<div class="cq-mentor-scenario-card" style="margin:12px 0 8px;padding:12px 14px;border-radius:16px;background:#FFF6D6;border:2.2px solid #514168;">' +
+                        '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">' +
+                          '<div>' +
+                            '<div style="font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:17px;color:#514168;">Help Adam Learn</div>' +
+                            '<div style="font-size:13.5px;font-weight:700;color:#5E4D73;margin-top:3px;">Join Ms. Hannah in Room 2B and help a student understand equal sharing.</div>' +
+                          '</div>' +
+                          '<button type="button" id="tr-start-adam-btn" class="button button-yellow button-small">' +
+                            '<span>Start adventure</span>' +
+                            drawSmallIcon('arrow-right', 'small-icon') +
+                          '</button>' +
+                        '</div>' +
+                      '</div>'
+                    : '') +
+                  (turnExec && turnLocal
+                    ? '<div class="cq-mentor-scenario-card" style="margin:0 0 12px;padding:12px 14px;border-radius:16px;background:#F4EEFB;border:2.2px solid #514168;">' +
+                        '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">' +
+                          '<div>' +
+                            '<div style="font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:17px;color:#514168;">Everyone Gets a Turn</div>' +
+                            '<div style="font-size:13.5px;font-weight:700;color:#5E4D73;margin-top:3px;">A group poster story about fairness, listening, and helping everyone join in.</div>' +
+                            '<div style="font-size:12px;font-weight:700;color:#6B5B82;margin-top:2px;">Type your own idea to get personalized AI replies.</div>' +
+                          '</div>' +
+                          '<button type="button" id="tr-start-turn-btn" class="button button-mint button-small">' +
+                            '<span>Start adventure</span>' +
+                            drawSmallIcon('arrow-right', 'small-icon') +
+                          '</button>' +
+                        '</div>' +
+                      '</div>'
+                    : '') +
+                  '<div class="cq-mentor-actions">' +
+                    '<button type="button" id="tr-enter-classroom-btn" class="button button-white button-large">' +
+                      '<span>' + (adamScenario ? 'Explore Room 2B' : 'Enter classroom') + '</span>' +
+                    '</button>' +
+                    '<button type="button" data-nav-action="select" class="button button-white button-large">' +
+                      '<span>Back to Jobs</span>' +
+                    '</button>' +
+                  '</div>' +
                 '</div>' +
-                saveButtonHtml +
-              '</div>';
+              '</div>' +
+            '</div>';
+
+          attachNavHandlers();
+
+          var startAdamBtn = document.getElementById('tr-start-adam-btn');
+          if (startAdamBtn && adamScenario) {
+            startAdamBtn.onclick = function () {
+              stopVoiceIfSpeaking();
+              clearTurnActionTimers();
+              var ageTier = getExplorationAgeTier() || '6-8';
+              questState.teacherRoomState = teacherRoom.createRoomState();
+              questState.adamScenarioState = adamScenario.createAdamScenarioState(ageTier, { evalMode: false });
+              questState.adamSaved = false;
+              questState.adamSaveError = '';
+              questState.adamSaving = false;
+              adamScenario.executeVisualActions(questState.teacherRoomState, questState.adamScenarioState, ['teacher_to_board', 'adam_calm']);
+              questState.step = 'teacher-adam';
+              drawCareerPage();
+              window.scrollTo(0, 0);
+            };
           }
 
-          bodyHtml =
-            '<div class="panel-card">' +
-              '<div class="sample-banner">' + drawSmallIcon('sparkles', 'small-icon') + '<span>Sample Career Story Preview</span></div>' +
-              '<div class="panel-header">' +
-                '<div>' +
-                  '<p class="small-label">' + makeTextSafe(sceneLabel) + '</p>' +
-                  '<h2 class="panel-title panel-title-row">' +
-                    drawSmallIcon('compass', 'large-icon') +
-                    '<span>' + makeTextSafe(scene.profession) + ' Mission</span>' +
-                  '</h2>' +
+          var startTurnBtn = document.getElementById('tr-start-turn-btn');
+          if (startTurnBtn && turnExec && turnLocal) {
+            startTurnBtn.onclick = function () {
+              stopVoiceIfSpeaking();
+              clearTurnActionTimers();
+              var ageTier = getExplorationAgeTier() || '6-8';
+              questState.teacherRoomState = teacherRoom.createRoomState();
+              questState.turnSession = turnExec.createEmptyTurnSession(ageTier);
+              questState.turnPicks = [];
+              questState.turnIdeaOpen = false;
+              questState.turnIdeaDraft = '';
+              questState.turnIdeaError = '';
+              questState.turnSaved = false;
+              questState.turnSaveError = '';
+              questState.turnSaving = false;
+              var actions = turnLocal.startLocalScenario(questState.teacherRoomState, questState.turnSession);
+              questState.step = 'teacher-turn';
+              runTurnVisualActions(actions, questState.turnSession.dialogueTurns);
+              turnExec.speakDialogueSequence(questState.turnSession.dialogueTurns, ageTier);
+              window.scrollTo(0, 0);
+            };
+          }
+
+          var enterBtn = document.getElementById('tr-enter-classroom-btn');
+          if (enterBtn) {
+            enterBtn.onclick = function () {
+              stopVoiceIfSpeaking();
+              if (!questState.teacherRoomState) {
+                questState.teacherRoomState = teacherRoom.createRoomState();
+              }
+              if (questState.teacherRoomState) questState.teacherRoomState.scenarioNotebook = null;
+              questState.step = 'teacher-room';
+              drawCareerPage();
+              window.scrollTo(0, 0);
+            };
+          }
+          return;
+        }
+
+        // All other 33 professions display their existing mentor and a simple "Coming soon" message.
+        var mentorSvg = buildCareerOwlSvg(mentor.design, {
+          pose: mentor.design.defaultPose || 'greeting',
+          expression: mentor.design.defaultExpression || 'friendly',
+          alt: mentor.name + ', ' + career.title + ' owl'
+        });
+
+        root.innerHTML =
+          '<div class="cq-screen">' +
+            buildTopBar('Back to Jobs', 'select') +
+            '<div class="cq-mentor-card">' +
+              '<div class="cq-scene-stage">' +
+                '<img src="' + makeTextSafe(career.sceneSrc) + '" alt="' + makeTextSafe(career.sceneAlt) + '" class="cq-scene-bg" />' +
+                '<div class="cq-scene-mentor-wrap">' + mentorSvg + '</div>' +
+              '</div>' +
+              '<div class="cq-mentor-body">' +
+                '<div class="cq-mentor-meta">' +
+                  '<p class="cq-mentor-role">' + makeTextSafe(career.title) + ' &middot; ' + makeTextSafe(mentor.roleLabel) + '</p>' +
+                  '<h1 class="cq-mentor-name">Meet ' + makeTextSafe(mentor.name) + '</h1>' +
                 '</div>' +
-                '<button type="button" data-change-career class="back-button back-button-mint">' +
-                  drawSmallIcon('refresh-cw', 'small-icon') +
-                  '<span>Change Profession</span>' +
-                '</button>' +
+                '<div class="cq-mentor-bubble">&ldquo;' + makeTextSafe(greeting) + '&rdquo;</div>' +
+                '<div class="cq-preview-notice">Coming soon</div>' +
+                '<div class="cq-mentor-actions">' +
+                  '<button type="button" data-nav-action="select" class="button button-yellow button-large">' +
+                    drawSmallIcon('arrow-left', 'small-icon') +
+                    '<span>Back to Jobs</span>' +
+                  '</button>' +
+                '</div>' +
               '</div>' +
-              '<div class="detail-box detail-mint">' +
-                '<p class="small-label">' + sceneBoxTitle + '</p>' +
-                '<p class="detail-box-story">' + makeTextSafe(scene.scenario) + '</p>' +
-                '<p class="objective-line">Mission Objective: <span class="difficulty-value">' + makeTextSafe(scene.objective) + '</span></p>' +
+            '</div>' +
+          '</div>';
+
+        attachNavHandlers();
+      }
+
+      // The plant and globe finish moving a second later, so only redraw if the child is still on that screen
+      function redrawIfStillHere(stepName, drawScreen) {
+        if (questState.step === stepName) drawScreen();
+      }
+
+      function drawTeacherRoomScreen() {
+        var career = getCareerById('teacher');
+        if (!career || !teacherRoom) {
+          questState.step = 'select';
+          drawSelectionScreen();
+          return;
+        }
+        if (!questState.teacherRoomState) {
+          questState.teacherRoomState = teacherRoom.createRoomState();
+        }
+        var roomHtml = teacherRoom.renderFullRoomHtml
+          ? teacherRoom.renderFullRoomHtml(questState.teacherRoomState, career.mentor.design, buildCareerOwlSvg)
+          : teacherRoom.renderClassroomSvg(questState.teacherRoomState, career.mentor.design, buildCareerOwlSvg);
+
+        root.innerHTML =
+          '<div class="cq-screen tr-room-screen">' +
+            '<div class="cq-topbar tr-room-topbar">' +
+              '<button type="button" data-nav-action="mentor" class="back-button back-button-mint">' +
+                drawSmallIcon('arrow-left', 'small-icon') +
+                '<span>Back to Entrance</span>' +
+              '</button>' +
+              '<button type="button" data-nav-action="select" class="back-button back-button-sand">' +
+                '<span>Back to Jobs</span>' +
+              '</button>' +
+            '</div>' +
+            '<div class="tr-room-card">' +
+              '<div id="tr-room-stage" class="tr-room-stage">' + roomHtml + '</div>' +
+            '</div>' +
+          '</div>';
+
+        attachNavHandlers();
+
+        var stageEl = document.getElementById('tr-room-stage');
+        if (stageEl) {
+          teacherRoom.mountClassroomInteractions(stageEl, questState.teacherRoomState, {
+            onRerender: function () { redrawIfStillHere('teacher-room', drawTeacherRoomScreen); }
+          });
+        }
+      }
+
+      // ---- Teacher Scenario 1: Help Adam Learn (100% local child-facing mode) ----
+      function renderAdamBasketsHtml(as) {
+        var mode = as.basketsMode || 'apples';
+        var isBlock = mode === 'blocks';
+        var itemLabel = isBlock ? 'block' : 'apple';
+        var itemGlyph = isBlock ? '&#9632;' : '&#127822;';
+        var html = '<div class="adam-baskets-wrap" aria-label="Two baskets sharing activity">';
+        html += '<div style="font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:14px;color:#514168;margin-bottom:8px;">';
+        html += mode === 'game'
+          ? 'Sharing Game: Tap or drag an apple into the other basket so both friends get the same number.'
+          : 'Tap or drag ' + (isBlock ? 'blocks' : 'apples') + ' between baskets so both baskets match.';
+        html += '</div>';
+        html += '<div class="adam-baskets-grid">';
+        for (var b = 0; b < 2; b++) {
+          var count = as.baskets[b];
+          var isSrc = as.selectedBasketSource === b;
+          var tokens = '';
+          for (var i = 0; i < count; i++) {
+            tokens +=
+              '<button type="button" class="adam-item-token' + (isBlock ? ' is-block' : '') + (isSrc ? ' is-selected' : '') + '" ' +
+                'draggable="true" data-adam-token-basket="' + b + '" ' +
+                'aria-label="Move one ' + itemLabel + ' from Basket ' + (b + 1) + '">' +
+                itemGlyph +
+              '</button>';
+          }
+          html +=
+            '<div class="adam-basket' + (isSrc ? ' is-source' : '') + '" data-adam-basket="' + b + '" role="button" tabindex="0" aria-label="Basket ' + (b + 1) + ' with ' + count + ' ' + itemLabel + 's">' +
+              '<div class="adam-basket-head"><span>' + (mode === 'game' ? 'Friend ' : 'Basket ') + (b + 1) + '</span><span>' + count + '</span></div>' +
+              '<div class="adam-basket-items">' + tokens + '</div>' +
+            '</div>';
+        }
+        html += '</div>';
+        if (as.basketsFeedback) {
+          html += '<div style="font-size:13.5px;font-weight:700;color:#514168;margin-bottom:8px;">' + makeTextSafe(as.basketsFeedback) + '</div>';
+        }
+        html +=
+          '<div class="adam-secondary-row">' +
+            '<button type="button" id="adam-check-baskets-btn" class="button button-yellow button-small">Let Adam try</button>' +
+            '<button type="button" id="adam-reset-baskets-btn" class="button button-white button-small">Try again</button>' +
+            '<button type="button" id="adam-baskets-back-btn" class="button button-white button-small">Other choices</button>' +
+          '</div>';
+        html += '</div>';
+        return html;
+      }
+
+      function renderAdamDockHtml(as) {
+        var cfg = adamScenario.getAgeConfig(as.ageGroup);
+        var html = '<div class="adam-dock" aria-label="Help Adam Learn story controls">';
+
+        // Active dialogue lines + compact Speaker replay button
+        if (as.mentorLine || as.adamLine) {
+          html += '<div class="adam-dialogue-row">';
+          html += '<div style="flex:1;min-width:220px;">';
+          if (as.mentorLine) {
+            html +=
+              '<div class="adam-speech">' +
+                '<span class="adam-speaker-tag">Ms. Hannah:</span>' +
+                '<span>' + makeTextSafe(as.mentorLine) + '</span>' +
+              '</div>';
+          }
+          if (as.adamLine) {
+            html +=
+              '<div class="adam-speech adam-adam-line">' +
+                '<span class="adam-speaker-tag">Adam:</span>' +
+                '<span>' + makeTextSafe(as.adamLine) + '</span>' +
+              '</div>';
+          }
+          if (as.honestyNote) {
+            html += '<p class="adam-honesty">' + makeTextSafe(as.honestyNote) + '</p>';
+          }
+          html += '</div>';
+          html +=
+            '<button type="button" id="adam-speak-btn" class="adam-audio-btn" aria-label="Hear dialogue aloud">' +
+              '<span aria-hidden="true">&#128266;</span><span>Listen</span>' +
+            '</button>';
+          html += '</div>';
+        }
+
+        if (as.phase === 'opening') {
+          html +=
+            '<div class="adam-secondary-row">' +
+              '<button type="button" id="adam-opening-next-btn" class="button button-yellow button-large">' +
+                '<span>' + (as.openingStep === 0 ? 'Next' : 'Check on Adam') + '</span>' +
+                drawSmallIcon('arrow-right', 'small-icon') +
+              '</button>' +
+            '</div>';
+        } else if (as.phase === 'investigate') {
+          var obsHtml = '';
+          if (as.observationsMade.length) {
+            obsHtml += '<span class="adam-cluetag">Checked: ' + makeTextSafe(as.observationsMade.join(', ')) + '</span>';
+          } else {
+            obsHtml += '<span style="font-size:13.5px;font-weight:700;color:#5E4D73;">Tap Adam, his notebook on the desk, the whiteboard, or the materials tray in Room 2B.</span>';
+          }
+          html +=
+            '<div class="adam-secondary-row">' +
+              obsHtml +
+              '<button type="button" id="adam-start-decide-btn" class="button button-yellow button-small">Help Adam</button>' +
+            '</div>';
+        } else if (as.phase === 'decide') {
+          html += '<div style="font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:15.5px;color:#514168;margin-top:4px;">How would you help Adam?</div>';
+          html += '<div class="adam-choices-grid">';
+          for (var c = 0; c < cfg.choices.length; c++) {
+            var ch = cfg.choices[c];
+            html +=
+              '<button type="button" class="adam-choice-btn" data-adam-choice="' + makeTextSafe(ch.id) + '"' + (as.ideaBusy ? ' disabled' : '') + '>' +
+                '<span>' + makeTextSafe(ch.label) + '</span>' +
+              '</button>';
+          }
+          html +=
+            '<button type="button" id="adam-open-idea-btn" class="adam-choice-btn idea"' + (as.ideaBusy ? ' disabled' : '') + '><span>I have my own idea!</span></button>' +
+            '<button type="button" id="adam-hint-btn" class="adam-choice-btn hint"' + (as.ideaBusy ? ' disabled' : '') + '><span>Give me a hint.</span></button>';
+          html += '</div>';
+
+          if (as.ideaPanelOpen) {
+            html +=
+              '<div class="adam-idea-panel" role="region" aria-label="Share your own teaching idea">' +
+                '<label for="adam-idea-input" style="display:block;font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:14.5px;color:#514168;margin-bottom:6px;">Type your own idea for helping Adam:</label>' +
+                '<textarea id="adam-idea-input" class="adam-idea-textarea" maxlength="240" placeholder="Example: Use counting blocks or draw two baskets."' + (as.ideaBusy ? ' disabled' : '') + '>' + makeTextSafe(as.ideaDraft) + '</textarea>' +
+                (as.ideaError ? '<p style="margin:6px 0 0;color:#8A2E20;font-size:13px;font-weight:700;">' + makeTextSafe(as.ideaError) + '</p>' : '') +
+                '<div class="adam-secondary-row">' +
+                  '<button type="button" id="adam-submit-idea-btn" class="button button-yellow button-small"' + (as.ideaBusy ? ' disabled' : '') + '>' + (as.ideaBusy ? 'Thinking...' : 'Share my idea') + '</button>' +
+                  '<button type="button" id="adam-cancel-idea-btn" class="button button-white button-small"' + (as.ideaBusy ? ' disabled' : '') + '>Cancel</button>' +
+                  '<span style="font-size:12px;font-weight:700;color:#6B5B82;">Hoot\'s AI replies to your own idea.</span>' +
+                '</div>' +
+              '</div>';
+          }
+        } else if (as.phase === 'interact-objects') {
+          html += renderAdamBasketsHtml(as);
+        } else if (as.phase === 'follow-up-response') {
+          html +=
+            '<div class="adam-secondary-row">' +
+              '<button type="button" id="adam-to-delayed-btn" class="button button-yellow button-large">' +
+                '<span>Next: New Task</span>' +
+                drawSmallIcon('arrow-right', 'small-icon') +
+              '</button>' +
+            '</div>';
+        } else if (as.phase === 'delayed-task') {
+          var solved = as.delayedOutcome === 'understood';
+          html +=
+            '<div class="adam-delayed-card">' +
+              '<svg viewBox="0 0 280 150" style="width:100%;max-width:280px;height:auto;border-radius:14px;border:2px solid #514168;background:#FFFDF8;" role="img" aria-label="Pencils sharing task">' +
+                adamScenario.buildDelayedPencilsSvg(cfg, solved) +
+              '</svg>' +
+              '<div>' +
+                '<div style="font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:16.5px;color:#514168;margin-bottom:6px;">' +
+                  makeTextSafe(solved ? 'A New Challenge: ' + cfg.delayedTotal + ' Pencils' : 'A Moment Later: ' + cfg.delayedTotal + ' Pencils') +
+                '</div>' +
+                '<p style="margin:0 0 10px;font-size:14px;font-weight:700;color:#5E4D73;line-height:1.45;">' +
+                  makeTextSafe(
+                    solved
+                      ? 'Because Adam practiced making equal groups, he shared ' + cfg.delayedTotal + ' pencils equally among ' + cfg.delayedGroups + ' students (' + cfg.delayedPerGroup + ' each).'
+                      : 'Adam finished his earlier page, yet he is stuck on ' + cfg.delayedTotal + ' pencils for ' + cfg.delayedGroups + ' students.'
+                  ) +
+                '</p>' +
+                '<div class="adam-secondary-row">' +
+                  (!solved
+                    ? '<button type="button" id="adam-retry-delayed-btn" class="button button-yellow button-small">Try another way</button>'
+                    : '') +
+                  '<button type="button" id="adam-open-journal-btn" class="button ' + (solved ? 'button-yellow' : 'button-white') + ' button-small">Open Picture Journal</button>' +
+                '</div>' +
               '</div>' +
-              bottomHtml +
+            '</div>';
+        } else if (as.phase === 'journal') {
+          var qs = adamScenario.buildReflectionQuestions(as);
+          var cards = '';
+          for (var j = 0; j < as.journalMoments.length; j++) {
+            var jm = as.journalMoments[j];
+            cards +=
+              '<div class="adam-journal-card">' +
+                '<svg viewBox="0 0 260 150" style="width:100%;height:auto;border-radius:10px;border:1.8px solid #D9CBEA;" role="img" aria-label="' + makeTextSafe(jm.title) + '">' +
+                  adamScenario.buildJournalSceneSvg(jm.scene, cfg) +
+                '</svg>' +
+                '<h4>' + makeTextSafe(jm.title) + '</h4>' +
+                '<p>' + makeTextSafe(jm.caption) + '</p>' +
+              '</div>';
+          }
+          var qHtml = '';
+          for (var qi = 0; qi < qs.length; qi++) {
+            qHtml += '<li style="margin:4px 0;font-weight:700;color:#3D2E54;">' + makeTextSafe(qs[qi]) + '</li>';
+          }
+          html +=
+            '<div style="margin-top:8px;">' +
+              '<div style="font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:17px;color:#514168;">Picture Journal &middot; Help Adam Learn</div>' +
+              '<div class="adam-journal-grid">' + cards + '</div>' +
+              '<div style="background:#FFFFFF;border:2.2px solid #514168;border-radius:16px;padding:11px 14px;margin-bottom:10px;">' +
+                '<div style="font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:14.5px;color:#514168;margin-bottom:4px;">Think About It</div>' +
+                '<ul style="margin:0;padding-left:18px;font-size:14px;">' + qHtml + '</ul>' +
+              '</div>' +
+              '<div class="adam-mission-box">Optional Real-World Mission: Teach someone something you know, then let them try it themselves.</div>' +
+              (questState.adamSaveError ? '<p style="margin:0 0 8px;color:#8A2E20;font-size:13px;font-weight:700;">' + makeTextSafe(questState.adamSaveError) + '</p>' : '') +
+              '<div class="adam-secondary-row">' +
+                (questState.adamSaved
+                  ? '<span class="adam-cluetag">Saved to My Progress!</span>'
+                  : '<button type="button" id="adam-save-progress-btn" class="button button-mint button-small"' + (questState.adamSaving ? ' disabled' : '') + '>' + (questState.adamSaving ? 'Saving...' : 'Save to My Progress') + '</button>') +
+                '<button type="button" id="adam-play-again-btn" class="button button-yellow button-small">Play again</button>' +
+                '<button type="button" data-nav-action="select" class="button button-white button-small">Back to Jobs</button>' +
+              '</div>' +
             '</div>';
         }
 
-        root.innerHTML = makeBannerHtml() + bodyHtml;
+        html += '</div>';
+        return html;
+      }
 
-        var backButtons = root.querySelectorAll('[data-go-back]');
-        for (var b = 0; b < backButtons.length; b++) {
-          backButtons[b].onclick = goBackToProgress;
+      function drawTeacherAdamScreen() {
+        var career = getCareerById('teacher');
+        if (!career || !teacherRoom || !adamScenario) {
+          questState.step = 'mentor';
+          drawCareerPage();
+          return;
+        }
+        var as = questState.adamScenarioState;
+        if (!as) {
+          as = adamScenario.createAdamScenarioState(getExplorationAgeTier() || '6-8', { evalMode: false });
+          questState.adamScenarioState = as;
+        }
+        if (!questState.teacherRoomState) {
+          questState.teacherRoomState = teacherRoom.createRoomState();
+        }
+        var cfg = adamScenario.getAgeConfig(as.ageGroup);
+        // Keep Adam's notebook synced to current baskets
+        questState.teacherRoomState.scenarioNotebook = adamScenario.getNotebookPage(as);
+
+        var roomHtml = teacherRoom.renderFullRoomHtml
+          ? teacherRoom.renderFullRoomHtml(questState.teacherRoomState, career.mentor.design, buildCareerOwlSvg)
+          : teacherRoom.renderClassroomSvg(questState.teacherRoomState, career.mentor.design, buildCareerOwlSvg);
+
+        root.innerHTML =
+          '<div class="cq-screen tr-room-screen">' +
+            '<div class="cq-topbar tr-room-topbar">' +
+              '<button type="button" data-nav-action="mentor" class="back-button back-button-mint">' +
+                drawSmallIcon('arrow-left', 'small-icon') +
+                '<span>Back to Entrance</span>' +
+              '</button>' +
+              '<span style="font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:15px;color:#514168;">Help Adam Learn &middot; ' + makeTextSafe(cfg.label) + '</span>' +
+              '<button type="button" data-nav-action="select" class="back-button back-button-sand">' +
+                '<span>Back to Jobs</span>' +
+              '</button>' +
+            '</div>' +
+            '<div class="tr-room-card">' +
+              '<div id="tr-room-stage" class="tr-room-stage">' + roomHtml + '</div>' +
+              renderAdamDockHtml(as) +
+            '</div>' +
+          '</div>';
+
+        attachNavHandlers();
+
+        var stageEl = document.getElementById('tr-room-stage');
+        if (stageEl) {
+          // Record Room 2B investigation taps in capture phase before room re-renders
+          stageEl.addEventListener('click', function (evt) {
+            var target = evt.target;
+            if (!target || !target.closest) return;
+            if (target.closest('[data-tr-notebook="adam"]')) {
+              adamScenario.recordObservation(as, 'notebook');
+            } else if (target.closest('[data-tr-character="adam"]')) {
+              adamScenario.recordObservation(as, 'adam');
+            } else if (target.closest('[data-tr-tool]')) {
+              adamScenario.recordObservation(as, 'whiteboard');
+            }
+          }, true);
+          // The board and tray redraw as soon as they are pressed, so notice them on press
+          stageEl.addEventListener('pointerdown', function (evt) {
+            if (evt.target.closest('#tr-board-surface')) {
+              adamScenario.recordObservation(as, 'whiteboard');
+            } else if (evt.target.closest('[data-tr-drag]')) {
+              adamScenario.recordObservation(as, 'materials tray');
+            }
+          }, true);
+          teacherRoom.mountClassroomInteractions(stageEl, questState.teacherRoomState, {
+            onRerender: function () { redrawIfStillHere('teacher-adam', drawTeacherAdamScreen); }
+          });
         }
 
-        if (questState.step === 'select') {
-          var careerSelect = document.getElementById('career-select');
-          careerSelect.onchange = function () {
-            questState.profession = careerSelect.value;
-            questState.selectError = '';
+        // Audio button
+        var speakBtn = document.getElementById('adam-speak-btn');
+        if (speakBtn) {
+          speakBtn.onclick = function () {
+            // Read every line on screen, in order
+            var lines = [];
+            if (as.mentorLine) lines.push({ speaker: 'teacher', text: as.mentorLine });
+            if (as.adamLine) lines.push({ speaker: 'adam', text: as.adamLine });
+            turnExec.speakDialogueSequence(lines, as.ageGroup);
           };
+        }
 
-          document.getElementById('career-select-form').onsubmit = function (event) {
-            event.preventDefault();
-            if (!questState.profession) {
-              questState.selectError = 'Please pick a career from the list first!';
-              drawCareerPage();
+        // Opening progression
+        var openNextBtn = document.getElementById('adam-opening-next-btn');
+        if (openNextBtn) {
+          openNextBtn.onclick = function () {
+            if (as.openingStep === 0) {
+              as.openingStep = 1;
+              as.adamLine = 'I do not understand. Can you help me?';
+              as.lastSpeaker = 'adam';
+              adamScenario.executeVisualActions(questState.teacherRoomState, as, ['adam_raise_hand']);
+              adamScenario.speakLine(as.adamLine, 'adam', as.ageGroup);
+            } else {
+              as.phase = 'investigate';
+              as.mentorLine = 'Let us check what Adam is working on. Tap Adam, his notebook, the board, or the tray.';
+              as.lastSpeaker = 'mentor';
+              adamScenario.executeVisualActions(questState.teacherRoomState, as, ['teacher_to_adam', 'adam_look_notebook']);
+            }
+            drawTeacherAdamScreen();
+          };
+        }
+
+        // Investigate -> Decide
+        var startDecideBtn = document.getElementById('adam-start-decide-btn');
+        if (startDecideBtn) {
+          startDecideBtn.onclick = function () {
+            as.phase = 'decide';
+            as.mentorLine = 'How would you help Adam?';
+            as.lastSpeaker = 'mentor';
+            adamScenario.executeVisualActions(questState.teacherRoomState, as, ['teacher_to_adam']);
+            drawTeacherAdamScreen();
+          };
+        }
+
+        // Choice buttons
+        var choiceBtns = root.querySelectorAll('[data-adam-choice]');
+        for (var cb = 0; cb < choiceBtns.length; cb++) {
+          choiceBtns[cb].onclick = function () {
+            if (as.ideaBusy) return;
+            var cid = this.getAttribute('data-adam-choice');
+            adamScenario.applyLocalChoice(as, questState.teacherRoomState, cid);
+            if (as.lastSpeaker === 'adam' && as.adamLine) {
+              adamScenario.speakLine(as.adamLine, 'adam', as.ageGroup);
+            } else if (as.mentorLine) {
+              adamScenario.speakLine(as.mentorLine, 'mentor', as.ageGroup);
+            }
+            drawTeacherAdamScreen();
+          };
+        }
+
+        var hintBtn = document.getElementById('adam-hint-btn');
+        if (hintBtn) {
+          hintBtn.onclick = function () {
+            if (as.ideaBusy) return;
+            adamScenario.applyAdaptiveHint(as, questState.teacherRoomState);
+            adamScenario.speakLine(as.mentorLine, 'mentor', as.ageGroup);
+            drawTeacherAdamScreen();
+          };
+        }
+
+        var openIdeaBtn = document.getElementById('adam-open-idea-btn');
+        if (openIdeaBtn) {
+          openIdeaBtn.onclick = function () {
+            if (as.ideaBusy) return;
+            as.ideaPanelOpen = !as.ideaPanelOpen;
+            as.ideaError = '';
+            drawTeacherAdamScreen();
+            var ta = document.getElementById('adam-idea-input');
+            if (ta) ta.focus();
+          };
+        }
+
+        var ideaInput = document.getElementById('adam-idea-input');
+        if (ideaInput) {
+          ideaInput.oninput = function () { as.ideaDraft = this.value; };
+        }
+
+        var cancelIdeaBtn = document.getElementById('adam-cancel-idea-btn');
+        if (cancelIdeaBtn) {
+          cancelIdeaBtn.onclick = function () {
+            if (as.ideaBusy) return;
+            as.ideaPanelOpen = false;
+            as.ideaError = '';
+            drawTeacherAdamScreen();
+          };
+        }
+
+        var submitIdeaBtn = document.getElementById('adam-submit-idea-btn');
+        if (submitIdeaBtn) {
+          submitIdeaBtn.onclick = function () {
+            if (as.ideaBusy) return;
+            var txt = ideaInput ? ideaInput.value : as.ideaDraft;
+            if (!String(txt || '').trim()) {
+              as.ideaError = 'Type a short idea first.';
+              drawTeacherAdamScreen();
               return;
             }
-            questState.selectError = '';
-            questState.targetScene = 1;
-            questState.chosenChoiceId = '';
-            questState.choicesHistory = [];
-            questState.saved = false;
-            questState.loadingError = '';
-            questState.step = 'loading';
-            drawCareerPage();
-          };
-        } else if (questState.step === 'loading') {
-          var statusText = 'Preparing Your Career Mission';
-          var roleNote = '';
-          if (questState.profession) {
-            statusText = 'Preparing Your ' + questState.profession + ' Mission';
-            roleNote = 'Selected role: ' + questState.profession;
-          }
-          var resultButtonLabel = 'View Sample Scenario';
-          if (questState.targetScene === 3) {
-            resultButtonLabel = 'View Mission Outcome';
-          }
-
-          showDiscoveryRoom(document.getElementById('discovery-room-box'), {
-            environment: 'discovery',
-            statusLabel: statusText,
-            professionNote: roleNote,
-            resultButtonLabel: resultButtonLabel,
-            errorMessage: questState.loadingError,
-            onContinueToSample: function () {
-              var chosenProfession = questState.profession || 'Astronaut';
-              if (!questState.profession) questState.profession = chosenProfession;
-              if (questState.targetScene === 1) {
-                var sceneOne = getCareerStepOne(chosenProfession);
-                questState.scenario = sceneOne;
-                questState.chosenChoiceId = (sceneOne.choices[0] && sceneOne.choices[0].id) || '';
-              } else if (questState.targetScene === 2) {
-                var sceneTwo = getCareerNextStep(chosenProfession, questState.chosenChoiceId);
-                questState.scenario = sceneTwo;
-                questState.chosenChoiceId = (sceneTwo.choices[0] && sceneTwo.choices[0].id) || '';
-              } else {
-                questState.scenario = getCareerOutcome(chosenProfession, questState.chosenChoiceId);
-              }
-              questState.step = 'mission';
-              drawCareerPage();
-            },
-            onCancelToInput: function () {
-              questState.loadingError = '';
-              if (questState.scenario) {
-                questState.step = 'mission';
-              } else {
-                questState.step = 'select';
-              }
-              drawCareerPage();
-            },
-            onRetryRequest: function () {
-              questState.loadingError = '';
-              drawCareerPage();
+            var liveAI = window.KIDVENTURE_CAREER_LIVE_AI;
+            if (!liveAI || typeof liveAI.submitAdamIdea !== 'function') {
+              as.ideaDraft = '';
+              adamScenario.applyLocalIdea(as, questState.teacherRoomState, txt);
+              drawTeacherAdamScreen();
+              return;
             }
-          });
-        } else if (questState.step === 'mission') {
-          var changeCareerButtons = root.querySelectorAll('[data-change-career]');
-          for (var p = 0; p < changeCareerButtons.length; p++) {
-            changeCareerButtons[p].onclick = function () {
-              questState.scenario = null;
-              questState.chosenChoiceId = '';
-              questState.choiceError = '';
-              questState.choicesHistory = [];
-              questState.loadingError = '';
-              questState.notes = '';
-              questState.saved = false;
-              questState.step = 'select';
-              drawCareerPage();
-            };
-          }
-
-          var choiceButtons = root.querySelectorAll('[data-career-choice]');
-          for (var j = 0; j < choiceButtons.length; j++) {
-            choiceButtons[j].onclick = function () {
-              questState.chosenChoiceId = this.getAttribute('data-career-choice');
-              questState.choiceError = '';
-              drawCareerPage();
-            };
-          }
-
-          var notesTextarea = document.getElementById('mission-notes-textarea');
-          if (notesTextarea) {
-            notesTextarea.oninput = function () {
-              questState.notes = notesTextarea.value;
-              questState.choiceError = '';
-            };
-          }
-
-          var voiceBox = document.getElementById('mission-voice-box');
-          if (voiceBox) {
-            setupVoiceInput(voiceBox, {
-              label: 'Record Voice Response',
-              onTranscript: function (spokenText) {
-                if (questState.notes) {
-                  questState.notes = questState.notes + ' ' + spokenText;
-                } else {
-                  questState.notes = spokenText;
+            as.ideaDraft = txt;
+            as.ideaError = '';
+            as.ideaBusy = true;
+            drawTeacherAdamScreen();
+            liveAI.submitAdamIdea(as, questState.teacherRoomState, txt, adamScenario).then(function (outcome) {
+              if (questState.step !== 'teacher-adam' || questState.adamScenarioState !== as || !questState.teacherRoomState) return;
+              if (outcome && outcome.speak) {
+                if (as.lastSpeaker === 'adam' && as.adamLine) {
+                  adamScenario.speakLine(as.adamLine, 'adam', as.ageGroup);
+                } else if (as.mentorLine) {
+                  adamScenario.speakLine(as.mentorLine, 'mentor', as.ageGroup);
                 }
-                questState.choiceError = '';
-                if (notesTextarea) notesTextarea.value = questState.notes;
+              }
+              drawTeacherAdamScreen();
+            });
+          };
+        }
+
+        // Two-basket interactive sharing (tap-to-move + drag-and-drop)
+        var tokenBtns = root.querySelectorAll('[data-adam-token-basket]');
+        for (var tb = 0; tb < tokenBtns.length; tb++) {
+          tokenBtns[tb].onclick = function (evt) {
+            evt.stopPropagation();
+            var fromIdx = Number(this.getAttribute('data-adam-token-basket'));
+            var toIdx = fromIdx === 0 ? 1 : 0;
+            adamScenario.moveBasketItem(as, questState.teacherRoomState, fromIdx, toIdx);
+            drawTeacherAdamScreen();
+          };
+          tokenBtns[tb].ondragstart = function (evt) {
+            var fromIdx = this.getAttribute('data-adam-token-basket');
+            try { evt.dataTransfer.setData('text/plain', String(fromIdx)); } catch (_e) {}
+          };
+        }
+
+        var basketEls = root.querySelectorAll('[data-adam-basket]');
+        for (var be = 0; be < basketEls.length; be++) {
+          basketEls[be].onclick = function () {
+            var idx = Number(this.getAttribute('data-adam-basket'));
+            if (as.selectedBasketSource === -1) {
+              as.selectedBasketSource = idx;
+            } else if (as.selectedBasketSource !== idx) {
+              adamScenario.moveBasketItem(as, questState.teacherRoomState, as.selectedBasketSource, idx);
+            } else {
+              as.selectedBasketSource = -1;
+            }
+            drawTeacherAdamScreen();
+          };
+          basketEls[be].ondragover = function (evt) { evt.preventDefault(); };
+          basketEls[be].ondrop = function (evt) {
+            evt.preventDefault();
+            var toIdx = Number(this.getAttribute('data-adam-basket'));
+            var rawFrom = '';
+            try { rawFrom = evt.dataTransfer.getData('text/plain'); } catch (_e) {}
+            var fromIdx = Number(rawFrom);
+            if (!Number.isNaN(fromIdx) && fromIdx !== toIdx) {
+              adamScenario.moveBasketItem(as, questState.teacherRoomState, fromIdx, toIdx);
+              drawTeacherAdamScreen();
+            }
+          };
+        }
+
+        var checkBasketsBtn = document.getElementById('adam-check-baskets-btn');
+        if (checkBasketsBtn) {
+          checkBasketsBtn.onclick = function () {
+            var matched = adamScenario.checkBasketsWithAdam(as, questState.teacherRoomState);
+            if (matched) {
+              adamScenario.startDelayedTask(as, questState.teacherRoomState);
+            }
+            drawTeacherAdamScreen();
+          };
+        }
+
+        var resetBasketsBtn = document.getElementById('adam-reset-baskets-btn');
+        if (resetBasketsBtn) {
+          resetBasketsBtn.onclick = function () {
+            as.baskets = [cfg.openingBasketCounts[0], cfg.openingBasketCounts[1]];
+            as.selectedBasketSource = -1;
+            as.basketsFeedback = 'Back to 4 and 2. Try making both baskets equal.';
+            drawTeacherAdamScreen();
+          };
+        }
+
+        var basketsBackBtn = document.getElementById('adam-baskets-back-btn');
+        if (basketsBackBtn) {
+          basketsBackBtn.onclick = function () {
+            as.phase = 'decide';
+            as.basketsActive = false;
+            drawTeacherAdamScreen();
+          };
+        }
+
+        // Delayed task & Picture Journal
+        var toDelayedBtn = document.getElementById('adam-to-delayed-btn');
+        if (toDelayedBtn) {
+          toDelayedBtn.onclick = function () {
+            adamScenario.startDelayedTask(as, questState.teacherRoomState);
+            drawTeacherAdamScreen();
+          };
+        }
+
+        var retryDelayedBtn = document.getElementById('adam-retry-delayed-btn');
+        if (retryDelayedBtn) {
+          retryDelayedBtn.onclick = function () {
+            adamScenario.retryFromDelayed(as, questState.teacherRoomState);
+            drawTeacherAdamScreen();
+          };
+        }
+
+        var openJournalBtn = document.getElementById('adam-open-journal-btn');
+        if (openJournalBtn) {
+          openJournalBtn.onclick = function () {
+            adamScenario.openJournalPhase(as, questState.teacherRoomState);
+            drawTeacherAdamScreen();
+          };
+        }
+
+        var saveAdamBtn = document.getElementById('adam-save-progress-btn');
+        if (saveAdamBtn) {
+          saveAdamBtn.onclick = async function () {
+            if (questState.adamSaved || questState.adamSaving) return;
+            if (!user) {
+              questState.adamSaveError = 'Please log in on Kidventure to save your progress.';
+              drawTeacherAdamScreen();
+              return;
+            }
+            if (typeof saveNewAdventure !== 'function') {
+              questState.adamSaveError = 'Saving is not available right now.';
+              drawTeacherAdamScreen();
+              return;
+            }
+            questState.adamSaving = true;
+            questState.adamSaveError = '';
+            drawTeacherAdamScreen();
+            // Save ONLY structured non-raw summary labels (never raw typed child text)
+            var safeChoices = (as.approachesTried || []).map(function (id) {
+              return ADAM_CHOICE_LABELS[id] || 'My own idea';
+            });
+            var outcomeText = as.delayedOutcome === 'understood'
+              ? 'Helped Adam practice equal sharing and solve a new pencils task!'
+              : 'Explored ways to help Adam learn equal sharing in Room 2B.';
+            var saveRes = await saveNewAdventure({
+              feature: 'career-explorer',
+              title: 'Teacher: Help Adam Learn',
+              details: {
+                profession: 'Teacher',
+                choicesHistory: makeChoicesHistory('How would you help Adam?', safeChoices),
+                outcomeMessage: outcomeText
               }
             });
+            // The child may have started a new story while this one was saving
+            if (questState.adamScenarioState !== as) return;
+            questState.adamSaving = false;
+            if (!saveRes || !saveRes.ok) {
+              questState.adamSaveError = (saveRes && saveRes.error) ? saveRes.error : 'Could not save your progress right now.';
+            } else {
+              questState.adamSaved = true;
+            }
+            if (questState.step === 'teacher-adam' && questState.adamScenarioState === as) {
+              drawTeacherAdamScreen();
+            }
+          };
+        }
+
+        var playAgainBtn = document.getElementById('adam-play-again-btn');
+        if (playAgainBtn) {
+          playAgainBtn.onclick = function () {
+            stopVoiceIfSpeaking();
+            questState.teacherRoomState = teacherRoom.createRoomState();
+            questState.adamScenarioState = adamScenario.createAdamScenarioState(as.ageGroup, { evalMode: false });
+            questState.adamSaved = false;
+            questState.adamSaveError = '';
+            questState.adamSaving = false;
+            adamScenario.executeVisualActions(questState.teacherRoomState, questState.adamScenarioState, ['teacher_to_board', 'adam_calm']);
+            drawTeacherAdamScreen();
+            window.scrollTo(0, 0);
+          };
+        }
+      }
+
+      var TURN_SPEAKER_LABELS = {
+        teacher: 'Ms. Hannah',
+        adam: 'Adam',
+        maya: 'Maya',
+        omar: 'Omar'
+      };
+
+      function clearTurnActionTimers() {
+        var list = questState.turnActionTimers || [];
+        for (var i = 0; i < list.length; i++) clearTimeout(list[i]);
+        questState.turnActionTimers = [];
+      }
+
+      function runTurnVisualActions(actions, dialogueTurns) {
+        clearTurnActionTimers();
+        if (!turnExec || !questState.teacherRoomState || !questState.turnSession) {
+          drawTeacherTurnScreen();
+          return;
+        }
+        var valid = Array.isArray(actions) ? actions.filter(function (a) {
+          return turnExec.ALLOWED_VISUAL_ACTIONS.indexOf(a) !== -1;
+        }) : [];
+        questState.turnSession.lastActionsExecuted = valid.slice();
+        if (!valid.length) {
+          turnExec.syncBubblesFromDialogue(questState.teacherRoomState, dialogueTurns);
+          drawTeacherTurnScreen();
+          return;
+        }
+        turnExec.applySingleVisualAction(questState.teacherRoomState, questState.turnSession, valid[0]);
+        if (valid.length === 1) {
+          turnExec.syncBubblesFromDialogue(questState.teacherRoomState, dialogueTurns);
+        }
+        drawTeacherTurnScreen();
+        for (var i = 1; i < valid.length; i++) {
+          (function (act, idx) {
+            var t = setTimeout(function () {
+              if (questState.step !== 'teacher-turn' || !questState.teacherRoomState || !questState.turnSession) return;
+              turnExec.applySingleVisualAction(questState.teacherRoomState, questState.turnSession, act);
+              if (idx === valid.length - 1) {
+                turnExec.syncBubblesFromDialogue(questState.teacherRoomState, dialogueTurns);
+              }
+              drawTeacherTurnScreen();
+            }, idx * 320);
+            questState.turnActionTimers.push(t);
+          })(valid[i], i);
+        }
+      }
+
+      function renderTurnLocalDockHtml(ts) {
+        var html = '<div class="adam-dock" aria-label="Everyone Gets a Turn classroom story">';
+        html += '<div class="turn-top-grid"><div>';
+        html += '<div class="turn-header-row">' +
+          '<div class="turn-title">' + makeTextSafe(ts.situationTitle || 'Everyone Gets a Turn') + '</div>' +
+          '<button type="button" id="tl-speak-btn" class="adam-audio-btn">&#128266; Listen</button>' +
+        '</div>';
+
+        html += '<div class="turn-dialogue-list">';
+        var turns = ts.dialogueTurns || [];
+        for (var i = 0; i < turns.length; i++) {
+          var dt = turns[i];
+          html += '<div class="turn-line ' + makeTextSafe(dt.speaker) + '">' +
+            '<span class="turn-speaker">' + makeTextSafe(TURN_SPEAKER_LABELS[dt.speaker] || dt.speaker) + ':</span>' +
+            makeTextSafe(dt.text) +
+          '</div>';
+        }
+        html += '</div>';
+
+        if (ts.immediateConsequence) {
+          html += '<div class="turn-note-box"><strong>What happened:</strong> ' + makeTextSafe(ts.immediateConsequence) + '</div>';
+        }
+        if (ts.hintText) {
+          html += '<div class="turn-hint-box"><strong>Hint:</strong> ' + makeTextSafe(ts.hintText) + '</div>';
+        }
+        if (ts.delayedConsequencePending && ts.phase !== 'reflection') {
+          html += '<div class="turn-delayed-box"><strong>Next up:</strong> ' + makeTextSafe(ts.delayedConsequencePending) + '</div>';
+        }
+        if (ts.observableOutcomes && ts.observableOutcomes.length) {
+          html += '<div class="turn-outcomes-box">' +
+            '<div class="turn-outcomes-label">What we noticed in Room 2B</div>' +
+            '<div class="turn-outcomes-list">';
+          for (var oi = 0; oi < ts.observableOutcomes.length; oi++) {
+            html += '<span class="turn-outcome-tag">' + makeTextSafe(ts.observableOutcomes[oi]) + '</span>';
           }
+          html += '</div></div>';
+        }
+        html += '</div>';
 
-          var continueButton = document.getElementById('continue-scene-btn');
-          if (continueButton) {
-            continueButton.onclick = function () {
-              if (!questState.scenario || !questState.profession) return;
-              if (!questState.chosenChoiceId) {
-                questState.choiceError = 'Tap one of the choices above before continuing!';
-                drawCareerPage();
-                return;
-              }
+        html += '<div class="turn-poster-card">' +
+          '<svg viewBox="0 0 280 160" style="width:100%;height:auto;border-radius:10px;" role="img" aria-label="Group poster">' +
+            turnExec.buildPosterSvg(ts.posterStage) +
+          '</svg>' +
+          '<p>' + makeTextSafe(ts.posterCaption || 'Group poster in Room 2B') + '</p>' +
+        '</div></div>';
 
-              // Check the mission notes for unsafe or inappropriate text before moving on
-              if (questState.notes.trim()) {
-                var notesProblem = checkInputText(questState.notes) || checkTextQuality(questState.notes, 300);
-                if (notesProblem) {
-                  questState.choiceError = notesProblem;
-                  drawCareerPage();
-                  return;
-                }
-                var unsafeInNotes = findUnsafeItem(questState.notes);
-                if (unsafeInNotes) {
-                  questState.choiceError = 'A ' + unsafeInNotes + ' can be unsafe, so we cannot use it in a mission. Try a different idea!';
-                  drawCareerPage();
-                  return;
-                }
-              }
-
-              // Save the choice picked on this scene for activity history
-              var pickedChoiceLabel = '';
-              var pickedChoiceSummary = '';
-              var sceneChoices = questState.scenario.choices || [];
-              for (var k = 0; k < sceneChoices.length; k++) {
-                if (sceneChoices[k].id === questState.chosenChoiceId) {
-                  pickedChoiceLabel = sceneChoices[k].label;
-                  pickedChoiceSummary = sceneChoices[k].summary;
-                }
-              }
-              questState.choicesHistory.push({
-                sceneNumber: questState.scenario.stepNumber,
-                question: questState.scenario.question || '',
-                choiceTitle: pickedChoiceLabel,
-                choiceSummary: pickedChoiceSummary
-              });
-
-              questState.choiceError = '';
-              if (questState.scenario.stepNumber === 1) {
-                questState.targetScene = 2;
-              } else {
-                questState.targetScene = 3;
-              }
-              questState.loadingError = '';
-              questState.step = 'loading';
-              drawCareerPage();
-            };
+        if (ts.phase === 'reflection') {
+          var cards = '';
+          for (var j = 0; j < ts.journalMoments.length; j++) {
+            var jm = ts.journalMoments[j];
+            cards += '<div class="adam-journal-card">' +
+              '<svg viewBox="0 0 260 150" style="width:100%;height:auto;border-radius:10px;border:1.8px solid #D9CBEA;">' +
+                turnExec.buildJournalSceneSvg(jm.scene) +
+              '</svg>' +
+              '<h4>' + makeTextSafe(jm.title) + '</h4><p>' + makeTextSafe(jm.caption) + '</p>' +
+            '</div>';
           }
-
-          var retryButton = document.getElementById('retry-choices-btn');
-          if (retryButton) {
-            retryButton.onclick = function () {
-              if (!questState.profession) return;
-              questState.targetScene = 1;
-              questState.chosenChoiceId = '';
-              questState.choiceError = '';
-              questState.choicesHistory = [];
-              questState.saved = false;
-              questState.loadingError = '';
-              questState.step = 'loading';
-              drawCareerPage();
-            };
+          var qs = '';
+          for (var qi = 0; qi < (ts.reflectionQuestions || []).length; qi++) {
+            qs += '<li>' + makeTextSafe(ts.reflectionQuestions[qi]) + '</li>';
           }
+          html += '<div style="margin-top:12px;">' +
+            '<div class="turn-title">Picture Journal &middot; Everyone Gets a Turn</div>' +
+            '<div class="adam-journal-grid">' + cards + '</div>' +
+            (qs
+              ? '<div style="background:#FFFFFF;border:2.2px solid #514168;border-radius:16px;padding:10px 14px;margin-bottom:10px;">' +
+                  '<div style="font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:14.5px;color:#514168;">Think About It</div>' +
+                  '<ul style="margin:4px 0 0;padding-left:18px;font-size:14px;font-weight:700;color:#3D2E54;">' + qs + '</ul>' +
+                '</div>'
+              : '') +
+            (ts.realWorldMission
+              ? '<div class="adam-mission-box">Optional Real-World Mission: ' + makeTextSafe(ts.realWorldMission) + '</div>'
+              : '') +
+            (questState.turnSaveError ? '<p style="margin:0 0 8px;color:#8A2E20;font-size:13px;font-weight:700;">' + makeTextSafe(questState.turnSaveError) + '</p>' : '') +
+            '<div class="adam-secondary-row">' +
+              (questState.turnSaved
+                ? '<span class="adam-cluetag">Saved to My Progress!</span>'
+                : '<button type="button" id="tl-save-progress-btn" class="button button-mint button-small"' + (questState.turnSaving ? ' disabled' : '') + '>' + (questState.turnSaving ? 'Saving...' : 'Save to My Progress') + '</button>') +
+              '<button type="button" id="tl-play-again-btn" class="button button-yellow button-small">Play again</button>' +
+              '<button type="button" data-nav-action="mentor" class="button button-white button-small">Back to Teacher</button>' +
+              '<button type="button" data-nav-action="select" class="button button-white button-small">Back to Jobs</button>' +
+            '</div>' +
+          '</div>';
+        } else {
+          html += '<div class="adam-choices-grid">';
+          var choices = ts.suggestedChoices || [];
+          for (var c = 0; c < choices.length; c++) {
+            html += '<button type="button" class="adam-choice-btn" data-tl-choice-idx="' + c + '"' + (ts.busy ? ' disabled' : '') + '>' +
+              '<span>' + makeTextSafe(choices[c].label) + '</span>' +
+            '</button>';
+          }
+          html += '<button type="button" id="tl-open-idea-btn" class="adam-choice-btn idea"' + (ts.busy ? ' disabled' : '') + '><span>I have my own idea!</span></button>';
+          html += '<button type="button" id="tl-hint-btn" class="adam-choice-btn hint"' + (ts.busy ? ' disabled' : '') + '><span>Give me a hint.</span></button>';
+          html += '</div>';
 
-          var completeButton = document.getElementById('complete-mission-btn');
-          if (completeButton) {
-            completeButton.onclick = async function () {
-              if (!questState.profession || questState.saved) return;
-              completeButton.disabled = true;
-              completeButton.textContent = 'Saving...';
-              var saveRes = await saveNewAdventure({
-                feature: 'career-explorer',
-                title: questState.profession + ' Career Quest',
-                details: {
-                  profession: questState.profession,
-                  choicesHistory: questState.choicesHistory,
-                  outcomeMessage: questState.scenario ? questState.scenario.outcomeMessage : ''
-                }
-              });
-              if (!saveRes.ok) {
-                completeButton.disabled = false;
-                completeButton.innerHTML = drawSmallIcon('star', 'small-icon') + '<span>Try Saving Again</span>';
-                var existingErr = root.querySelector('.save-error-banner');
-                if (!existingErr) {
-                  var errDiv = document.createElement('div');
-                  errDiv.className = 'error-box save-error-banner';
-                  errDiv.setAttribute('role', 'alert');
-                  errDiv.innerHTML = drawSmallIcon('circle-alert', 'medium-icon') + '<span>' + makeTextSafe(saveRes.error) + '</span>';
-                  var panel = root.querySelector('.panel-card');
-                  if (panel) panel.insertBefore(errDiv, panel.firstChild);
-                }
-                return;
+          html += '<div class="adam-secondary-row">';
+          if (ts.delayedConsequencePending) {
+            html += '<button type="button" id="tl-continue-btn" class="button button-yellow button-small"' + (ts.busy ? ' disabled' : '') + '>See what happens next &rarr;</button>';
+          }
+          if (ts.canReconsider) {
+            html += '<button type="button" id="tl-reconsider-btn" class="button button-white button-small"' + (ts.busy ? ' disabled' : '') + '>Try another way</button>';
+          }
+          html += '</div>';
+
+          if (questState.turnIdeaOpen) {
+            html += '<div class="adam-idea-panel" role="region" aria-label="Share your own teamwork idea">' +
+              '<label for="tl-idea-input" style="display:block;font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:14.5px;color:#514168;margin-bottom:6px;">Type your own idea to help Adam, Maya, and Omar:</label>' +
+              '<textarea id="tl-idea-input" class="adam-idea-textarea" maxlength="220" placeholder="Type your own idea to help Adam, Maya, and Omar..."' + (ts.busy ? ' disabled' : '') + '>' + makeTextSafe(questState.turnIdeaDraft) + '</textarea>' +
+              (questState.turnIdeaError ? '<p style="margin:6px 0 0;color:#8A2E20;font-size:13px;font-weight:700;">' + makeTextSafe(questState.turnIdeaError) + '</p>' : '') +
+              '<div class="adam-secondary-row">' +
+                '<button type="button" id="tl-submit-idea-btn" class="button button-yellow button-small"' + (ts.busy ? ' disabled' : '') + '>' + (ts.busy ? 'Thinking...' : 'Try my idea') + '</button>' +
+                '<button type="button" id="tl-cancel-idea-btn" class="button button-white button-small"' + (ts.busy ? ' disabled' : '') + '>Cancel</button>' +
+              '</div>' +
+            '</div>';
+          }
+        }
+
+        html += '<p class="turn-mode-note">' + (ts.usedLiveAI ? 'Live AI classroom story (safety-checked). Typed ideas are not saved.' : 'Type your own idea to get a personalized AI story.') + '</p>';
+        html += '</div>';
+        return html;
+      }
+
+      function drawTeacherTurnScreen() {
+        var career = getCareerById('teacher');
+        if (!career || !teacherRoom || !turnExec || !turnLocal) {
+          questState.step = 'mentor';
+          drawCareerPage();
+          return;
+        }
+        var ageTier = getExplorationAgeTier() || '6-8';
+        if (!questState.teacherRoomState) {
+          questState.teacherRoomState = teacherRoom.createRoomState();
+        }
+        if (!questState.turnSession) {
+          questState.turnSession = turnExec.createEmptyTurnSession(ageTier);
+          turnLocal.startLocalScenario(questState.teacherRoomState, questState.turnSession);
+        }
+        var ts = questState.turnSession;
+        questState.teacherRoomState.scenarioNotebook = {
+          studentId: 'adam',
+          title: 'Group Poster Status',
+          caption: ts.posterCaption || 'Room 2B Group Poster',
+          svg: '<g transform="translate(0 10) scale(0.928)">' + turnExec.buildPosterSvg(ts.posterStage) + '</g>'
+        };
+
+        var roomHtml = teacherRoom.renderFullRoomHtml
+          ? teacherRoom.renderFullRoomHtml(questState.teacherRoomState, career.mentor.design, buildCareerOwlSvg)
+          : teacherRoom.renderClassroomSvg(questState.teacherRoomState, career.mentor.design, buildCareerOwlSvg);
+
+        root.innerHTML =
+          '<div class="cq-screen tr-room-screen">' +
+            '<div class="cq-topbar tr-room-topbar">' +
+              '<button type="button" data-nav-action="mentor" class="back-button back-button-mint">' +
+                drawSmallIcon('arrow-left', 'small-icon') +
+                '<span>Back to Teacher</span>' +
+              '</button>' +
+              '<span style="font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:15px;color:#514168;">Everyone Gets a Turn &middot; Ages ' + makeTextSafe(ts.ageGroup) + '</span>' +
+              '<button type="button" data-nav-action="select" class="back-button back-button-sand">' +
+                '<span>Back to Jobs</span>' +
+              '</button>' +
+            '</div>' +
+            '<div class="tr-room-card">' +
+              '<div id="tr-room-stage" class="tr-room-stage">' + roomHtml + '</div>' +
+              renderTurnLocalDockHtml(ts) +
+            '</div>' +
+          '</div>';
+
+        attachNavHandlers();
+
+        var stageEl = document.getElementById('tr-room-stage');
+        if (stageEl) {
+          teacherRoom.mountClassroomInteractions(stageEl, questState.teacherRoomState, {
+            onRerender: function () { redrawIfStillHere('teacher-turn', drawTeacherTurnScreen); }
+          });
+        }
+
+        var triggerLocal = function (actType, text, choiceLabel) {
+          if (ts.busy) return;
+          stopVoiceIfSpeaking();
+          var liveAI = window.KIDVENTURE_CAREER_LIVE_AI;
+          if (!liveAI || typeof liveAI.submitTurnAction !== 'function') {
+            var actions = turnLocal.applyLocalAction(questState.teacherRoomState, ts, actType, text);
+            if (actType === 'idea') {
+              questState.turnIdeaOpen = false;
+              questState.turnIdeaDraft = '';
+              questState.turnIdeaError = '';
+            }
+            runTurnVisualActions(actions, ts.dialogueTurns);
+            turnExec.speakDialogueSequence(ts.dialogueTurns, ts.ageGroup);
+            return;
+          }
+          if (actType === 'idea') {
+            if (!String(text || '').trim()) {
+              questState.turnIdeaError = 'Type a short idea first.';
+              drawTeacherTurnScreen();
+              return;
+            }
+            questState.turnIdeaDraft = text;
+            questState.turnIdeaError = '';
+          }
+          ts.busy = true;
+          drawTeacherTurnScreen();
+          var cId = actType === 'choice' ? text : '';
+          var cText = actType === 'choice' ? (choiceLabel || text) : text;
+          liveAI.submitTurnAction(ts, questState.teacherRoomState, actType, cId, cText, turnExec, turnLocal).then(function (outcome) {
+            if (questState.step !== 'teacher-turn' || questState.turnSession !== ts || !questState.teacherRoomState) return;
+            ts.busy = false;
+            if (outcome.mode === 'blocked' || outcome.mode === 'validation-error') {
+              questState.turnIdeaOpen = true;
+              questState.turnIdeaError = outcome.error || 'Please try a different kid-friendly idea.';
+              drawTeacherTurnScreen();
+              return;
+            }
+            if (actType === 'choice') questState.turnPicks.push(cText);
+            if (actType === 'idea') questState.turnPicks.push('Shared my own idea');
+            if (outcome.closeIdea) {
+              questState.turnIdeaOpen = false;
+              questState.turnIdeaDraft = '';
+              questState.turnIdeaError = '';
+            }
+            runTurnVisualActions(outcome.actions || [], ts.dialogueTurns);
+            turnExec.speakDialogueSequence(ts.dialogueTurns, ts.ageGroup);
+          });
+        };
+
+        var speakBtn = document.getElementById('tl-speak-btn');
+        if (speakBtn) {
+          speakBtn.onclick = function () { turnExec.speakDialogueSequence(ts.dialogueTurns, ts.ageGroup); };
+        }
+        var hintBtn = document.getElementById('tl-hint-btn');
+        if (hintBtn) { hintBtn.onclick = function () { triggerLocal('hint', ''); }; }
+        var contBtn = document.getElementById('tl-continue-btn');
+        if (contBtn) { contBtn.onclick = function () { triggerLocal('continue', ''); }; }
+        var recBtn = document.getElementById('tl-reconsider-btn');
+        if (recBtn) { recBtn.onclick = function () { triggerLocal('reconsider', ''); }; }
+
+        var openIdeaBtn = document.getElementById('tl-open-idea-btn');
+        if (openIdeaBtn) {
+          openIdeaBtn.onclick = function () {
+            if (ts.busy) return;
+            questState.turnIdeaOpen = !questState.turnIdeaOpen;
+            questState.turnIdeaError = '';
+            drawTeacherTurnScreen();
+            var ta = document.getElementById('tl-idea-input');
+            if (ta) ta.focus();
+          };
+        }
+        var cancelIdeaBtn = document.getElementById('tl-cancel-idea-btn');
+        if (cancelIdeaBtn) {
+          cancelIdeaBtn.onclick = function () {
+            if (ts.busy) return;
+            questState.turnIdeaOpen = false;
+            questState.turnIdeaError = '';
+            drawTeacherTurnScreen();
+          };
+        }
+        var ideaInput = document.getElementById('tl-idea-input');
+        if (ideaInput) {
+          ideaInput.oninput = function () { questState.turnIdeaDraft = this.value; };
+        }
+        var submitIdeaBtn = document.getElementById('tl-submit-idea-btn');
+        if (submitIdeaBtn) {
+          submitIdeaBtn.onclick = function () {
+            var val = ideaInput ? ideaInput.value : questState.turnIdeaDraft;
+            triggerLocal('idea', val);
+          };
+        }
+
+        var cBtns = root.querySelectorAll('[data-tl-choice-idx]');
+        for (var i = 0; i < cBtns.length; i++) {
+          cBtns[i].onclick = function () {
+            var idx = Number(this.getAttribute('data-tl-choice-idx'));
+            var ch = (ts.suggestedChoices || [])[idx];
+            if (ch) triggerLocal('choice', ch.id || ch.label, ch.label || ch.id);
+          };
+        }
+
+        var saveTurnBtn = document.getElementById('tl-save-progress-btn');
+        if (saveTurnBtn) {
+          saveTurnBtn.onclick = async function () {
+            if (questState.turnSaved || questState.turnSaving) return;
+            if (!user) {
+              questState.turnSaveError = 'Please log in on Kidventure to save your progress.';
+              drawTeacherTurnScreen();
+              return;
+            }
+            if (typeof saveNewAdventure !== 'function') {
+              questState.turnSaveError = 'Saving is not available right now.';
+              drawTeacherTurnScreen();
+              return;
+            }
+            questState.turnSaving = true;
+            questState.turnSaveError = '';
+            drawTeacherTurnScreen();
+            // Save ONLY the choices picked (never the child's own typed words)
+            var saveRes = await saveNewAdventure({
+              feature: 'career-explorer',
+              title: 'Teacher: Everyone Gets a Turn',
+              details: {
+                profession: 'Teacher',
+                choicesHistory: makeChoicesHistory('How can everyone get a turn?', questState.turnPicks),
+                outcomeMessage: ts.posterCaption || 'Completed the Room 2B group poster story together.'
               }
-              questState.saved = true;
-              drawCareerPage();
-            };
-          }
+            });
+            if (questState.turnSession !== ts) return;
+            questState.turnSaving = false;
+            if (!saveRes || !saveRes.ok) {
+              questState.turnSaveError = (saveRes && saveRes.error) ? saveRes.error : 'Could not save your progress right now.';
+            } else {
+              questState.turnSaved = true;
+            }
+            if (questState.step === 'teacher-turn' && questState.turnSession === ts) {
+              drawTeacherTurnScreen();
+            }
+          };
+        }
+
+        var playAgainBtn = document.getElementById('tl-play-again-btn');
+        if (playAgainBtn) {
+          playAgainBtn.onclick = function () {
+            stopVoiceIfSpeaking();
+            clearTurnActionTimers();
+            questState.teacherRoomState = teacherRoom.createRoomState();
+            questState.turnSession = turnExec.createEmptyTurnSession(ts.ageGroup);
+            questState.turnPicks = [];
+            questState.turnIdeaOpen = false;
+            questState.turnIdeaDraft = '';
+            questState.turnIdeaError = '';
+            questState.turnSaved = false;
+            questState.turnSaveError = '';
+            questState.turnSaving = false;
+            var actions = turnLocal.startLocalScenario(questState.teacherRoomState, questState.turnSession);
+            runTurnVisualActions(actions, questState.turnSession.dialogueTurns);
+            turnExec.speakDialogueSequence(questState.turnSession.dialogueTurns, ts.ageGroup);
+            window.scrollTo(0, 0);
+          };
+        }
+      }
+
+      function drawCareerPage() {
+        if (!root) return;
+        // Leaving the list puts the page back to its normal width
+        questState.filtersOpen = false;
+        document.body.classList.remove('cq-filters-open');
+        document.body.classList.remove('cq-list-page');
+        document.body.classList.remove('cq-story-page');
+        if (window.TeacherStory) TeacherStory.stop();
+        if (questState.step === 'intro') {
+          drawIntroScreen();
+        } else if (questState.step === 'select') {
+          drawSelectionScreen();
+        } else if (questState.step === 'mentor') {
+          drawMentorScreen();
+        } else if (questState.step === 'teacher-room') {
+          drawTeacherRoomScreen();
+        } else if (questState.step === 'teacher-adam') {
+          drawTeacherAdamScreen();
+        } else if (questState.step === 'teacher-turn') {
+          drawTeacherTurnScreen();
+        } else {
+          questState.step = 'select';
+          drawSelectionScreen();
         }
       }
 
       (async function initCareerQuest() {
         loadHeaderAndFooter('adventures');
-        if (root) {
-          root.innerHTML = '<div class="panel-card"><p class="panel-subtitle">Loading your career quest...</p></div>';
-        }
+        root.innerHTML = '<div class="panel-card"><p class="panel-subtitle">Loading your career quest...</p></div>';
+
+        // Only signed-in users can play (visitors are sent to the sign-up or log-in page)
         user = await requireSignedInUser('career-explorer');
-        if (user) {
-          drawHeader();
-          drawCareerPage();
+        if (!user) return;
+        drawHeader();
+
+        var requestedCareer = urlParams.get('career');
+        var requestedStep = urlParams.get('step');
+        if (requestedCareer) {
+          var matched = getCareerById(requestedCareer.toLowerCase());
+          if (isCareerForAge(matched, getAuthoritativeProfileAge())) {
+            questState.selectedCareerId = matched.id;
+            questState.profession = matched.profession;
+            questState.step = 'mentor';
+          } else {
+            questState.step = 'select';
+          }
+        } else if (requestedStep === 'select') {
+          questState.step = 'select';
         }
+
+        drawCareerPage();
       })();
     </script>
   </body>

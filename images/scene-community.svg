@@ -1,0 +1,20 @@
+<svg viewBox="0 0 640 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="640" height="222" fill="#EAF6FE"/>
+  <circle cx="532" cy="70" r="28" fill="#FFE58F" stroke="#514168" stroke-width="2.6"/>
+  <path d="M116 84C116 72 128 66 140 68C148 54 172 56 178 70C190 70 196 80 194 90H116Z" fill="#FFFFFF"/>
+  <!-- Soft pastel neighborhood buildings -->
+  <rect x="44" y="130" width="94" height="92" rx="16" fill="#FFD8BC" stroke="#514168" stroke-width="2.8"/>
+  <rect x="64" y="152" width="20" height="24" rx="5" fill="#FFF8EE" stroke="#514168" stroke-width="2"/>
+  <rect x="96" y="152" width="20" height="24" rx="5" fill="#FFF8EE" stroke="#514168" stroke-width="2"/>
+  <rect x="164" y="106" width="104" height="116" rx="18" fill="#A9D9FA" stroke="#514168" stroke-width="2.8"/>
+  <rect x="184" y="130" width="22" height="22" rx="6" fill="#FFFFFF" stroke="#514168" stroke-width="2"/>
+  <rect x="224" y="130" width="22" height="22" rx="6" fill="#FFFFFF" stroke="#514168" stroke-width="2"/>
+  <rect x="458" y="122" width="132" height="100" rx="18" fill="#DCC6F5" stroke="#514168" stroke-width="2.8"/>
+  <rect x="480" y="148" width="26" height="26" rx="6" fill="#FFF8EE" stroke="#514168" stroke-width="2"/>
+  <rect x="526" y="148" width="26" height="26" rx="6" fill="#FFF8EE" stroke="#514168" stroke-width="2"/>
+  <!-- Ground plaza -->
+  <rect y="222" width="640" height="78" fill="#FFF8EE"/>
+  <line x1="0" y1="222" x2="640" y2="222" stroke="#514168" stroke-width="2.5" stroke-opacity="0.22"/>
+  <ellipse cx="320" cy="262" rx="190" ry="24" fill="#FFFFFF" fill-opacity="0.9" stroke="#A9D9FA" stroke-width="4"/>
+  <path d="M362 96L364.5 89L367 96L374 98.5L367 101L364.5 108L362 101L355 98.5L362 96Z" fill="#F8B9D5"/>
+</svg>
