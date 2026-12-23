@@ -2534,15 +2534,6 @@
               '<span>' + ANIMATION_SCENE_NAMES[scene] + '</span><small>' + SCORE_WORLD_LABELS[scene] + '</small></button>';
           }).join('') +
           '</div>' +
-          '<p class="field-label"><label for="hoot-voice-select">Hoot\'s voice</label></p>' +
-          '<div class="voice-row">' +
-          '<select id="hoot-voice-select" class="voice-select">' +
-          HOOT_VOICE_CHOICES.map(function (v) {
-            return '<option value="' + v.id + '"' + (v.id === hootVoiceChoice ? ' selected' : '') + '>' + makeTextSafe(v.name + ' – ' + v.about) + '</option>';
-          }).join('') +
-          '</select>' +
-          '<button type="button" id="hear-voice-btn" class="button button-white">' + drawSmallIcon('volume-2', 'small-icon') + '<span>Hear Hoot</span></button>' +
-          '</div>' +
           '</div>';
         bodyHtml =
           '<div class="panel-card">' +
@@ -2889,16 +2880,6 @@
             gameState.teams = this.getAttribute('data-group-mode') === 'teams';
             if (gameState.teams) gameState.playerCount = Math.min(MAX_SHOW_TEAMS, Math.max(2, gameState.playerCount));
             drawGamePage();
-          };
-        }
-        var voiceSelect = document.getElementById('hoot-voice-select');
-        if (voiceSelect) {
-          voiceSelect.onchange = function () {
-            setHootVoiceChoice(voiceSelect.value);
-            hootSay(nextHootLine('getReady'), '', 'Superstar');
-          };
-          document.getElementById('hear-voice-btn').onclick = function () {
-            hootSay(nextHootLine('getReady'), '', 'Superstar');
           };
         }
         var levelButtons = root.querySelectorAll('[data-level]');
