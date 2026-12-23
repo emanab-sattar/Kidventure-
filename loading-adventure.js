@@ -1561,12 +1561,15 @@ function startLoadingAdventure(panel, worldName, opts) {
     if (nearClimb()) return { label: CLIMB_WORD, act: climbAll }; // shows near the climb, and right next to it
     return null;
   }
-  // keep the tiny button inside the picture, even when your animal is right at the edge
+  // keep the tiny button inside the picture (and anchor Supermarket "Pay" neatly over the checkout counter/till)
   function keepHintInside() {
     if (hintEl.hidden) return;
     var box = stage.getBoundingClientRect(), heroBox = hero.getBoundingClientRect();
     var half = hintEl.offsetWidth / 2, middle = heroBox.left + heroBox.width / 2;
-    var want = Math.max(box.left + 4 + half, Math.min(box.right - 4 - half, middle));
+    var target = (worldName === 'town-market' && state.hint === 'Pay')
+      ? box.left + box.width * 0.77
+      : middle;
+    var want = Math.max(box.left + 4 + half, Math.min(box.right - 4 - half, target));
     hintEl.style.marginLeft = (want - middle).toFixed(1) + 'px';
   }
   function updateHint() {
