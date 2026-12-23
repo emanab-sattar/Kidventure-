@@ -719,7 +719,7 @@ function setupPhotoPicker(container, settings) {
         drawPicker();
         return;
       }
-      if (result.peopleHidden) noticeMessage = 'We hid the people in your photo. Only your objects go to Hoot!';
+      if (result.peopleHidden) noticeMessage = 'We hid anything that looked like a person (dolls like Barbies can trigger this too!). If a toy was covered, just type its name in the notes box and Hoot will include it!';
       addNewImage({ previewUrl: result.url, fileName: fileName, source: source, peopleChecked: true });
     });
   }
@@ -1518,7 +1518,7 @@ async function scanAndCropImage(imageObj) {
     var identifyPrompt =
       'Look carefully at this image for a children offline play website. ' +
       'People in the photo were already covered on the device with plain flat purple patches. The patches are fine and are NOT objects. ' +
-      '1) Check if it has personal info (any uncovered person, face, body, or hand clearly visible, ID cards, phone numbers, addresses, school logos) or unsafe items (weapons, knives, alcohol, chemicals). If any person or unsafe item shows, set "safe" to false. ' +
+      '1) Check if it has personal info (any real uncovered person, human face, human body, or human hand clearly visible, ID cards, phone numbers, addresses, school logos) or unsafe items (weapons, knives, alcohol, chemicals). Sports balls (soccer ball, basketball, football, tennis ball, beach ball, foam ball), toys, dolls, Barbies, fashion dolls, action figures, stuffed animals, and cartoon faces on toys or packaging are NOT real people and are completely SAFE — do NOT reject them. If any real person or unsafe item shows, set "safe" to false. ' +
       '2) List up to 5 foreground everyday household objects, toys, shoes, bottles, cups, books, or craft materials you can clearly see in the photo, using specific short names (like "plastic water bottle", "white sneaker", "red paper cup", "milk bottle", "shoe", "cup"). ' +
       'Casual home lighting, slight angles, or objects near the edge of the photo are completely fine—do NOT reject a normal everyday photo just because lighting is not perfect. ' +
       'Ignore walls, floors, carpets, tables, shadows, and flat purple patches. ' +
@@ -1655,7 +1655,7 @@ function getAgeCriteria(ageGroup) {
 // Plays Hoot's lines with the AI voice from api/voice.js. If a clip is slow or fails,
 // Hoot falls back to the friendliest voice built into the browser, so the game never waits.
 var KIDVENTURE_VOICE_URL = KIDVENTURE_API_URL.replace(/\/generate$/, '/voice');
-var HOOT_VOICE_WAIT_MS = 4000;
+var HOOT_VOICE_WAIT_MS = 10000;
 
 // Hoot's fixed show lines (no AI needed, so they need no signature).
 // Keep these exactly the same as FIXED_LINES in lib/voice-signing.js.
@@ -2103,9 +2103,13 @@ function loadHootClip(text, token, playerLabel) {
         body: JSON.stringify({ text: text, token: token || '', player: playerLabel || 'Superstar', voice: voice })
       });
       var type = response.headers.get('Content-Type') || '';
-      if (!response.ok || type.indexOf('audio/') !== 0) return '';
+      if (!response.ok || type.indexOf('audio/') !== 0) {
+        console.warn('[voice] Leda clip unavailable (' + response.status + ', ' + type + ') — falling back to browser voice.');
+        return '';
+      }
       return URL.createObjectURL(await response.blob());
     } catch (err) {
+      console.warn('[voice] Leda clip request failed — falling back to browser voice:', err && err.message ? err.message : err);
       return '';
     }
   })();
