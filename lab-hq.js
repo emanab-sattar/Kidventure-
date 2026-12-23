@@ -267,17 +267,18 @@ var HQ_ROBOT_SVG = '<svg viewBox="0 0 60 80" aria-hidden="true">' +
 
 // Footprints and periodic cleaner robot timings for Hoot's hallway
 var HQ_PRINT_MAX = 36; // keep the trail messy without slowing the page down
-var HQ_PRINT_GAP = 26; // drawing units between steps
-var HQ_BOT_DOCK_X = 1125;
+var HQ_PRINT_GAP = 30; // drawing units between steps
+var HQ_BOT_DOCK_X = 367; // open spot between the bubbling tank (358) and Wire Room door (430)
 var HQ_BOT_DOCK_Y = 132;
 var HQ_BOT_FLOOR_Y = 170;
 var HQ_BOT_W = 54;
 var HQ_BOT_H = 72;
-var HQ_BOT_CLEAN_WAIT_MS = 75000; // wait ~75s after dirt appears so footprints pile up before cleaning
-var HQ_BOT_DIRTY_LIMIT = 22; // also wake up early if the floor gets really messy
+var HQ_BOT_CLEAN_WAIT_MS = 45000; // wait ~45s after dirt builds so kids see gradual tracks before cleaning
+var HQ_BOT_DIRTY_LIMIT = 16; // also wake up early once the floor gets noticeably messy
 var HQ_BOT_SPEED = 4.2; // drawing units per 30ms tick
+var HQ_BOT_SHORT_LINES = ['Clean time!', 'Sweep, sweep!', 'Scrub time!', 'Shine time!'];
 var HQ_CLEAN_LINES = [
-  'Beep boop! Dusty footprints detected. Cleaning mode on!',
+  'Beep boop! Dusty footprints detected. Clean time!',
   'Whirrr! Time to sweep the lab floor!',
   'Bzzzt! Leaving the hallway shiny and clean!'
 ];
@@ -513,6 +514,9 @@ function startLabHQ(panel, opts) {
   var botTargets = [];
   var botTimer = null;
   var botCheckTimer = null;
+  var botSayTimer = null;
+  var botCleanCount = 0;
+  var lastScrubAt = 0;
 
   panel.innerHTML =
     '<div class="hq">' +
@@ -526,7 +530,8 @@ function startLabHQ(panel, opts) {
     '<div class="hq-dark" aria-hidden="true"></div>' +
     '<div class="hq-layer"></div>' +
     '<div class="hq-bot-host">' +
-    '<button type="button" class="hq-thing hq-tap hq-robot" data-hq-tap="robot" aria-label="Lab cleaner robot">' + HQ_ROBOT_SVG + '</button>' +
+    '<button type="button" class="hq-thing hq-tap hq-robot" data-hq-tap="robot" aria-label="Lab cleaner robot">' +
+    '<span class="hq-bot-say" hidden></span>' + HQ_ROBOT_SVG + '</button>' +
     '</div>' +
     '<div class="hq-hero">' + avatarImage(avatar, 'hq-hero-img') +
     '<button type="button" class="hq-hint" hidden><span aria-hidden="true">&#9650;</span><span class="hq-hint-word"></span></button></div>' +
@@ -551,6 +556,7 @@ function startLabHQ(panel, opts) {
   var layer = panel.querySelector('.hq-layer');
   var botHost = panel.querySelector('.hq-bot-host');
   var botEl = panel.querySelector('.hq-robot');
+  var botSayEl = panel.querySelector('.hq-bot-say');
   var hero = panel.querySelector('.hq-hero');
   var hint = panel.querySelector('.hq-hint');
   var hintWord = panel.querySelector('.hq-hint-word');
@@ -595,12 +601,14 @@ function startLabHQ(panel, opts) {
     return null;
   }
   function placeHero() {
-    hero.style.left = (heroX / worldW * 100) + '%';
-    hero.style.width = (54 / worldW * 100) + '%';
-    hero.classList.toggle('is-left', facing < 0);
-    // the hallway scrolls so you stay near the middle
+    var viewW = stage.clientWidth || 640;
     var cam = Math.max(0, Math.min(worldW - 640, heroX - 320));
-    world.style.transform = 'translateX(' + (-cam / worldW * 100) + '%)';
+    var camPx = Math.round(-cam / 640 * viewW);
+    hero.style.left = Math.round(heroX / 640 * viewW) + 'px';
+    hero.style.width = Math.round(54 / 640 * viewW) + 'px';
+    hero.classList.toggle('is-left', facing < 0);
+    // the hallway scrolls in whole pixels so vector art and avatars stay crisp while moving
+    world.style.transform = camPx ? 'translateX(' + camPx + 'px)' : 'none';
     var door = nearDoor();
     hint.hidden = !door;
     if (door) hintWord.textContent = door.word;
@@ -612,34 +620,72 @@ function startLabHQ(panel, opts) {
     botEl.style.width = (HQ_BOT_W / HQ_HALL_W * 100).toFixed(3) + '%';
     botEl.style.height = (HQ_BOT_H / 2.6).toFixed(3) + '%';
   }
+  function botSay(text, ms) {
+    if (!botSayEl) return;
+    clearTimeout(botSayTimer);
+    if (!text) {
+      botSayEl.hidden = true;
+      botSayEl.textContent = '';
+      return;
+    }
+    botSayEl.textContent = text;
+    botSayEl.hidden = false;
+    if (ms) {
+      botSayTimer = setTimeout(function () {
+        if (!stopped) {
+          botSayEl.hidden = true;
+          botSayEl.textContent = '';
+        }
+      }, ms);
+    }
+  }
+  function dirtOpacityFor(ageIndex, total) {
+    // Gradual dirt buildup: early tracks start very faint and slowly grow darker as more walking happens
+    var buildup = Math.min(1, total / HQ_BOT_DIRTY_LIMIT);
+    var recency = total > 1 ? 1 - ageIndex / (total * 2.2) : 0.4;
+    var raw = 0.12 + buildup * 0.44 + (1 - recency) * 0.12;
+    return Math.max(0.12, Math.min(0.68, raw)).toFixed(2);
+  }
+  function refreshDirtLevels() {
+    var total = prints.length;
+    for (var i = 0; i < total; i++) {
+      var p = prints[i];
+      if (!p || !p.el || p.el.classList.contains('is-wiped')) continue;
+      p.el.style.opacity = dirtOpacityFor(i, total);
+      var scale = (0.76 + Math.min(0.28, (total / HQ_BOT_DIRTY_LIMIT) * 0.28)).toFixed(2);
+      p.el.style.transform = 'translate(-50%, -50%) rotate(' + p.tilt + 'deg) scale(' + scale + ')';
+    }
+  }
   function dropFootprint(x, dir) {
     if (room !== 'hall') return;
     var el = document.createElement('span');
     var y = 230 + footSide * 4.5 + (Math.random() * 2.5 - 1.25);
     var tilt = Math.round((Math.random() * 14 - 7) + (dir < 0 ? 180 : 0));
-    var op = (0.42 + Math.random() * 0.24).toFixed(2);
     footSide = -footSide;
     el.className = 'hq-print';
     el.style.left = (x / HQ_HALL_W * 100).toFixed(3) + '%';
     el.style.top = (y / 2.6).toFixed(3) + '%';
     el.style.width = (17 / HQ_HALL_W * 100).toFixed(3) + '%';
     el.style.height = (11 / 2.6).toFixed(3) + '%';
-    el.style.opacity = op;
-    el.style.transform = 'translate(-50%, -50%) rotate(' + tilt + 'deg)';
+    el.style.opacity = '0.12';
+    el.style.transform = 'translate(-50%, -50%) rotate(' + tilt + 'deg) scale(0.76)';
     el.innerHTML = HQ_PRINT_SVG;
     printsLayer.appendChild(el);
-    prints.push({ x: x, el: el });
+    prints.push({ x: x, el: el, tilt: tilt });
     if (!dirtySince) dirtySince = Date.now();
     while (prints.length > HQ_PRINT_MAX) {
       var old = prints.shift();
       if (old.el && old.el.parentNode) old.el.parentNode.removeChild(old.el);
     }
+    refreshDirtLevels();
   }
   function wipePrintsNear(centerX) {
     var kept = [];
+    var wipedAny = false;
     for (var i = 0; i < prints.length; i++) {
       var p = prints[i];
       if (Math.abs(p.x - centerX) <= 30) {
+        wipedAny = true;
         (function (node) {
           node.classList.add('is-wiped');
           setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 280);
@@ -648,10 +694,17 @@ function startLabHQ(panel, opts) {
         kept.push(p);
       }
     }
+    if (wipedAny) {
+      var now = Date.now();
+      if (now - lastScrubAt >= 420) {
+        lastScrubAt = now;
+        playHootSound('rustle');
+      }
+    }
     prints = kept;
     if (!prints.length) dirtySince = 0;
   }
-  function resetBotToDock() {
+  function resetBotToDock(keepSay) {
     clearInterval(botTimer);
     botTimer = null;
     botState = 'idle';
@@ -659,10 +712,15 @@ function startLabHQ(panel, opts) {
     botY = HQ_BOT_DOCK_Y;
     botTargets = [];
     botEl.classList.remove('is-cleaning', 'is-clean-left', 'is-clean-right');
+    if (!keepSay) botSay('', 0);
     placeBot();
   }
   function startRobotClean(fromTap) {
     if (stopped || room !== 'hall' || botState !== 'idle' || !prints.length) return;
+    var shortLine = HQ_BOT_SHORT_LINES[botCleanCount % HQ_BOT_SHORT_LINES.length];
+    botCleanCount = botCleanCount + 1;
+    playHootSound('beep');
+    botSay(shortLine, 0);
     if (reduceMotion) {
       var all = prints.slice();
       prints = [];
@@ -672,6 +730,8 @@ function startLabHQ(panel, opts) {
         p.el.classList.add('is-wiped');
         setTimeout(function () { if (p.el.parentNode) p.el.parentNode.removeChild(p.el); }, 280);
       });
+      playHootSound('sparkle');
+      botSay('All clean!', 1800);
       if (fromTap) say(HQ_CLEAN_LINES[Math.floor(Math.random() * HQ_CLEAN_LINES.length)], 2600);
       return;
     }
@@ -686,8 +746,9 @@ function startLabHQ(panel, opts) {
     if (rightTarget > HQ_BOT_DOCK_X + 8) botTargets.push(rightTarget);
     if (leftTarget < HQ_BOT_DOCK_X - 8) botTargets.push(leftTarget);
     botState = 'to-floor';
+    lastScrubAt = 0;
     botEl.classList.add('is-cleaning');
-    if (fromTap) say(HQ_CLEAN_LINES[Math.floor(Math.random() * HQ_CLEAN_LINES.length)], 2800);
+    if (fromTap) say(HQ_CLEAN_LINES[Math.floor(Math.random() * HQ_CLEAN_LINES.length)], 2600);
     clearInterval(botTimer);
     botTimer = setInterval(tickRobot, 30);
   }
@@ -698,6 +759,8 @@ function startLabHQ(panel, opts) {
       botY = Math.min(HQ_BOT_FLOOR_Y, botY + 3.2);
       if (botY >= HQ_BOT_FLOOR_Y) {
         botState = botTargets.length ? 'sweep' : 'return-x';
+        playHootSound('rustle');
+        lastScrubAt = Date.now();
       }
       placeBot();
       return;
@@ -738,7 +801,9 @@ function startLabHQ(panel, opts) {
       if (botY <= HQ_BOT_DOCK_Y) {
         lastCleanAt = Date.now();
         dirtySince = prints.length ? lastCleanAt : 0;
-        resetBotToDock();
+        playHootSound('sparkle');
+        botSay('All clean!', 1800);
+        resetBotToDock(true);
       }
     }
   }
@@ -747,7 +812,7 @@ function startLabHQ(panel, opts) {
     var now = Date.now();
     var longEnough = dirtySince && (now - dirtySince >= HQ_BOT_CLEAN_WAIT_MS) && (now - lastCleanAt >= HQ_BOT_CLEAN_WAIT_MS);
     var superDirty = prints.length >= HQ_BOT_DIRTY_LIMIT && (now - lastCleanAt >= 15000);
-    if ((prints.length >= 3 && longEnough) || superDirty) {
+    if ((prints.length >= 5 && longEnough) || superDirty) {
       startRobotClean(false);
     }
   }
@@ -885,13 +950,16 @@ function startLabHQ(panel, opts) {
       replay(stage, 'is-blub');
       say(HQ_SAY.tank[Math.floor(Math.random() * HQ_SAY.tank.length)], 2000);
     } else if (kind === 'robot') {
-      playHootSound('beep');
       if (botState === 'idle' && prints.length) {
         startRobotClean(true);
       } else if (botState !== 'idle') {
-        say(HQ_CLEAN_LINES[Math.floor(Math.random() * HQ_CLEAN_LINES.length)], 2400);
+        playHootSound('beep');
+        botSay(HQ_BOT_SHORT_LINES[Math.floor(Math.random() * HQ_BOT_SHORT_LINES.length)], 0);
+        say(HQ_CLEAN_LINES[Math.floor(Math.random() * HQ_CLEAN_LINES.length)], 2200);
       } else {
+        playHootSound('beep');
         replay(el, 'is-dance');
+        botSay('Beep boop!', 1800);
         say(HQ_SAY.robot[Math.floor(Math.random() * HQ_SAY.robot.length)], 2400);
       }
     } else if (kind === 'brain') {
@@ -1383,6 +1451,7 @@ function startLabHQ(panel, opts) {
   }
   document.addEventListener('keydown', keyDown);
   document.addEventListener('keyup', keyUp);
+  window.addEventListener('resize', placeHero);
 
   function stop() {
     if (stopped) return;
@@ -1392,10 +1461,13 @@ function startLabHQ(panel, opts) {
     clearInterval(botCheckTimer);
     botTimer = null;
     botCheckTimer = null;
+    clearTimeout(botSayTimer);
+    botSayTimer = null;
     clearTimeout(sayTimer);
     laterTimers.forEach(clearTimeout);
     document.removeEventListener('keydown', keyDown);
     document.removeEventListener('keyup', keyUp);
+    window.removeEventListener('resize', placeHero);
   }
 
   enter('hall', 150);
