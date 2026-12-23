@@ -126,7 +126,7 @@ function townPerson(x, y, s, o) {
 
 // A price tag: a gold coin with the price on it
 function townCoin(x, y, price) {
-  return '<g class="town-coin"><circle cx="' + x + '" cy="' + y + '" r="6" fill="#FFD23F" stroke="#514168" stroke-width="1.1"/>' +
+  return '<g class="town-coin" pointer-events="none"><circle cx="' + x + '" cy="' + y + '" r="6" fill="#FFD23F" stroke="#514168" stroke-width="1.1"/>' +
     '<circle cx="' + x + '" cy="' + y + '" r="4.5" fill="none" stroke="#F2A93B" stroke-width=".8"/>' +
     '<text x="' + x + '" y="' + (y + 3) + '" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="8.4" fill="#514168">' + price + '</text></g>';
 }
@@ -772,14 +772,14 @@ function drawTownMarketArt() {
     '<path d="M90 108h164M90 150h164M90 190h164" stroke="#E8895A" stroke-width="5"/>' +
 
     rows.map(function (row, r) {
-      return row.map(function (item, i) { return townTap('item', ' data-item="' + item + '"', 112 + i * 40, 105 + r * 42, townItemArt(item)) + townCoin(112 + i * 40, 117 + r * 42, TOWN_ITEMS[item].price); }).join('');
+      return row.map(function (item, i) { return townTap('item', ' data-item="' + item + '"', 112 + i * 40, 105 + r * 42, '<rect x="-18" y="-28" width="36" height="44" fill="transparent"/>' + townItemArt(item)) + townCoin(112 + i * 40, 117 + r * 42, TOWN_ITEMS[item].price); }).join('');
     }).join('') +
     // the fruit stand
     '<path d="M280 228v-40h120v40z" fill="#C98B5A" ' + L + '/><path d="M280 204h120M300 188v40M340 188v40M380 188v40" stroke="#9C6B4B" stroke-width="1.6"/>' +
     '<path d="M276 160h128l-8 -14h-112z" fill="#FF6B9A" ' + L + '/>' + advRepeat(8, function (i) { return '<path d="M' + (284 + i * 15) + ' 146l-3 14" stroke="#FFFFFF" stroke-width="4"/>'; }) +
     '<path d="M284 160v28M396 160v28" stroke="#514168" stroke-width="2"/>' +
-    [['watermelon', 300], ['oranges', 340], ['pears', 380]].map(function (f) { return townTap('item', ' data-item="' + f[0] + '"', f[1], 188, townItemArt(f[0])) + townCoin(f[1], 198, TOWN_ITEMS[f[0]].price); }).join('') +
-    townTap('item', ' data-item="tomatoes"', 430, 228, '<rect x="-14" y="-16" width="28" height="16" rx="2" fill="#C98B5A" ' + L + '/>' + '<g transform="translate(0 -16)">' + townItemArt('tomatoes') + '</g>') + townCoin(430, 220, TOWN_ITEMS.tomatoes.price) +
+    [['watermelon', 300], ['oranges', 340], ['pears', 380]].map(function (f) { return townTap('item', ' data-item="' + f[0] + '"', f[1], 188, '<rect x="-18" y="-28" width="36" height="44" fill="transparent"/>' + townItemArt(f[0])) + townCoin(f[1], 198, TOWN_ITEMS[f[0]].price); }).join('') +
+    townTap('item', ' data-item="tomatoes"', 430, 228, '<rect x="-18" y="-34" width="36" height="36" fill="transparent"/>' + '<rect x="-14" y="-16" width="28" height="16" rx="2" fill="#C98B5A" ' + L + '/>' + '<g transform="translate(0 -16)">' + townItemArt('tomatoes') + '</g>') + townCoin(430, 220, TOWN_ITEMS.tomatoes.price) +
     // the checkout: the cashier, the till and the belt
     townPerson(560, 196, 2.0, { skin: '#E0A97E', shirt: '#2FAF6E', hair: '#2E2238', cls: 'town-cashier' }) +
     '<rect x="468" y="170" width="150" height="58" fill="#B7A9F0" ' + L + '/>' +
