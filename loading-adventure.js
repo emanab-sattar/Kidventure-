@@ -1281,7 +1281,7 @@ function startLoadingAdventure(panel, worldName, opts) {
       if (state.groundX > 84) return { label: 'Bake', act: function () { quickTap(stage.querySelector('[data-tap="oven"]'), 'oven'); } };
     }
     if (worldName === 'town-market') {
-      if (state.groundX > 72) return state.cart.length ? { label: 'Pay', act: checkout } : null;
+      if (state.groundX > 66) return state.cart.length ? { label: 'Pay', act: checkout } : null;
       if (state.pickedItemX !== undefined && state.pickedItemX !== null) {
         if (Math.abs(state.groundX - state.pickedItemX) < 3.5) return null;
         state.pickedItemX = null;
