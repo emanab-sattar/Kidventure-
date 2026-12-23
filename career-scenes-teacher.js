@@ -1233,17 +1233,16 @@
     '11-12': 'Age 11 to 12. No perfect answer. Each choice helps someone and costs something, and later the child sees what it did to the whole group. Still plain words.'
   };
   // What is in this room and what the AI may add. Goes into the AI's instructions.
-  function forAI(placeId, age, fresh) {
+  function forAI(placeId, age, fresh, cast) { // cast = only these children, to keep it short
     var place = placeFor(placeId, age, fresh), kids = root.KidventureKids;
     if (!place) return '';
     function spots(group) { return Object.keys(place.spots[group] || {}).join(', ') || 'none'; }
-    function names(kind) { return Object.keys(PROPS).filter(function (n) { return PROPS[n][0] === kind && !PROPS[n][3] && fits(n, age); }).map(function (n) { return n + ' (' + PROPS[n][2] + ')'; }).join('; ') + more(kind); }
-    function more(kind) { var list = Object.keys(PROPS).filter(function (n) { return PROPS[n][0] === kind && PROPS[n][3] && fits(n, age); }); return list.length ? '; ' + list.join(', ') : ''; }
+    function names(kind) { return Object.keys(PROPS).filter(function (n) { return PROPS[n][0] === kind && fits(n, age); }).join(', '); }
     return 'ROOM: ' + placeId + ' - ' + place.where + '.\n' +
       'SKILLS THIS STORY MUST TEACH: ' + place.skills.join(', ') + '. Whatever the child answers, bring the story back to these skills in the next step. Do not drag it out.\n' +
       'READER: ' + (AGE_RULES[age] || AGE_RULES['9-10']) + '\n' +
       'ALREADY IN THE ROOM: ' + place.things.filter(function (t) { return t.id !== 'people'; }).map(function (t) { return t.id + (t.zoom || t.tap ? ' (the child can tap it)' : ''); }).join(', ') + '.\n' +
-      'PEOPLE: teacher; ' + (kids ? kids.list.map(function (k) { return k.id + ' (' + k.about + ')'; }).join('; ') : '') + '.\n' +
+      'PEOPLE: teacher; ' + (kids ? kids.list.filter(function (k) { return !cast || cast.indexOf(k.id) !== -1; }).map(function (k) { return k.id + ' (' + k.about + ')'; }).join('; ') : '') + '.\n' +
       'PEOPLE SPOTS: ' + Object.keys(place.people).filter(function (s) { return s !== 'teacher'; }).join(', ') + '. The teacher keeps her own spot. TEACHER MOODS: ' + Object.keys(TEACHER_MOODS).join(', ') + '. Use her mood to show the child how it went.\n' +
       'MOODS: ' + (kids ? kids.moods.map(function (m) { return m.id; }).join(', ') : '') + '. ARMS: ' + (kids ? kids.arms.join(', ') : '') + '.\n' +
       'SMALL PROPS (spots: ' + [spots('table'), spots('desk'), spots('floor')].filter(function (s) { return s !== 'none'; }).join(', ') + '; or held by a standing child): ' + names('small') + '.\n' +
