@@ -1160,7 +1160,7 @@ function getModifiedGame(prompt, ageGroup) {
   if (lowerText.indexOf('hard') !== -1 || lowerText.indexOf('challeng') !== -1) {
     return {
       title: 'Super Trick-Shot Castle Challenge',
-      objective: 'Score a clean hit on the guarded top cup using your non-dominant hand or a wall bounce!',
+      objective: 'Score a clean hit on the guarded top cup over a wall bounce or while standing on one foot!',
       materials: baseGame.materials.concat(['1 small cardboard box as a shield']),
       instructions: [
         'Place the cardboard box in front of the cups so you cannot roll straight in.',
@@ -1626,14 +1626,14 @@ async function scanAndCropImages(imagesList) {
 function getAgeCriteria(ageGroup) {
   if (ageGroup === '9-10') {
     return (
-      'Age 9-10 (Clever Builders — Physical + Brain): Combine a real physical skill (precision sliding/tossing, non-dominant hand control, steady balance, one-foot hold, or timed setup) ' +
+      'Age 9-10 (Clever Builders — Physical + Brain): Combine a real physical skill (precision sliding/tossing, tiptoe balance, steady carry, one-foot hold, or timed setup) ' +
       'WITH a real intellectual challenge (3- to 5-step memory chains, logical deduction, secret rule/pattern cracking, spatial planning, or exact prediction vs. real measurement). ' +
       'Include a meaningful risk-reward choice, limited moves/seconds, and a real penalty for guessing wrong or dropping. NEVER write babyish counting, pointing, or single-step filler.'
     );
   }
   if (ageGroup === '11-12') {
     return (
-      'Age 11-12 (Master Solvers — Tough Physical + Strategy): Combine demanding physical coordination (tight target control, eyes-closed spatial recall, non-dominant hand/one-foot handicap, precision engineering/balancing, or speed vs. accuracy trade-offs) ' +
+      'Age 11-12 (Master Solvers — Tough Physical + Strategy): Combine demanding physical coordination (tight target control, eyes-closed spatial recall, one-foot balance or reverse-order handicap, precision engineering/balancing, or speed vs. accuracy trade-offs) ' +
       'WITH multi-step strategy (deduction/bluffing, resource/move limits, tactical blocking, math/distance estimation under pressure, or escalating constraint puzzles). ' +
       'Add a sharp setback when a player misses (lose a point, add a handicap, or shorten the next timer) and make each round clearly tougher than the last.'
     );
@@ -1641,7 +1641,7 @@ function getAgeCriteria(ageGroup) {
   if (ageGroup === '6-12') {
     return (
       'Age 6-12 (Mixed Crew — Active + Clever): Build an exciting physical + brain challenge (precision aim, balance test, sneaky swap memory, secret pattern, or distance/time bet) ' +
-      'that younger kids can grasp right away, PLUS a built-in harder rule or stricter limit for older kids (smaller target, fewer tries, non-dominant hand, or longer memory sequence) so everyone feels genuinely challenged.'
+      'that younger kids can grasp right away, PLUS a built-in harder rule or stricter limit for older kids (smaller target, fewer tries, one-foot balance, or longer memory sequence) so everyone feels genuinely challenged.'
     );
   }
   return (
