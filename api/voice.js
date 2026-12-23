@@ -205,19 +205,42 @@ module.exports = async function handler(req, res) {
     });
 
     if (!geminiResponse.ok) {
+      var errText = '';
+      try { errText = (await geminiResponse.text()).slice(0, 300); } catch (e) {}
+      console.error('[voice] Gemini TTS HTTP ' + geminiResponse.status + ' (model=' + model + ', voice=' + voiceName + '):', errText);
       return res.status(502).json({ ok: false, error: 'Hoot\'s voice needs a quick rest. Please try again!' });
     }
 
     var audio = extractAudio(await geminiResponse.json());
     if (!audio) {
+      console.error('[voice] Gemini TTS returned no audio (model=' + model + ', voice=' + voiceName + ')');
       return res.status(502).json({ ok: false, error: 'Hoot\'s voice needs a quick rest. Please try again!' });
     }
 
-    var wav = pcmToWav(Buffer.from(audio.data, 'base64'), getSampleRate(audio.mimeType));
-    res.setHeader('Content-Type', 'audio/wav');
+    var rawAudio = Buffer.from(audio.data, 'base64');
+    var cleanMime = String(audio.mimeType || '').split(';')[0].trim().toLowerCase();
+    var hasRiffHeader = rawAudio.length >= 12 &&
+      rawAudio.toString('ascii', 0, 4) === 'RIFF' &&
+      rawAudio.toString('ascii', 8, 12) === 'WAVE';
+
+    var outAudio;
+    var outContentType;
+    if (hasRiffHeader || cleanMime === 'audio/wav' || cleanMime === 'audio/x-wav' || cleanMime === 'audio/wave') {
+      outAudio = hasRiffHeader ? rawAudio : pcmToWav(rawAudio, getSampleRate(audio.mimeType));
+      outContentType = 'audio/wav';
+    } else if (cleanMime === 'audio/mpeg' || cleanMime === 'audio/mp3' || cleanMime === 'audio/ogg' || cleanMime === 'audio/mp4' || cleanMime === 'audio/webm') {
+      outAudio = rawAudio;
+      outContentType = cleanMime;
+    } else {
+      outAudio = pcmToWav(rawAudio, getSampleRate(audio.mimeType));
+      outContentType = 'audio/wav';
+    }
+
+    res.setHeader('Content-Type', outContentType);
     res.setHeader('Cache-Control', 'private, max-age=1800');
-    return res.status(200).send(wav);
+    return res.status(200).send(outAudio);
   } catch (error) {
+    console.error('[voice] Unexpected error:', error && error.message ? error.message : error);
     return res.status(500).json({ ok: false, error: 'Hoot\'s voice needs a quick rest. Please try again!' });
   }
 };
