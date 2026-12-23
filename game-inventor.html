@@ -117,41 +117,41 @@
       return choice;
     }
 
-    // Says what makes a good game for each age group (executive function, agency, creativity, flow)
+    // Says what makes a good game for each age group (fun, brainy, and written in simple kid words)
     function getGameDesignGuide(ageGroup) {
       if (ageGroup === '6-8') {
-        return 'AGE DESIGN (6-8): Blend an active physical skill (steady carry, tiptoe balance, precision slide/roll, or slow-motion freeze) with a real brain hook—working memory (3-step sequence or spot what changed), self-control (wait for the cue/freeze), or curiosity prediction ("guess first, then test!")—plus playful story imagination, a clear low-stakes retry rule, and visible round escalation. NEVER write trivial counting-to-2 filler. 4 or 5 steps in total. ';
+        return 'AGE DESIGN (6-8): Mix a fun body move (tiptoe, balance, slow slide, or freeze) with a simple brain twist (remember 3 spots, wait for "go", or guess first and try it!). Use super simple words a 6-year-old knows. 4 or 5 short steps. ';
       }
       if (ageGroup === '9-10') {
-        return 'AGE DESIGN (9-10): Combine demanding physical control (one-foot balance, precision trick shot, timed floor course, or eyes-closed placement) WITH sharp whole-brain play: 4-step memory chains, spatial/physics intuition (angles, weight, friction), mid-game rule flips (cognitive flexibility), real risk-reward choices, and limited moves/seconds. Include creative ownership (letting players pick a strategy or add a twist) and calm-reset rebound on a miss. 5 or 6 steps in total. ';
+        return 'AGE DESIGN (9-10): Mix a cool body challenge (one-foot balance, tricky roll/slide, quick timer, or eyes closed for 3 seconds) with a fun brain hook (remember 4 spots, guess how far it goes, switch a rule in Round 2, or pick safe 1 pt vs. risky 2 pts). Write in simple, everyday words an 8-year-old knows! 5 or 6 short steps. ';
       }
       if (ageGroup === '11-12') {
-        return 'AGE DESIGN (11-12): Design a deep physical + strategy + creative challenge combining precision motor control, spatial recall, or handicaps WITH multi-step planning, deduction/bluffing, cognitive-flexibility rule switches, strict move/time budgets, and true trade-offs (speed vs. accuracy, safety vs. double points, height vs. stability). Every miss reshapes the next choice, and rounds visibly escalate to keep players in flow. 5 or 6 steps in total. ';
+        return 'AGE DESIGN (11-12): Mix a tough physical challenge (steady balance, smart aim, fewer tries, or eyes-closed setup) with clever thinking (plan ahead, bluff or guess, change the rule in Round 2, and choose safe vs. risky points). Still keep the WORDS short, friendly, and easy to read! 5 or 6 short steps. ';
       }
-      return 'AGE DESIGN (6-12 mixed): Pair a genuinely exciting physical + whole-brain core rule (prediction vs. test, sneaky swap memory, impulse-control freeze, or creative object remix) with a clear harder tier twist for older kids (tighter distance, rule flip, fewer tries, or longer chain) so every age feels challenged and capable. 5 or 6 steps in total. ';
+      return 'AGE DESIGN (6-12 mixed): Pair a super fun body + brain challenge (guess first then test, sneaky swap memory, freeze wait, or silly object remix) with one easy extra challenge for older kids (one step back, faster timer, or extra item). Keep EVERY sentence short and easy for a 6-year-old to read! 5 or 6 short steps. ';
     }
 
-    // Whole-brain, research-backed framework used in every game prompt
+    // Whole-brain, research-backed framework — GREAT games, written in SIMPLE kid words
     var FUN_RULES =
       'THE WHOLE-BRAIN FUN TEST (a great game passes all 7): ' +
-      '(1) WHOLE-PERSPECTIVE PLAY (CRITICAL): Combine at least THREE perspectives in every game, always pairing BODY + BRAIN: ' +
-      '(a) Physical/Spatial (precision slide/roll/toss, balance, tiptoes, slow-motion freeze, eyes-closed placement, angles, weight); ' +
-      '(b) Brain/Executive Function (Working Memory: track hidden/shifted/ordered items; Self-Control: freeze, wait for cue, avoid rushing; Rule-Switching: adapt when a rule or goal flips mid-round; or logic/estimation/deduction); ' +
-      '(c) Creativity & Divergent Thinking (playful story framing, unexpected uses for real objects, or letting the player invent one custom twist); ' +
-      '(d) Emotional & Resilience (low-stakes reset, calm-under-countdown, bouncing back smartly from a miss without feeling defeated). ' +
-      'KID-FRIENDLY VARIETY: NEVER write the grown-up phrase "non-dominant hand" — kids do not know what it means! Rotate fresh twists (one-foot balance, tiptoes, slow-motion freeze, giant step back, eyes closed, reverse order, silent turn). Only rarely say "the hand you don\'t usually write with" — never in back-to-back games! ' +
-      '(2) CURIOSITY GAP & BIG REVEAL: Open tension with a prediction, mystery, or secret setup BEFORE the move ("predict how far/long first!", "guess which rule cracked it!"), then deliver a crisp physical reveal ("3, 2, 1... test!" or "open your eyes and prove it!"). ' +
-      '(3) AGENCY & MEANINGFUL TRADE-OFFS (NO FAKE CHOICES): Every turn forces a real choice with clear consequences—safe point vs. risky double-point bet, speed vs. steadiness, which object to spend first, or which move order to plan. ' +
-      '(4) FLOW & VISIBLE ESCALATION: Clear win goal, instant physical feedback, and every round raises the stakes (longer chain, tighter zone, rule flip, fewer moves, or new obstacle) while keeping misses fun ("retry/reset glitch" energy, never harsh). ' +
-      '(5) EVERYONE STAYS ACTIVE: In 2+ player games, non-active players have a real physical job (place the obstacle, swap items secretly, judge/measure, signal freeze, or count down). In 1-player solo mode, the player competes against their own personal-best score, countdown, or "ghost record" from Round 1. ' +
-      '(6) 100% REAL-WORLD OFFLINE PLAY (CRITICAL): Kids PUT THE SCREEN DOWN and handle real objects! Hoot is ONLY an announcer/scorekeeper before and after turns—Hoot NEVER picks a secret, answers yes-or-no questions, guesses, or interacts during play! ' +
-      '(7) BANNED BORING GAMES (NEVER write these): ' +
-      '- No trivial counting-to-2/3 filler, passive single-action turns ("hold it up", "point at it", "say its name"), or dull 1-line "toss sock in cup for 1 point". ' +
-      '- No "Hoot picks a secret item", yes/no Q&A, or any screen/chat game. ' +
+      '(1) BODY + BRAIN + IMAGINATION: Mix at least 3 fun ingredients: ' +
+      '(a) Body moves (slide, roll, balance, tiptoe, freeze, one foot, eyes closed for 3 seconds, steady carry); ' +
+      '(b) Brain hooks (remember hidden/moved spots, freeze before moving, switch a rule in Round 2, or guess first then test!); ' +
+      '(c) Playful imagination (silly story name, pretend world, or letting the kid pick one fun move); ' +
+      '(d) Happy bounce-back (if you miss, laugh, reset fast, and try a new trick!). ' +
+      'SIMPLE KID WORDS (CRITICAL): Write like you are talking out loud to an 8-year-old! Short, everyday words only. ' +
+      'BANNED HARD/WEIRD PHRASES (NEVER write these): "hand-span", "hand-spans", "spoon-length", "spoon-lengths", "shoe-length", "non-dominant hand", "accurately", "predict out loud", "creative path", "trick-shot angle", "succeed", "cognitive flexibility", "strategy trade-off", "phase", "execute", "optimal", "precision", "distance error", "zero-wobble". ' +
+      'USE SIMPLE SWAPS INSTEAD: "5 big steps", "across the rug", "two steps back", "guess first", "pick a spot", "switch the move", "go slow", "try not to drop it". ' +
+      '(2) GUESS FIRST, THEN TEST: Give kids a fun moment to guess or spot a trick BEFORE they move ("Guess how far it goes!", "Can you remember all 3 spots?"), then test it for real! ' +
+      '(3) REAL CHOICE: Give a fun choice each turn (easy safe spot for 1 point vs. farther spot for 2 points, go slow vs. go fast, or which item to move first). ' +
+      '(4) GETS MORE EXCITING: Every round feels cooler (take one step back, swap the rule, fewer seconds, or one more item), and missing is always friendly. ' +
+      '(5) EVERYONE PLAYS: In 2+ player games, waiting kids have a fun job (set the spot, swap two items, count down, or say "Freeze!"). In 1-player solo mode, try to beat your own score or timer. ' +
+      '(6) 100% REAL-WORLD OFFLINE PLAY (CRITICAL): Kids PUT THE SCREEN DOWN and play with real objects! Hoot ONLY talks before and after turns—Hoot NEVER picks a secret, answers yes/no questions, or plays during the turn! ' +
+      '(7) NO BORING GAMES: Never write dull "toss sock in cup for 1 pt", "hold it up", or plain "say its name". ' +
       'EXAMPLES (only to show depth, NEVER copy): ' +
-      '"Sneaky Swap Duel": study the pattern 3 seconds, turn away while an opponent swaps two spots and flips one (or solo: shuffle behind your back/blind), recreate exact order + name the swap in 15s; Round 2 flips the order rule! ' +
-      '"Prediction Bridge Bet": predict distance (in shoe-lengths) AND hold time before testing on tiptoes; choose safe zone (1 pt) or narrow zone (2 pts)—miss and tweak one thing for your rebound turn! ' +
-      'Silently brainstorm 3 VERY different whole-brain games using ONLY the listed items (varying which perspective leads), cut anything simple or repetitive, and output ONLY the smartest, most replayable winner. ';
+      '"Sneaky Swap": Look at 3 spots for 3 seconds, turn away while a friend swaps 2 items (or mix them with your eyes closed), put them back right, and flip the order in Round 2! ' +
+      '"Guess & Slide": Guess where the bottle will stop before you slide it! Pick the close spot (safe 1 pt) or the far spot (risky 2 pts)—miss and tweak one thing on your next turn! ' +
+      'Silently think of 3 fun games using ONLY the listed items, pick the most fun and easy-to-understand winner, and double-check every word is simple! ';
 
     // Checks that a note is short, has real words, and has no web links or email addresses
     function checkTextQuality(rawText, maxLength) {
@@ -801,39 +801,39 @@
       show.twistIndex = 0;
     }
 
-    // Fresh physical + brain bonus twists matched to age group (used by the Bonus Twist button)
+    // Fresh, simple kid-friendly bonus twists (exact match with HOOT_FIXED_LINES.bonusTwists & lib/voice-signing.js so Leda reads them!)
     var BONUS_TWISTS_BY_AGE = {
       '6-8': [
-        'Stand on your tiptoes for the whole turn!',
-        'Count backwards from 5 out loud before you make your move!',
-        'Freeze like a statue for 3 full seconds after your move!',
-        'Say your exact plan out loud before touching any object!',
-        'Take one giant step farther back from the starting spot!',
-        'Close your eyes for 3 seconds right before you test your move!'
+        { label: 'Stand on your tiptoes for your whole turn!', say: 'Bonus twist! Stand on your tiptoes for your whole turn!' },
+        { label: 'Count down from 5 out loud before you go!', say: 'Bonus twist! Count down from five out loud before you go!' },
+        { label: 'Freeze like a statue for 3 seconds after your move!', say: 'Bonus twist! Freeze like a statue for three seconds after your move!' },
+        { label: 'Say your plan out loud first, then try it!', say: 'Bonus twist! Say your plan out loud first, then try it!' },
+        { label: 'Take one big step back from your spot!', say: 'Bonus twist! Take one big step back from your spot!' },
+        { label: 'Close your eyes for 3 seconds, then make your move!', say: 'Bonus twist! Close your eyes for three seconds, then make your move!' }
       ],
       '9-10': [
-        'Balance on one foot during your whole move!',
-        'Beat your own move in half the normal time!',
-        'Memorize the exact spots, look away for 5 seconds, then do it!',
-        'Add a countdown prediction (exact seconds or steps) before starting!',
-        'Complete the entire turn completely silently—zero words allowed!',
-        'Do one extra reverse step at the end without knocking anything over!'
+        { label: 'Stand on one foot for your whole turn!', say: 'Bonus twist! Stand on one foot for your whole turn!' },
+        { label: 'Try to finish in half the time!', say: 'Bonus twist! Try to finish in half the time!' },
+        { label: 'Look away for 5 seconds, then try from memory!', say: 'Bonus twist! Look away for five seconds, then try from memory!' },
+        { label: 'Guess out loud how many seconds it will take first!', say: 'Bonus twist! Guess out loud how many seconds it will take first!' },
+        { label: 'Play this whole turn super quiet—no words!', say: 'Bonus twist! Play this whole turn super quiet, with no words!' },
+        { label: 'Do one move backwards at the end!', say: 'Bonus twist! Now do one move backwards at the end!' }
       ],
       '11-12': [
-        'Slow-motion freeze: move half as fast + hold a 3-second balance!',
-        'Predict both your time AND your distance error before moving!',
-        'Close your eyes during the placement/aim phase after studying for 4 seconds!',
-        'Strict move limit: finish using 2 fewer touches than usual!',
-        'Complete the challenge backwards in reverse order from last step to first!',
-        'Speed-precision lock: cut 10 seconds off the clock AND hold steady for 3 seconds!'
+        { label: 'Move in slow motion, then hold still for 3 seconds!', say: 'Bonus twist! Move in slow motion, then hold still for three seconds!' },
+        { label: 'Guess your time first, then try to beat your guess!', say: 'Bonus twist! Guess your time first, then try to beat your guess!' },
+        { label: 'Look for 4 seconds, close your eyes, and try it!', say: 'Bonus twist! Look for four seconds, close your eyes, and give it a try!' },
+        { label: 'Finish in 2 fewer tries or touches than before!', say: 'Bonus twist! Finish in two fewer tries or touches than before!' },
+        { label: 'Play the steps backwards, from last to first!', say: 'Bonus twist! Play the steps backwards, from last to first!' },
+        { label: 'Try it 10 seconds faster, without wobbling!', say: 'Bonus twist! Try it ten seconds faster, without wobbling!' }
       ],
       '6-12': [
-        'Older players use the hand they don\'t usually write with; younger players step back one shoe-length!',
-        'Call out a prediction before you touch anything—only score if you beat it!',
-        'Eyes closed for 3 full seconds right before your big move!',
-        'Zero-wobble rule: if an object shifts twice, restart the step!',
-        'Say the steps backwards from memory before you start!',
-        'Beat the move while balancing on your tiptoes!'
+        { label: 'Big kids take one giant step back; little kids take one baby step back!', say: 'Bonus twist! Big kids take one giant step back; little kids take one baby step back!' },
+        { label: 'Call out your guess first. You only score if you get close!', say: 'Bonus twist! Call out your guess first. You only score if you get close!' },
+        { label: 'Close your eyes for 3 seconds, then make your move!', say: 'Bonus twist! Close your eyes for three seconds, then make your move!' },
+        { label: 'Zero wobbles! If it falls twice, start the step again!', say: 'Bonus twist! Zero wobbles! If it falls twice, start the step again!' },
+        { label: 'Say the steps backwards before you start!', say: 'Bonus twist! Say the steps backwards before you start!' },
+        { label: 'Do your whole move up on your tiptoes!', say: 'Bonus twist! Do your whole move up on your tiptoes!' }
       ]
     };
 
@@ -860,21 +860,16 @@
     function cycleBonusTwist() {
       if (!show) return;
       var age = currentAgeGroup();
-      var pool = [];
-      if (gameState.gamePlan && gameState.gamePlan.makeItHarder) {
-        pool.push(gameState.gamePlan.makeItHarder);
-      }
-      var ageTwists = BONUS_TWISTS_BY_AGE[age] || BONUS_TWISTS_BY_AGE['6-8'];
-      for (var i = 0; i < ageTwists.length; i++) {
-        if (pool.indexOf(ageTwists[i]) === -1) pool.push(ageTwists[i]);
-      }
-      show.activeTwist = pool[show.twistIndex % pool.length];
+      var pool = BONUS_TWISTS_BY_AGE[age] || BONUS_TWISTS_BY_AGE['6-8'];
+      var pick = pool[show.twistIndex % pool.length];
+      show.activeTwist = pick.label;
       show.twistIndex = (show.twistIndex + 1) % pool.length;
       drawPlayCardExtras();
       drawShowControls();
       playHootSound('sparkle');
-      setCaption('Bonus twist!', show.activeTwist);
-      sayLine(show.activeTwist, show.current);
+      setCaption('Bonus twist!', pick.label);
+      stopHootVoice();
+      sayLine(pick.say, show.current);
     }
 
     function toggleRiskMode() {
@@ -883,11 +878,20 @@
       drawPlayCardExtras();
       drawShowControls();
       playHootSound(show.riskActive ? 'hop' : 'tap');
+      stopHootVoice();
       if (show.riskActive) {
         var dropAmt = showLevel().slide ? hardPenaltyFor(currentAgeGroup()).slide + 1 : 1;
-        setCaption('Risk mode ON!', 'Brave move! Succeed for +2 points, miss and drop ' + dropAmt + (dropAmt === 1 ? ' point!' : ' points!'));
+        var riskLine = dropAmt === 1
+          ? 'Ooh, brave dare! Get it right for two big points, or miss and lose one!'
+          : dropAmt === 2
+            ? 'Whoa, super dare! Get it right for two big points, or miss and drop two!'
+            : 'Mega dare! Get it right for two big points, or miss and drop back down!';
+        setCaption('Risk mode ON!', riskLine);
+        sayLine(riskLine, show.current);
       } else {
-        setCaption('Play time!', 'Back to normal points: +1 for a great turn.');
+        var safeLine = 'Safe mode is back! Get it right for one point!';
+        setCaption('Play time!', safeLine);
+        sayLine(safeLine, show.current);
       }
     }
 
@@ -1744,7 +1748,7 @@
       runGameAI();
     }
 
-    // Removes {player} placeholders from written How to Play rules so no curly braces appear
+    // Removes {player} placeholders and cleans embedded goal phrases so no curly braces or double periods appear
     function formatRuleText(raw) {
       var t = String(raw || '');
       t = t.replace(/\{player\},\s*it['’]s your turn[!.]?\s*/gi, '');
@@ -1753,6 +1757,14 @@
       t = t.replace(/\{player\}/gi, 'the player');
       t = t.replace(/\s{2,}/g, ' ').trim();
       return t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
+    }
+
+    function formatGoalHow(raw) {
+      var t = String(raw || '').trim().replace(/[.!?]+$/g, '').trim();
+      if (!t) return 'playing your turn well';
+      // Lowercase first letter unless it starts with "I " or an all-caps word
+      if (/^[A-Z][a-z]/.test(t)) t = t.charAt(0).toLowerCase() + t.slice(1);
+      return t;
     }
 
     var rulesReadId = 0;
@@ -1838,6 +1850,7 @@
         clearSpeakingHighlights();
         if (queue[q].el) queue[q].el.classList.add('is-speaking');
         await sayLine(queue[q].text, 0);
+        if (myRead !== rulesReadId) break;
       }
 
       if (myRead === rulesReadId) {
@@ -2156,8 +2169,11 @@
       list[playerIndex] = animal;
     }
 
-    // Takes the child back to the My Progress page
+    // Takes the child back to the My Progress page (stopping any voice or show right away)
     function goBackToProgress() {
+      stopShow();
+      stopRulesReading();
+      stopHootVoice();
       window.location.href = './progress.html';
     }
 
@@ -2386,9 +2402,9 @@
           'The title is a fun, creative name of 2 to 4 words that fits the theme, like a real game name. Never name it after the items, like "Sock Toss". ' +
           'The objective says what the player is trying to do, and how many players, written like "2 or more players" or "1 player". ' +
           grownUpRule +
-          'LANGUAGE: use short, concrete sentences. Each step is ONE action that says exactly what to do. ' +
-          'Use real verbs a child knows (predict, hide, freeze, flip, stack, roll, remember, pass, test, beat). ' +
-          'Do not use vague filler like "fun shapes" or "carefully along". Every sentence must make sense to a child of this age. ' +
+          'LANGUAGE: write like you are talking to an 8-year-old! Use short, everyday words a kid aged 6 to 12 knows easily. Each step is ONE clear action. ' +
+          'Use simple verbs (guess, hide, freeze, flip, stack, roll, slide, remember, pass, try, beat). ' +
+          'NEVER use "hand-span", "spoon-length", "shoe-length", "accurately", "trick-shot angle", "creative path", "non-dominant hand", or vague filler like "fun shapes" or "carefully along". ' +
           ageStyle + ' ' +
           readingRule + ' Do NOT put "Step 1:" inside the instructions text. ' +
 
@@ -2503,7 +2519,7 @@
             'Also allowed: floor space, the players\' hands, bodies, and voices. Paper can be folded or crumpled, but NEVER cut. ' +
             'You MUST use this new type of game (not the previous type): ' + nextMechanic + '. ' +
             'It must spotlight a FRESH perspective and mainly train this skill: ' + newSkill.name + ' (' + newSkill.about + '). Put "' + newSkill.name + '" in "skills". ' +
-            'Make it feel genuinely different in mood and brain feel—switch up which skill leads (working memory vs. self-control vs. rule-switching vs. spatial physics vs. creative storytelling/remix vs. strategy trade-off) and include a predict-before-you-test curiosity moment, a real choice, visible round escalation, and a low-stakes miss/rebound rule. ' +
+            'Make it feel genuinely different in mood and brain feel—switch up which skill leads (remembering spots, freezing/waiting, switching rules, guessing distance, silly story remix, or safe vs. risky choice) and always use simple, everyday kid words (NO "hand-span", "spoon-length", "shoe-length", "accurately", "trick-shot angle", "creative path", or "non-dominant hand")! ' +
             FUN_RULES +
             playerCountRule +
             grownUpRule +
@@ -2800,7 +2816,7 @@
           '<h3 class="detail-box-title">Objective</h3>' +
           '<p class="detail-box-text">' + makeTextSafe(plan.objective) + '</p>' +
           '<h3 class="detail-box-title detail-box-title-spaced">How to Win</h3>' +
-          '<p class="detail-box-text">First to 3 (Easy), 4 (Medium) or 5 (Hard) points. You get a point for ' + makeTextSafe(plan.goal.how) + '.</p>' +
+          '<p class="detail-box-text">First to 3 (Easy), 4 (Medium) or 5 (Hard) points. You get a point for ' + makeTextSafe(formatGoalHow(plan.goal.how)) + '.</p>' +
           '<h3 class="detail-box-title detail-box-title-spaced">Materials Needed</h3>' +
           '<ul class="bullet-list">' + materialsHtml + '</ul>' +
           '<button type="button" id="fix-items-btn" class="idea-button fix-items-btn">Wrong object spotted? Fix it</button>' +
@@ -2934,9 +2950,6 @@
           '<p class="play-card-title">Play time! Use your real things.</p>' +
           '<p class="play-card-sub">Put the screen down and play. Come back to tap who got a point!</p>' +
           '<ol class="play-card-steps">' + activeTurnSteps(gameState.gamePlan).map(function (stepText) { return '<li>' + makeTextSafe(fillHootPlayer(stepText, 'Superstar')) + '</li>'; }).join('') + '</ol>' +
-          (show.level === 'hard' && gameState.gamePlan.makeItHarder
-            ? '<p class="play-card-twist"><strong>Hard mode twist:</strong> ' + makeTextSafe(gameState.gamePlan.makeItHarder) + '</p>'
-            : '') +
           '<p class="play-card-twist is-bonus" id="play-card-bonus-twist"' + (show.activeTwist ? '' : ' hidden') + '>' +
             (show.activeTwist ? '<strong>Bonus twist:</strong> ' + makeTextSafe(show.activeTwist) : '') +
           '</p>' +
@@ -3333,10 +3346,16 @@
           };
         }
         document.getElementById('players-back-btn').onclick = function () {
+          stopShow();
+          stopRulesReading();
+          stopHootVoice();
           gameState.step = 'result';
           drawGamePage();
         };
         document.getElementById('start-play-btn').onclick = function () {
+          stopShow();
+          stopRulesReading();
+          stopHootVoice();
           var players = [];
           for (var i = 0; i < gameState.playerCount; i++) {
             players.push({ avatar: gameState.playerAvatars[i] });
@@ -3362,6 +3381,9 @@
           });
         }
         document.getElementById('exit-show-btn').onclick = function () {
+          stopShow();
+          stopRulesReading();
+          stopHootVoice();
           gameState.step = 'result';
           drawGamePage();
         };
@@ -3409,6 +3431,9 @@
         var backResultButtons = root.querySelectorAll('[data-back-to-result]');
         for (var m = 0; m < backResultButtons.length; m++) {
           backResultButtons[m].onclick = function () {
+            stopShow();
+            stopRulesReading();
+            stopHootVoice();
             gameState.step = 'result';
             drawGamePage();
           };
