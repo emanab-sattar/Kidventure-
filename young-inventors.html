@@ -315,8 +315,10 @@
       soloAvatar: ''
     };
 
-    // Takes the child back to the My Progress page
+    // Takes the child back to the My Progress page (stopping any voice or timer right away)
     function goBackToProgress() {
+      stopStepThings();
+      stopHootVoice();
       window.location.href = './progress.html';
     }
 
@@ -362,6 +364,7 @@
       if (lab.hq) { lab.hq.stop(); lab.hq = null; }
       if (lab.pad) { lab.pad.stop(); lab.pad = null; }
       lab.talkId = lab.talkId + 1;
+      stopHootVoice();
     }
 
     // Stream-preload the default Lab tune immediately (before auth) so it starts with zero delay
@@ -470,13 +473,15 @@
 
     // The drawing rules for Hoot's picture of the child's invention (only numbers and colour names come back)
     function shapesGuide() {
-      return 'DRAWING: "shapes" must turn what the child built in the photo into a cute, chunky, flat-pastel Kidventure-style cartoon sticker sketch (like a friendly kids\' picture-book illustration—NOT a filtered photo, NOT photorealistic, NOT their earlier plan sketch, and NOT a generic box). ' +
+      return 'DRAWING: "shapes" must turn what the child ACTUALLY built in the photo into an unmistakable, cute Kidventure-style cartoon illustration (like a friendly kids\' picture-book sticker—NOT a filtered photo, NOT photorealistic, NOT their earlier plan sketch, and NOT an abstract geometric box). ' +
         'Use 24 to 42 clean, bold layered shapes on a 100 by 100 canvas (x goes right, y goes down), standing squarely on the floor at y = 94 and filling most of the canvas (width 68 to 88). ' +
         'Shapes: {"s": "circle", "x", "y", "r"}, {"s": "ellipse", "x", "y", "rx", "ry"}, {"s": "rect", "x", "y", "w", "h", "round"}, {"s": "poly", "points": [[x, y], ...] (3 to 10 points)}, {"s": "line", "points": [[x, y], ...], "width": 2 to 8}. ' +
         'Every shape has a "color" from: ' + SHAPE_COLOR_NAMES.join(', ') + '. ' +
-        'CARTOON SKETCH RULES: capture the recognizable silhouette, part count, tilts, handles, lids, ramps, cups, and proportions of the real build using simplified, chunky, cheerful flat-color cartoon shapes with generous rounding and cute Kidventure palette colors (swap dull greys/glare for clean pastel blue, cream, mint, yellow, coral, or soft dark outlines). Ignore hands, people, tables, walls, lighting reflections, and background clutter. ' +
-        'Layer strictly from back to front: (1) main back panels/supports in cheerful cartoon colors matching the real parts, (2) chunky main body/frame, (3) every attached piece (ramps, flaps, bridges, handles, wheels, arches, lids, rubber bands, strings, stacked cups, spouts) joined at the right spot, (4) playful flat cartoon details (inner hollows, rims, fold creases, short white tape strips, dots/buttons, crisp dark/darkblue/darkpink/darkgreen/gold outline/shadow accents, and any snacks/blocks/toys resting on or inside it). ' +
-        'Draw ONLY the cartoon invention and what it holds: NO photorealism, NO sparkles, stars, glitter, floating dots, text, or people. ';
+        'MATCH REAL MATERIALS & COLORS (CRITICAL): If the build uses cardboard boxes, tubes, or flaps, ALWAYS draw them in warm cardboard colors: "brown" for the main box walls/shaded sides, "skin" for lighter tan front faces or open flaps, "dark" for thin fold creases, corner lines, and inside shadows, and short "yellow" or "white" strips for tape! ' +
+        'NEVER turn cardboard into random bright blue/yellow/pink panels, NEVER put an abstract triangle roof on top unless there is a real pointed flap/ramp, and NEVER add random white ovals unless the real object actually has cutout holes/handles there! ' +
+        'If there are colored plastic/paper parts (cups, spoons, blocks, bands, balls, lids, wheels), match each part\'s REAL color using the closest Kidventure color name. Ignore hands, people, tables, walls, glare, and background clutter. ' +
+        'Layer strictly from back to front: (1) back walls, open rear flaps, and inside hollow space (slightly darker "brown" or "dark"), (2) main body/box/base with clear front & angled side faces, (3) every real attached piece (ramps, catapult spoon/lever, flaps, handles, wheels, arches, lids, rubber bands, cups, stacked blocks) connected right where it attaches in the photo, (4) crisp recognizable details (tape strips holding joints, fold lines, cutout windows, corrugation lines, and any small ball/toy sitting on it). ' +
+        'A child looking at the drawing should instantly recognize THEIR exact cardboard build! NO photorealism, NO sparkles, stars, glitter, floating dots, text, or people. ';
     }
 
     // The client's things from the story: a drawing we have, or the AI's shapes (numbers and colour names only, checked)
@@ -1104,8 +1109,9 @@
         '</div>';
     }
 
-    // The workbench: the secret materials sit on the bench (tap the ones you use), the sketch is pinned on the wall,
-    // gears turn, the kit box hangs under the lamp, and the client peeks in to watch
+    // The workbench: the secret materials sit directly on the wooden bench (tap the ones you use),
+    // the blueprint pinboard holds the sketch in the center, gears turn on the left, the upgraded lamp lights
+    // the "Always in your kit" card on the right, and the client peeks in above the bench
     function benchHtml() {
       var m = lab.mission;
       var items = m.materials.map(function (name, i) {
@@ -1114,31 +1120,50 @@
           '<span class="bench-art">' + labMaterialArt(name) + '</span><span class="bench-name">' + makeTextSafe(name) + '</span>' +
           '<span class="bench-check" aria-hidden="true">' + drawSmallIcon('check', 'small-icon') + '</span></button>';
       }).join('');
-      var sketch = lab.sketchUrl
-        ? '<img src="' + lab.sketchUrl + '" alt="Your sketch" />'
+      var planPic = lab.sketchInkUrl || lab.sketchUrl;
+      var sketch = planPic
+        ? '<img src="' + planPic + '" alt="Your sketch" />'
         : '<span class="bench-noplan">Your plan<br>is in your head!</span>';
       if (lab.battle) {
-        // Build Battle: the two teams' plans hang side by side, each with its team's animal
+        // Build Battle: both teams' plans sit side by side inside the taped sheet, each with a small circular animal stamp
         sketch = '<div class="bench-plan-duo">' + lab.teams.map(function (team, t) {
           return '<span class="bench-duo-half">' + (lab.teamSketch[t] ? '<img src="' + lab.teamSketch[t] + '" alt="' + labTeamName(team) + '\'s sketch" />' : '<span class="bench-noplan">In our<br>heads!</span>') +
-            '<span class="bench-duo-who">' + labAvatar(team.animal, '') + '</span></span>';
+            '<span class="bench-duo-who" title="' + makeTextSafe(labTeamName(team)) + '">' + labAvatar(team.animal, '') + '</span></span>';
         }).join('') + '</div>';
       }
       var busy = lab.timerStarted ? ' is-busy' : '';
       return '<div class="lab-bench' + busy + '">' +
         '<div class="bench-wall">' +
-        '<span class="bench-gear bench-gear-1">' + LAB_GEAR_SVG('#A9D9FA') + '</span><span class="bench-gear bench-gear-2">' + LAB_GEAR_SVG('#FFB8C8') + '</span>' +
-        '<div class="bench-plan"><span class="bench-plan-tab">' + (lab.battle ? 'Our plans' : 'My plan') + '</span><div class="bench-plan-paper">' +
-        '<span class="bench-tape bench-tape-l"></span><span class="bench-tape bench-tape-r"></span>' + sketch + '</div></div>' +
-        // the lamp hangs from the ceiling, and the kit box hangs under it on two little chains
-        '<div class="bench-hang"><span class="bench-lamp">' + LAB_LAMP_SVG + '</span>' +
-        '<span class="bench-chains" aria-hidden="true"><i></i><i></i></span>' +
-        '<div class="bench-kitbox"><p class="bench-kitbox-title">Always in your kit</p><div class="bench-kitbox-items">' +
-        '<span class="bench-kit-item">' + labMaterialArt('paper') + '</span><span class="bench-kit-item">' + labMaterialArt('cardboard') + '</span><span class="bench-kit-item">' + LAB_TAPE_SVG + '</span></div></div></div>' +
+        '<span class="bench-wall-base" aria-hidden="true"></span>' +
+        '<div class="bench-gears" aria-hidden="true">' +
+        '<span class="bench-gear bench-gear-1">' + LAB_GEAR_SVG('#A9D9FA') + '</span>' +
+        '<span class="bench-gear bench-gear-2">' + LAB_GEAR_SVG('#FFB8C8') + '</span>' +
         '</div>' +
-        '<div class="bench-client">' + labAvatar(m.client, '') + '<span class="bench-think">' + (lab.battle ? (lab.timerStarted ? 'Who will win?' : 'Ready, set...') : lab.timerStarted ? 'Ooh, keep going!' : 'Ready when you are!') + '</span></div>' +
+        '<div class="bench-plan">' +
+        '<span class="bench-plan-tab">' + (lab.battle ? 'Our plans' : 'My plan') + '</span>' +
+        '<div class="bench-plan-frame">' +
+        '<div class="bench-plan-paper">' +
+        '<span class="bench-tape bench-tape-l" aria-hidden="true"></span><span class="bench-tape bench-tape-r" aria-hidden="true"></span>' +
+        sketch +
+        '</div></div></div>' +
+        // Improved pendant lamp + warm soft glow shining onto the hanging kit board
+        '<div class="bench-hang">' +
+        '<span class="bench-light-beam" aria-hidden="true"></span>' +
+        '<span class="bench-lamp">' + LAB_LAMP_SVG + '</span>' +
+        '<span class="bench-chains" aria-hidden="true"><i></i><i></i></span>' +
+        '<div class="bench-kitbox">' +
+        '<div class="bench-kitbox-head">Always in your kit</div>' +
+        '<div class="bench-kitbox-items">' +
+        '<span class="bench-kit-item" title="Paper">' + labMaterialArt('paper') + '</span>' +
+        '<span class="bench-kit-item" title="Cardboard">' + labMaterialArt('cardboard') + '</span>' +
+        '<span class="bench-kit-item" title="Tape">' + LAB_TAPE_SVG + '</span>' +
+        '</div></div></div>' +
+        '<div class="bench-client">' + labAvatar(m.client, '') +
+        '<span class="bench-think">' + (lab.battle ? (lab.timerStarted ? 'Who will win?' : 'Ready, set...') : lab.timerStarted ? 'Ooh, keep going!' : 'Ready when you are!') + '</span>' +
+        '</div>' +
+        '</div>' +
         '<div class="bench-top"><span class="bench-grain"></span><div class="bench-items" role="group" aria-label="Tap the materials you use">' + items + '</div></div>' +
-        '<div class="bench-legs"></div>' +
+        '<div class="bench-legs" aria-hidden="true"><span class="bench-leg bench-leg-l"></span><span class="bench-leg bench-leg-r"></span></div>' +
         '</div>';
     }
 
