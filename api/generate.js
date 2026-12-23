@@ -1,6 +1,9 @@
 var ALLOWED_ORIGIN = 'https://kidventure-three.vercel.app';
 var voiceSigning = require('../lib/voice-signing');
 
+// The model that checks every text for child safety (used on Cloudflare and on Groq)
+var SAFETY_MODEL = 'openai/gpt-oss-20b';
+
 // Helper 1: Read the data sent from our HTML page
 function getRequestData(req) {
   if (!req.body) {
@@ -129,7 +132,8 @@ async function readSafeUpstreamError(response) {
     if (!text) return '';
     try {
       var data = JSON.parse(text);
-      var msg = (data && data.error && (data.error.message || data.error.type || data.error.code)) || '';
+      var msg = (data && data.error && (data.error.message || data.error.type || data.error.code)) ||
+        (data && data.errors && data.errors[0] && data.errors[0].message) || '';
       return String(msg).replace(/\s+/g, ' ').slice(0, 180);
     } catch (e) {
       return text.replace(/\s+/g, ' ').slice(0, 120);
@@ -228,27 +232,81 @@ function compactTextForSafetyCheck(rawText) {
   }
 }
 
-// Helper 6: Ask Groq to check text. If the main model cannot answer (limit reached or down), ask the
-// backup model named in GROQ_BACKUP_MODEL (each Groq model has its own limit). Same rules for both.
-// An UNSAFE answer is always final. If both cannot answer, the text stays blocked.
-async function askGroqSafetyCheck(rules, textToCheck, groqKey) {
-  var backupModel = String(process.env.GROQ_BACKUP_MODEL || '').trim();
-  var result = await askOneGroqModel(rules, textToCheck, groqKey, 'openai/gpt-oss-20b', backupModel ? 0 : 1);
-  if (result.serviceError && groqKey && backupModel) {
-    result = await askOneGroqModel(rules, textToCheck, groqKey, backupModel, 1);
-    if (!result.serviceError) console.log('[api/generate] Safety check answered by the backup model.');
+// Helper 6a: Check text with Cloudflare Workers AI first (same model and same rules as Groq, bigger free limit).
+// Needs CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in Vercel. Returns null when Cloudflare cannot
+// give a clear answer, and then Groq is asked instead. A clear SAFE or UNSAFE is final.
+async function askCloudflareSafetyCheck(rules, textToCheck) {
+  var accountId = String(process.env.CLOUDFLARE_ACCOUNT_ID || '').trim();
+  var token = String(process.env.CLOUDFLARE_API_TOKEN || '').trim();
+  if (!accountId || !token) {
+    console.error('[api/generate] Cloudflare is off. Missing in Vercel:',
+      (accountId ? '' : 'CLOUDFLARE_ACCOUNT_ID ') + (token ? '' : 'CLOUDFLARE_API_TOKEN'));
+    return null;
   }
-  return result;
+  if (!/^[0-9a-f]{32}$/i.test(accountId)) {
+    console.error('[api/generate] Cloudflare is off. CLOUDFLARE_ACCOUNT_ID should be 32 letters and numbers.');
+    return null;
+  }
+
+  try {
+    var response = await fetchWithRetry(
+      'https://api.cloudflare.com/client/v4/accounts/' + accountId + '/ai/v1/chat/completions',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + token
+        },
+        body: JSON.stringify({
+          model: '@cf/' + SAFETY_MODEL,
+          reasoning_effort: 'low',
+          temperature: 0,
+          max_tokens: 512,
+          messages: [
+            { role: 'system', content: rules },
+            { role: 'user', content: textToCheck }
+          ]
+        })
+      },
+      'Cloudflare',
+      0
+    );
+
+    if (!response || !response.ok) {
+      var cfErr = response ? await readSafeUpstreamError(response) : 'no response';
+      console.error('[api/generate] Cloudflare safety check failed:', response ? response.status : 'timeout', cfErr, '- asking Groq');
+      return null;
+    }
+
+    var data = await response.json();
+    var choice = data && data.choices && data.choices[0];
+    var content = choice && choice.message ? choice.message.content : '';
+    var answer = typeof content === 'string' ? content.trim().toUpperCase().replace(/[^A-Z]/g, '') : '';
+    if (answer === 'SAFE' || answer === 'UNSAFE') {
+      console.log('[api/generate] Safety check answered by Cloudflare.');
+      return { safe: answer === 'SAFE', serviceError: false };
+    }
+    console.error('[api/generate] Cloudflare gave no clear answer, length:', answer.length, '- asking Groq');
+  } catch (err) {
+    console.error('[api/generate] Cloudflare answer could not be read - asking Groq');
+  }
+  return null;
 }
 
-// Helper 6b: Ask one Groq model (returns { safe: true } ONLY if it clearly says SAFE)
-async function askOneGroqModel(rules, textToCheck, groqKey, modelName, retries) {
+// Cloudflare first, then Groq. If neither can answer, the text stays blocked.
+async function askSafetyCheck(rules, textToCheck, groqKey) {
+  var result = await askCloudflareSafetyCheck(rules, textToCheck);
+  return result || await askGroqSafetyCheck(rules, textToCheck, groqKey);
+}
+
+// Helper 6: Ask Groq to check text (returns { safe: true } ONLY if Groq clearly says SAFE)
+async function askGroqSafetyCheck(rules, textToCheck, groqKey) {
   if (!groqKey) {
     return { safe: false, serviceError: true };
   }
 
   var groqBody = {
-    model: modelName,
+    model: SAFETY_MODEL,
     reasoning_effort: 'low',
     temperature: 0,
     max_completion_tokens: 512,
@@ -268,13 +326,13 @@ async function askOneGroqModel(rules, textToCheck, groqKey, modelName, retries) 
       },
       body: JSON.stringify(groqBody)
     },
-    'Groq(' + modelName + ')',
-    retries
+    'Groq',
+    1
   );
 
   if (!groqResponse || !groqResponse.ok) {
     var groqErr = groqResponse ? await readSafeUpstreamError(groqResponse) : 'no response';
-    console.error('[api/generate] Groq(' + modelName + ') safety check failed:', groqResponse ? groqResponse.status : 'timeout', groqErr);
+    console.error('[api/generate] Groq safety check failed:', groqResponse ? groqResponse.status : 'timeout', groqErr);
     return { safe: false, serviceError: true };
   }
 
@@ -305,7 +363,7 @@ async function isInputSafe(userText, groqKey) {
     'or personal info (full name, phone number, email, home address, school name). ' +
     'Otherwise reply SAFE.';
 
-  return await askGroqSafetyCheck(rules, userText, groqKey);
+  return await askSafetyCheck(rules, userText, groqKey);
 }
 
 // Helper 8: Check if the AI's reply is safe for children aged 6 to 12
@@ -319,7 +377,7 @@ async function isOutputSafe(aiText, groqKey) {
     'Ordinary children toys (such as LEGO bricks, building blocks, toy cars, or toy helicopters with plastic rotors/propellers) are SAFE for ages 6 to 12. ' +
     'Otherwise reply SAFE.';
 
-  return await askGroqSafetyCheck(rules, compactTextForSafetyCheck(aiText), groqKey);
+  return await askSafetyCheck(rules, compactTextForSafetyCheck(aiText), groqKey);
 }
 
 module.exports = async function handler(req, res) {
