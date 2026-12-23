@@ -228,6 +228,67 @@ function compactTextForSafetyCheck(rawText) {
   }
 }
 
+// Helper 6a: Backup safety check (Mistral). Used ONLY when Groq cannot answer (limit reached or down).
+// It follows the same rules as Groq. If it also cannot answer, the text stays blocked.
+// Needs MISTRAL_API_KEY and MISTRAL_MODEL in Vercel. Without them everything works as before.
+function hasBackupSafetyCheck() {
+  return Boolean(process.env.MISTRAL_API_KEY && process.env.MISTRAL_MODEL);
+}
+
+async function askBackupSafetyCheck(rules, textToCheck) {
+  if (!hasBackupSafetyCheck()) {
+    console.error('[api/generate] Backup safety check is not set up.');
+    return { safe: false, serviceError: true };
+  }
+
+  var backupResponse = await fetchWithRetry(
+    'https://api.mistral.ai/v1/chat/completions',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + process.env.MISTRAL_API_KEY.trim()
+      },
+      body: JSON.stringify({
+        model: process.env.MISTRAL_MODEL.trim(),
+        temperature: 0,
+        max_tokens: 16,
+        messages: [
+          { role: 'system', content: rules },
+          { role: 'user', content: textToCheck }
+        ]
+      })
+    },
+    'Mistral',
+    1
+  );
+
+  if (!backupResponse || !backupResponse.ok) {
+    var backupErr = backupResponse ? await readSafeUpstreamError(backupResponse) : 'no response';
+    console.error('[api/generate] Mistral safety check failed:', backupResponse ? backupResponse.status : 'timeout', backupErr);
+    return { safe: false, serviceError: true };
+  }
+
+  var backupData = null;
+  try {
+    backupData = await backupResponse.json();
+  } catch (err) {
+    backupData = null;
+  }
+  var choice = backupData && backupData.choices && backupData.choices[0];
+  var content = choice && choice.message ? choice.message.content : '';
+  var answer = typeof content === 'string' ? content.trim().toUpperCase().replace(/[^A-Z]/g, '') : '';
+
+  // Anything that is not clearly SAFE or UNSAFE counts as "no answer", so it stays blocked
+  if (answer !== 'SAFE' && answer !== 'UNSAFE') {
+    console.error('[api/generate] Mistral returned an unclear safety answer, length:', answer.length);
+    return { safe: false, serviceError: true };
+  }
+
+  console.log('[api/generate] Safety check answered by Mistral (backup).');
+  return { safe: answer === 'SAFE', serviceError: false };
+}
+
 // Helper 6: Ask Groq to check text (returns { safe: true } ONLY if Groq clearly says SAFE)
 async function askGroqSafetyCheck(rules, textToCheck, groqKey) {
   if (!groqKey) {
@@ -256,13 +317,13 @@ async function askGroqSafetyCheck(rules, textToCheck, groqKey) {
       body: JSON.stringify(groqBody)
     },
     'Groq',
-    1
+    hasBackupSafetyCheck() ? 0 : 1
   );
 
   if (!groqResponse || !groqResponse.ok) {
     var groqErr = groqResponse ? await readSafeUpstreamError(groqResponse) : 'no response';
     console.error('[api/generate] Groq safety check failed:', groqResponse ? groqResponse.status : 'timeout', groqErr);
-    return { safe: false, serviceError: true };
+    return await askBackupSafetyCheck(rules, textToCheck);
   }
 
   var groqData = await groqResponse.json();
