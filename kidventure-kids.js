@@ -194,6 +194,109 @@
       wear: function () { return fill(CREAM) + '<path d="M-60 84H60V96H-60ZM-60 108H60V120H-60ZM-60 132H60V144H-60Z" fill="' + BLUE + '"/>' + line('M-18 66C-12 78 12 78 18 66', 3.4); }
     }
   };
+
+  // ---------------------------------------------------------------
+  // THE GROWN-UPS. Drawn the same way, but never in KidventureKids.list, so nobody's grandma becomes a pupil.
+  // Three dads, three moms, three grandparents and three nurses.
+  // ---------------------------------------------------------------
+  function beard(c) { // short and fluffy, along the jaw, with a mustache. The cheeks and the mouth stay free.
+    return shape('M-87 -2C-91 14 -90 28 -84 38A15 15 0 0 0 -66 58A16 16 0 0 0 -42 74A17 17 0 0 0 -15 83A17 17 0 0 0 15 83A17 17 0 0 0 42 74A16 16 0 0 0 66 58A15 15 0 0 0 84 38C90 28 91 14 87 -2C80 6 77 18 72 30C64 48 46 60 24 62Q0 65 -24 62C-46 60 -64 48 -72 30C-77 18 -80 6 -87 -2Z', c) + shape('M0 33C-7 27 -22 28 -31 40C-20 45 -8 44 0 39C8 44 20 45 31 40C22 28 7 27 0 33Z', c, 3.6);
+  }
+  var ADULTS = {
+    grandma: {
+      name: 'Grandma', about: '', skin: '#F9D8B4', blush: '#F7A896', hair: '#E3EBD6', sleeve: PLUM, bottoms: TEAL, skirt: true, shoes: CORAL, socks: WHITE, glasses: true, markAt: [128, -100],
+      back: function (c) { return puff(0, -112, 36, 9, c) + line('M-16 -112C-14 -128 14 -128 14 -110', 3.4); },
+      front: function (c) { return shape('M-92 14C-104 -44 -70 -97 0 -97C70 -97 104 -44 92 14C82 8 78 -8 74 -24C48 -30 20 -42 0 -62C-20 -42 -48 -30 -74 -24C-78 -8 -82 8 -92 14Z', c) + line('M-52 -68C-60 -60 -66 -52 -69 -42M52 -68C60 -60 66 -52 69 -42M-14 -84Q0 -90 14 -84', 3.4) + line('M-58 52q5 5 11 4M58 52q-5 5 -11 4', 3) + dot(-88, 40, 5, YELLOW, 3) + dot(88, 40, 5, YELLOW, 3); },
+      wear: function () { return fill(CREAM) + shape('M-60 56H-16C-20 88 -22 118 -20 152H-60ZM60 56H16C20 88 22 118 20 152H60Z', PLUM) + dot(0, 100, 3.4, INK, 0) + dot(0, 118, 3.4, INK, 0) + '<path d="M-24 66Q0 92 24 66" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-dasharray="1 9" stroke-linecap="round"/>'; }
+    },
+    dad: {
+      name: 'Dad', about: '', skin: '#F7CFB0', blush: '#F59E90', hair: '#4F86C6', sleeve: ORANGE, bottoms: BLUE, longLegs: true, shoes: WOOD_DARK,
+      front: function (c) { return shape('M-90 6C-100 -34 -92 -74 -58 -86C-44 -108 30 -116 58 -92C92 -84 100 -34 90 6C82 -6 80 -20 77 -36C46 -34 8 -40 -18 -54C-34 -42 -56 -36 -77 -36C-80 -20 -82 -6 -90 6Z', c) + line('M-20 -78C2 -92 34 -92 50 -76', 3.4) + shape('M0 35C-7 29 -23 30 -33 45C-22 49.5 -9 48.5 0 43C9 48.5 22 49.5 33 45C23 30 7 29 0 35Z', c, 3.6); },
+      wear: function () { return fill(ORANGE) + shape('M-20 58L0 84L20 58L28 66L4 92H-4L-28 66Z', CREAM, 3.4) + line('M0 92V146', 3.4) + dot(8, 108, 3, INK, 0) + dot(8, 126, 3, INK, 0); }
+    },
+    nurse: {
+      name: 'Nurse', about: '', skin: '#E8B48A', blush: '#EE957E', hair: '#B9A8E6', sleeve: TEAL, bottoms: TEAL, longLegs: true, shoes: WHITE,
+      back: function (c) { return puff(0, -104, 32, 8, c); },
+      front: function (c) { return shape('M-88 18C-100 -40 -72 -93 0 -93C72 -93 100 -40 88 18C80 6 77 -10 75 -28C48 -30 16 -40 -10 -58C-26 -42 -50 -32 -75 -28C-77 -10 -80 6 -88 18Z', c) + line('M-14 -80Q4 -86 22 -78', 3.4); },
+      wear: function () { return fill(TEAL) + shape('M-20 58L0 86L20 58Z', WHITE, 3.4); }
+    },
+    // The hole in a beard is where the mouth is
+    dadBald: {
+      name: 'Dad', about: 'Bald on top, with round glasses. Tells funny jokes.', skin: '#D99F70', blush: '#EE8D72', hair: '#8A6FC8', glasses: true,
+      sleeve: MINT, bottoms: PLUM, longLegs: true, shoes: BLUE,
+      front: function (c) {
+        var side = 'M-89 10C-101 -8 -102 -36 -90 -54C-85 -62 -74 -60 -71 -52C-69 -44 -73 -38 -72 -30C-71 -16 -80 -4 -89 10Z';
+        return shape(side, c) + mirror(shape(side, c)) + line('M-91 -34C-93 -26 -92 -18 -90 -12M91 -34C93 -26 92 -18 90 -12', 3.2) + line('M-46 -56C-37 -65 -27 -70 -14 -72', 6, '#F0C39B');
+      },
+      wear: function () { return fill(MINT) + '<path d="M-60 96H60V108H-60ZM-60 122H60V134H-60Z" fill="' + CREAM + '"/>' + line('M-18 66C-12 78 12 78 18 66', 3.4); }
+    },
+    dadBeard: {
+      name: 'Dad', about: 'A fluffy beard. Loves the garden.', skin: '#FDE0CC', blush: '#F9ABA0', hair: '#FBA968',
+      sleeve: CORAL, bottoms: TEAL, longLegs: true, shoes: WOOD_DARK,
+      front: function (c) {
+        return beard(c) + shape('M-88 6C-98 -20 -98 -52 -82 -70C-78 -92 -52 -106 -30 -102C-14 -120 22 -122 36 -108C62 -112 86 -92 84 -70C98 -52 98 -20 88 6C81 -4 78 -18 76 -34C50 -34 22 -42 4 -58C-14 -42 -46 -32 -76 -34C-78 -18 -81 -4 -88 6Z', c) + line('M4 -58C8 -68 16 -76 28 -80M-54 -76C-46 -84 -38 -88 -28 -88', 3.4);
+      },
+      wear: function () { return fill(CORAL) + line('M-34 52V156M0 92V156M34 52V156M-64 104H64M-64 130H64', 6, '#FBC3BB') + shape('M-20 58L0 80L20 58L30 66L4 90H-4L-30 66Z', CREAM, 3.4); }
+    },
+    mom: {
+      name: 'Mom', about: 'Long wavy hair. Always has time.', skin: '#FCDCC4', blush: '#F8A89B', hair: '#F2958F',
+      sleeve: SKY, bottoms: PLUM, skirt: true, shoes: CORAL, socks: WHITE,
+      long: function (c) { return shape('M-84 -20C-112 20 -86 44 -104 78C-114 108 -78 126 -48 112V30H48V112C78 126 114 108 104 78C86 44 112 20 84 -20Z', c) + line('M-80 44C-72 62 -86 78 -78 98M80 44C72 62 86 78 78 98', 3.4); },
+      front: function (c) { return shape('M-88 20C-102 -40 -72 -96 6 -96C76 -96 102 -40 88 20C78 6 76 -10 70 -26C40 -26 6 -40 -26 -66C-34 -44 -52 -30 -72 -22C-77 -8 -80 8 -88 20Z', c) + line('M-26 -66C-22 -76 -14 -82 -4 -86', 3.4) + dot(-88, 38, 5, YELLOW, 3) + dot(88, 38, 5, YELLOW, 3); },
+      wear: function () { return fill(SKY) + shape('M-26 58Q0 88 26 58Z', '#FCDCC4', 3.4) + dot(-30, 104, 4, WHITE, 0) + dot(0, 116, 4, WHITE, 0) + dot(30, 104, 4, WHITE, 0) + dot(-16, 136, 4, WHITE, 0) + dot(18, 138, 4, WHITE, 0); }
+    },
+    momCurly: {
+      name: 'Mom', about: 'Curly hair and a yellow bow. Sings a lot.', skin: '#A9704F', blush: '#D9785F', hair: '#A892E0', markAt: [144, -86],
+      sleeve: YELLOW, bottoms: CORAL, longLegs: true, shoes: WHITE,
+      back: function (c) { return puff(0, -34, 100, 13, c) + puff(-78, 28, 28, 8, c) + puff(78, 28, 28, 8, c); },
+      front: function (c) {
+        var edge = 'A15 15 0 0 0 -72 -16A19 19 0 0 0 -38 -32A21 21 0 0 0 0 -38A21 21 0 0 0 38 -32A19 19 0 0 0 72 -16A15 15 0 0 0 88 6';
+        return '<path d="M-88 6' + edge + 'C98 -56 52 -96 0 -96C-52 -96 -98 -56 -88 6Z" fill="' + c + '"/>' + line('M-88 6' + edge) + at(50, -78, 22, shape('M0 0L-22 -13V13ZM0 0L22 -13V13Z', YELLOW, 3.6) + dot(0, 0, 6, YELLOW, 3.4));
+      },
+      wear: function () { return fill(YELLOW) + shape('M-30 58L0 92L30 58L18 52H-18Z', CREAM, 3.4) + at(0, 122, 0, shape('M0 11C-18 -1 -11 -14 0 -6C11 -14 18 -1 0 11Z', CORAL, 3.4)); }
+    },
+    momScarf: {
+      name: 'Mom', about: 'Wears a mint scarf. Calm and clever.', skin: '#F0C7A0', blush: '#F2A08C', hair: '#A5E3C1', noEars: true, hairUp: -1, glasses: true,
+      sleeve: PINK, bottoms: BLUE, longLegs: true, shoes: PLUM,
+      back: function (c) { return shape('M-95 -4C-100 -66 -56 -102 0 -102C56 -102 100 -66 95 -4C96 32 88 62 66 82C36 98 -36 98 -66 82C-88 62 -96 32 -95 -4Z', c); },
+      front: function (c) {
+        return '<path d="M-93 -4C-98 -64 -54 -100 0 -100C54 -100 98 -64 93 -4C94 30 82 56 60 72H-60C-82 56 -94 30 -93 -4ZM-71 8C-71 46 -42 69 0 69C42 69 71 46 71 8C71 -34 42 -53 0 -53C-42 -53 -71 -34 -71 8Z" fill="' + c + '" fill-rule="evenodd"/>' +
+          line('M-71 8C-71 -34 -42 -53 0 -53C42 -53 71 -34 71 8C71 46 42 69 0 69C-42 69 -71 46 -71 8Z') + line('M-64 -36C-42 -62 42 -62 64 -36', 7, '#7CCBA0') + line('M58 60C52 76 30 86 8 88', 3.4);
+      },
+      wear: function () { return fill(PINK) + dot(0, 108, 3.4, INK, 0) + dot(0, 126, 3.4, INK, 0) + shape('M14 118H36V132Q25 142 14 132Z', '#FBD0E2', 3.4); }
+    },
+    grandpa: {
+      name: 'Grandpa', about: 'White moustache and a walking stick. Knows every bird.', skin: '#CF9263', blush: '#E67F66', hair: '#F4F0FA', stick: '#EBC79C',
+      sleeve: BLUE, bottoms: ORANGE, longLegs: true, shoes: WOOD_DARK,
+      back: function (c) { return puff(-80, -8, 24, 8, c) + puff(80, -8, 24, 8, c); },
+      front: function (c) { return shape('M-88 6C-96 -22 -90 -48 -74 -58C-64 -52 -64 -40 -72 -30C-74 -16 -80 -4 -88 6ZM88 6C96 -22 90 -48 74 -58C64 -52 64 -40 72 -30C74 -16 80 -4 88 6Z', c) + line('M-34 -68C-24 -73 -14 -76 -4 -77', 5, '#E6B48C') + shape('M0 34C-8 27 -26 28 -36 44C-24 49 -10 48 0 42C10 48 24 49 36 44C26 28 8 27 0 34Z', c, 3.6); },
+      wear: function () { return fill(CREAM) + shape('M-60 56H-14C-16 90 -12 118 -10 152H-60ZM60 56H14C16 90 12 118 10 152H60Z', BLUE) + shape('M0 74L-17 64V84ZM0 74L17 64V84Z', CORAL, 3.4) + dot(0, 74, 5, CORAL, 3.2); }
+    },
+    nana: {
+      name: 'Grandma', about: 'Short lilac hair and a flower. Bakes the best bread.', skin: '#E2AB7C', blush: '#EB8A74', hair: '#D9CDF4',
+      sleeve: CORAL, bottoms: BLUE, skirt: true, shoes: TEAL, socks: WHITE,
+      back: function (c) { return puff(-74, 14, 30, 8, c) + puff(74, 14, 30, 8, c); },
+      front: function (c) {
+        return shape('M-88 14A17 17 0 0 1 -98 -16A21 21 0 0 1 -88 -54A25 25 0 0 1 -52 -86A29 29 0 0 1 0 -98A29 29 0 0 1 52 -86A25 25 0 0 1 88 -54A21 21 0 0 1 98 -16A17 17 0 0 1 88 14A15 15 0 0 1 74 -12A22 22 0 0 1 38 -30A24 24 0 0 1 -4 -38A24 24 0 0 1 -42 -30A20 20 0 0 1 -74 -12A15 15 0 0 1 -88 14Z', c) +
+          at(-64, -62, 0, [0, 72, 144, 216, 288].map(function (a) { return at(0, 0, a, dot(0, -11, 8, PINK, 3.2)); }).join('') + dot(0, 0, 6.5, YELLOW, 3.2)) + line('M-60 53q5 5 11 4M60 53q-5 5 -11 4', 3);
+      },
+      wear: function () { return fill(CORAL) + shape('M-44 52C-34 92 -14 108 0 116C14 108 34 92 44 52Z', YELLOW, 3.6) + line('M-24 74C-14 88 14 88 24 74', 3, '#E9BE4F'); }
+    },
+    nurseBen: {
+      name: 'Nurse', about: 'Short blue hair and coral clothes. Very strong.', skin: '#F7CFB0', blush: '#F59E90', hair: '#7DB2EC',
+      sleeve: CORAL, bottoms: CORAL, longLegs: true, shoes: WHITE,
+      front: function (c) { return shape('M-87 4C-98 -30 -92 -70 -62 -84C-50 -106 -30 -96 -20 -108C-6 -96 12 -114 24 -100C40 -110 52 -96 64 -84C92 -70 98 -30 87 4C81 -6 78 -20 76 -36C48 -46 -48 -46 -76 -36C-78 -20 -81 -6 -87 4Z', c) + line('M-48 -70C-40 -78 -32 -82 -22 -84', 3.4); },
+      wear: function () { return fill(CORAL) + shape('M-20 58L0 86L20 58Z', WHITE, 3.4) + box(14, 104, 24, 22, 4, '#FBC3BB', 3.2) + line('M22 104V97', 4, BLUE); }
+    },
+    nurseJoy: {
+      name: 'Nurse', about: 'Two pink puffs and yellow clothes. Laughs a lot.', skin: '#93624A', blush: '#CB6F55', hair: '#F7A3CB', markAt: [140, -80],
+      sleeve: YELLOW, bottoms: YELLOW, longLegs: true, shoes: WHITE,
+      back: function (c) { return puff(-54, -96, 27, 8, c) + puff(54, -96, 27, 8, c); },
+      front: function (c) { return shape('M-87 8C-98 -40 -72 -90 0 -90C72 -90 98 -40 87 8C81 -4 78 -18 75 -32C50 -48 -50 -48 -75 -32C-78 -18 -81 -4 -87 8Z', c) + line('M-30 -46C-28 -60 -36 -74 -46 -80M0 -45V-88M30 -46C28 -60 36 -74 46 -80', 3.4); },
+      wear: function () { return fill(YELLOW) + shape('M-20 58L0 86L20 58Z', WHITE, 3.4) + at(26, 112, 0, shape('M0 11C-18 -1 -11 -14 0 -6C11 -14 18 -1 0 11Z', CORAL, 3.4)); }
+    }
+  };
+  var EVERYBODY = Object.assign({}, KIDS, ADULTS);
   function fill(color) { return '<rect x="-62" y="52" width="124" height="104" fill="' + color + '"/>'; }
 
   // Overalls on top of a shirt
@@ -263,6 +366,15 @@
     hold:  { left: ['M-38 86Q-62 112 -18 116', -10, 114], right: ['M38 86Q62 112 18 116', 10, 116] },
     hips:  { left: ['M-38 86Q-90 104 -50 128', -46, 130], right: ['M38 86Q90 104 50 128', 46, 130] }
   };
+  // Arms for somebody with a sore arm or leg, or with a baby. They are not in KidventureKids.arms.
+  var CARE_ARMS = {
+    sore:  { left: ['M-38 86Q-70 102 -70 128', -70, 135], right: ['M38 86Q60 122 -26 121', -38, 121] },
+    cradle: { left: ['M-38 87Q-59 97 -49 110Q-46 112 8 110', 21, 110], right: ['M38 86Q64 104 60 130', 60, 134] },
+    sling: { left: ['M-38 86Q-74 116 -10 120', 2, 119], right: ['M38 86Q64 104 60 130', 60, 134] },
+    carry: { left: ['M-38 86Q-72 112 -46 118', -36, 119], right: ['M38 86Q72 112 46 118', 36, 119] },
+    show:  { left: ['M-38 86Q-62 112 -18 116', -10, 118], right: ['M38 88Q96 100 104 56', 105, 46] },
+    leg:   { left: ['M-38 86Q-70 116 -40 146', -33, 153], right: ['M38 86Q64 104 60 130', 60, 134] }
+  };
   // The same arms, resting on a desk
   var DESK_ARMS = {
     down:  { left: ['M-40 90Q-78 112 -50 128', -44, 129], right: ['M40 90Q78 112 50 128', 44, 129] },
@@ -278,9 +390,9 @@
   function sleeve(d, color, width) {
     return '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="' + (width + 8) + '" stroke-linejoin="round"/>' + line(d, width, color);
   }
-  function drawArm(kid, arm) {
+  function drawArm(kid, arm, long) { // long: long sleeves for everybody, for a sling or a cast
     var hand = dot(arm[1], arm[2], 14, kid.skin);
-    if (!kid.shortSleeve) return sleeve(arm[0], kid.sleeve, 20) + hand;
+    if (!kid.shortSleeve || long) return sleeve(arm[0], kid.sleeve, 20) + hand;
     // Short sleeve: a bare arm with only the first part covered
     var c = arm[0].match(/-?\d+/g).map(Number), x = c[2] - c[0], y = c[3] - c[1], length = Math.hypot(x, y);
     x /= length; y /= length;
@@ -331,28 +443,48 @@
 
   // The drawing only, so a scene can place it inside its own svg
   function draw(id, options) {
-    var kid = KIDS[id], o = options || {}, mood = MOODS[o.mood] || MOODS.smile, desk = o.place === 'desk';
+    var kid = EVERYBODY[id], o = options || {}, mood = MOODS[o.mood] || MOODS.smile, desk = o.place === 'desk';
     if (!kid) return '';
     var tilt = mood.look && mood.look[0] ? (mood.look[0] > 0 ? 4 : -4) : 0;
     function turned(art) { return '<g transform="rotate(' + tilt + ' 0 60)">' + art + '</g>'; }
     var head = '<g class="kid-head">' + turned(drawHead(kid, mood)) + '</g>', longHair = kid.long ? turned(kid.long(kid.hair)) : '';
     var mark = mood.mark && o.mark !== false ? '<g class="kid-mark">' + at((kid.markAt || [116, -84])[0], (kid.markAt || [116, -84])[1], 0, MARKS[mood.mark]()) + '</g>' : '';
     if (o.place === 'face') return longHair + head + mark;
-    var arms = (desk ? DESK_ARMS : ARMS)[o.arms] || (desk ? DESK_ARMS : ARMS)[mood.arms];
-    var both = '<g class="kid-arm-left">' + drawArm(kid, arms.left) + '</g><g class="kid-arm-right">' + drawArm(kid, arms.right) + '</g>';
+    var arms = (desk ? DESK_ARMS : ARMS)[o.arms] || (!desk && CARE_ARMS[o.arms]) || (desk ? DESK_ARMS : ARMS)[mood.arms];
+    var both = '<g class="kid-arm-left">' + drawArm(kid, arms.left, o.sleeves === 'long') + '</g><g class="kid-arm-right">' + drawArm(kid, arms.right, o.sleeves === 'long') + '</g>';
     var shadow = '<ellipse cx="0" cy="' + (desk ? 236 : 198) + '" rx="' + (desk ? 146 : 66) + '" ry="9" fill="' + INK + '" opacity=".13"/>';
     if (desk) return shadow + drawDesk(false) + '<g transform="translate(0 30)">' + drawLegs(kid) + '</g>' + longHair + drawBody(kid) + head + drawDesk(true) + openBook(0, 126) + both + mark;
-    return shadow + longHair + drawLegs(kid) + drawBody(kid) + head + both + mark;
+    var stick = kid.stick && arms.right[1] === 60 ? line('M64 196V122Q64 106 78 106Q88 106 88 116', 13) + line('M64 196V122Q64 106 78 106Q88 106 88 116', 6, kid.stick) : '';
+    return shadow + longHair + drawLegs(kid) + drawBody(kid) + head + stick + both + mark;
   }
 
   function svg(id, options) {
-    var o = options || {}, kid = KIDS[id], mood = MOODS[o.mood] || MOODS.smile;
+    var o = options || {}, kid = EVERYBODY[id], mood = MOODS[o.mood] || MOODS.smile;
     if (!kid) return '';
     return '<svg class="' + (o.className || 'kidventure-kid') + '" viewBox="' + (VIEWS[o.place] || VIEWS.stand).join(' ') + '" role="img" aria-label="' + kid.name + ', ' + mood.label.toLowerCase() + '" xmlns="http://www.w3.org/2000/svg">' + draw(id, o) + '</svg>';
   }
 
+
+  // Anya's baby brother
+  function baby(hands, legs) {
+    var SKIN = '#F7CFB0', SUIT = '#FFE08A';
+    function arm(s) { var h = hands[s < 0 ? 0 : 1], d = 'M' + s * 32 + ' 62Q' + s * 58 + ' 74 ' + h[0] + ' ' + h[1]; return line(d, 31) + line(d, 22, SUIT) + dot(h[0], h[1], 14, SKIN); }
+    return box(-37, 118, 33, legs || 50, 15, SUIT) + box(4, 118, 33, legs || 50, 15, SUIT) + shape('M-32 40Q-48 92 -40 134Q0 150 40 134Q48 92 32 40Z', SUIT) + line('M0 60V138', 3.4) + dot(9, 78, 3.6, WHITE, 3) + dot(9, 98, 3.6, WHITE, 3) + arm(-1) + arm(1) +
+      dot(-55, 6, 12, SKIN) + dot(55, 6, 12, SKIN) + shape('M-55 0C-55 -38 -30 -54 0 -54C30 -54 55 -38 55 0C55 34 30 50 0 50C-30 50 -55 34 -55 0Z', SKIN) + line('M-2 -53Q-16 -76 4 -78Q20 -76 11 -63', 8) + line('M-2 -53Q-16 -76 4 -78Q20 -76 11 -63', 2.4, '#93D3F2') +
+      line('M-36 -16L-18 -10M36 -16L18 -10M-34 4Q-25 -6 -15 4M34 4Q25 -6 15 4', 5) + dot(-37, 20, 8, '#F59E90', 0) + dot(37, 20, 8, '#F59E90', 0) + shape('M-17 18Q0 8 17 18Q20 42 0 42Q-20 42 -17 18Z', '#A8506A') + '<path d="M-9 38Q0 28 9 38Q0 42 -9 38Z" fill="#F59E90"/>' +
+      shape('M-46 14C-54 26 -53 34 -46 34C-39 34 -38 26 -46 14Z', SKY, 3) + shape('M46 14C54 26 53 34 46 34C39 34 38 26 46 14Z', SKY, 3);
+  }
+  function crying(who) { var by = EVERYBODY[who] || ADULTS.nurse; // the baby in somebody's arms, looking out
+    var ARM = 'M-38 86Q-86 116 -56 138Q-42 148 -18 146M38 86Q86 116 56 138Q42 148 18 146';
+    return at(0, 108, 0, baby([[-36, 84], [36, 84]], 34).replace(/stroke-width="([\d.]+)"/g, function (m, w) { return 'stroke-width="' + (w * 1.7).toFixed(1) + '"'; }), 0.46) + '<path d="' + ARM + '" fill="none" stroke="' + INK + '" stroke-width="28"/>' + line(ARM, 20, by.sleeve) + dot(-14, 146, 13, by.skin, 4) + dot(14, 146, 13, by.skin, 4);
+  }
+
   root.KidventureKids = {
+    crying: crying,
+    look: function (id) { var k = EVERYBODY[id]; return { skin: k.skin, sleeve: k.sleeve, bareLegs: !k.longLegs }; },
+    blushes: Object.keys(EVERYBODY).map(function (id) { return EVERYBODY[id].blush; }),
     list: Object.keys(KIDS).map(function (id) { return { id: id, name: KIDS[id].name, about: KIDS[id].about }; }),
+    adults: Object.keys(ADULTS).map(function (id) { return { id: id, name: ADULTS[id].name, about: ADULTS[id].about }; }),
     moods: Object.keys(MOODS).map(function (id) { return { id: id, label: MOODS[id].label }; }),
     arms: Object.keys(ARMS),
     draw: draw,
