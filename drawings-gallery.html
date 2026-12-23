@@ -792,10 +792,10 @@
         <div class="gal-matcher-examples">
           <span>Try:</span>
           <button type="button" class="gal-example-btn" data-try="bubble wand">bubble wand</button>
-          <button type="button" class="gal-example-btn" data-try="muffin tin">muffin tin</button>
-          <button type="button" class="gal-example-btn" data-try="stuffed bunny">stuffed bunny</button>
-          <button type="button" class="gal-example-btn" data-try="roller skate">roller skate</button>
-          <button type="button" class="gal-example-btn" data-try="googly eyes">googly eyes</button>
+          <button type="button" class="gal-example-btn" data-try="play-doh tub">play-doh tub</button>
+          <button type="button" class="gal-example-btn" data-try="wooden rainbow">wooden rainbow</button>
+          <button type="button" class="gal-example-btn" data-try="ladybug">ladybug</button>
+          <button type="button" class="gal-example-btn" data-try="baby bib">baby bib</button>
           <button type="button" class="gal-example-btn" data-try="🩹">🩹</button>
         </div>
       </div>
@@ -900,149 +900,241 @@
   <script>
     var GROUPS = [
       {
+        id: 'nursery',
+        label: 'Nursery & Early Years',
+        short: 'Nursery',
+        keys: [
+          'activitycube', 'bib', 'crib', 'rattle', 'pushwalker', 'beadmaze', 'busyboard', 'softbook',
+          'playmat', 'highchair', 'nestingdolls', 'pacifier', 'rockinghorse', 'sensorybottle', 'shapebox', 'sippycup',
+          'stackingcups', 'woodenwagon', 'tricycle', 'woodenrainbow'
+        ]
+      },
+      {
+        id: 'school',
+        label: 'School & Classroom',
+        short: 'School',
+        keys: [
+          'alarmclock', 'binderclip', 'chalkduster', 'book', 'bookmark', 'chalk', 'visualtimer', 'clock',
+          'constructionpaper', 'compass', 'countingbears', 'eraser', 'flashcard', 'geoboard', 'globe', 'holepunch',
+          'beaker', 'lunchtray', 'magnet', 'microscope', 'nametag', 'notebook', 'paperclip', 'pencil',
+          'pencilcase', 'protractor', 'puppetstage', 'ruler', 'cubby', 'desk', 'stickerchart', 'sticky',
+          'stopwatch', 'tenframe', 'testtube', 'weatherwheel'
+        ]
+      },
+      {
+        id: 'garden',
+        label: 'Garden & Nature',
+        short: 'Garden',
+        keys: [
+          'acorn', 'birdfeeder', 'bucket', 'butterfly', 'butterflynet', 'caterpillar', 'cloud', 'moon',
+          'feather', 'flower', 'rake', 'trowel', 'bee', 'kite', 'ladybug', 'leaf',
+          'mushroom', 'picnicbasket', 'pinecone', 'rainbow', 'sandcastle', 'sandbox', 'seedpacket', 'shell',
+          'shovel', 'slide', 'snail', 'star', 'stone', 'sun', 'sunflower', 'swing',
+          'tulip', 'wheelbarrow'
+        ]
+      },
+      {
         id: 'toys',
-        label: 'Toys, Plushies & Pretend Play',
+        label: 'Toys, Plushies & Pretend',
         short: 'Toys',
         keys: [
-          'barbie', 'doll', 'mermaid', 'fairy', 'fashioncloset', 'stroller', 'vanity', 'teaset', 'dollhouse', 'castle',
-          'teddy', 'plushbunny', 'plushcat', 'plushdog', 'robot', 'actionfigure', 'astronaut', 'unicorn', 'frog', 'puppet', 'dinosaur', 'duck',
-          'block', 'brick', 'jenga', 'tangram', 'puzzle', 'boardgame', 'cards', 'dice', 'domino',
-          'chesspiece', 'checker', 'abacus', 'ring', 'top', 'jackbox', 'kaleidoscope', 'musicbox',
-          'yoyo', 'spinner', 'popit', 'tangle', 'infinitycube', 'squishy', 'rubikscube', 'marbles', 'slapbracelet', 'playdoh', 'slime', 'bubbles',
-          'gears', 'microscope', 'kite', 'pinwheel', 'bubblewand', 'magicwand', 'tent', 'piggybank',
-          'cape', 'mask', 'tiara', 'partyhat', 'piratehat', 'bowtie', 'crown',
-          'toycar', 'racecar', 'racetrack', 'schoolbus', 'firetruck', 'ambulance', 'bulldozer', 'tractor',
-          'train', 'truck', 'airplane', 'helicopter', 'boat', 'submarine', 'rocket', 'ufo',
-          'magnifying', 'binoculars', 'telescope', 'camera', 'walkietalkie', 'stethoscope'
+          'fairy', 'playdoh', 'barbie', 'castle', 'doll', 'mermaid', 'stroller', 'teaset',
+          'vanity', 'abacus', 'actionfigure', 'airplane', 'ambulance', 'astronaut', 'binoculars', 'block',
+          'boardgame', 'boat', 'bowtie', 'brick', 'bubblewand', 'bubbles', 'bulldozer', 'camera',
+          'cape', 'cards', 'cashregister', 'checker', 'chesspiece', 'crown', 'dice', 'dinosaur',
+          'doctorbag', 'dollhouse', 'domino', 'duck', 'fashioncloset', 'firetruck', 'frog', 'gears',
+          'helicopter', 'infinitycube', 'jackbox', 'kaleidoscope', 'magicwand', 'magnifying', 'marbles', 'mask',
+          'musicbox', 'partyhat', 'piggybank', 'pinwheel', 'piratehat', 'playkitchen', 'plushbunny', 'plushcat',
+          'plushdog', 'popit', 'puppet', 'puzzle', 'rubikscube', 'racecar', 'racetrack', 'ring',
+          'robot', 'rocket', 'schoolbus', 'shoppingbasket', 'slapbracelet', 'slime', 'spinner', 'top',
+          'squishy', 'jenga', 'stethoscope', 'submarine', 'tangle', 'tangram', 'teddy', 'telescope',
+          'tent', 'tiara', 'toycar', 'toyhammer', 'toyphone', 'toywrench', 'tractor', 'train',
+          'truck', 'ufo', 'unicorn', 'walkietalkie', 'yoyo'
         ]
       },
       {
         id: 'sports',
-        label: 'Sports, Active & Outdoor Play',
+        label: 'Sports & Active Play',
         short: 'Sports',
         keys: [
-          'ball', 'soccerball', 'basketball', 'football', 'tennisball', 'baseball',
-          'baseballbat', 'golfball', 'racket', 'shuttlecock', 'pingpong', 'jumprope',
-          'skateboard', 'scooter', 'bike', 'rollerskate', 'helmet', 'bowlingpin',
-          'frisbee', 'boomerang', 'hopperball', 'pogostick', 'trampoline', 'snowsled',
-          'hoop', 'beanbag', 'cone', 'swimring', 'goggles',
-          'shovel', 'bucket', 'wateringcan', 'butterflynet', 'bugjar', 'birdhouse', 'lantern', 'sleepingbag'
+          'ball', 'baseball', 'baseballbat', 'basketball', 'basketballhoop', 'beanbag', 'bike', 'birdhouse',
+          'boomerang', 'bowlingpin', 'bugjar', 'cone', 'football', 'frisbee', 'goggles', 'golfball',
+          'helmet', 'hoop', 'hopperball', 'hopscotch', 'jumprope', 'lantern', 'pingpong', 'parachute',
+          'tunnel', 'pogostick', 'racket', 'ribbonwand', 'ringtoss', 'rollerskate', 'scooter', 'shuttlecock',
+          'skateboard', 'sleepingbag', 'snowsled', 'soccerball', 'goalnet', 'steppingstone', 'swimring', 'tennisball',
+          'trampoline', 'wateringcan', 'yogamat'
         ]
       },
       {
         id: 'music',
-        label: 'Music & Sound Toys',
+        label: 'Music & Sound',
         short: 'Music',
         keys: [
-          'guitar', 'piano', 'drum', 'xylophone', 'tambourine', 'maraca',
-          'recorder', 'harmonica', 'triangle', 'whistle', 'bell', 'windchime',
-          'microphone', 'headphones', 'megaphone'
+          'triangle', 'bell', 'drum', 'guitar', 'harmonica', 'headphones', 'maraca', 'megaphone',
+          'microphone', 'piano', 'recorder', 'tambourine', 'whistle', 'windchime', 'xylophone'
         ]
       },
       {
         id: 'crafts',
-        label: 'Craft, STEM, School & Desk',
-        short: 'Crafts & Desk',
+        label: 'Crafts, STEM & Desk',
+        short: 'Crafts',
         keys: [
-          'paper', 'paperball', 'paperbag', 'origami', 'cardboard', 'shoebox', 'tape', 'glue', 'gluestick',
-          'straw', 'rubberband', 'popsicle', 'pipecleaner', 'foil', 'string', 'yarn',
-          'pompom', 'cottonball', 'button', 'bow', 'feather', 'clothespin', 'cd',
-          'bottlecap', 'toiletroll', 'papertowel', 'wipes', 'crayon', 'marker', 'pencil',
-          'pencilcase', 'sharpener', 'chalk', 'pastel', 'ruler', 'protractor', 'eraser',
-          'paintbrush', 'paintpalette', 'paintjar', 'easel', 'chalkboard', 'whiteboard',
-          'stamp', 'sticker', 'sequins', 'bead', 'googlyeye', 'bubblewrap', 'caddy',
-          'stapler', 'holepunch', 'binder', 'binderclip', 'notebook', 'book', 'coloringbook', 'bookmark',
-          'clipboard', 'folder', 'paperclip', 'sticky', 'newspaper', 'envelope',
-          'calculator', 'calendar', 'hourglass', 'compass', 'globe', 'trophy', 'medal'
+          'bead', 'binder', 'bottlecap', 'bow', 'bubblewrap', 'button', 'caddy', 'calculator',
+          'calendar', 'cardboard', 'chalkboard', 'clipboard', 'clothespin', 'coloringbook', 'cottonball', 'crayon',
+          'easel', 'envelope', 'foil', 'folder', 'glue', 'gluestick', 'googlyeye', 'hourglass',
+          'marker', 'medal', 'newspaper', 'cd', 'origami', 'paintjar', 'paintpalette', 'paintbrush',
+          'paper', 'paperbag', 'paperball', 'papertowel', 'pastel', 'sharpener', 'pipecleaner', 'pompom',
+          'popsicle', 'rubberband', 'sequins', 'shoebox', 'stamp', 'stapler', 'sticker', 'straw',
+          'string', 'tape', 'toiletroll', 'trophy', 'whiteboard', 'wipes', 'yarn'
         ]
       },
       {
         id: 'kitchen',
-        label: 'Kitchen, Cleaning & Play Food',
+        label: 'Kitchen & Play Food',
         short: 'Kitchen',
         keys: [
-          'cup', 'teacup', 'mug', 'bottle', 'waterbottle', 'thermos', 'juicebox', 'pitcher',
-          'teapot', 'toaster', 'microwave', 'bowl', 'plate', 'paperplate', 'placemat', 'spoon', 'fork',
-          'spatula', 'whisk', 'ladle', 'tongs', 'funnel', 'colander', 'cuttingboard', 'rollingpin', 'measuringcup',
-          'cookiecutter', 'muffintin', 'pot', 'pan', 'ovenmitt', 'apron', 'tray', 'icecubetray', 'coaster',
-          'napkin', 'lid', 'jar', 'tupperware', 'box', 'eggcarton', 'eggcup', 'saltshaker',
-          'cereal', 'milkcarton', 'yogurtcup', 'lunchbox', 'shoppingcart', 'dishsoap', 'sponge', 'broom', 'mop',
-          'dustpan', 'vacuum', 'spraybottle', 'apple', 'banana', 'orange', 'pear', 'grapes', 'lemon',
-          'strawberry', 'watermelon', 'carrot', 'bread', 'sandwich', 'cheese', 'pizza',
-          'cookie', 'cupcake', 'donut'
+          'teacup', 'apple', 'apron', 'avocado', 'banana', 'blender', 'bottle', 'bowl',
+          'box', 'bread', 'broccoli', 'broom', 'carrot', 'cereal', 'cheese', 'cherry',
+          'coaster', 'colander', 'cookie', 'cookiecutter', 'corn', 'croissant', 'cup', 'cupcake',
+          'cuttingboard', 'dishsoap', 'donut', 'dustpan', 'egg', 'eggcarton', 'eggcup', 'tupperware',
+          'fork', 'fridge', 'funnel', 'grapes', 'icecream', 'icecubetray', 'jar', 'juicebox',
+          'kettle', 'ladle', 'lemon', 'lid', 'lunchbox', 'measuringcup', 'microwave', 'milkcarton',
+          'mop', 'muffintin', 'mug', 'napkin', 'orange', 'ovenmitt', 'pan', 'pancake',
+          'paperplate', 'pear', 'pineapple', 'pitcher', 'pizza', 'placemat', 'plate', 'popcorn',
+          'pot', 'pretzel', 'pumpkin', 'rollingpin', 'saltshaker', 'sandwich', 'shoppingcart', 'spatula',
+          'sponge', 'spoon', 'spraybottle', 'strawberry', 'teapot', 'thermos', 'toaster', 'tomato',
+          'tongs', 'tray', 'vacuum', 'waffle', 'washingmachine', 'waterbottle', 'watermelon', 'whisk',
+          'yogurtcup'
         ]
       },
       {
         id: 'home',
-        label: 'Bedroom, Clothes, Bath & Nature',
-        short: 'Home & Nature',
+        label: 'Home, Clothes & Bath',
+        short: 'Home',
         keys: [
-          'sock', 'shoe', 'slipper', 'boots', 'hat', 'cap', 'beanie', 'tshirt',
-          'sweater', 'dress', 'pants', 'pajamas', 'raincoat', 'shorts', 'glove', 'scarf', 'belt',
-          'watch', 'bracelet', 'necklace', 'headband', 'sunglasses', 'glasses', 'hairclip', 'scrunchie',
-          'bag', 'purse', 'backpack', 'basket', 'hamper', 'hanger', 'bed', 'sofa', 'chair', 'bookshelf',
-          'rug', 'curtain', 'vase', 'pillow', 'blanket', 'towel', 'bathmat', 'bathtub', 'trashcan',
-          'tissuebox', 'toothbrush', 'toothpaste', 'comb', 'hairbrush', 'hairdryer', 'mirror',
-          'soap', 'detergent', 'shampoo', 'bandaid', 'clock', 'alarmclock', 'lamp', 'nightlight', 'pictureframe', 'plant',
-          'remote', 'controller', 'tablet', 'flashlight', 'coin', 'key', 'umbrella', 'mailbox', 'map',
-          'leaf', 'stone', 'flower', 'shell', 'acorn', 'pinecone'
+          'shoe', 'backpack', 'bag', 'bandaid', 'basket', 'bathmat', 'bathtub', 'beanie',
+          'bed', 'belt', 'blanket', 'bookshelf', 'boots', 'bracelet', 'cap', 'chair',
+          'coatrack', 'coin', 'comb', 'curtain', 'fan', 'lamp', 'detergent', 'doormat',
+          'dress', 'firstaidkit', 'flashlight', 'controller', 'glasses', 'glove', 'hairclip', 'hairdryer',
+          'hairbrush', 'hamper', 'hanger', 'hat', 'headband', 'key', 'lightbulb', 'mailbox',
+          'mirror', 'necklace', 'nightlight', 'pajamas', 'pants', 'pictureframe', 'pillow', 'plant',
+          'purse', 'raincoat', 'remote', 'rug', 'scarf', 'scrunchie', 'shampoo', 'shorts',
+          'slipper', 'soap', 'sock', 'sofa', 'sunglasses', 'sweater', 'tshirt', 'tablet',
+          'thermometer', 'tissuebox', 'toothbrush', 'toothpaste', 'towel', 'trashcan', 'map', 'umbrella',
+          'vase', 'watch'
         ]
       }
     ];
 
     var NEWEST_KEYS = [
-      'barbie', 'mermaid', 'fairy', 'fashioncloset', 'stroller', 'teaset', 'vanity', 'shoppingcart',
-      'racecar', 'schoolbus', 'firetruck', 'ambulance', 'bulldozer', 'tractor', 'submarine', 'astronaut', 'ufo',
-      'bubbles', 'coloringbook', 'origami', 'musicbox', 'snowsled', 'trampoline', 'marbles', 'slapbracelet',
-      'nightlight', 'windchime', 'racetrack', 'apron', 'placemat', 'cuttingboard', 'vacuum', 'mailbox',
-      'birdhouse', 'bugjar', 'butterflynet', 'lantern', 'sleepingbag',
-      'jenga', 'tangram', 'microscope', 'gears', 'tangle', 'infinitycube', 'squishy', 'hopperball',
-      'pogostick', 'boomerang', 'paperbag', 'shoebox', 'easel', 'chalkboard', 'whiteboard', 'bowtie', 'piratehat',
-      'fork', 'toaster', 'microwave', 'dishsoap', 'teacup', 'saltshaker', 'eggcup', 'icecubetray', 'tupperware',
-      'bread', 'sandwich', 'cheese', 'pizza', 'grapes', 'pear', 'lemon',
-      'stapler', 'holepunch', 'protractor', 'sharpener', 'binder', 'binderclip', 'sequins', 'wipes', 'paintjar', 'pastel', 'caddy',
-      'bed', 'sofa', 'chair', 'bookshelf', 'rug', 'curtain', 'vase', 'trashcan', 'hamper', 'mop', 'detergent', 'hairdryer',
-      'bathtub', 'bathmat', 'alarmclock', 'tablet', 'necklace', 'purse', 'dress', 'pants', 'headband',
-      'dollhouse', 'castle', 'plushbunny', 'plushcat', 'plushdog', 'top', 'kaleidoscope', 'jackbox',
-      'abacus', 'boardgame', 'cape', 'mask', 'tiara', 'partyhat', 'telescope', 'camera',
-      'guitar', 'piano', 'recorder', 'harmonica', 'triangle', 'microphone', 'headphones',
-      'baseball', 'baseballbat', 'golfball', 'shuttlecock', 'pingpong', 'swimring', 'goggles',
-      'rollerskate', 'helmet', 'chalk', 'stamp', 'sticker', 'bead', 'googlyeye', 'bubblewrap',
-      'pencilcase', 'calculator', 'hourglass', 'bookmark', 'trophy', 'medal', 'teapot',
-      'waterbottle', 'juicebox', 'ladle', 'tongs', 'ovenmitt', 'dustpan', 'spraybottle',
-      'cookie', 'cupcake', 'donut', 'carrot', 'strawberry', 'watermelon', 'pajamas', 'raincoat',
-      'beanie', 'shorts', 'bracelet', 'mirror', 'bandaid', 'lamp', 'pictureframe', 'plant',
-      'controller', 'map', 'acorn', 'pinecone'
+      'bib', 'pacifier', 'sippycup', 'rattle', 'highchair', 'crib', 'rockinghorse', 'shapebox',
+      'stackingcups', 'woodenrainbow', 'beadmaze', 'woodenwagon', 'tricycle', 'sensorybottle', 'busyboard', 'activitycube',
+      'softbook', 'playmat', 'nestingdolls', 'pushwalker', 'flashcard', 'countingbears', 'geoboard', 'tenframe',
+      'visualtimer', 'stickerchart', 'cubby', 'lunchtray', 'chalkduster', 'magnet', 'testtube', 'beaker',
+      'stopwatch', 'nametag', 'weatherwheel', 'puppetstage', 'desk', 'constructionpaper', 'ladybug', 'snail',
+      'caterpillar', 'butterfly', 'bee', 'sunflower', 'tulip', 'mushroom', 'wheelbarrow', 'trowel',
+      'rake', 'seedpacket', 'birdfeeder', 'swing', 'slide', 'sandbox', 'sandcastle', 'picnicbasket',
+      'rainbow', 'sun', 'cloud', 'star', 'moon', 'blender', 'kettle', 'fridge',
+      'washingmachine', 'waffle', 'pancake', 'icecream', 'popcorn', 'egg', 'avocado', 'broccoli',
+      'tomato', 'corn', 'pumpkin', 'pineapple', 'cherry', 'croissant', 'pretzel', 'firstaidkit',
+      'thermometer', 'fan', 'lightbulb', 'doormat', 'coatrack', 'parachute', 'ribbonwand', 'yogamat',
+      'steppingstone', 'tunnel', 'ringtoss', 'basketballhoop', 'goalnet', 'toyhammer', 'toywrench', 'cashregister',
+      'toyphone', 'shoppingbasket', 'playkitchen', 'doctorbag', 'hopscotch'
     ];
 
     var niceNames = {
-      paperplate: 'Paper Plate', papertowel: 'Paper Towel', toiletroll: 'Toilet Roll', eggcarton: 'Egg Carton',
-      tissuebox: 'Tissue Box', milkcarton: 'Milk Carton', yogurtcup: 'Yogurt Tub', bottlecap: 'Bottle Cap',
-      gluestick: 'Glue Stick', rubberband: 'Rubber Band', pipecleaner: 'Pipe Cleaner', cottonball: 'Cotton Ball',
-      pompom: 'Pom-Pom', paperball: 'Paper Ball', paperbag: 'Paper Bag', paperclip: 'Paper Clip', paintpalette: 'Paint Palette',
-      paintbrush: 'Paintbrush', paintjar: 'Paint Jar', toycar: 'Toy Car', actionfigure: 'Action Figure', jumprope: 'Jump Rope',
-      bowlingpin: 'Bowling Pin', soccerball: 'Soccer Ball', basketball: 'Basketball', tennisball: 'Tennis Ball',
-      wateringcan: 'Watering Can', magicwand: 'Magic Wand', bubblewand: 'Bubble Wand', walkietalkie: 'Walkie-Talkie',
-      rubikscube: 'Puzzle Cube', chesspiece: 'Chess Piece', piggybank: 'Piggy Bank', measuringcup: 'Measuring Cup',
-      cookiecutter: 'Cookie Cutter', muffintin: 'Muffin Tin', rollingpin: 'Rolling Pin', hairbrush: 'Hairbrush',
-      hairclip: 'Hair Clip', hairdryer: 'Hair Dryer', beanbag: 'Bean Bag', cd: 'Old CD', tshirt: 'T-Shirt', yoyo: 'Yo-Yo', popit: 'Pop-It',
-      plushbunny: 'Plush Bunny', plushcat: 'Plush Kitty', plushdog: 'Plush Puppy', jackbox: 'Jack-in-the-Box',
-      boardgame: 'Board Game', partyhat: 'Party Hat', piratehat: 'Pirate Hat', bowtie: 'Bow Tie', baseballbat: 'Baseball Bat', golfball: 'Golf Ball',
-      pingpong: 'Ping-Pong', swimring: 'Swim Ring', rollerskate: 'Roller Skate', googlyeye: 'Googly Eye',
-      bubblewrap: 'Bubble Wrap', pencilcase: 'Pencil Case', waterbottle: 'Water Bottle', juicebox: 'Juice Box',
-      ovenmitt: 'Oven Mitt', spraybottle: 'Spray Bottle', pictureframe: 'Picture Frame', dollhouse: 'Dollhouse',
-      top: 'Spinning Top', bandaid: 'Band-Aid', bookmark: 'Bookmark', sandcastle: 'Sand Castle', plant: 'Potted Plant',
-      lamp: 'Desk Lamp', map: 'Treasure Map', controller: 'Game Controller', calculator: 'Calculator',
-      jenga: 'Stacking Tower', infinitycube: 'Infinity Cube', hopperball: 'Hopper Ball', pogostick: 'Pogo Stick',
-      shoebox: 'Shoebox', dishsoap: 'Dish Soap', teacup: 'Teacup', saltshaker: 'Salt Shaker', eggcup: 'Egg Cup',
-      icecubetray: 'Ice Cube Tray', tupperware: 'Food Container', holepunch: 'Hole Punch', binderclip: 'Binder Clip',
-      trashcan: 'Trash Can', bathmat: 'Bath Mat', alarmclock: 'Alarm Clock', headband: 'Headband',
-      sharpener: 'Pencil Sharpener', chalkboard: 'Chalkboard', whiteboard: 'Whiteboard', bookshelf: 'Bookshelf',
-      barbie: 'Barbie Doll', fashioncloset: 'Fashion Closet', teaset: 'Tea Set', shoppingcart: 'Shopping Cart',
-      racecar: 'Race Car', schoolbus: 'School Bus', firetruck: 'Fire Truck', ufo: 'UFO', coloringbook: 'Coloring Book',
-      musicbox: 'Music Box', snowsled: 'Snow Sled', slapbracelet: 'Slap Bracelet', nightlight: 'Nightlight',
-      windchime: 'Wind Chime', racetrack: 'Race Track', cuttingboard: 'Cutting Board', bugjar: 'Bug Jar',
-      butterflynet: 'Butterfly Net', sleepingbag: 'Sleeping Bag'
+      sock: "Sock", ball: "Ball", book: "Book", spoon: "Spoon", bowl: "Bowl",
+      plate: "Plate", pillow: "Pillow", teddy: "Teddy", block: "Block", brick: "Brick",
+      paper: "Paper", paperball: "Paper Ball", box: "Box", bottle: "Bottle", toycar: "Toy Car",
+      crayon: "Crayon", shoe: "Shoe", hat: "Hat", towel: "Towel", duck: "Duck",
+      cards: "Cards", dice: "Dice", yarn: "Yarn", apple: "Apple", banana: "Banana",
+      orange: "Orange", dinosaur: "Dinosaur", bucket: "Bucket", mug: "Mug", cup: "Cup",
+      tshirt: "T-Shirt", glove: "Glove", puzzle: "Puzzle", doll: "Doll", robot: "Robot",
+      train: "Train", umbrella: "Umbrella", backpack: "Backpack", basket: "Basket", sponge: "Sponge",
+      toothbrush: "Toothbrush", comb: "Comb", hairbrush: "Hairbrush", tissuebox: "Tissue Box", toiletroll: "Toilet Roll",
+      paperplate: "Paper Plate", helicopter: "Helicopter", eggcarton: "Egg Carton", jar: "Jar", lid: "Lid",
+      hoop: "Hoop", frisbee: "Frisbee", cereal: "Cereal", milkcarton: "Milk Carton", clock: "Clock",
+      leaf: "Leaf", stone: "Stone", flower: "Flower", shell: "Shell", crown: "Crown",
+      button: "Button", marker: "Marker", bow: "Bow", tape: "Tape", glue: "Glue",
+      gluestick: "Glue Stick", straw: "Straw", rubberband: "Rubber Band", popsicle: "Popsicle", pipecleaner: "Pipe Cleaner",
+      foil: "Foil", string: "String", cardboard: "Cardboard", papertowel: "Paper Towel", bottlecap: "Bottle Cap",
+      pompom: "Pom-Pom", cottonball: "Cotton Ball", notebook: "Notebook", pencil: "Pencil", ruler: "Ruler",
+      eraser: "Eraser", newspaper: "Newspaper", envelope: "Envelope", yogurtcup: "Yogurt Cup", tray: "Tray",
+      coaster: "Coaster", pitcher: "Pitcher", napkin: "Napkin", spatula: "Spatula", whisk: "Whisk",
+      funnel: "Funnel", coin: "Coin", key: "Key", sunglasses: "Sunglasses", glasses: "Glasses",
+      flashlight: "Flashlight", blanket: "Blanket", scarf: "Scarf", slipper: "Slipper", cap: "Cap",
+      bag: "Bag", hanger: "Hanger", soap: "Soap", remote: "Remote", airplane: "Airplane",
+      boat: "Boat", rocket: "Rocket", truck: "Truck", drum: "Drum", kite: "Kite",
+      yoyo: "Yo-Yo", domino: "Domino", feather: "Feather", clothespin: "Clothespin", cone: "Cone",
+      beanbag: "Bean Bag", cd: "Old CD", ring: "Ring", skateboard: "Skateboard", scooter: "Scooter",
+      bike: "Bike", soccerball: "Soccer Ball", basketball: "Basketball", football: "Football", tennisball: "Tennis Ball",
+      racket: "Racket", jumprope: "Jump Rope", bowlingpin: "Bowling Pin", shovel: "Shovel", wateringcan: "Watering Can",
+      unicorn: "Unicorn", frog: "Frog", actionfigure: "Action Figure", puppet: "Puppet", tent: "Tent",
+      magicwand: "Magic Wand", bubblewand: "Bubble Wand", pinwheel: "Pinwheel", magnifying: "Magnifying", binoculars: "Binoculars",
+      walkietalkie: "Walkie-Talkie", stethoscope: "Stethoscope", xylophone: "Xylophone", tambourine: "Tambourine", maraca: "Maraca",
+      whistle: "Whistle", bell: "Bell", megaphone: "Megaphone", spinner: "Spinner", popit: "Pop-It",
+      rubikscube: "Puzzle Cube", playdoh: "Play-Doh", slime: "Slime", chesspiece: "Chess Piece", checker: "Checker",
+      piggybank: "Piggy Bank", toothpaste: "Toothpaste", shampoo: "Shampoo", hairclip: "Hair Clip", scrunchie: "Scrunchie",
+      watch: "Watch", belt: "Belt", boots: "Boots", sweater: "Sweater", lunchbox: "Lunchbox",
+      thermos: "Thermos", colander: "Colander", rollingpin: "Rolling Pin", measuringcup: "Measuring Cup", cookiecutter: "Cookie Cutter",
+      muffintin: "Muffin Tin", pot: "Pot", pan: "Pan", broom: "Broom", clipboard: "Clipboard",
+      folder: "Folder", paperclip: "Paper Clip", sticky: "Sticky Note", paintbrush: "Paintbrush", paintpalette: "Paint Palette",
+      calendar: "Calendar", compass: "Compass", globe: "Globe", dollhouse: "Dollhouse", castle: "Castle",
+      plushbunny: "Plush Bunny", plushcat: "Plush Kitty", plushdog: "Plush Puppy", top: "Spinning Top", kaleidoscope: "Kaleidoscope",
+      jackbox: "Jack-in-the-Box", abacus: "Abacus", boardgame: "Board Game", cape: "Cape", mask: "Mask",
+      tiara: "Tiara", partyhat: "Party Hat", telescope: "Telescope", camera: "Camera", guitar: "Guitar",
+      piano: "Piano", recorder: "Recorder", harmonica: "Harmonica", triangle: "Triangle", microphone: "Microphone",
+      headphones: "Headphones", baseball: "Baseball", baseballbat: "Baseball Bat", golfball: "Golf Ball", shuttlecock: "Shuttlecock",
+      pingpong: "Ping-Pong", swimring: "Swim Ring", goggles: "Goggles", rollerskate: "Roller Skate", helmet: "Helmet",
+      chalk: "Chalk", stamp: "Stamp", sticker: "Sticker", bead: "Bead", googlyeye: "Googly Eye",
+      bubblewrap: "Bubble Wrap", pencilcase: "Pencil Case", calculator: "Calculator", hourglass: "Hourglass", bookmark: "Bookmark",
+      trophy: "Trophy", medal: "Medal", teapot: "Teapot", waterbottle: "Water Bottle", juicebox: "Juice Box",
+      ladle: "Ladle", tongs: "Tongs", ovenmitt: "Oven Mitt", dustpan: "Dustpan", spraybottle: "Spray Bottle",
+      cookie: "Cookie", cupcake: "Cupcake", donut: "Donut", carrot: "Carrot", strawberry: "Strawberry",
+      watermelon: "Watermelon", pajamas: "Pajamas", raincoat: "Raincoat", beanie: "Beanie", shorts: "Shorts",
+      bracelet: "Bracelet", mirror: "Mirror", bandaid: "Band-Aid", lamp: "Desk Lamp", pictureframe: "Picture Frame",
+      plant: "Potted Plant", controller: "Game Controller", map: "Treasure Map", acorn: "Acorn", pinecone: "Pinecone",
+      jenga: "Stacking Tower", tangram: "Tangram", microscope: "Microscope", gears: "Gears", tangle: "Tangle",
+      infinitycube: "Infinity Cube", squishy: "Squishy", hopperball: "Hopper Ball", pogostick: "Pogo Stick", boomerang: "Boomerang",
+      paperbag: "Paper Bag", shoebox: "Shoebox", easel: "Easel", chalkboard: "Chalkboard", whiteboard: "Whiteboard",
+      bowtie: "Bow Tie", piratehat: "Pirate Hat", fork: "Fork", toaster: "Toaster", microwave: "Microwave",
+      dishsoap: "Dish Soap", teacup: "Tea Cup", saltshaker: "Salt Shaker", eggcup: "Egg Cup", icecubetray: "Ice Cube Tray",
+      tupperware: "Food Container", bread: "Bread", sandwich: "Sandwich", cheese: "Cheese", pizza: "Pizza",
+      grapes: "Grapes", pear: "Pear", lemon: "Lemon", stapler: "Stapler", holepunch: "Hole Punch",
+      protractor: "Protractor", sharpener: "Pencil Sharpener", binder: "Binder", binderclip: "Binder Clip", sequins: "Sequins",
+      wipes: "Wipes", paintjar: "Paint Jar", pastel: "Pastel", caddy: "Caddy", bed: "Bed",
+      sofa: "Sofa", chair: "Chair", bookshelf: "Bookshelf", rug: "Rug", curtain: "Curtain",
+      vase: "Vase", trashcan: "Trash Can", hamper: "Hamper", mop: "Mop", detergent: "Detergent",
+      hairdryer: "Hair Dryer", bathtub: "Bathtub", bathmat: "Bath Mat", alarmclock: "Alarm Clock", tablet: "Tablet",
+      necklace: "Necklace", purse: "Purse", dress: "Dress", pants: "Pants", headband: "Headband",
+      barbie: "Barbie Doll", mermaid: "Mermaid", fairy: "Fairy", fashioncloset: "Fashion Closet", stroller: "Stroller",
+      teaset: "Tea Set", vanity: "Vanity", shoppingcart: "Shopping Cart", racecar: "Race Car", schoolbus: "School Bus",
+      firetruck: "Fire Truck", ambulance: "Ambulance", bulldozer: "Bulldozer", tractor: "Tractor", submarine: "Submarine",
+      astronaut: "Astronaut", ufo: "UFO", bubbles: "Bubbles", coloringbook: "Coloring Book", origami: "Origami",
+      musicbox: "Music Box", snowsled: "Snow Sled", trampoline: "Trampoline", marbles: "Marbles", slapbracelet: "Slap Bracelet",
+      nightlight: "Nightlight", windchime: "Wind Chime", racetrack: "Race Track", apron: "Apron", placemat: "Placemat",
+      cuttingboard: "Cutting Board", vacuum: "Vacuum", mailbox: "Mailbox", birdhouse: "Birdhouse", bugjar: "Bug Jar",
+      butterflynet: "Butterfly Net", lantern: "Lantern", sleepingbag: "Sleeping Bag", bib: "Baby Bib", pacifier: "Pacifier",
+      sippycup: "Sippy Cup", rattle: "Baby Rattle", highchair: "High Chair", crib: "Baby Crib", rockinghorse: "Rocking Horse",
+      shapebox: "Shape Sorter", stackingcups: "Stacking Cups", woodenrainbow: "Wooden Rainbow", beadmaze: "Bead Maze", woodenwagon: "Toy Wagon",
+      tricycle: "Tricycle", sensorybottle: "Sensory Bottle", busyboard: "Busy Board", activitycube: "Activity Cube", softbook: "Cloth Book",
+      playmat: "Foam Play Mat", nestingdolls: "Nesting Dolls", pushwalker: "Baby Walker", flashcard: "Flashcard", countingbears: "Counting Bears",
+      geoboard: "Geoboard", tenframe: "Ten Frame", visualtimer: "Classroom Timer", stickerchart: "Sticker Chart", cubby: "School Cubby",
+      lunchtray: "Lunch Tray", chalkduster: "Board Eraser", magnet: "Magnet", testtube: "Test Tube", beaker: "Lab Beaker",
+      stopwatch: "Stopwatch", nametag: "Name Tag", weatherwheel: "Weather Wheel", puppetstage: "Puppet Theater", desk: "School Desk",
+      constructionpaper: "Color Paper", ladybug: "Ladybug", snail: "Snail", caterpillar: "Caterpillar", butterfly: "Butterfly",
+      bee: "Honey Bee", sunflower: "Sunflower", tulip: "Tulip", mushroom: "Mushroom", wheelbarrow: "Wheelbarrow",
+      trowel: "Garden Trowel", rake: "Garden Rake", seedpacket: "Seed Packet", birdfeeder: "Bird Feeder", swing: "Swing",
+      slide: "Slide", sandbox: "Sandbox", sandcastle: "Sand Castle", picnicbasket: "Picnic Basket", rainbow: "Rainbow",
+      sun: "Sun", cloud: "Cloud", star: "Star", moon: "Crescent Moon", blender: "Blender",
+      kettle: "Kettle", fridge: "Fridge", washingmachine: "Washing Machine", waffle: "Waffle", pancake: "Pancakes",
+      icecream: "Ice Cream Cone", popcorn: "Popcorn", egg: "Egg", avocado: "Avocado", broccoli: "Broccoli",
+      tomato: "Tomato", corn: "Corn", pumpkin: "Pumpkin", pineapple: "Pineapple", cherry: "Cherries",
+      croissant: "Croissant", pretzel: "Pretzel", firstaidkit: "First Aid Kit", thermometer: "Thermometer", fan: "Desk Fan",
+      lightbulb: "Light Bulb", doormat: "Doormat", coatrack: "Coat Rack", parachute: "Play Parachute", ribbonwand: "Ribbon Wand",
+      yogamat: "Yoga Mat", steppingstone: "Stepping Stones", tunnel: "Play Tunnel", ringtoss: "Ring Toss", basketballhoop: "Basketball Hoop",
+      goalnet: "Soccer Goal", toyhammer: "Toy Hammer", toywrench: "Toy Wrench", cashregister: "Cash Register", toyphone: "Toy Phone",
+      shoppingbasket: "Shopping Basket", playkitchen: "Play Kitchen", doctorbag: "Doctor Kit", hopscotch: "Hopscotch"
     };
 
     function labelFor(key) {
