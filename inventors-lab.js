@@ -64,15 +64,12 @@ function loadLabSave(user) {
     var shelf = [];
     (Array.isArray(saved.shelf) ? saved.shelf : []).forEach(function (item) {
       var shapes = item && cleanShapes(item.shapes, LAB_MAX_SHAPES); // checked again, as if the AI had just sent it
-      var rawCartoon = item && typeof item.cartoonUrl === 'string' ? item.cartoonUrl : '';
-      var cartoonUrl = rawCartoon && rawCartoon.length <= 48000 && /^data:image\/(png|jpeg|webp);base64,/.test(rawCartoon) ? rawCartoon : '';
-      if (shapes || cartoonUrl) {
+      if (shapes && shapes.length) {
         shelf.push({
           name: String(item.name || 'My Invention').slice(0, 30),
           client: ANIMATION_AVATARS.indexOf(item.client) !== -1 ? item.client : 'bunny',
           stars: Math.max(0, Math.min(3, Number(item.stars) || 0)),
-          shapes: shapes || [],
-          cartoonUrl: cartoonUrl
+          shapes: shapes
         });
       }
     });
