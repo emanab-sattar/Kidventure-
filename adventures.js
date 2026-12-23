@@ -1788,6 +1788,43 @@ var HOOT_FIXED_LINES = {
   tryNext: [
     'Want a new game with the same things? Tap Try This Next!',
     'I have another idea for your things! Tap Try This Next!'
+  ],
+  riskOn1: [
+    'Ooh, brave dare! Get it right for two big points, or miss and lose one!'
+  ],
+  riskOn2: [
+    'Whoa, super dare! Get it right for two big points, or miss and drop two!'
+  ],
+  riskOn3: [
+    'Mega dare! Get it right for two big points, or miss and drop back down!'
+  ],
+  riskOff: [
+    'Safe mode is back! Get it right for one point!'
+  ],
+  bonusTwists: [
+    'Bonus twist! Stand on your tiptoes for your whole turn!',
+    'Bonus twist! Count down from five out loud before you go!',
+    'Bonus twist! Freeze like a statue for three seconds after your move!',
+    'Bonus twist! Say your plan out loud first, then try it!',
+    'Bonus twist! Take one big step back from your spot!',
+    'Bonus twist! Close your eyes for three seconds, then make your move!',
+    'Bonus twist! Stand on one foot for your whole turn!',
+    'Bonus twist! Try to finish in half the time!',
+    'Bonus twist! Look away for five seconds, then try from memory!',
+    'Bonus twist! Guess out loud how many seconds it will take first!',
+    'Bonus twist! Play this whole turn super quiet, with no words!',
+    'Bonus twist! Now do one move backwards at the end!',
+    'Bonus twist! Move in slow motion, then hold still for three seconds!',
+    'Bonus twist! Guess your time first, then try to beat your guess!',
+    'Bonus twist! Look for four seconds, close your eyes, and give it a try!',
+    'Bonus twist! Finish in two fewer tries or touches than before!',
+    'Bonus twist! Play the steps backwards, from last to first!',
+    'Bonus twist! Try it ten seconds faster, without wobbling!',
+    'Bonus twist! Big kids take one giant step back; little kids take one baby step back!',
+    'Bonus twist! Call out your guess first. You only score if you get close!',
+    'Bonus twist! Zero wobbles! If it falls twice, start the step again!',
+    'Bonus twist! Say the steps backwards before you start!',
+    'Bonus twist! Do your whole move up on your tiptoes!'
   ]
 };
 // Backup warm-up wiggles, used when the AI's own warm-ups are missing (every show uses a different one)
@@ -2219,6 +2256,8 @@ async function hootSayNow(text, token, playerLabel) {
       if (done) return;
       done = true;
       audio.onended = audio.onerror = null;
+      if (hootVoiceFinish === finish) hootVoiceFinish = null;
+      if (myPlayId !== hootVoicePlayId) return resolve();
       speakWithBrowserVoice(spoken, myPlayId).then(resolve);
     }
     hootVoiceFinish = finish;
@@ -2236,19 +2275,26 @@ async function hootSayNow(text, token, playerLabel) {
   });
 }
 
-// Stops whatever Hoot is saying right now
+// Stops whatever Hoot is saying right now (audio, queued waits, and browser voice)
 function stopHootVoice() {
   hootVoicePlayId = hootVoicePlayId + 1;
-  if (hootVoiceAudio && !hootVoiceAudio.paused) {
-    hootVoiceAudio.pause();
+  if (hootVoiceAudio) {
+    hootVoiceAudio.onended = hootVoiceAudio.onerror = null;
+    try { hootVoiceAudio.pause(); hootVoiceAudio.currentTime = 0; } catch (err) {}
+    try { hootVoiceAudio.removeAttribute('src'); hootVoiceAudio.load(); } catch (err) {}
   }
   if (hootVoiceFinish) {
-    hootVoiceFinish();
+    var done = hootVoiceFinish;
+    hootVoiceFinish = null;
+    done();
   }
   if ('speechSynthesis' in window) {
     try { window.speechSynthesis.cancel(); } catch (err) {}
   }
 }
+
+window.addEventListener('pagehide', stopHootVoice);
+window.addEventListener('beforeunload', stopHootVoice);
 
 // Frees the downloaded clips (call when starting a brand new game)
 function clearHootVoice() {
