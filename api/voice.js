@@ -7,13 +7,10 @@ var ALLOWED_ORIGIN = 'https://kidventure-three.vercel.app';
 var DEFAULT_TTS_MODEL = 'gemini-3.8-flash-tts';
 var DEFAULT_HOOT_VOICE = 'Leda'; // youthful and bright; try others with HOOT_VOICE
 
-// How Hoot should sound: a super cheerful, playful owl hosting a show for young kids.
-// (Said before every line, never read out on its own.)
+// How Hoot should sound: a warm, lively owl storyteller for kids aged 6 to 12.
+// Sent in speechMetadata.style for gemini-3.8-flash-tts so it is NEVER read out loud!
 var HOOT_STYLE =
-  'Read this as Hoot, a warm, lively owl storyteller hosting a fun game show for kids aged 6 to 12. ' +
-  'Sound like you are telling an exciting story right to the child—expressive, friendly, smiling, and full of spark! ' +
-  'Build gentle suspense on dares and guesses, cheer with real joy on wins, and slow down slightly so every rule is super clear and easy to follow. ' +
-  'Never sound flat, robotic, or rushed:\n';
+  'warm, lively, smiling kids storyteller hosting a fun game show, expressive and friendly, gentle suspense on dares, joyful on wins, clear unhurried pacing';
 
 // Helper 1: Read the data sent from our HTML page
 function getRequestData(req) {
@@ -184,8 +181,13 @@ module.exports = async function handler(req, res) {
     // Hoot always uses the Leda voice
     var voiceName = DEFAULT_HOOT_VOICE;
 
+    var isLegacyTts = /^gemini-2\.5-/i.test(model);
+    var textPart = isLegacyTts
+      ? { text: 'Say this warmly and expressively like a lively kids storyteller: ' + spokenText }
+      : { text: spokenText, speechMetadata: { style: HOOT_STYLE } };
+
     var geminiBody = {
-      contents: [{ role: 'user', parts: [{ text: HOOT_STYLE + spokenText }] }],
+      contents: [{ role: 'user', parts: [textPart] }],
       generationConfig: {
         responseModalities: ['AUDIO'],
         speechConfig: {
