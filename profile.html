@@ -600,6 +600,8 @@
             rightSummaryHtml +
           '</div>' +
 
+          '<div id="daily-streak-root"></div>' +
+
           (infoSuccessMessage ? '<div class="success-box">' + drawSmallIcon('circle-check', 'medium-icon') + '<span>' + makeTextSafe(infoSuccessMessage) + '</span></div>' : '') +
 
           '<div class="panel-card">' +
@@ -680,6 +682,10 @@
 
         if (activeProfile && activeProfile.profile_type === 'child') {
           showAvatar(document.getElementById('summary-avatar-box'), activeProfile.avatar || 'owl', 110, true);
+        }
+
+        if (typeof renderDailyStreakWidget === 'function') {
+          renderDailyStreakWidget(document.getElementById('daily-streak-root'), activeProfile ? activeProfile.id : '');
         }
 
         var switchBtns = document.querySelectorAll('[data-switch-profile]');

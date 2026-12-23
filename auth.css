@@ -1200,3 +1200,169 @@ input.invalid { border-color: #d62839 !important; background: #fff5f5; }
   border-color: #D62839;
   color: #B51F2E;
 }
+
+/* Daily adventure streak card on profile.html */
+.streak-card {
+  margin-top: 24px;
+  background-color: #FFF9EB;
+  border: 2px solid rgba(81, 65, 104, 0.16);
+  border-radius: 30px;
+  padding: 24px 28px;
+  box-shadow: 0 10px 26px -12px rgba(81, 65, 104, 0.12);
+}
+
+.streak-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.streak-badge-main {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.streak-flame-circle {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  border: 2px solid rgba(81, 65, 104, 0.16);
+  background-color: #F4F1F8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.streak-flame-circle.is-lit {
+  background-color: #FFE58F;
+  border-color: rgba(81, 65, 104, 0.24);
+  box-shadow: 0 4px 0 rgba(81, 65, 104, 0.12);
+}
+
+.streak-flame-circle.is-popping {
+  animation: streakPop 0.36s ease;
+}
+
+.streak-count-title {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 30px;
+  line-height: 1.1;
+  font-weight: 700;
+  color: #514168;
+}
+
+.streak-count-num {
+  color: #D96B27;
+}
+
+.streak-status-text {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #625F70;
+}
+
+.streak-side-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.streak-best-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(81, 65, 104, 0.16);
+  background-color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 800;
+  color: #514168;
+}
+
+.streak-checkin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.streak-done-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(81, 65, 104, 0.2);
+  background-color: #A7E8C6;
+  font-size: 14px;
+  font-weight: 800;
+  color: #514168;
+}
+
+.streak-week-row {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px dashed rgba(81, 65, 104, 0.18);
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+
+.streak-day-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.streak-day-dot {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 2px solid rgba(81, 65, 104, 0.16);
+  background-color: #FFFFFF;
+  color: #625F70;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.streak-day-dot.is-today {
+  border-color: #D96B27;
+  border-style: dashed;
+}
+
+.streak-day-dot.is-active {
+  background-color: #FFE58F;
+  border-color: #514168;
+  border-style: solid;
+  color: #514168;
+  box-shadow: 0 3px 0 rgba(81, 65, 104, 0.12);
+}
+
+.streak-day-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: #625F70;
+}
+
+@media (max-width: 520px) {
+  .streak-card {
+    padding: 20px 18px;
+  }
+  .streak-day-dot {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
+}

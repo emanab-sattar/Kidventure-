@@ -514,9 +514,183 @@ async function saveNewAdventure(adventureItem) {
       return { ok: false, error: 'Could not save your adventure right now. Please try again.' };
     }
 
+    recordDailyCheckIn(user.profileId);
+    if (typeof drawHeader === 'function') drawHeader();
+
     return { ok: true, id: result.data ? result.data.id : '' };
   } catch (error) {
     return { ok: false, error: 'Could not reach the server to save your adventure. Please try again.' };
+  }
+}
+
+// ===== Daily Check-In Streak (stored locally per profile; no personal details saved) =====
+var STREAK_STORAGE_PREFIX = 'kv_daily_streak_';
+
+function getStreakStorageKey(profileId) {
+  return STREAK_STORAGE_PREFIX + (profileId ? String(profileId) : 'guest');
+}
+
+function getLocalDateKey(dateObj) {
+  var d = dateObj || new Date();
+  var y = d.getFullYear();
+  var m = d.getMonth() + 1;
+  var day = d.getDate();
+  return y + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+}
+
+function getOffsetDateKey(daysAgo) {
+  var d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() - daysAgo);
+  return getLocalDateKey(d);
+}
+
+function readRawStreakData(profileId) {
+  try {
+    var raw = localStorage.getItem(getStreakStorageKey(profileId));
+    if (!raw) return { count: 0, best: 0, lastDate: '', history: [] };
+    var parsed = JSON.parse(raw);
+    return {
+      count: Math.max(0, parseInt(parsed.count, 10) || 0),
+      best: Math.max(0, parseInt(parsed.best, 10) || 0),
+      lastDate: typeof parsed.lastDate === 'string' ? parsed.lastDate : '',
+      history: Array.isArray(parsed.history) ? parsed.history.filter(function (v) { return typeof v === 'string'; }).slice(-30) : []
+    };
+  } catch (e) {
+    return { count: 0, best: 0, lastDate: '', history: [] };
+  }
+}
+
+function writeRawStreakData(profileId, data) {
+  try {
+    localStorage.setItem(getStreakStorageKey(profileId), JSON.stringify(data));
+  } catch (e) {}
+}
+
+function getDailyStreak(profileId) {
+  var todayKey = getLocalDateKey();
+  var yesterdayKey = getOffsetDateKey(1);
+  var raw = readRawStreakData(profileId);
+  var checkedInToday = raw.lastDate === todayKey || raw.history.indexOf(todayKey) !== -1;
+  var activeCount = 0;
+  if (raw.lastDate === todayKey || raw.lastDate === yesterdayKey) {
+    activeCount = raw.count;
+  } else if (checkedInToday) {
+    activeCount = Math.max(1, raw.count);
+  }
+  var dayLetters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+  var days = [];
+  for (var i = 6; i >= 0; i--) {
+    var d = new Date();
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() - i);
+    var key = getLocalDateKey(d);
+    days.push({
+      key: key,
+      label: dayLetters[d.getDay()],
+      active: raw.history.indexOf(key) !== -1 || (i === 0 && checkedInToday),
+      isToday: i === 0
+    });
+  }
+  return {
+    count: activeCount,
+    best: Math.max(raw.best, activeCount),
+    lastDate: raw.lastDate,
+    checkedInToday: checkedInToday,
+    days: days
+  };
+}
+
+function recordDailyCheckIn(profileId) {
+  var todayKey = getLocalDateKey();
+  var yesterdayKey = getOffsetDateKey(1);
+  var raw = readRawStreakData(profileId);
+  if (raw.lastDate === todayKey) {
+    return getDailyStreak(profileId);
+  }
+  var nextCount = raw.lastDate === yesterdayKey ? raw.count + 1 : 1;
+  var history = raw.history.slice(-29);
+  if (history.indexOf(todayKey) === -1) history.push(todayKey);
+  var nextBest = Math.max(raw.best, nextCount);
+  writeRawStreakData(profileId, {
+    count: nextCount,
+    best: nextBest,
+    lastDate: todayKey,
+    history: history
+  });
+  return getDailyStreak(profileId);
+}
+
+function buildStreakFlameSvg(isActive, size) {
+  var px = size || 20;
+  var outerFill = isActive ? '#FFB26B' : '#DFDAE8';
+  var innerFill = isActive ? '#FFE58F' : '#F4F1F8';
+  return '<svg class="streak-flame-svg" width="' + px + '" height="' + px + '" viewBox="0 0 28 28" aria-hidden="true">' +
+    '<path d="M14.5 2.5c.8 4.4 5.5 6.8 6.8 11.4 1.3 4.8-1.6 10.6-7.3 11.4C8.3 26.1 4.8 21.6 5.6 16.4c.5-3.4 2.7-5.8 3.6-8 .4 1.7 1.4 2.7 2.2 2.9-.7-3.4.5-6.6 3.1-8.8z" fill="' + outerFill + '" stroke="#514168" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
+    '<path d="M14.2 12.2c.6 2.1 2.7 3.3 3.2 5.6.5 2.4-.9 5.1-3.5 5.4-2.5.3-4.3-1.6-3.9-4.1.3-1.9 1.6-3.1 2.2-4.4.4.8.9 1.1 1.3 1.2-.2-1.4.1-2.6.7-3.7z" fill="' + innerFill + '" stroke="#514168" stroke-width="1.6" stroke-linejoin="round"/>' +
+    '</svg>';
+}
+
+function getActiveStreakProfileId() {
+  var u = getCurrentUser();
+  return u && u.profileId ? u.profileId : '';
+}
+
+function getStreakHeadline(streak) {
+  if (!streak.checkedInToday && streak.count === 0) return 'Start your daily adventure streak!';
+  if (!streak.checkedInToday) return 'Check in today to keep your ' + streak.count + '-day streak!';
+  if (streak.count === 1) return 'Day 1 complete! Come back tomorrow!';
+  if (streak.count < 5) return streak.count + ' days in a row! Way to go!';
+  return streak.count + ' days in a row! Super explorer!';
+}
+
+function renderDailyStreakWidget(container, profileId, onChanged) {
+  if (!container) return;
+  var id = profileId || '';
+  var streak = getDailyStreak(id);
+  var dayLabel = streak.count === 1 ? 'day' : 'days';
+  var dotsHtml = streak.days.map(function (day) {
+    var cls = 'streak-day-dot' + (day.active ? ' is-active' : '') + (day.isToday ? ' is-today' : '');
+    var inner = day.active ? drawSmallIcon('check', 'small-icon') : '<span>' + makeTextSafe(day.label) + '</span>';
+    return '<div class="streak-day-item">' +
+      '<span class="' + cls + '" aria-label="' + makeTextSafe(day.key + (day.active ? ' completed' : ' not yet')) + '">' + inner + '</span>' +
+      '<span class="streak-day-label">' + makeTextSafe(day.isToday ? 'Today' : day.label) + '</span>' +
+    '</div>';
+  }).join('');
+
+  var btnHtml = streak.checkedInToday
+    ? '<span class="streak-done-tag">' + drawSmallIcon('circle-check', 'small-icon') + '<span>Checked in today!</span></span>'
+    : '<button type="button" class="button button-yellow streak-checkin-btn" data-streak-checkin="1">' + buildStreakFlameSvg(true, 18) + '<span>Check In Today!</span></button>';
+
+  container.innerHTML =
+    '<section id="daily-streak" class="streak-card" aria-label="Daily adventure streak">' +
+      '<div class="streak-card-top">' +
+        '<div class="streak-badge-main">' +
+          '<div class="streak-flame-circle' + (streak.checkedInToday || streak.count > 0 ? ' is-lit' : '') + '">' + buildStreakFlameSvg(streak.checkedInToday || streak.count > 0, 34) + '</div>' +
+          '<div>' +
+            '<p class="small-label">Daily Adventure Streak</p>' +
+            '<h2 class="streak-count-title"><span class="streak-count-num">' + streak.count + '</span> ' + dayLabel + '</h2>' +
+            '<p class="streak-status-text">' + makeTextSafe(getStreakHeadline(streak)) + '</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="streak-side-actions">' +
+          '<span class="streak-best-tag">' + drawSmallIcon('star', 'small-icon') + '<span>Best: ' + streak.best + ' ' + (streak.best === 1 ? 'day' : 'days') + '</span></span>' +
+          btnHtml +
+        '</div>' +
+      '</div>' +
+      '<div class="streak-week-row">' + dotsHtml + '</div>' +
+    '</section>';
+
+  var btn = container.querySelector('[data-streak-checkin]');
+  if (btn) {
+    btn.onclick = function () {
+      recordDailyCheckIn(id);
+      renderDailyStreakWidget(container, id, onChanged);
+      var newCircle = container.querySelector('.streak-flame-circle');
+      if (newCircle) newCircle.classList.add('is-popping');
+      if (typeof drawHeader === 'function') drawHeader();
+      if (typeof onChanged === 'function') onChanged(getDailyStreak(id));
+    };
   }
 }
 
@@ -806,6 +980,30 @@ function drawHeader() {
   var progressClass = 'top-link' + (activePageName === 'progress' ? ' active' : '');
   var helpClass = 'top-link' + (activePageName === 'help' ? ' active' : '');
 
+  var streakProfileId = user ? user.profileId : '';
+  var headerStreak = getDailyStreak(streakProfileId);
+  var showHeaderStreak = (activePageName === 'home' || !!user);
+  var headerStreakTitle = headerStreak.checkedInToday
+    ? 'Daily streak: ' + headerStreak.count + ' ' + (headerStreak.count === 1 ? 'day' : 'days') + ' (checked in today!)'
+    : 'Daily streak: ' + headerStreak.count + ' ' + (headerStreak.count === 1 ? 'day' : 'days') + ' — click to check in!';
+  var headerStreakHtml = '';
+  if (showHeaderStreak) {
+    var streakInner = buildStreakFlameSvg(headerStreak.checkedInToday || headerStreak.count > 0, 18) +
+      '<span class="streak-header-num">' + headerStreak.count + '</span>' +
+      '<span class="streak-header-label">' + (headerStreak.count === 1 ? 'day' : 'days') + '</span>';
+    if (headerStreak.checkedInToday && user) {
+      headerStreakHtml =
+        '<a href="./profile.html#daily-streak" class="streak-header-badge is-checked" title="' + makeTextSafe(headerStreakTitle) + '" aria-label="' + makeTextSafe(headerStreakTitle) + '">' +
+          streakInner +
+        '</a>';
+    } else {
+      headerStreakHtml =
+        '<button type="button" id="header-streak-btn" class="streak-header-badge' + (headerStreak.checkedInToday ? ' is-checked' : '') + '" title="' + makeTextSafe(headerStreakTitle) + '" aria-label="' + makeTextSafe(headerStreakTitle) + '">' +
+          streakInner +
+        '</button>';
+    }
+  }
+
   var accountButtonsHtml = '';
   if (user) {
     var badgeIcon = (user.profileType === 'child' && window.buildAvatarSvg)
@@ -813,6 +1011,7 @@ function drawHeader() {
       : drawSmallIcon('user-check', 'small-icon');
 
     accountButtonsHtml =
+      headerStreakHtml +
       '<a href="./profile.html" class="profile-badge-link">' +
         badgeIcon +
         '<span>' + makeTextSafe(user.nickname) + '</span>' +
@@ -823,6 +1022,7 @@ function drawHeader() {
       '</button>';
   } else if (session) {
     accountButtonsHtml =
+      headerStreakHtml +
       '<a href="./login.html" class="top-link">' + drawSmallIcon('user', 'small-icon') + '<span>Switch Profile</span></a>' +
       '<button type="button" id="header-logout-btn" class="logout-button">' +
         drawSmallIcon('log-out', 'small-icon') +
@@ -830,17 +1030,28 @@ function drawHeader() {
       '</button>';
   } else {
     accountButtonsHtml =
+      headerStreakHtml +
       '<a href="./login.html" class="top-link">' + drawSmallIcon('log-in', 'small-icon') + '<span>Log in</span></a>' +
       '<a href="./register.html" class="button button-yellow button-small">Sign up</a>';
   }
 
+  var mobileStreakHtml = showHeaderStreak
+    ? '<button type="button" id="mobile-streak-btn" class="streak-header-badge streak-header-mobile' + (headerStreak.checkedInToday ? ' is-checked' : '') + '">' +
+        buildStreakFlameSvg(headerStreak.checkedInToday || headerStreak.count > 0, 18) +
+        '<span>' + (headerStreak.checkedInToday ? headerStreak.count + '-day streak (Checked in!)' : 'Check in: ' + headerStreak.count + '-day streak') + '</span>' +
+      '</button>'
+    : '';
+
   var mobileAuthHtml = user
-    ? '<a href="./profile.html" class="button button-white button-wide">My Profile (' + makeTextSafe(user.nickname) + ')</a>' +
+    ? mobileStreakHtml +
+      '<a href="./profile.html" class="button button-white button-wide">My Profile (' + makeTextSafe(user.nickname) + ')</a>' +
       '<button type="button" id="mobile-logout-btn" class="button button-white button-wide">Log out</button>'
     : (session
-      ? '<a href="./login.html" class="button button-white button-wide">Choose Profile</a>' +
+      ? mobileStreakHtml +
+        '<a href="./login.html" class="button button-white button-wide">Choose Profile</a>' +
         '<button type="button" id="mobile-logout-btn" class="button button-white button-wide">Log out</button>'
-      : '<a href="./login.html" class="button button-white">Log in</a>' +
+      : mobileStreakHtml +
+        '<a href="./login.html" class="button button-white">Log in</a>' +
         '<a href="./register.html" class="button button-yellow">Sign up</a>');
 
   var mobilePanelHtml = mobileMenuOpen
@@ -910,6 +1121,28 @@ function drawHeader() {
       openPrivacyPanel();
     };
   }
+
+  function handleHeaderStreakClick() {
+    var currentStreak = getDailyStreak(streakProfileId);
+    if (!currentStreak.checkedInToday) {
+      recordDailyCheckIn(streakProfileId);
+      drawHeader();
+      var profileWidget = document.getElementById('daily-streak-root');
+      if (profileWidget && typeof renderDailyStreakWidget === 'function') {
+        renderDailyStreakWidget(profileWidget, streakProfileId);
+      }
+      var refreshedBadge = document.getElementById('header-streak-btn');
+      if (refreshedBadge) refreshedBadge.classList.add('is-popping');
+    } else if (user) {
+      window.location.href = './profile.html#daily-streak';
+    }
+  }
+
+  var headerStreakBtn = document.getElementById('header-streak-btn');
+  if (headerStreakBtn) headerStreakBtn.onclick = handleHeaderStreakClick;
+
+  var mobileStreakBtn = document.getElementById('mobile-streak-btn');
+  if (mobileStreakBtn) mobileStreakBtn.onclick = handleHeaderStreakClick;
 }
 
 // Draws the bottom footer with student names, links, contact info, and social links

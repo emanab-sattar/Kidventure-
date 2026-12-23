@@ -541,7 +541,7 @@ function startLoadingAdventure(panel, worldName, opts) {
   function closerToClimbSpot() { return CLIMB_AT > 0 && Math.abs(state.groundX - climbSpotX) < Math.abs(state.groundX - base[0]); }
 
   function updateBadge() {
-    if (topText) topText.parentNode.style.display = inTown ? 'none' : ''; // the town has no counter: just play
+    if (topText && topText.parentNode) topText.parentNode.style.display = inTown ? 'none' : ''; // the town has no counter: just play
     if (inTown) return;
     if (topText) topText.textContent = 'Top: ' + state.tops + (state.tags ? ' \u00B7 Escapes: ' + state.tags : '') +
       (state.marshmallows ? ' \u00B7 Marshmallows: ' + state.marshmallows : '');
@@ -946,10 +946,12 @@ function startLoadingAdventure(panel, worldName, opts) {
     return null;
   }
   function goToWorld(name, x) {
+    state.mode = 'leaving';
     stage.classList.add('is-leaving'); // a quick fade, then the new place
-    later(320, function () { startLoadingAdventure(panel, name, { x: x }); });
+    later(120, function () { startLoadingAdventure(panel, name, { x: x }); });
   }
   function useDoor(door) {
+    if (state.mode === 'door' || state.mode === 'leaving') return;
     if (state.biking) hopOffBike(true);
     state.mode = 'door';
     state.run = state.hold = 0;
@@ -971,9 +973,10 @@ function startLoadingAdventure(panel, worldName, opts) {
       later(3400, function () { goToWorld(door.to); });
       return;
     }
+    stage.setAttribute('data-opening-door', door.id);
     stage.classList.add('is-door-open');
     playHootSound(door.id === 'market' ? 'whoosh' : 'tap');
-    later(650, function () { goToWorld(door.to, door.toX); });
+    later(220, function () { goToWorld(door.to, door.toX); });
   }
   // the bicycle: hop on, ride fast, hop off
   function startBike() {
@@ -1082,6 +1085,8 @@ function startLoadingAdventure(panel, worldName, opts) {
     if (state.cart.length >= 10) { say('Cart full! Time to pay.'); return; }
     state.cartParked = false; // the cart comes with you again
     state.cart.push(el.getAttribute('data-item'));
+    state.pickedItemX = state.groundX; // don't immediately pop up "Take" after just adding it
+    state.hint = null;
     renderCart();
     flash(el, 700);
     if (cartEl) pop(cartEl);
@@ -1276,7 +1281,11 @@ function startLoadingAdventure(panel, worldName, opts) {
       if (state.groundX > 84) return { label: 'Bake', act: function () { quickTap(stage.querySelector('[data-tap="oven"]'), 'oven'); } };
     }
     if (worldName === 'town-market') {
-      if (state.groundX > 62) return state.cart.length ? { label: 'Pay', act: checkout } : null;
+      if (state.groundX > 72) return state.cart.length ? { label: 'Pay', act: checkout } : null;
+      if (state.pickedItemX !== undefined && state.pickedItemX !== null) {
+        if (Math.abs(state.groundX - state.pickedItemX) < 3.5) return null;
+        state.pickedItemX = null;
+      }
       var item = nearest('[data-item]', 5);
       if (item) return { label: 'Take', act: function () { pickItem(item); } };
     }
@@ -1763,7 +1772,7 @@ function startLoadingAdventure(panel, worldName, opts) {
         state.lastInput = now - 4000;
       }
     }
-    if (inTown) { if (busEl) updateBus(dt); placeTownThings(moving); }
+    if (inTown) { if (busEl && state.mode !== 'door' && state.mode !== 'leaving') updateBus(dt); placeTownThings(moving); }
     updateHint();
     hero.classList.toggle('is-moving', moving && state.mode !== 'swing' && !state.biking);
     cat.classList.toggle('is-moving', catMoving || (moving && !state.tag && state.mode !== 'swing'));

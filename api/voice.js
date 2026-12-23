@@ -21,20 +21,38 @@ function getRequestData(req) {
     return {};
   }
   if (typeof req.body === 'string') {
-    return JSON.parse(req.body);
+    try {
+      return JSON.parse(req.body);
+    } catch (e) {
+      return null;
+    }
   }
   return req.body;
 }
 
-// Helper 2: Set strict CORS headers allowing only our live Kidventure site
+function isSameOrigin(req, origin) {
+  try {
+    var originUrl = new URL(origin);
+    var hostHeader = String(
+      (req.headers && (req.headers['x-forwarded-host'] || req.headers.host)) || ''
+    )
+      .split(',')[0]
+      .trim();
+    return Boolean(hostHeader && originUrl.host === hostHeader);
+  } catch (error) {
+    return false;
+  }
+}
+
+// Helper 2: Set strict CORS headers allowing our live Kidventure site and same-origin requests
 function applyCors(req, res) {
   var origin = req.headers && req.headers.origin ? String(req.headers.origin) : '';
   res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
-  if (origin === ALLOWED_ORIGIN) {
-    res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
+  if (origin === ALLOWED_ORIGIN || (origin && isSameOrigin(req, origin))) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
     return true;
   }
   return !origin;
@@ -147,6 +165,9 @@ module.exports = async function handler(req, res) {
     }
 
     var body = getRequestData(req);
+    if (!body || typeof body !== 'object') {
+      return res.status(400).json({ ok: false, error: 'Invalid request body.' });
+    }
     var text = typeof body.text === 'string' ? body.text : '';
     var token = typeof body.token === 'string' ? body.token : '';
     var playerLabel = typeof body.player === 'string' ? body.player : '';
@@ -160,9 +181,8 @@ module.exports = async function handler(req, res) {
     var spokenText = voiceSigning.fillPlayer(text, playerLabel);
 
     var model = process.env.GEMINI_TTS_MODEL || DEFAULT_TTS_MODEL;
-    // The voice the kids picked, if it is one of Hoot's voices; otherwise the default
-    var pickedVoice = typeof body.voice === 'string' ? body.voice : '';
-    var voiceName = voiceSigning.isHootVoice(pickedVoice) ? pickedVoice : (process.env.HOOT_VOICE || DEFAULT_HOOT_VOICE);
+    // Hoot always uses the Leda voice
+    var voiceName = DEFAULT_HOOT_VOICE;
 
     var geminiBody = {
       contents: [{ role: 'user', parts: [{ text: HOOT_STYLE + spokenText }] }],

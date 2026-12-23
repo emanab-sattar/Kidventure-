@@ -1,14 +1,28 @@
 var ALLOWED_ORIGIN = 'https://kidventure-three.vercel.app';
 
-// Helper 1: Set strict CORS headers allowing only our live Kidventure site
+function isSameOrigin(req, origin) {
+  try {
+    var originUrl = new URL(origin);
+    var hostHeader = String(
+      (req.headers && (req.headers['x-forwarded-host'] || req.headers.host)) || ''
+    )
+      .split(',')[0]
+      .trim();
+    return Boolean(hostHeader && originUrl.host === hostHeader);
+  } catch (error) {
+    return false;
+  }
+}
+
+// Helper 1: Set strict CORS headers allowing our live Kidventure site and same-origin requests
 function applyCors(req, res) {
   var origin = req.headers && req.headers.origin ? String(req.headers.origin) : '';
   res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'POST, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
-  if (origin === ALLOWED_ORIGIN) {
-    res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
+  if (origin === ALLOWED_ORIGIN || (origin && isSameOrigin(req, origin))) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
     return true;
   }
 

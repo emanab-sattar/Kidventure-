@@ -126,7 +126,7 @@
       if (!user || !lab.mission || LAB_RESUME_STEPS.indexOf(lab.step) === -1) return;
       lab.resume = {
         v: 1, savedAt: Date.now(), step: lab.step, background: labBackground, bgPicked: lab.bgPicked,
-        battle: lab.battle, teams: lab.teams.map(function (t) { return { animal: t.animal, tries: t.tries.slice() }; }),
+        battle: lab.battle, soloAvatar: currentSoloAvatar(), teams: lab.teams.map(function (t) { return { animal: t.animal, tries: t.tries.slice() }; }),
         planTeam: lab.planTeam, finishOrder: lab.finishOrder.slice(),
         mission: lab.mission, flipped: lab.flipped, planChecks: lab.planChecks, sketched: lab.sketched,
         timerMinutes: lab.timerMinutes, round: lab.round, tries: lab.tries, used: lab.used,
@@ -188,6 +188,7 @@
       return {
         step: step, background: LAB_BACKGROUNDS.indexOf(d.background) !== -1 ? d.background : 'spooky', bgPicked: d.bgPicked === true,
         battle: d.battle === true,
+        soloAvatar: LAB_TEAM_ANIMALS.indexOf(d.soloAvatar) !== -1 ? d.soloAvatar : currentSoloAvatar(),
         teams: [0, 1].map(function (t) {
           var team = (Array.isArray(d.teams) && d.teams[t]) || {};
           return { animal: LAB_TEAM_ANIMALS.indexOf(team.animal) !== -1 ? team.animal : (t ? 'fox' : 'bunny'), tries: triesList(team.tries) };
@@ -210,7 +211,7 @@
       lab.resume = null;
       if (!r) { clearLabResume(user); drawLabPage(); return; }
       resetMission();
-      ['battle', 'teams', 'planTeam', 'finishOrder', 'mission', 'flipped', 'planChecks', 'sketched', 'timerMinutes', 'round', 'tries', 'used',
+      ['battle', 'soloAvatar', 'teams', 'planTeam', 'finishOrder', 'mission', 'flipped', 'planChecks', 'sketched', 'timerMinutes', 'round', 'tries', 'used',
         'hadMiss', 'perfect', 'fixed', 'testedFive', 'twistDone', 'beatClock', 'fixRound', 'review', 'cardName', 'model'].forEach(function (k) { lab[k] = r[k]; });
       lab.timerStarted = false; // the build timer starts again from the top
       labBackground = r.background;
@@ -308,7 +309,10 @@
       fixRound: false,
       used: [false, false, false],
       sketchUrl: '',
-      sketchInkUrl: ''
+      sketchInkUrl: '',
+      buildCartoonUrl: '',
+      buildShelfCartoonUrl: '',
+      soloAvatar: ''
     };
 
     // Takes the child back to the My Progress page
@@ -316,10 +320,36 @@
       window.location.href = './progress.html';
     }
 
-    // Which animal explores Hoot's Adventure while the AI works
+    function soloAvatarKey() {
+      return labSaveKey(user) + '-avatar';
+    }
+
+    function loadLabSoloAvatar() {
+      try {
+        var saved = localStorage.getItem(soloAvatarKey());
+        return saved && LAB_TEAM_ANIMALS.indexOf(saved) !== -1 ? saved : '';
+      } catch (err) {
+        return '';
+      }
+    }
+
+    function saveLabSoloAvatar(animal) {
+      if (!user || LAB_TEAM_ANIMALS.indexOf(animal) === -1) return;
+      try { localStorage.setItem(soloAvatarKey(), animal); } catch (err) { /* private mode */ }
+    }
+
+    function currentSoloAvatar() {
+      if (lab.soloAvatar && LAB_TEAM_ANIMALS.indexOf(lab.soloAvatar) !== -1) return lab.soloAvatar;
+      var saved = user ? loadLabSoloAvatar() : '';
+      if (saved) return saved;
+      if (user && user.avatar && LAB_TEAM_ANIMALS.indexOf(user.avatar) !== -1) return user.avatar;
+      return 'bunny';
+    }
+
+    // Which animal explores Hoot's Big Lab while the AI works
     function getLoadingAvatar() {
       if (lab.battle) return lab.teams[0].animal;
-      return (user && user.avatar) || 'owl';
+      return currentSoloAvatar();
     }
 
     function tokenFor(text) {
@@ -335,12 +365,13 @@
     }
 
     // Stream-preload the default Lab tune immediately (before auth) so it starts with zero delay
+    var LAB_DEFAULT_MUSIC = 'music-menu';
     function preloadLabMusic() {
       if (lab.musicPreloaded) return;
       lab.musicPreloaded = true;
       if (typeof preloadHootMusic === 'function') {
-        preloadHootMusic('lab-lobby');
-        var defaultEl = typeof getHootMusicElement === 'function' ? getHootMusicElement('lab-lobby') : null;
+        preloadHootMusic(LAB_DEFAULT_MUSIC);
+        var defaultEl = typeof getHootMusicElement === 'function' ? getHootMusicElement(LAB_DEFAULT_MUSIC) : null;
         var loadRest = function () {
           ['lab-theme', 'lab-theme-moonlit', 'lab-theme-snow', 'lab-build'].forEach(function (name) { preloadHootMusic(name); });
         };
@@ -353,8 +384,7 @@
       }
     }
 
-    // The Lab has its own music that plays the whole time (our own tunes in sounds/lab-*.mp3):
-    // a general tune (lab-lobby) plays until a background is picked, then each background has its own theme,
+    // The Lab plays a cheerful welcome tune (music-menu) until a background is picked, then each background has its own theme,
     // and a faster tune plays while the build timer is running.
     var LAB_THEME_FOR = { spooky: 'lab-theme', moonlit: 'lab-theme-moonlit', snow: 'lab-theme-snow' };
     function labMusic() {
@@ -362,7 +392,7 @@
       var building = lab.step === 'build' && lab.timerStarted && lab.timerMinutes > 0 && lab.timer && !lab.timer.isPaused() && lab.timer.left() > 0;
       // while Hoot works, play the room's own music inside Hoot's Big Lab
       var loadingTrack = lab.step === 'loading' && lab.hq ? 'lab-hq-' + lab.hq.room() : '';
-      var track = loadingTrack || (building ? 'lab-build' : !lab.bgPicked ? 'lab-lobby' : (LAB_THEME_FOR[labBackground] || 'lab-theme'));
+      var track = loadingTrack || (building ? 'lab-build' : !lab.bgPicked ? LAB_DEFAULT_MUSIC : (LAB_THEME_FOR[labBackground] || 'lab-theme'));
       if (HOOT_MUSIC_TRACK !== track) setHootMusicTrack(track);
       startHootMusic();
     }
@@ -390,8 +420,9 @@
 
     function volumeHtml(kind, label, isOn) {
       var level = Math.round(hootVolume[kind] * 100);
+      var eq = kind === 'music' ? '<span class="mix-eq" aria-hidden="true"><i></i><i></i><i></i></span>' : '';
       return '<div class="mix-control' + (isOn ? '' : ' is-off') + '">' +
-        '<button type="button" class="mix-toggle" data-act="mix-toggle" data-kind="' + kind + '" aria-pressed="' + isOn + '"><span>' + label + ': ' + (isOn ? 'On' : 'Off') + '</span></button>' +
+        '<button type="button" class="mix-toggle" data-act="mix-toggle" data-kind="' + kind + '" aria-pressed="' + isOn + '">' + eq + '<span>' + label + ': ' + (isOn ? 'On' : 'Off') + '</span></button>' +
         '<input type="range" class="mix-slider" data-kind="' + kind + '" min="0" max="100" step="5" value="' + level + '" aria-label="' + label + ' volume" style="--level: ' + level + '%" />' +
         '</div>';
     }
@@ -439,13 +470,13 @@
 
     // The drawing rules for Hoot's picture of the child's invention (only numbers and colour names come back)
     function shapesGuide() {
-      return 'DRAWING: "shapes" must faithfully convert the child\'s ACTUAL uploaded photo of what they built into a detailed, colourful Kidventure-style cartoon sticker (NOT their earlier plan sketch and NOT a generic box). ' +
-        'Use 24 to 42 layered shapes on a 100 by 100 canvas (x goes right, y goes down), standing squarely on the floor at y = 94 and filling most of the canvas (width 68 to 88). ' +
+      return 'DRAWING: "shapes" must turn what the child built in the photo into a cute, chunky, flat-pastel Kidventure-style cartoon sticker sketch (like a friendly kids\' picture-book illustration—NOT a filtered photo, NOT photorealistic, NOT their earlier plan sketch, and NOT a generic box). ' +
+        'Use 24 to 42 clean, bold layered shapes on a 100 by 100 canvas (x goes right, y goes down), standing squarely on the floor at y = 94 and filling most of the canvas (width 68 to 88). ' +
         'Shapes: {"s": "circle", "x", "y", "r"}, {"s": "ellipse", "x", "y", "rx", "ry"}, {"s": "rect", "x", "y", "w", "h", "round"}, {"s": "poly", "points": [[x, y], ...] (3 to 10 points)}, {"s": "line", "points": [[x, y], ...], "width": 2 to 8}. ' +
         'Every shape has a "color" from: ' + SHAPE_COLOR_NAMES.join(', ') + '. ' +
-        'PHOTO-TO-DRAWING RULES: trace the exact silhouette, proportions, part count, tilts, angles, and positions seen in the photo (plus any details the child explained). Ignore hands, people, tables, walls, and background clutter. ' +
-        'Layer strictly from back to front: (1) back panels/supports in colors closest to the real build (brown for cardboard, white for paper, blue/pink/yellow/green/orange for cups, toys, tape, LEGO), (2) main body/frame, (3) every attached piece (ramps, flaps, bridges, handles, wheels, arches, lids, rubber bands, strings, stacked cups) joined at the exact real spot, (4) crisp crafting details (inner hollows, rims, cardboard ridges, fold creases, short white tape strips at seams, dots/buttons, shadows in dark/darkblue/darkpink/darkgreen/gold, and any snacks/blocks/toys sitting on or inside it). ' +
-        'Draw ONLY the real invention and what it holds: NO sparkles, stars, glitter, floating dots, text, or people. ';
+        'CARTOON SKETCH RULES: capture the recognizable silhouette, part count, tilts, handles, lids, ramps, cups, and proportions of the real build using simplified, chunky, cheerful flat-color cartoon shapes with generous rounding and cute Kidventure palette colors (swap dull greys/glare for clean pastel blue, cream, mint, yellow, coral, or soft dark outlines). Ignore hands, people, tables, walls, lighting reflections, and background clutter. ' +
+        'Layer strictly from back to front: (1) main back panels/supports in cheerful cartoon colors matching the real parts, (2) chunky main body/frame, (3) every attached piece (ramps, flaps, bridges, handles, wheels, arches, lids, rubber bands, strings, stacked cups, spouts) joined at the right spot, (4) playful flat cartoon details (inner hollows, rims, fold creases, short white tape strips, dots/buttons, crisp dark/darkblue/darkpink/darkgreen/gold outline/shadow accents, and any snacks/blocks/toys resting on or inside it). ' +
+        'Draw ONLY the cartoon invention and what it holds: NO photorealism, NO sparkles, stars, glitter, floating dots, text, or people. ';
     }
 
     // The client's things from the story: a drawing we have, or the AI's shapes (numbers and colour names only, checked)
@@ -476,58 +507,77 @@
       // Mode 1: a brand-new mission with an animal client
       if (lab.loadingMode === 'challenge') {
         var avoidText = usedChallengeTitles.length > 0 ? 'Do NOT repeat any of these previous missions: ' + usedChallengeTitles.join(', ') + '. ' : '';
-        var problemTypes = ['building a strong bridge or span over a gap', 'protecting a soft object from a gentle drop or bump', 'balancing an uneven load without tipping', 'sending a clear signal or message across a room', 'sorting different-sized items automatically', 'measuring or comparing weight or distance', 'making a wind-powered mover or sail', 'building a ramp or chute that steers something to a target', 'making a grabber or reach-extender tool', 'building a tall stand that resists a wiggle or push', 'making a lever or catapult to gently toss a paper ball', 'designing a two-part helper that carries and stops safely', 'making a directional shadow signal or pointer'];
+        var problemTypes = [
+          'building a strong bridge or span over a gap that holds uneven weight',
+          'protecting a soft object from a gentle drop AND a side bump',
+          'balancing a lopsided load so it stays level without tipping',
+          'sending a clear two-part signal or message across a room using sound or motion',
+          'sorting different-sized items automatically down one track',
+          'measuring or comparing weight or distance accurately without a ruler or scale',
+          'making a wind-powered mover that steers around an obstacle to a target',
+          'building a curved ramp or self-braking chute that lands an item inside a small zone',
+          'making a mechanical grabber or reach-extender that picks up two different shapes',
+          'building a tall tower with the fewest parts that resists a wiggle and holds a load',
+          'making a lever or launcher that hits a specific landing zone consistently',
+          'designing a two-stage helper that carries an item, stops on cue, and releases it safely',
+          'building a counterweight lifter that raises a small toy from floor level without touching the toy',
+          'making a directional pointer or weather vane that reacts to a gentle breeze and returns to steady'
+        ];
         var chosenType = problemTypes[Math.floor(Math.random() * problemTypes.length)];
-        var extraSkills = ['physical (careful hands, fine motor building)', 'social (planning or testing with a family member or friend)', 'emotional (patience, trying again after a design fails)'];
+        var extraSkills = ['physical (steady hands, fine motor assembly, careful aiming)', 'social (planning, role-sharing, or testing with a family member or friend)', 'emotional (staying calm after a failed test, diagnosing why it failed, and improving)'];
         var chosenSkill = extraSkills[Math.floor(Math.random() * extraSkills.length)];
+        var ageDifficultyRule = ageGroup === '6-8'
+          ? 'AGES 6-8 CHALLENGE: Give an exciting, hands-on puzzle with ONE clear physical test AND ONE simple constraint (for example: holds 2 small toys through 3 gentle shakes, rolls a paper ball around a shoe obstacle into a target zone, or stands taller than a cup during 3 puffs of air). Make it genuinely fun and tricky enough that the first try might wobble or miss!'
+          : ageGroup === '9-10'
+            ? 'AGES 9-10 CHALLENGE: Make it a real multi-part engineering puzzle with a specific measurable target AND TWO competing constraints (for example: spans a book-wide gap while holding 3 blocks without sagging, slides a toy into a narrow landing zone without overshooting, or lifts a toy off the floor without touching it directly). A flat sheet or single cup must FAIL—the child needs real structure (triangles, braces, counterweights, angled guides, or levers).'
+            : 'AGES 11-12 CHALLENGE: Run it like a junior engineering contest! Include a clear numeric target, TWO real constraints, and a design trade-off where improving one part risks breaking another (for example: tallest free-standing tower using only 2 of the 3 items that holds 2 blocks through 5 firm floor taps; self-braking ramp that launches a paper ball across a gap and stops inside a hand-width zone; mechanical arm that lifts and releases 2 different items from arm\'s length; or a pivoting bridge that opens and re-closes while holding weight). Require real redesign and iteration.';
 
         var challengePrompt =
           'You are Hoot, a friendly inventor guide for a child aged ' + ageGroup + '. ' +
           SAFETY_RULES +
-          'Create ONE genuinely challenging inventor mission. An animal client has a tricky engineering problem, and the child builds a clever solution offline with household items, tests it 5 times, then shows it and explains how it works. ' +
-          'It must build real engineering thinking, problem-solving, logic, and iteration—NOT an easy 1-minute craft like simply putting toys in a cup or setting things on a flat sheet. ' +
+          'Create ONE genuinely clever, engaging, and challenging inventor mission. An animal client has an urgent, playful, story-driven engineering problem, and the child builds an original solution offline with everyday items, tests it 5 times, diagnoses what fails, and shows how it works. ' +
+          'It must spark real curiosity, engineering thinking, logic, physics intuition, and iteration—NEVER a dull 1-minute craft like simply putting toys in a cup, folding a plain tray, or taping things to a flat sheet. ' +
           'Kind of problem: ' + chosenType + '. Extra skill to emphasize: ' + chosenSkill + '. ' +
 
           'CORE RULE: the title, story, client, goal, test, materials, and safety tip must all describe the SAME single mission. ' +
-          'Decide the goal first: what the finished build must DO, with a concrete, testable challenge the child can test alone at home. ' +
-          'Then write a title and story that only explain that goal. Every detail in the story must be something the child can build, test, or use. ' +
+          'Decide the measurable goal first: what the finished build must DO and what counts as a clear win versus a clear fail. ' +
+          'Then write a punchy title and lively story with playful stakes (like a surprise breeze, a wobbling obstacle, a tiny landing zone, or a big deadline in the client\'s world). Every detail in the story must matter to the build or test. ' +
 
           'CLIENT: "client" is one animal from this list: ' + LAB_CLIENTS.join(', ') + '. "clientName" is a short, fun first name (1 word). ' +
-          '"say" is what the client says to the child: 1 short sentence, under 14 words, asking for help with exactly the goal. The client has the problem, and the child is the inventor who helps. ' +
+          '"say" is what the client says to the child: 1 lively sentence, under 14 words, asking for help with exactly the goal. The client has the problem, and the child is the inventor who solves it. ' +
 
           'HOME TEST RULE: the child must be able to test the build at home with safe items and no machines. ' +
           'The thing being moved, protected, or held must be a safe stand-in the child owns (a paper ball, a toy, a block, a plastic cup), never anything glass, breakable, tiny, or swallowable. ' +
           'The child tries it 5 times, so one try must be quick, repeatable, done on the floor, and must not break anything. ' +
-          '"howToTest": 1 short sentence saying how to do one try with a clear action (tilt, shake, blow, push, drop, or signal). "testQuestion": a yes or no question with a clear pass condition the child checks after each try (for example: "Did all 3 blocks stay on after 5 gentle shakes?"). ' +
+          '"howToTest": 1 crisp sentence saying how to run one fair, repeatable try with a clear action (tilt, shake, blow, push, drop, or ring/signal) and measurable distance, count, or target. ' +
+          '"testQuestion": a strict yes-or-no question with a clear pass/fail rule the child checks after each try (for example: "Did all 3 blocks stay on across the gap during 5 firm table taps without sagging?"). ' +
 
-          'OPEN-ENDED RULE: no instructions and no build plan, and many different ways to solve it. ' +
+          'OPEN-ENDED RULE: no instructions and no build plan—many clever designs should be possible. ' +
           '"materials": exactly 3 soft, light, unbreakable household items. Choose them from this list when you can: ' + LAB_MATERIAL_POOL.join(', ') + '. ' +
-          'Paper, cardboard, and tape are always allowed, so do not list them. The 3 items must be a surprising, loose mix that makes the child think—not the obvious parts of one ready-made solution—and each must be usable in this mission. No cutting, no tools, no chemicals. ' +
-          '"planQuestions": 3 short questions (under 9 words each) that push real engineering thinking (such as what could fail first, how to balance weight, or how to brace a weak spot). Never give the answer. ' +
-          '"buildTip": 1 short sentence with a real structural hint (such as folding paper into triangles or making a wide base), never the whole solution. ' +
-          '"twist": a noticeably harder level 2 for the SAME goal and the same build, adding a real new engineering test on the floor (for example: one extra block plus a gentle shake, moving it twice as far, using a smaller base, or testing with a steady blow of air). ' +
+          'Paper, cardboard, and tape are always allowed, so do not list them. Pick a surprising, creative mix that forces clever thinking (never 3 obvious parts of one ready-made solution), and make sure each item can genuinely help solve this mission. No cutting, no tools, no chemicals. ' +
+          '"planQuestions": 3 sharp questions (under 10 words each) that push real engineering thinking (such as what is the weakest spot, how to counter the failure force, or what trade-off you must make). Never give away the answer. ' +
+          '"buildTip": 1 short sentence with a real structural/physics principle hint (like triangles stopping wobble, wide bases lowering tipping, friction slowing a slide, or levers trading distance for lift), never the whole solution. ' +
+          '"twist": a noticeably harder Level 2 for the SAME goal and build that introduces a NEW failure mode or constraint—NOT just "add one more item" every time (for example: add a steady crosswind blow test, double the gap or distance, shrink the landing target by half, remove one support leg, or trigger it hands-free). ' +
           '"safetyReminder": one short sentence naming the biggest real risk in THIS mission. ' + grownUpRule +
           '"testAction": the one move the test makes, so the game can act it out: tilt (tip it a little), shake (wiggle it), blow (wind or air), push (a gentle push), drop (let it fall or land), or ring (a signal, sound or message reaching someone). ' +
           '"testLoad": how many small things sit on or in the invention during the test, a whole number from 0 to 3 (0 when nothing sits on it). The twist also has an "action" from the same list. ' +
 
           'SETTING: the story must happen in ' + LAB_WORLD_WORDS[labWorldFor()] + ', because that is the picture the child sees. The client lives there or is visiting. ' +
-          'PROPS: "props" shows THE PROBLEM from the story inside the client\'s world, so a child sees it at a glance (for example: the tilted shelf with snacks sliding off, the cracked egg nest, the door nobody hears). Give 1 prop, or 2 only if both are named in the story. ' +
+          'PROPS: "props" shows THE PROBLEM from the story inside the client\'s world, so a child sees it at a glance (for example: the tilted shelf with snacks sliding off, the cracked nest, the blocked gap). Give 1 prop, or 2 only if both are named in the story. ' +
           'Never add a random object, fruit, or food the story does not name, and nothing that would not be in that world (no apples on an iceberg). ' +
-          'Each has "name" (1 or 2 words) and "drawing": one of ' + Object.keys(ANIMATION_DRAWINGS).join(', ') + ' only if it is exactly that thing, otherwise "". ' +
+          'Each has "name" (1 or 2 words) and "drawing": one of ' + Object.keys(ANIMATION_DRAWINGS).slice(0, 30).join(', ') + ' only if it is exactly that thing, otherwise "". ' +
           'Only when "drawing" is "", add "shapes": a cute, colourful, easy-to-recognise drawing of the problem with 8 to 16 shapes (show what goes wrong, like things sliding off with little motion lines) on a 100 by 100 canvas standing at y = 94, using {"s": "circle", "x", "y", "r"}, {"s": "ellipse", "x", "y", "rx", "ry"}, {"s": "rect", "x", "y", "w", "h", "round"}, {"s": "poly", "points": [[x, y], ...]}, {"s": "line", "points": [[x, y], ...], "width"}, each with a "color" from: ' + SHAPE_COLOR_NAMES.join(', ') + '. ' +
-          'Avoid overused or overly easy ideas: plain baskets, flat trays, open cups that just hold things, lost or runaway things to catch. ' +
+          'Avoid boring or overused ideas: plain baskets, flat trays, open cups that just hold things, static holders with no real test force, or lost things to catch. ' +
           avoidText + 'Do not repeat an earlier setting, client, or kind of problem, even with a new title. ' +
 
           'AGE AND LANGUAGE: ' + getAgeCriteria(ageGroup) + ' ' +
           'Use only everyday words a child aged ' + ageGroup + ' knows, and one idea per sentence. ' +
-          'DIFFICULTY BY AGE: for ages 6-8, give a fun, real building challenge with one clear test (like holding 2 toys during a tilt or reaching a target a hand-span away). ' +
-          'For ages 9-12, make it truly challenging like a junior engineering contest: include a specific measurable target AND a real constraint (for example: holds 3 blocks across a book-wide gap, survives 5 gentle pushes without sliding off, moves a paper ball 3 steps without touching it, or keeps something safe from a knee-high drop) where a single flat piece will FAIL. ' +
-          'For ages 9-12, require a clever multi-part solution (balance, bracing, hinge, ramp, lever, or counterweight) where the child has to make real design trade-offs. ' +
-          'The younger the child, the shorter the story and goal. No grown-up or technical words. ' + readingRule + ' ' +
+          ageDifficultyRule + ' ' +
+          'The younger the child, the shorter the story and goal. No grown-up jargon. ' + readingRule + ' ' +
 
-          'CHECK BEFORE REPLYING: (a) the title, the client\'s words, and the goal all match, (b) every story detail is usable in the build, ' +
-          '(c) the child can test it 5 times at home with the listed items plus paper, cardboard, and tape, (d) the twist keeps the same goal and build, ' +
-          '(e) the safety tip is about this build, (f) nothing breaks the SAFETY RULES. If any check fails, rewrite. ' +
+          'CHECK BEFORE REPLYING: (a) the title, client\'s words, goal, and test all match, (b) a lazy flat sheet or single cup would FAIL the test, (c) the story has fun stakes and every detail connects to the build, ' +
+          '(d) the child can test it 5 times safely at home with the listed items plus paper, cardboard, and tape, (e) the twist adds a genuinely new constraint or failure mode, ' +
+          '(f) the safety tip fits this build, (g) nothing breaks the SAFETY RULES. If any check fails, rewrite. ' +
 
           'Reply with ONLY valid JSON, in this order: ' +
           '{"problemType": "2-4 words naming the kind of problem", ' +
@@ -609,6 +659,9 @@
           }
           croppedBase64 = scanResult.croppedBase64;
           mimeType = scanResult.mimeType;
+          // Never store or display a filtered real photo; only the AI's Kidventure-style cartoon SVG shapes are shown and saved.
+          lab.buildCartoonUrl = '';
+          lab.buildShelfCartoonUrl = '';
         }
         var photoWarning = unsafeInPhoto
           ? 'WARNING: the photo seems to show something unsafe (' + unsafeInPhoto + '). In "praise", kindly say this item is not safe for kids to use and to ask a grown-up. Do not use it in any idea or in the drawing. '
@@ -749,6 +802,8 @@
       lab.used = [false, false, false];
       lab.sketchUrl = '';
       lab.sketchInkUrl = '';
+      lab.buildCartoonUrl = '';
+      lab.buildShelfCartoonUrl = '';
       lab.model = null;
       lab.lastTry = null;
     }
@@ -787,7 +842,12 @@
       save.missions = save.missions + 1;
       save.badges = save.badges.concat(earned);
       var starCount = (stars.built ? 1 : 0) + (stars.tested ? 1 : 0) + (stars.improved ? 1 : 0);
-      save.shelf.push({ name: lab.cardName || lab.review.name, client: lab.mission.client, stars: starCount, shapes: lab.review.shapes });
+      save.shelf.push({
+        name: lab.cardName || lab.review.name,
+        client: lab.mission.client,
+        stars: starCount,
+        shapes: lab.review.shapes
+      });
       storeLabSave(user, save);
       lab.result = { stars: stars, starCount: starCount, badges: earned, xp: xp, rankUp: labRankFor(save.xp).index > before.index };
       saveToProgress();
@@ -880,6 +940,12 @@
       var save = lab.save;
       var rank = labRankFor(save.xp);
       var badges = save.badges.length;
+      var soloAnimal = currentSoloAvatar();
+      var soloLabel = soloAnimal.charAt(0).toUpperCase() + soloAnimal.slice(1);
+      var soloChips = LAB_TEAM_ANIMALS.map(function (a) {
+        var on = a === soloAnimal;
+        return '<button type="button" class="lab-animal' + (on ? ' is-on' : '') + '" data-act="solo-animal" data-animal="' + a + '" aria-pressed="' + on + '" aria-label="Pick ' + a + '">' + labAvatar(a, '') + '</button>';
+      }).join('');
       return resumeCardHtml() + '<div class="lab-hero">' +
         '<div class="lab-hero-text">' +
         '<p class="lab-kicker">AI Young Inventors Lab</p>' +
@@ -887,11 +953,17 @@
         '<p class="lab-text">Get a secret mission and 3 mystery materials. Sketch your idea, build it, test it, and show it to Hoot.</p>' +
         '<div class="lab-row">' + btn('start-solo', 'Get a mission', 'button-peach button-large', 'sparkles') + btn('battle-setup', 'Build Battle', 'button-white', 'user-check') + '</div>' +
         '</div>' +
-        // Hoot waits in the playroom with a welcome in a speech bubble
-        '<div class="lab-scene lab-hero-scene">' + labWorldHtml('hoot', {}) + '<p class="lab-client-say">Ready for a mission, inventor?</p></div>' +
+        // Hoot welcomes you alongside your chosen inventor cartoon
+        '<div class="lab-scene lab-hero-scene">' + labWorldHtml('hoot', {}) +
+        '<span class="lab-hero-you" aria-label="Your inventor: ' + makeTextSafe(soloLabel) + '">' + labAvatar(soloAnimal, '') + '<span>You</span></span>' +
+        '<p class="lab-client-say">Ready for a mission, inventor?</p></div>' +
         '</div>' +
         '<div class="lab-home">' +
         '<div class="lab-card lab-home-main">' +
+        '<div class="lab-solo-picker">' +
+        '<div class="lab-bar-row"><p class="lab-kicker">Pick your animal</p><span class="lab-inventor-pill">' + labAvatar(soloAnimal, '') + '<span>' + makeTextSafe(soloLabel) + '</span></span></div>' +
+        '<div class="lab-animals" role="group" aria-label="Pick your inventor animal">' + soloChips + '</div>' +
+        '</div>' +
         '<p class="lab-kicker">Pick a background</p>' +
         '<div class="lab-bg-options" role="radiogroup" aria-label="Background">' +
         LAB_BACKGROUNDS.map(function (bg) {
@@ -951,7 +1023,8 @@
         '</div>' + problemCardHtml(m) +
         '</div>' +
         '<div class="lab-card lab-brief">' +
-        '<p class="lab-new-pill">' + drawSmallIcon('sparkles', 'small-icon') + '<span>New mission</span></p>' +
+        '<div class="lab-brief-top"><p class="lab-new-pill">' + drawSmallIcon('sparkles', 'small-icon') + '<span>New mission</span></p>' +
+        (!lab.battle ? '<span class="lab-inventor-pill">' + labAvatar(currentSoloAvatar(), '') + '<span>Inventor</span></span>' : '') + '</div>' +
         '<h2 class="lab-title lab-title-icon">' + labIcon('mission', 'lab-icon-big') + '<span>' + makeTextSafe(m.title) + '</span></h2>' +
         '<p class="lab-text">' + makeTextSafe(m.story) + '</p>' +
         '<div class="lab-box lab-box-peach"><p class="lab-kicker">Your goal</p><p class="lab-text">' + makeTextSafe(m.goal) + '</p></div>' +
@@ -971,7 +1044,7 @@
       var m = lab.mission;
       var cards = m.materials.map(function (name, i) {
         var open = lab.flipped[i];
-        return '<button type="button" class="lab-flip' + (open ? ' is-open' : '') + '" data-act="flip" data-i="' + i + '" aria-pressed="' + open + '" aria-label="' + (open ? makeTextSafe(name) : 'Secret material ' + (i + 1) + ', tap to flip') + '" style="--tilt:' + [-5, 3, 6][i] + 'deg">' +
+        return '<button type="button" class="lab-flip' + (open ? ' is-open' : '') + '" data-act="flip" data-i="' + i + '" aria-pressed="' + open + '" aria-label="' + (open ? makeTextSafe(name) : 'Secret material ' + (i + 1) + ', tap to flip') + '" style="--tilt:' + [-2.5, 1.5, 2.5][i] + 'deg">' +
           '<span class="lab-flip-inner">' +
           '<span class="lab-flip-back"><span class="lab-flip-q">?</span><span class="lab-pill">Tap to flip!</span></span>' +
           '<span class="lab-flip-front"><span class="lab-kicker">Secret material</span><span class="lab-flip-art">' + labMaterialArt(name) + '</span><span class="lab-flip-name">' + makeTextSafe(name) + '</span></span>' +
@@ -1177,7 +1250,7 @@
       return '';
     }
 
-    // Shows Hoot's Kidventure drawing converted from the child's uploaded photo (Reveal stage, Twist, Award card & Shelf).
+    // Shows the Kidventure-style cartoon SVG sketch of the child's invention (Stage, Twist, Award card & Shelf).
     function buildArtHtml(small, fallbackShapes) {
       var shapes = fallbackShapes || (lab.review && lab.review.shapes) || (lab.model && lab.model.shapes) || null;
       if (shapes) return small ? labSmallShapesSvg(shapes) : drawShapesSvg(shapes);
@@ -1341,8 +1414,9 @@
     // and the client in the front row waiting to see the invention
     function backstageHtml() {
       var m = lab.mission;
-      var friends = LAB_TEAM_ANIMALS.filter(function (a) { return a !== m.client; });
-      var fans = [friends[m.number % friends.length], m.client, friends[(m.number + 3) % friends.length]];
+      var soloAnimal = currentSoloAvatar();
+      var friends = LAB_TEAM_ANIMALS.filter(function (a) { return a !== m.client && a !== soloAnimal; });
+      var fans = [lab.battle ? lab.teams[battleWinner()].animal : soloAnimal, m.client, friends[m.number % friends.length]];
       var stageArt = inventionArtHtml(false, lab.model && lab.model.shapes);
       return '<div class="show-backstage" aria-hidden="true">' +
         '<div class="bs-stars"><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
@@ -1392,13 +1466,19 @@
         '<div class="show-curtain show-curtain-left">' + LAB_CURTAIN_SVG + '</div><div class="show-curtain show-curtain-right">' + LAB_CURTAIN_SVG + '</div>' +
         '<div class="show-spot" aria-hidden="true"></div>' +
         '<div class="show-frame"><div class="show-art">' + buildArtHtml(false, r.shapes) + '</div></div>' +
-        '<div class="show-name"><span>' + (lab.battle ? 'Build Battle winner &middot; ' + makeTextSafe(labTeamName(lab.teams[battleWinner()])) : 'Introducing') + '</span><strong>' + makeTextSafe(lab.cardName || r.name) + '</strong></div>' +
+        '<div class="show-name"><span>' + (lab.battle ? 'Build Battle winner &middot; ' + makeTextSafe(labTeamName(lab.teams[battleWinner()])) : '<span class="lab-inventor-pill is-inline">' + labAvatar(currentSoloAvatar(), '') + '<span>Introducing</span></span>') + '</span><strong>' + makeTextSafe(lab.cardName || r.name) + '</strong></div>' +
         '<div class="show-host"><img src="./images/hoot-owl.svg" alt="Hoot the show host" /><p class="show-host-bubble" aria-live="polite">' + (lab.replies.length ? 'Thanks for telling me!' : 'Welcome to the Invention Show!') + '</p></div>' +
         '<div class="show-bubbles" aria-live="polite">' +
         '<p class="show-bubble">' + makeTextSafe(r.praise) + '</p>' +
         '<p class="show-bubble show-bubble-mint">' + makeTextSafe(r.ask) + '</p>' +
         '</div>' +
-        '<span class="show-applause" aria-hidden="true">Applause!</span>' +
+        '<div class="show-applause" aria-hidden="true">' +
+        '<span class="applause-burst applause-burst-left">&#10022;</span>' +
+        '<span class="applause-hand" style="--d:0s"><svg viewBox="0 0 40 40"><path d="M12 24L8 12a2.5 2.5 0 0 1 4.6-1.9L16 17V7a2.4 2.4 0 0 1 4.8 0v8.5L23 8a2.4 2.4 0 0 1 4.5 1.7l-2.6 8.3 3.2-2.6a2.3 2.3 0 0 1 3 3.5l-9.2 10.5c-2.8 3.2-8.2 2.4-9.9-1.4z" fill="#FFD6A5" stroke="#514168" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 6l2 3M29 4l-1 3.5M34 11l-3 1" stroke="#FF8CB8" stroke-width="2.2" stroke-linecap="round"/></svg></span>' +
+        '<span class="applause-word">Clap! Clap! Yay!</span>' +
+        '<span class="applause-hand is-flipped" style="--d:.16s"><svg viewBox="0 0 40 40"><path d="M12 24L8 12a2.5 2.5 0 0 1 4.6-1.9L16 17V7a2.4 2.4 0 0 1 4.8 0v8.5L23 8a2.4 2.4 0 0 1 4.5 1.7l-2.6 8.3 3.2-2.6a2.3 2.3 0 0 1 3 3.5l-9.2 10.5c-2.8 3.2-8.2 2.4-9.9-1.4z" fill="#FFE58F" stroke="#514168" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 6l2 3M29 4l-1 3.5M34 11l-3 1" stroke="#4FC3F7" stroke-width="2.2" stroke-linecap="round"/></svg></span>' +
+        '<span class="applause-burst applause-burst-right">&#10022;</span>' +
+        '</div>' +
         '</div>' +
         '<div class="lab-split">' +
         '<div class="lab-card"><p class="lab-kicker">Ideas to choose from</p><ul class="lab-tips">' + tips + '</ul>' +
@@ -1485,6 +1565,7 @@
         '<div class="lab-invention-card">' +
         '<div class="lab-card-art">' + buildArtHtml(false, r.shapes) + '</div>' +
         '<p class="lab-kicker">' + (lab.battle ? 'Winning invention &middot; ' + makeTextSafe(labTeamName(lab.teams[w])) : 'Invention card &middot; drawn from your build') + '</p>' +
+        (!lab.battle ? '<span class="lab-inventor-pill">' + labAvatar(currentSoloAvatar(), '') + '<span>Made by ' + makeTextSafe(currentSoloAvatar().charAt(0).toUpperCase() + currentSoloAvatar().slice(1)) + '</span></span>' : '<span class="lab-inventor-pill">' + labAvatar(lab.teams[w].animal, '') + '<span>' + makeTextSafe(labTeamName(lab.teams[w])) + '</span></span>') +
         '<p class="lab-card-name">' + makeTextSafe(lab.cardName || r.name) + '</p>' +
         '<p class="lab-small">For ' + makeTextSafe(lab.mission.clientName) + ' the ' + makeTextSafe(lab.mission.client) + ' &middot; Mission #' + lab.mission.number + '</p>' +
         ((lab.sketchInkUrl || lab.sketchUrl) ? '<div class="lab-plan-compare"><img src="' + (lab.sketchInkUrl || lab.sketchUrl) + '" alt="Your first sketch" /><span>Your first plan</span></div>' : '') +
@@ -1501,7 +1582,8 @@
       var rank = labRankFor(save.xp);
       var items = save.shelf.slice().reverse();
       var slots = items.map(function (item) {
-        return '<li class="lab-shelf-item"><span class="lab-shelf-art">' + labSmallShapesSvg(item.shapes) + '</span><span class="lab-shelf-name">' + makeTextSafe(item.name) + '</span>' +
+        var art = labSmallShapesSvg(item.shapes);
+        return '<li class="lab-shelf-item"><span class="lab-shelf-art">' + art + '</span><span class="lab-shelf-name">' + makeTextSafe(item.name) + '</span>' +
           '<span class="lab-shelf-stars" aria-label="' + item.stars + ' stars">' + labStarSvg(item.stars >= 1, 14) + labStarSvg(item.stars >= 2, 14) + labStarSvg(item.stars >= 3, 14) + '</span></li>';
       });
       // fill the last shelf row (3 per row), always with at least one empty spot for the next mission
@@ -1519,7 +1601,7 @@
         '<div class="lab-split lab-split-workshop">' +
         '<div class="lab-shelf"><div class="lab-bar-row"><span class="lab-kicker">My inventions</span><span class="lab-pill">' + save.shelf.length + '</span></div>' +
         '<ul class="lab-shelf-grid">' + slots.join('') + '</ul>' +
-        '<p class="lab-small">Every finished mission adds Hoot\'s drawing of what you built here. No photos are kept.</p></div>' +
+        '<p class="lab-small">Every finished mission adds a cartoon drawing of what you built here. No raw photos are kept.</p></div>' +
         '<div class="lab-workshop-side">' +
         '<div class="lab-card"><p class="lab-kicker">Inventor rank</p><ol class="lab-ranks">' + ladder + '</ol>' +
         '<div class="lab-bar" aria-hidden="true"><span style="width:' + rank.pct + '%"></span></div><p class="lab-small">' + save.xp + ' XP</p></div>' +
@@ -1622,9 +1704,10 @@
       panel.className = 'room-play-area hq-panel';
       var errorCard = card.querySelector('.room-error-card');
       if (errorCard) {
+        errorCard.classList.add('has-hq');
         var note = document.createElement('p');
         note.className = 'hq-error-note';
-        note.textContent = 'While you wait, explore Hoot\'s Big Lab!';
+        note.textContent = 'Take a quick break in Hoot\'s Big Lab while you get ready to try again!';
         errorCard.appendChild(note);
         errorCard.appendChild(panel);
       } else {
@@ -1830,6 +1913,21 @@
       else if (act === 'resume-fresh') { clearLabResume(user); lab.resume = null; drawLabPage(); }
       else if (act === 'start-solo') { lab.battle = false; startLoading('challenge', 'home'); }
       else if (act === 'battle-setup') { lab.battle = true; goTo('teams', 'labBattle'); }
+      else if (act === 'solo-animal') {
+        var picked = b.getAttribute('data-animal');
+        if (LAB_TEAM_ANIMALS.indexOf(picked) !== -1) {
+          lab.soloAvatar = picked;
+          lab.teams[0].animal = picked;
+          if (lab.teams[1].animal === picked) {
+            lab.teams[1].animal = picked === 'fox' ? 'bunny' : 'fox';
+          }
+          saveLabSoloAvatar(picked);
+          playHootSound('tap');
+          drawLabPage();
+          var againAnimal = root.querySelector('[data-act="solo-animal"][data-animal="' + picked + '"]');
+          if (againAnimal) againAnimal.focus();
+        }
+      }
       else if (act === 'team-animal') {
         lab.teams[Number(b.getAttribute('data-team'))].animal = b.getAttribute('data-animal');
         drawLabPage();
@@ -1987,7 +2085,9 @@
         lab.save = loadLabSave(user);
         labBackground = 'spooky'; // every visit starts with the default background; picking one changes it for this visit
         lab.resume = loadLabResumeRaw(user) ? loadLabResume() : null; // a mission left unfinished last time (Resume brings back its background)
-        var other = user.avatar && LAB_TEAM_ANIMALS.indexOf(user.avatar) !== -1 ? user.avatar : 'bunny';
+        var savedAvatar = loadLabSoloAvatar();
+        var other = savedAvatar || (user.avatar && LAB_TEAM_ANIMALS.indexOf(user.avatar) !== -1 ? user.avatar : 'bunny');
+        lab.soloAvatar = other;
         lab.teams[0].animal = other;
         lab.teams[1].animal = other === 'fox' ? 'bunny' : 'fox';
         drawLabPage();
