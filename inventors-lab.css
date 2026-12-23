@@ -3491,6 +3491,18 @@
 }
 
 /* ----- Hoot's Big Lab (loading-screen world in lab-hq.js) ----- */
+.room-error-card.has-hq {
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 28px 28px 24px;
+}
+
+.room-error-card.has-hq .hq-panel {
+  max-width: 780px;
+  margin: 0 auto;
+}
+
 .hq-panel {
   width: 100%;
   max-width: 100%;
@@ -3499,10 +3511,20 @@
 }
 
 .hq-error-note {
-  margin: 0 0 10px;
-  font-size: 14px;
+  margin: 24px auto 14px;
+  padding-top: 18px;
+  border-top: 2px dashed rgba(81, 65, 104, 0.16);
+  max-width: 780px;
+  font-size: 15px;
   font-weight: 700;
-  color: #514168;
+  color: #625F70;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .room-error-card.has-hq {
+    padding: 20px 14px;
+  }
 }
 
 .hq-hidden-badge {
@@ -3550,8 +3572,6 @@
   position: relative;
   width: 200%;
   height: 100%;
-  transition: transform 0.08s linear;
-  will-change: transform;
 }
 
 .hq-art,
@@ -3714,7 +3734,6 @@
   width: 100%;
   height: auto;
   filter: drop-shadow(0 3px 0 rgba(81, 65, 104, 0.2));
-  transition: transform 0.08s ease;
 }
 
 .hq-hero.is-left .hq-hero-img {
@@ -3760,22 +3779,22 @@
 .hq-bubble {
   position: absolute;
   left: 50%;
-  bottom: 8px;
+  bottom: 6px;
   transform: translateX(-50%);
   z-index: 10;
   margin: 0;
-  padding: 7px 14px;
-  max-width: min(86%, 520px);
-  border-radius: 14px;
-  background-color: #FFFFFF;
-  border: 2.5px solid #514168;
+  padding: 3px 11px;
+  max-width: min(76%, 400px);
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.95);
+  border: 1.5px solid #514168;
   color: #514168;
   font-family: "Fredoka", "Nunito", sans-serif;
-  font-size: clamp(12px, 2cqw, 14px);
-  font-weight: 600;
-  line-height: 1.3;
+  font-size: clamp(10px, 1.4cqw, 11.5px);
+  font-weight: 700;
+  line-height: 1.25;
   text-align: center;
-  box-shadow: 0 3px 0 rgba(81, 65, 104, 0.16);
+  box-shadow: 0 2px 0 rgba(81, 65, 104, 0.14);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease;
@@ -3861,6 +3880,30 @@
 /* ----- Hallway items: robot, brain, shelf, chalkboard, door lights ----- */
 .hq-robot {
   z-index: 6;
+}
+
+.hq-bot-say {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 2px);
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border-radius: 999px;
+  background-color: #FFE58F;
+  border: 1.5px solid #514168;
+  color: #514168;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: clamp(8.5px, 1.35cqw, 10.5px);
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 0 rgba(81, 65, 104, 0.18);
+  animation: hq-bob 0.65s ease-in-out infinite alternate;
+}
+
+.hq-bot-say[hidden] {
+  display: none !important;
 }
 
 .hq-robot.is-clean-left svg {
