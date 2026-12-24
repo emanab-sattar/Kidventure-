@@ -434,9 +434,7 @@ function startLoadingAdventure(panel, worldName, opts) {
   panel.innerHTML =
     (function () {
       if (inTown && worldName !== 'town') {
-        return '<div class="adv-worlds">' +
-          '<button type="button" class="adv-world-chip" data-adv-world="town">&larr; Back to Town</button>' +
-          '</div>';
+        return ''; // the door takes you back outside
       }
       return '';
     })() +
@@ -450,11 +448,12 @@ function startLoadingAdventure(panel, worldName, opts) {
     (world.busStop !== undefined ? '<div class="adv-bus adv-tap" data-tap="bus">' + TOWN_BUS_SVG + '<span class="bus-seat">' + avatarImage(avatar, '') + '</span></div>' : '') +
     (worldName === 'town-library' ? '<div class="adv-book" aria-hidden="true"></div>' : '') +
     (worldName === 'town-market' ? '<div class="adv-cart">' + townCartSvg([]) + '</div>' : '') +
-    (inTown ? '<div class="adv-bakebag" hidden></div><div class="adv-grocerybag" hidden></div>' : '') +
+    (inTown ? '<div class="adv-bakebag" hidden></div><div class="adv-grocerybag" hidden></div><div class="adv-mycake" hidden></div>' : '') +
+    (inTown && typeof townPurse !== 'undefined' && townPurse && townPurse.show ? '<b class="adv-purse" aria-live="polite"></b>' : '') + // your coins, on pages without their own purse
     // the adding-up question at the bakery and the checkout
     ((worldName === 'town-bakery' || worldName === 'town-market') ? '<div class="town-quiz" hidden><p class="town-quiz-q"></p><div class="town-quiz-row"></div></div>' : '') + // the bags you carry: bakery and groceries
     '<div class="adv-actor adv-cat" data-tap="cat">' + TREE_CAT_SVG + '<span class="adv-meow" aria-hidden="true">Meow!</span></div>' +
-    '<div class="adv-actor adv-hero">' + avatarImage(avatar, 'adv-hero-img') +
+    '<div class="adv-actor adv-hero' + (worldName === 'town-bakery' ? ' is-shopping' : '') + '">' + avatarImage(avatar, 'adv-hero-img') +
     '<button type="button" class="adv-hint" hidden><span class="adv-hint-arrow" aria-hidden="true">&#9650;</span><span class="adv-hint-word"></span></button></div>' +
     '<p class="adv-bubble" aria-live="polite"></p>' +
     '</div>' +
@@ -488,10 +487,16 @@ function startLoadingAdventure(panel, worldName, opts) {
   var bikeEl = stage.querySelector('.adv-bike');
   var cartEl = stage.querySelector('.adv-cart');
   var busEl = stage.querySelector('.adv-bus');
+  function newRiders() { busEl.querySelector('.bus-people').innerHTML = townBusPeople(); } // different people every time the bus comes
+  if (busEl) newRiders();
   var bookEl = stage.querySelector('.adv-book');
   var hintEl = stage.querySelector('.adv-hint');
   var bakeBagEl = stage.querySelector('.adv-bakebag');
   var groceryBagEl = stage.querySelector('.adv-grocerybag');
+  var myCakeEl = stage.querySelector('.adv-mycake');
+  var purseEl = stage.querySelector('.adv-purse');
+  function drawPurse() { purseEl.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFC93F" stroke="#514168" stroke-width="2.2"/><circle cx="12" cy="12" r="6.6" fill="#FFE08A"/><path d="M12 7.4 L13.4 10.4 L16.6 10.7 L14.2 12.8 L15 16 L12 14.3 L9 16 L9.8 12.8 L7.4 10.7 L10.6 10.4 Z" fill="#F0A23A"/></svg><span>' + townPurse.coins() + '</span>'; }
+  if (purseEl) { drawPurse(); townPurse.changed = drawPurse; }
   // the card's title follows the place you are in
   var cardTitle = panel.closest('.discovery-card') && panel.closest('.discovery-card').querySelector('.room-header .panel-title');
   if (cardTitle) cardTitle.textContent = world.title;
@@ -818,7 +823,9 @@ function startLoadingAdventure(panel, worldName, opts) {
     if (kind !== 'run' && (state.skipTap || world.noClimb)) { state.skipTap = false; return; } // the press already did something
     if (kind === 'run') {
       var from = state.groundGoal !== null && sign(state.groundGoal - state.groundX) === direction ? state.groundGoal : state.groundX;
-      state.groundGoal = clampGround(from + direction * (state.biking ? 16 : 10)); // taps add up
+      state.groundGoal = state.biking ? from + direction * 16 : clampGround(from + direction * 10); // taps add up
+      if (state.biking && state.groundGoal > 97) state.groundGoal = Math.max(state.groundGoal, 8 + RIDE_LOOP); // ride all the way to the other end
+      if (state.biking && state.groundGoal < 3) state.groundGoal = Math.min(state.groundGoal, 92 - RIDE_LOOP);
       state.wantSwing = state.wantClimb = state.wantClimbAll = false;
       state.wantAction = null;
     } else if (direction > 0) {
@@ -888,7 +895,7 @@ function startLoadingAdventure(panel, worldName, opts) {
   };
   var ARROWS = { ArrowUp: 1, ArrowDown: -1, ArrowLeft: -1, ArrowRight: 1 };
   function onKeyDown(event) {
-    if (!state.active || !document.body.contains(stage) || !(event.key in ARROWS)) return;
+    if (!state.active || state.making || !document.body.contains(stage) || !(event.key in ARROWS)) return;
     event.preventDefault(); // don't scroll the page while playing
     if (event.repeat) return;
     keyDownAt[event.key] = performance.now();
@@ -987,8 +994,29 @@ function startLoadingAdventure(panel, worldName, opts) {
     bikeEl.classList.add('is-riding');
     playHootSound('bell');
   }
+  // On the bicycle you can ride off one end of the street and come back in at the other end, like the bus
+  var RIDE_EDGE = 111, RIDE_LOOP = RIDE_EDGE * 2 - 100; // how far past the picture you go, and the jump to the other end
+  function rideAcross() {
+    var x = state.groundX;
+    var way = x > RIDE_EDGE ? 1 : x < 100 - RIDE_EDGE ? -1 : 0;
+    if (way) {
+      state.groundX = x - way * RIDE_LOOP;
+      if (state.groundGoal !== null) state.groundGoal = state.groundGoal - way * RIDE_LOOP;
+      state.lastX = null; // (keep facing the same way)
+      if (!state.tag) state.catWrap = way; // the cat runs out after you, and comes in after you
+    }
+    // never stop where nobody can see you: keep rolling until you are back in the picture
+    if (!state.run && state.groundGoal === null && (state.groundX > 97 || state.groundX < 3)) {
+      var goingLeft = hero.classList.contains('is-facing-left');
+      if (state.groundX > 97) state.groundGoal = goingLeft ? 92 : 8 + RIDE_LOOP;
+      else state.groundGoal = goingLeft ? 92 - RIDE_LOOP : 8;
+    }
+  }
   function hopOffBike(quiet) {
     state.biking = false;
+    state.catWrap = 0;
+    state.groundGoal = null;
+    state.groundX = clampGround(state.groundX);
     state.bikeX = state.groundX;
     hero.classList.remove('is-biking');
     bikeEl.classList.remove('is-riding', 'is-rolling');
@@ -1012,12 +1040,92 @@ function startLoadingAdventure(panel, worldName, opts) {
       groceryBagEl.hidden = !townBag.groceryList.length;
       groceryBagEl.innerHTML = townGroceryBagSvg(townBag.groceryList);
     }
+    if (myCakeEl) {
+      myCakeEl.hidden = !townBag.cakes.length;
+      myCakeEl.innerHTML = townBag.cakes.length ? townCarriedCakeSvg() : '';
+    }
+  }
+  // ----- the big cake: tap it to make your own. Your animal carries the finished cake -----
+  var BIG_CAKE_X = 236 / 6.4;
+  function makeCake() {
+    if (!state.busy && !canPay(7)) return; // the biggest cake: 3 layers and a top
+    if (state.busy) return;
+    state.busy = state.making = true;
+    state.mode = 'shop';
+    state.run = state.hold = 0;
+    state.groundGoal = null;
+    hero.classList.remove('is-moving');
+    playHootSound('sparkle');
+    openTownCakeMaker(panel, avatar, function (cake) {
+      state.making = state.busy = false;
+      state.mode = 'walk';
+      if (!cake) return;
+      payForCake(cake);
+    });
+  }
+  // the baker carries the boxed cake to the register, you add up the coins and pay, and the box is yours
+  function payForCake(cake) {
+    var price = townCakePrice(cake), heroX = state.groundX * 6.4;
+    var baker = stage.querySelector('.town-baker-walk'), moving = stage.querySelector('.town-bake-moving');
+    var register = stage.querySelector('.town-register'), till = stage.querySelector('.town-bake-till-text'), board = stage.querySelector('.town-bake-sum');
+    var piece = svgPiece('adv-abs town-bake-piece', townBoxedCakeArt(cake));
+    function bakerTo(x) { baker.style.transform = 'translateX(' + (x - 372) + 'px)'; }
+    function boxTo(x, y, size) { piece.style.transform = 'translate(' + x + 'px, ' + y + 'px) scale(' + size + ')'; }
+    state.busy = true;
+    state.mode = 'shop';
+    showSum(board, '');
+    bakerTo(300);
+    boxTo(236, 145, .3);
+    moving.appendChild(piece);
+    void piece.getBoundingClientRect();
+    say('Your cake is ready!');
+    later(700, function () { bakerTo(410); boxTo(350, 145, .3); }); // over to the register
+    later(1350, function () {
+      register.classList.add('is-ringing');
+      if (till) till.textContent = price;
+      playHootSound('beep');
+      later(160, function () { playHootSound('ding'); });
+      var before = state.bakeSpent || 0, after = before + price; // your treats from this visit count too
+      var parts = before ? [before, price] : cake.layers.map(function () { return 2; }).concat(cake.top ? [1] : []);
+      var sum = parts.join(' + ');
+      state.bakeSpent = after;
+      if (parts.length < 2) { showSum(board, townCoins(price)); clearSumSoon(board); say(townCoins(price) + ', please!'); later(450, handOver); return; }
+      showSum(board, sum + ' = ?');
+      askSum(sum, after, function (right) {
+        showSum(board, sum + ' = ' + after);
+        clearSumSoon(board);
+        say(right ? 'Yes! ' + townCoins(after) + '!' : 'It is ' + townCoins(after) + '.');
+        later(300, handOver);
+      });
+    });
+    // the baker hands you the box
+    function handOver() {
+      spend(price);
+      bakerTo(Math.max(240, Math.min(452, heroX + 50)));
+      boxTo(heroX, 145, .3);
+      stage.classList.add('is-serving');
+      later(650, function () { boxTo(heroX + (hero.classList.contains('is-facing-left') ? -32 : 32), 226, .12); }); // over the counter to you
+      later(1150, function () {
+        piece.remove();
+        register.classList.remove('is-ringing');
+        stage.classList.remove('is-serving');
+        townBag.cakes.push(cake); // on top of the ones you already have
+        renderBakeBag();
+        pop(myCakeEl);
+        pop(hero);
+        playHootSound('cheer');
+        say('Enjoy your cake!');
+        state.mode = 'walk';
+        state.busy = false;
+      });
+    }
   }
   function serveTreat(el) {
     if (state.busy) return;
-    state.busy = true;
     var treat = el.getAttribute('data-treat');
     var price = TOWN_TREAT_PRICE[treat] || 2;
+    if (!canPay(price)) return;
+    state.busy = true;
     var baker = stage.querySelector('.town-baker-walk');
     var moving = stage.querySelector('.town-bake-moving');
     var register = stage.querySelector('.town-register');
@@ -1046,21 +1154,23 @@ function startLoadingAdventure(panel, worldName, opts) {
       if (till) till.textContent = price;
       playHootSound('beep');
       later(160, function () { playHootSound('ding'); });
-      // add it up: what you spent before + this treat. The child works out the total.
-      var before = townBag.bakeSpent || 0;
+      // add it up: what you spent on this visit + this treat. The child works out the total.
+      var before = state.bakeSpent || 0; // starts at 0 on every visit, so old shopping is not added
       var after = before + price;
       var board = stage.querySelector('.town-bake-sum');
-      townBag.bakeSpent = after;
-      if (!before) { showSum(board, townCoins(price)); later(450, handOver); return; }
+      state.bakeSpent = after;
+      if (!before) { showSum(board, townCoins(price)); clearSumSoon(board); later(450, handOver); return; }
       showSum(board, before + ' + ' + price + ' = ?');
       askSum(before + ' + ' + price, after, function (right) {
         showSum(board, before + ' + ' + price + ' = ' + after);
+        clearSumSoon(board);
         say(right ? 'Yes! ' + townCoins(after) + '!' : 'It is ' + townCoins(after) + '.');
         later(300, handOver);
       });
     });
     // 3. the baker hands the treat to you, and it goes in your bag
     function handOver() {
+      spend(price);
       bakerTo(heroX); pieceTo(Math.max(200, Math.min(500, heroX)), 146, 1.15); stage.classList.add('is-serving'); // over the counter to you
       later(600, function () { pieceTo(heroX + (hero.classList.contains('is-facing-left') ? 19 : -19), 222, 0.5); }); // ...and down into your bag
       later(1050, function () {
@@ -1076,16 +1186,28 @@ function startLoadingAdventure(panel, worldName, opts) {
         if (!stage.querySelector('.town-quiz:not([hidden])')) say('Yum, a ' + (TOWN_TREATS[treat] || 'treat') + '!');
         state.mode = 'walk';
         state.busy = false;
+        if (state.wantCake) { state.wantCake = false; goThenDo(BIG_CAKE_X, makeCake); } // you tapped the big cake while the baker was busy
       });
     }
   }
+  // ----- real coins: a page can set townPurse = { coins(), spend(n) }. Without it, shopping stays pretend -----
+  function canPay(n) {
+    if (typeof townPurse === 'undefined' || !townPurse || townPurse.coins() >= n) return true;
+    var more = n - townPurse.coins();
+    playHootSound('wobble');
+    say('You need ' + more + ' more ' + (more === 1 ? 'coin' : 'coins') + '. Do a job' + (townPurse.show ? ' in Kidventure World' : '') + ' to earn some!');
+    return false;
+  }
+  function spend(n) { if (typeof townPurse !== 'undefined' && townPurse) townPurse.spend(n); }
+  function itemPrice(item) { return (TOWN_ITEMS[item] && TOWN_ITEMS[item].price) || 1; }
   // ----- the supermarket: food goes in the cart, then the cashier scans each thing at the checkout -----
   function renderCart() { if (cartEl) cartEl.innerHTML = townCartSvg(state.cart); }
   function pickItem(el) {
     if (state.cart.length >= 10) { say('Cart full! Time to pay.'); return; }
+    if (!canPay(state.cart.reduce(function (sum, item) { return sum + itemPrice(item); }, itemPrice(el.getAttribute('data-item'))))) return;
     state.cartParked = false; // the cart comes with you again
     state.cart.push(el.getAttribute('data-item'));
-    state.pickedItemX = state.groundX; // don't immediately pop up "Take" after just adding it
+    showSum(stage.querySelector('.town-market-sum'), ''); // new shopping: the old sum goes away
     state.hint = null;
     renderCart();
     flash(el, 700);
@@ -1130,8 +1252,14 @@ function startLoadingAdventure(panel, worldName, opts) {
   }
   function townCoins(n) { return n + (n === 1 ? ' coin' : ' coins'); }
   // the adding-up board: shows the sum, and makes the text smaller when it gets long
+  // the answer stays up for a moment, then the board is empty again
+  function clearSumSoon(board) {
+    var turn = state.sumTurn;
+    later(2800, function () { if (state.sumTurn === turn) showSum(board, ''); });
+  }
   function showSum(board, text) {
     if (!board) return;
+    state.sumTurn = (state.sumTurn || 0) + 1;
     var label = board.querySelector('.town-sum-text');
     label.textContent = text;
     label.setAttribute('font-size', text.length > 30 ? 6.6 : text.length > 22 ? 8 : 10);
@@ -1201,14 +1329,16 @@ function startLoadingAdventure(panel, worldName, opts) {
     });
     // 5. all done: the till says Paid, the receipt prints, and the cashier waves
     later(350 + items.length * GAP, function () {
-      if (prices.length < 2) { finish(null); return; }
+      if (prices.length < 2) { clearSumSoon(sumBoard); finish(null); return; }
       showSum(sumBoard, prices.join(' + ') + ' = ?');
       askSum(prices.join(' + '), total, function (right) {
         showSum(sumBoard, prices.join(' + ') + ' = ' + total);
+        clearSumSoon(sumBoard);
         finish(right);
       });
     });
     function finish(right) {
+      spend(total);
       stage.classList.remove('is-scanning');
       stage.classList.add('is-paid', 'is-serving');
       if (till) till.textContent = 'Paid!';
@@ -1276,16 +1406,13 @@ function startLoadingAdventure(panel, worldName, opts) {
       if (book) return { label: 'Pick', act: function () { pickBook(book); } };
     }
     if (worldName === 'town-bakery') {
+      if (state.groundX > BIG_CAKE_X - 1 && state.groundX < BIG_CAKE_X + 2.5) return { label: 'Cake', act: makeCake };
       var treat = nearest('[data-treat]', 6);
       if (treat) return { label: 'Buy', act: function () { serveTreat(treat); } };
       if (state.groundX > 84) return { label: 'Bake', act: function () { quickTap(stage.querySelector('[data-tap="oven"]'), 'oven'); } };
     }
     if (worldName === 'town-market') {
-      if (state.groundX > 72) return state.cart.length ? { label: 'Pay', act: checkout } : null;
-      if (state.pickedItemX !== undefined && state.pickedItemX !== null) {
-        if (Math.abs(state.groundX - state.pickedItemX) < 3.5) return null;
-        state.pickedItemX = null;
-      }
+      if (state.groundX > 66) return state.cart.length ? { label: 'Pay', act: checkout } : null;
       var item = nearest('[data-item]', 5);
       if (item) return { label: 'Take', act: function () { pickItem(item); } };
     }
@@ -1346,7 +1473,6 @@ function startLoadingAdventure(panel, worldName, opts) {
       case 'clock': flash(thing, 1600); playHootSound('bell'); later(700, function () { playHootSound('bell'); }); return true;
       case 'closet': peekDoor(thing); return true; // which door is the mouse behind?
       case 'oven': flash(thing, 1400); playHootSound('ding'); say('Fresh cookies!'); return true;
-      case 'bigcake': flash(thing, 900); playHootSound('sparkle'); return true;
     }
     return false;
   }
@@ -1358,6 +1484,7 @@ function startLoadingAdventure(panel, worldName, opts) {
       if (state.mode === 'read') stopReading(''); else standUp();
       if (kind === 'hammock' || kind === 'sofa') return true;
     }
+    if (kind === 'bigcake' && state.mode === 'shop') { flash(thing, 900); state.wantCake = true; return true; } // the baker is busy: the cake is next
     if (state.mode !== 'walk' && state.mode !== 'demo') return true;
     if (doorEl && (!thing || doorEl.contains(thing) || thing.contains(doorEl))) {
       var id = doorEl.getAttribute('data-door');
@@ -1371,6 +1498,7 @@ function startLoadingAdventure(panel, worldName, opts) {
       case 'bike':
         if (state.biking) hopOffBike(); else goThenDo(state.bikeX, startBike);
         return true;
+      case 'bigcake': flash(thing, 900); goThenDo(BIG_CAKE_X, makeCake); return true;
       case 'treat': goThenDo(xOf(thing), function () { serveTreat(thing); }); return true;
       case 'bus': if (state.bus.phase === 'wait') goThenDo(world.busStop, boardBus); else goThenDo(world.busStop, function () {}); return true;
       case 'book':
@@ -1409,6 +1537,7 @@ function startLoadingAdventure(panel, worldName, opts) {
       if (bus.x > 116) { bus.phase = 'away'; bus.t = 0; }
     } else if (bus.t > (bus.rider ? 2.5 : 5)) {
       bus.x = -16;
+      newRiders();
       bus.phase = 'arrive';
     }
     busEl.style.left = bus.x + '%';
@@ -1491,6 +1620,15 @@ function startLoadingAdventure(panel, worldName, opts) {
     if (text) say(text);
   }
 
+  // how high the floor is at x: flat, then up the stairs in the house
+  function floorAt(x) {
+    var way = world.path;
+    if (world.noClimb || x <= way[0][0]) return base[1];
+    for (var i = 1; i < way.length; i++) {
+      if (x <= way[i][0]) return way[i - 1][1] + (way[i][1] - way[i - 1][1]) * (x - way[i - 1][0]) / (way[i][0] - way[i - 1][0]);
+    }
+    return way[way.length - 1][1];
+  }
   // the bike rolls under your animal; the cart rolls in front of it
   function placeTownThings(moving) {
     var left = hero.classList.contains('is-facing-left');
@@ -1508,15 +1646,24 @@ function startLoadingAdventure(panel, worldName, opts) {
       bookEl.style.bottom = (reading ? 30 : base[1] + 4) + '%';
     }
     // the bags ride behind your animal: the bakery bag first, the grocery bag behind it
-    var hideBag = state.mode === 'bus' || state.mode === 'read' || state.mode === 'sit' || state.p > 0.0001;
+    var hideBag = state.mode === 'bus' || state.mode === 'read' || state.mode === 'sit';
     var back = left ? 1 : -1, gap = 3;
+    var at = state.p > 0.0001 ? pointOn(world.path, pathLengths, state.p)[0] : state.groundX; // on the stairs everything climbs with you
+    var cakeRides = state.biking && myCakeEl && !myCakeEl.hidden; // on the bicycle the cake sits behind you, not on the flowers
+    if (cakeRides) gap = 8.5;
     [bakeBagEl, groceryBagEl].forEach(function (bagEl) {
       if (!bagEl || bagEl.hidden) return;
       bagEl.style.visibility = hideBag ? 'hidden' : '';
-      bagEl.style.left = (state.groundX + back * gap) + '%';
-      bagEl.style.bottom = (base[1] + (state.biking ? 5.5 : 1)) + '%';
+      bagEl.style.left = (at + back * gap) + '%';
+      bagEl.style.bottom = (floorAt(at + back * gap) + (state.biking ? 5.8 : 1)) + '%';
       gap = gap + 3.2;
     });
+    if (myCakeEl && !myCakeEl.hidden) { // your cake is in front of your animal
+      myCakeEl.style.visibility = hideBag ? 'hidden' : '';
+      var cakeX = at - back * (cakeRides ? -4.2 : 4);
+      myCakeEl.style.left = cakeX + '%';
+      myCakeEl.style.bottom = (floorAt(cakeX) + (cakeRides ? 8.6 : 1)) + '%';
+    }
     if (cartEl) {
       cartEl.style.left = (state.cartParked !== false ? state.cartParked : Math.max(4, Math.min(92, state.groundX + (left ? -9.5 : 9.5)))) + '%'; // in front of your animal (or parked at the checkout)
       cartEl.style.bottom = base[1] + '%';
@@ -1566,12 +1713,15 @@ function startLoadingAdventure(panel, worldName, opts) {
     if (nearClimb()) return { label: CLIMB_WORD, act: climbAll }; // shows near the climb, and right next to it
     return null;
   }
-  // keep the tiny button inside the picture, even when your animal is right at the edge
+  // keep the tiny button inside the picture (and anchor Supermarket "Pay" neatly over the checkout counter/till)
   function keepHintInside() {
     if (hintEl.hidden) return;
     var box = stage.getBoundingClientRect(), heroBox = hero.getBoundingClientRect();
     var half = hintEl.offsetWidth / 2, middle = heroBox.left + heroBox.width / 2;
-    var want = Math.max(box.left + 4 + half, Math.min(box.right - 4 - half, middle));
+    var target = (worldName === 'town-market' && state.hint === 'Pay')
+      ? box.left + box.width * 0.77
+      : middle;
+    var want = Math.max(box.left + 4 + half, Math.min(box.right - 4 - half, target));
     hintEl.style.marginLeft = (want - middle).toFixed(1) + 'px';
   }
   function updateHint() {
@@ -1636,7 +1786,8 @@ function startLoadingAdventure(panel, worldName, opts) {
       if (state.autoHold && (state.p >= 1 || (state.hold < 0 && state.p <= 0))) { state.hold = 0; state.autoHold = false; state.goal = state.p; }
       if (ground) {
         if (state.run) {
-          state.groundX = clampGround(state.groundX + state.run * RUN_SPEED * (state.biking ? 1.7 : 1) * dt);
+          state.groundX = state.groundX + state.run * RUN_SPEED * (state.biking ? 1.7 : 1) * dt;
+          if (!state.biking) state.groundX = clampGround(state.groundX);
           if (state.groundGoal !== null && sign(state.groundGoal - state.groundX) !== state.run) state.groundGoal = null; // ran past it
         } else if (state.groundGoal !== null) {
           walkToward(state.groundGoal, dt);
@@ -1651,17 +1802,19 @@ function startLoadingAdventure(panel, worldName, opts) {
           }
         }
       }
+      var rode = Math.abs(state.groundX - beforeX);
+      if (state.biking) rideAcross();
       if (CAMP && ground && state.mode === 'walk') {
         state.hurtWait = Math.max(0, state.hurtWait - dt);
         if (!state.hurtWait && Math.abs(state.groundX - CAMP.fire) < 3.5) ouch();
       }
-      var stepped = Math.abs(state.groundX - beforeX);
+      var stepped = state.biking ? rode : Math.abs(state.groundX - beforeX);
       moving = Math.abs(state.p - before) > 0.0003 || stepped > 0.01;
       if (Math.abs(state.p - before) > 0.0003 && Math.abs(state.p - state.lastStep) > 0.07) { state.lastStep = state.p; playHootSound(CLIMB_SOUND); }
       state.runDist = state.runDist + stepped;
       if (state.runDist > 5) { state.runDist = 0; if (!state.biking) playHootSound(RUN_SOUND); }
 
-      var heroPoint = state.p > 0.0001 ? pointOn(world.path, pathLengths, state.p) : [state.groundX, base[1] + (state.biking ? 5.5 : 0)];
+      var heroPoint = state.p > 0.0001 ? pointOn(world.path, pathLengths, state.p) : [state.groundX, base[1] + (state.biking ? 5.8 : 0)];
       if (state.mode === 'walk' || state.mode === 'demo') place(hero, heroPoint, 'lastX'); // (not when it just got on the swing, into the hammock or onto the bus)
 
       // the cat: plays tag, follows you on the ground, or climbs a little behind you
@@ -1675,7 +1828,10 @@ function startLoadingAdventure(panel, worldName, opts) {
         var catTarget = state.p > 0.0001 ? base[0] + Math.min(0, state.catP) * 30
           : state.groundX + (hero.classList.contains('is-facing-left') ? 6 : -6);
         if (CAMP && Math.abs(catTarget - CAMP.fire) < 5) catTarget = CAMP.fire + (state.groundX < CAMP.fire ? -6 : 6); // the cat keeps away from the fire
-        state.catX = state.catX + (Math.max(2, Math.min(98, catTarget)) - state.catX) * Math.min(1, dt * 4);
+        if (state.catWrap) { // still running out of the picture
+          state.catX = state.catX + state.catWrap * 52 * dt;
+          if (state.catX > 106 || state.catX < -6) { state.catX = state.catWrap > 0 ? -6 : 106; state.catWrap = 0; state.catLastX = null; catBefore = state.catX; }
+        } else state.catX = state.catX + (Math.max(2, Math.min(98, catTarget)) - state.catX) * Math.min(1, dt * 4);
       }
       if (CAMP && state.catP <= 0) {
         state.catHurtWait = Math.max(0, state.catHurtWait - dt);

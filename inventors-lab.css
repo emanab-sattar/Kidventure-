@@ -1478,33 +1478,53 @@
 /* ----- Workbench (.lab-bench & .bench-*) ----- */
 .lab-bench {
   position: relative;
-  border-radius: 28px;
+  border-radius: 24px;
   border: 3px solid #514168;
   overflow: hidden;
-  background-color: #FFF4E4;
-  box-shadow: 0 10px 24px -12px rgba(81, 65, 104, 0.22);
+  background-color: #FFF4E2;
+  box-shadow: 0 12px 26px -14px rgba(81, 65, 104, 0.28);
 }
 
 .bench-wall {
   position: relative;
-  min-height: 220px;
-  padding: 22px 18px 46px;
-  background: repeating-linear-gradient(
-    90deg,
-    rgba(255, 224, 178, 0.28) 0 42px,
-    rgba(255, 240, 214, 0.16) 42px 84px
-  ), #FFF3E2;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
+  min-height: 256px;
+  padding: 18px 20px 66px;
+  box-sizing: border-box;
+  background:
+    radial-gradient(circle at 80% 24%, rgba(255, 244, 184, 0.62) 0%, rgba(255, 244, 184, 0) 44%),
+    radial-gradient(rgba(186, 146, 106, 0.19) 1.5px, transparent 1.5px) 0 0 / 18px 18px,
+    linear-gradient(180deg, #FBF0DF 0%, #F7E8D0 100%);
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 150px;
+  align-items: start;
+  gap: 14px;
+}
+
+/* Soft cream dado/molding strip running right behind the bench */
+.bench-wall-base {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 24px;
+  background: linear-gradient(180deg, #F4E0C5 0%, #EED5B3 100%);
+  border-top: 2px solid rgba(156, 110, 70, 0.22);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.bench-gears {
+  position: relative;
+  z-index: 2;
+  height: 112px;
+  margin-top: 4px;
+  pointer-events: none;
 }
 
 .bench-gear {
   position: absolute;
-  pointer-events: none;
-  opacity: 0.72;
+  display: block;
+  filter: drop-shadow(0 3px 0 rgba(81, 65, 104, 0.08));
 }
 
 .bench-gear svg {
@@ -1514,164 +1534,290 @@
 }
 
 .bench-gear-1 {
-  width: 64px;
-  height: 64px;
-  left: -14px;
-  top: 20px;
+  width: 58px;
+  height: 58px;
+  left: 0;
+  top: 0;
 }
 
 .bench-gear-2 {
-  width: 44px;
-  height: 44px;
-  left: 34px;
-  top: 66px;
+  width: 40px;
+  height: 40px;
+  left: 42px;
+  top: 44px;
 }
 
 .lab-bench.is-busy .bench-gear-1 { animation: bench-spin 8s linear infinite; }
 .lab-bench.is-busy .bench-gear-2 { animation: bench-spin 6s linear infinite reverse; }
 
+/* Classic wooden-framed BLUE blueprint pinboard */
 .bench-plan {
   position: relative;
   z-index: 3;
-  flex: 1 1 200px;
-  max-width: 280px;
+  min-width: 0;
+  width: 100%;
+  max-width: 268px;
+  justify-self: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-left: 24px;
+  margin-top: 10px;
 }
 
 .bench-plan-tab {
-  background-color: #FFE58F;
-  border: 2px solid #514168;
-  border-bottom: none;
-  border-radius: 10px 10px 0 0;
-  padding: 2px 12px;
-  font-size: 12px;
-  font-weight: 800;
+  position: relative;
+  z-index: 4;
+  margin-bottom: -13px;
+  background: linear-gradient(180deg, #FFF5AE 0%, #FFE47A 100%);
+  border: 2.5px solid #514168;
+  border-radius: 999px;
+  padding: 2px 18px;
+  font-family: "Patrick Hand", "Fredoka", "Nunito", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
   color: #514168;
+  box-shadow: 0 2px 0 rgba(81, 65, 104, 0.14);
+}
+
+.bench-plan-frame {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  background: linear-gradient(180deg, #CCA57A 0%, #B78E63 100%);
+  border: 2.8px solid #514168;
+  border-radius: 16px;
+  box-shadow: 0 5px 0 rgba(81, 65, 104, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .bench-plan-paper {
   position: relative;
   width: 100%;
-  min-height: 120px;
-  background-color: #FFFFFF;
-  border: 2.5px solid #514168;
-  border-radius: 12px;
-  padding: 8px;
+  min-height: 128px;
+  box-sizing: border-box;
+  padding: 15px 14px 12px;
+  border-radius: 9px;
+  border: 2px solid #514168;
+  background-color: #6EA8E5;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.24) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.24) 1px, transparent 1px);
+  background-size: 14px 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transform: rotate(-1.5deg);
-  box-shadow: 0 5px 0 rgba(81, 65, 104, 0.12);
+  box-shadow: inset 0 2px 6px rgba(34, 72, 128, 0.18);
 }
 
-.bench-plan-paper img {
-  max-width: 100%;
-  max-height: 130px;
+/* The white drawing sheet pinned inside the blue grid board */
+.bench-plan-paper > img,
+.bench-plan-paper > .bench-noplan,
+.bench-plan-paper > .bench-plan-duo {
+  position: relative;
+  z-index: 2;
+  background-color: #FFFFFF;
+  border: 2px solid #514168;
+  border-radius: 6px;
+  box-shadow: 0 3px 0 rgba(45, 78, 124, 0.2);
+}
+
+.bench-plan-paper > img {
+  width: 92%;
+  max-width: 210px;
+  height: 92px;
+  padding: 6px 10px;
+  box-sizing: border-box;
   object-fit: contain;
   display: block;
 }
 
 .bench-noplan {
+  width: 92%;
+  min-height: 88px;
+  padding: 12px 10px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-family: "Patrick Hand", "Nunito", sans-serif;
-  font-size: 16px;
-  color: #7A6E8F;
+  font-size: 17px;
+  line-height: 1.15;
+  color: #6B5E82;
   text-align: center;
 }
 
+/* Build Battle: one divided white sheet with small circular animal stamps in the bottom-right corners */
 .bench-plan-duo {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  width: 100%;
+  width: 96%;
+  min-height: 96px;
+  overflow: hidden;
 }
 
 .bench-duo-half {
   position: relative;
-  border: 1.5px dashed rgba(81, 65, 104, 0.25);
-  border-radius: 8px;
-  padding: 4px;
-  min-height: 82px;
+  padding: 8px 8px 14px;
+  min-height: 92px;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
+}
+
+.bench-duo-half + .bench-duo-half {
+  border-left: 2px dashed rgba(81, 65, 104, 0.34);
+}
+
+.bench-duo-half > img {
+  width: 100%;
+  max-height: 66px;
+  object-fit: contain;
+  display: block;
+}
+
+.bench-duo-half .bench-noplan {
+  width: 100%;
+  min-height: 0;
+  padding: 4px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  font-size: 14px;
 }
 
 .bench-duo-who {
   position: absolute;
-  right: -6px;
-  bottom: -6px;
-  width: 28px;
-  height: 28px;
+  right: 5px;
+  bottom: 5px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: #FFFFFF;
+  border: 1.8px solid #514168;
+  padding: 1px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 0 rgba(81, 65, 104, 0.16);
 }
 
 .bench-duo-who img {
   width: 100%;
   height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
 }
 
+/* Two crisp yellow tape strips holding the white sheet onto the blue grid */
 .bench-tape {
   position: absolute;
-  top: -8px;
+  top: 7px;
+  z-index: 4;
   width: 28px;
-  height: 12px;
-  background-color: rgba(255, 229, 143, 0.85);
-  border: 1px solid rgba(81, 65, 104, 0.35);
+  height: 11px;
+  background-color: rgba(255, 229, 130, 0.94);
+  border: 1.5px solid rgba(81, 65, 104, 0.48);
+  border-radius: 2px;
+  box-shadow: 0 1px 0 rgba(81, 65, 104, 0.1);
 }
 
-.bench-tape-l { left: 10px; transform: rotate(-18deg); }
-.bench-tape-r { right: 10px; transform: rotate(16deg); }
+.bench-tape-l { left: 20%; transform: rotate(-10deg); }
+.bench-tape-r { right: 20%; transform: rotate(10deg); }
 
+/* Right zone: improved pendant lamp + soft cone of warm light + hanging kit board */
 .bench-hang {
   position: relative;
   z-index: 3;
-  margin-top: -22px;
+  min-width: 0;
+  justify-self: center;
+  margin-top: -18px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  width: 146px;
+}
+
+.bench-light-beam {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 174px;
+  height: 122px;
+  background: linear-gradient(180deg, rgba(255, 245, 178, 0.46) 0%, rgba(255, 245, 178, 0.14) 55%, rgba(255, 245, 178, 0) 100%);
+  clip-path: polygon(31% 0%, 69% 0%, 100% 100%, 0% 100%);
+  pointer-events: none;
+  z-index: 0;
 }
 
 .bench-lamp {
-  width: 68px;
-  height: 68px;
+  position: relative;
+  z-index: 2;
+  width: 82px;
+  height: 64px;
   display: block;
 }
 
 .bench-lamp svg {
   width: 100%;
   height: 100%;
+  display: block;
 }
 
+/* Cute oval metal chain links holding the kit board below the lamp */
 .bench-chains {
+  position: relative;
+  z-index: 1;
   display: flex;
   justify-content: space-between;
-  width: 68px;
-  height: 16px;
-  margin-top: -6px;
+  width: 82px;
+  height: 18px;
+  margin-top: -12px;
+  pointer-events: none;
 }
 
 .bench-chains i {
-  width: 3px;
+  width: 5px;
   height: 100%;
-  background-color: #514168;
-  border-radius: 2px;
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0 1px,
+    rgba(130, 118, 152, 0.9) 1px 5px,
+    transparent 5px 7px
+  );
+  border-radius: 3px;
 }
 
 .bench-kitbox {
-  background-color: #EFE4FC;
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  box-sizing: border-box;
+  background-color: #FFFFFF;
+  background-image:
+    linear-gradient(rgba(122, 110, 143, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(122, 110, 143, 0.12) 1px, transparent 1px);
+  background-size: 16px 16px;
   border: 2.5px solid #514168;
-  border-radius: 16px;
-  padding: 8px 10px;
+  border-radius: 13px;
+  overflow: hidden;
   text-align: center;
+  box-shadow: 0 4px 0 rgba(81, 65, 104, 0.14);
 }
 
-.bench-kitbox-title {
-  margin: 0 0 4px;
-  font-size: 11px;
-  font-weight: 800;
-  color: #514168;
+.bench-kitbox-head {
+  background: linear-gradient(180deg, #E2E5F3 0%, #D2D6EB 100%);
+  border-bottom: 2px solid #514168;
+  padding: 4px 6px;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: #46375C;
 }
 
 .bench-kitbox-items {
@@ -1679,16 +1825,22 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
+  padding: 8px 6px;
+  background: rgba(255, 255, 255, 0.65);
 }
 
 .bench-kit-item {
   width: 34px;
   height: 34px;
-  background-color: #FFFFFF;
-  border: 1.5px solid #514168;
+  background-color: #FFFDF8;
+  border: 1.5px solid rgba(81, 65, 104, 0.25);
   border-radius: 8px;
   padding: 3px;
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  box-shadow: 0 2px 0 rgba(81, 65, 104, 0.08);
 }
 
 .bench-kit-item svg {
@@ -1696,52 +1848,87 @@
   height: 100%;
 }
 
+/* Cute client peeking up on the left side right above the wooden bench */
 .bench-client {
-  position: relative;
-  z-index: 5;
+  position: absolute;
+  left: 16px;
+  bottom: -6px;
+  z-index: 6;
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 8px;
-  margin-top: -36px;
-  margin-bottom: -14px;
-  padding: 0 18px;
+  align-items: flex-start;
+  gap: 4px;
+  pointer-events: none;
 }
 
 .bench-client img {
   width: 72px;
   height: 72px;
   display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 0 rgba(81, 65, 104, 0.14));
 }
 
 .bench-think {
-  margin-bottom: 34px;
+  position: relative;
+  margin-top: -12px;
+  margin-left: -4px;
   background-color: #FFFFFF;
-  border: 2px solid #514168;
-  border-radius: 14px;
-  padding: 5px 10px;
-  font-size: 13px;
-  font-weight: 800;
+  border: 2.2px solid #514168;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-family: "Patrick Hand", "Nunito", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.1;
   color: #514168;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 rgba(81, 65, 104, 0.12);
 }
 
+.bench-think::before,
+.bench-think::after {
+  content: "";
+  position: absolute;
+  background-color: #FFFFFF;
+  border: 2px solid #514168;
+  border-radius: 50%;
+}
+
+.bench-think::before {
+  width: 8px;
+  height: 8px;
+  left: -4px;
+  bottom: -5px;
+}
+
+.bench-think::after {
+  width: 5px;
+  height: 5px;
+  left: -10px;
+  bottom: -10px;
+}
+
+/* Warm illustrated wooden workbench top: items sit directly on the wood with yellow name pills & corner checks */
 .bench-top {
   position: relative;
-  z-index: 4;
-  background: linear-gradient(180deg, #E2B384 0%, #C99564 100%);
+  z-index: 5;
+  background: linear-gradient(180deg, #E8C094 0%, #DCA872 34%, #CD945D 100%);
   border-top: 3px solid #514168;
-  padding: 18px 16px 20px;
+  border-bottom: 3px solid #514168;
+  padding: 12px 24px 16px;
 }
 
 .bench-grain {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent 0 18px,
-    rgba(81, 65, 104, 0.06) 18px 20px
-  );
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0 3px, transparent 3px),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 18px,
+      rgba(122, 76, 38, 0.12) 18px 20px
+    );
 }
 
 .bench-items {
@@ -1749,39 +1936,47 @@
   z-index: 2;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
+  align-items: end;
+  padding-left: 56px;
 }
 
 .bench-item {
   position: relative;
-  background-color: #FFFCF7;
-  border: 2.5px solid #514168;
-  border-radius: 18px;
-  padding: 10px 8px;
+  background: transparent;
+  border: none;
+  border-radius: 16px;
+  padding: 2px 6px 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
   cursor: pointer;
-  box-shadow: 0 4px 0 rgba(81, 65, 104, 0.16);
-  transition: transform 0.14s ease, background-color 0.14s ease;
+  transition: transform 0.15s ease;
 }
 
 .bench-item:hover {
-  transform: translateY(-2px);
+  transform: translateY(-4px);
 }
 
-.bench-item.is-on {
-  background-color: #DDF5E8;
-  border-color: #2F6C4B;
+.bench-item:focus-visible {
+  outline: 3px solid #514168;
+  outline-offset: 2px;
 }
 
 .bench-art {
-  width: 62px;
-  height: 62px;
+  width: 68px;
+  height: 68px;
   display: flex;
   align-items: center;
   justify-content: center;
+  filter: drop-shadow(0 5px 0 rgba(81, 65, 104, 0.14));
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.bench-item.is-on .bench-art {
+  transform: scale(1.06);
+  filter: drop-shadow(0 6px 0 rgba(47, 108, 75, 0.25));
 }
 
 .bench-art svg {
@@ -1790,39 +1985,84 @@
 }
 
 .bench-name {
-  font-size: 13px;
+  background: linear-gradient(180deg, #FFF3B0 0%, #FFE07D 100%);
+  border: 2px solid #514168;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 11.5px;
   font-weight: 800;
+  line-height: 1.2;
   color: #514168;
   text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 rgba(81, 65, 104, 0.18);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.bench-item.is-on .bench-name {
+  background: linear-gradient(180deg, #B8F2D2 0%, #77DFAA 100%);
+  color: #1F4E36;
 }
 
 .bench-check {
   position: absolute;
-  top: -8px;
-  right: -8px;
-  width: 26px;
-  height: 26px;
+  top: 2px;
+  right: 12%;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  background-color: #77DFAA;
-  border: 2px solid #514168;
+  background-color: rgba(255, 255, 255, 0.78);
+  border: 2px solid rgba(81, 65, 104, 0.35);
+  color: rgba(81, 65, 104, 0.38);
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: 0;
-  transform: scale(0.5);
-  transition: opacity 0.18s ease, transform 0.18s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.bench-item:hover .bench-check {
+  border-color: #514168;
+  color: #514168;
 }
 
 .bench-item.is-on .bench-check {
-  opacity: 1;
-  transform: scale(1);
+  background-color: #77DFAA;
+  border-color: #2F6C4B;
+  color: #1F4E36;
+  transform: scale(1.08);
 }
 
+/* Under-bench apron with two illustrated wooden legs */
 .bench-legs {
-  height: 18px;
-  background-color: #9C6E46;
-  border-top: 2px solid #514168;
+  position: relative;
+  height: 44px;
+  background: linear-gradient(180deg, #FFF3DF 0%, #F7E8D0 100%);
+  overflow: hidden;
 }
+
+.bench-legs::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 11px;
+  background: linear-gradient(180deg, #B87F4D 0%, #9F693B 100%);
+  border-bottom: 2px solid #514168;
+}
+
+.bench-leg {
+  position: absolute;
+  top: 10px;
+  bottom: 0;
+  width: 28px;
+  background: linear-gradient(90deg, #B98251 0%, #A16C3E 100%);
+  border-left: 2.5px solid #514168;
+  border-right: 2.5px solid #514168;
+}
+
+.bench-leg-l { left: 42px; }
+.bench-leg-r { right: 42px; }
 
 .lab-build-side {
   display: flex;
@@ -2397,8 +2637,8 @@
 }
 
 .lab-model-body.is-sketch {
-  width: 170px;
-  height: 148px;
+  width: 230px;
+  height: 190px;
 }
 
 .lab-model-sketch,
@@ -4927,9 +5167,62 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .bench-items {
+  .bench-wall {
     grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 14px;
+    padding: 18px 14px 86px;
   }
+
+  .bench-gears {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    height: 70px;
+    width: 70px;
+    opacity: 0.72;
+  }
+
+  .bench-gear-1 { width: 42px; height: 42px; }
+  .bench-gear-2 { width: 28px; height: 28px; left: 28px; top: 30px; }
+
+  .bench-plan {
+    max-width: 290px;
+    margin: 4px auto 0;
+  }
+
+  .bench-hang {
+    margin-top: 0;
+    width: 158px;
+  }
+
+  .bench-client {
+    left: 12px;
+    bottom: -4px;
+  }
+
+  .bench-client img {
+    width: 58px;
+    height: 58px;
+  }
+
+  .bench-items {
+    padding-left: 0;
+    gap: 6px;
+  }
+
+  .bench-art {
+    width: 54px;
+    height: 54px;
+  }
+
+  .bench-name {
+    font-size: 10.5px;
+    padding: 2px 7px;
+  }
+
+  .bench-leg-l { left: 20px; }
+  .bench-leg-r { right: 20px; }
 
   .pad-group-end {
     margin-left: 0;

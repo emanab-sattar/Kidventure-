@@ -1,0 +1,71 @@
+/* the real-life mission, shared by every job game */
+.jk-card{box-sizing:border-box;width:min(100%,500px);padding:22px 22px 26px;border:3px solid #514168;border-radius:26px;background:#FFFDF8;color:#514168;box-shadow:inset 0 0 0 5px #FFFDF8,inset 0 0 0 7.5px #E3B95B,0 8px 0 rgba(47,95,80,.2);text-align:center;font-family:Fredoka,"Trebuchet MS",sans-serif}
+.jk-card h3{margin:0 0 12px;font-size:23px;color:#2F6F5C}
+.jk-card p{margin:0}
+.jk-paper{display:flex;align-items:center;gap:14px;padding:14px 16px;border:2.5px solid #A9DBC1;border-radius:20px;background:#EDF8F0;text-align:left}
+.jk-paper svg{flex:none}
+.jk-paper p{font-size:20px;font-weight:600;line-height:1.25}
+.jk-hoot{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0 14px}
+.jk-hoot svg{flex:none}
+.jk-hoot.is-big{margin:0 0 6px}
+.jk-words{position:relative;max-width:250px;padding:9px 13px;border:2.5px solid #514168;border-radius:16px;background:#fff;font-size:16px;font-weight:500;line-height:1.25;text-align:left}
+.jk-words::after{content:"";position:absolute;left:-8px;top:50%;width:11px;height:11px;margin-top:-7px;background:#fff;border:2.5px solid #514168;border-width:0 0 2.5px 2.5px;transform:rotate(45deg)}
+.jk-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.jk-card button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.jk-card .jk-go{position:relative;overflow:hidden;min-width:170px;padding:9px 26px;border:3px solid #514168;border-radius:22px;background:linear-gradient(#FFE08A,#FFC94A);box-shadow:0 4px 0 #C98F2E;font-size:19px;font-weight:700}
+.jk-card .jk-go:active{transform:translateY(3px);box-shadow:none}
+.jk-card .jk-other{padding:9px 18px;border:2.5px solid #514168;border-radius:22px;background:#fff;font-size:17px;font-weight:600}
+.jk-bonus{display:flex;align-items:center;justify-content:center;gap:7px;margin:0 0 14px!important;font-size:30px}
+.jk-clock{display:flex;align-items:center;justify-content:center;gap:7px;margin:15px 0 0!important;font-size:17px;font-weight:500}
+.jk-clock b{min-width:92px;padding:2px 9px;border:2.5px solid #514168;border-radius:12px;background:#FFF1C6;font-size:19px;font-variant-numeric:tabular-nums}
+.jk-card .jk-skip{margin-top:12px;padding:4px 14px;border:2px dashed #A79CC4;border-radius:14px;background:none;color:#6F6188;font-size:14px}
+@media (max-width:620px){.jk-card{padding:19px 15px 21px}.jk-paper{gap:9px;padding:11px}.jk-paper svg{width:92px}.jk-paper p{font-size:18px}.jk-words{font-size:15px}}
+
+/* the classroom and the clinic: the same page, each with its own colors */
+.jg{--line:#514168;--gold:#E3B95B;--bg:#B9E0D2;--a:#7CC9C0;--ink:#2F5F55;--edge:radial-gradient(circle at 22px 0,#000 21.4px,#0000 22px);position:relative;border:3px solid var(--line);border-radius:24px;overflow:hidden;background:var(--bg);color:var(--line);font-family:Fredoka,"Trebuchet MS",sans-serif;user-select:none;-webkit-user-select:none}
+.jg button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.jg button:focus-visible,.jg [role=button]:focus-visible{outline:3px solid #3F78B5;outline-offset:2px}
+.jg svg [role=button],.jg svg g:focus{outline:none}
+.jg svg [role=button]:focus-visible>:first-child{stroke:#3F78B5;stroke-width:3}
+.jg svg{display:block}
+.jg [hidden]{display:none!important}
+.jg-top{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:-24px;padding:7px 14px 31px;background:repeating-linear-gradient(90deg,var(--a) 0 44px,#FFFBF2 44px 88px);-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 21.4px) no-repeat,var(--edge) bottom left/44px 22px repeat-x;mask:linear-gradient(#000 0 0) top/100% calc(100% - 21.4px) no-repeat,var(--edge) bottom left/44px 22px repeat-x}
+.jg-day,.jg-dots,.jg-purse{display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:38px;padding:0 14px;border:2.5px solid var(--line);border-radius:20px;background:#FFFDF8;box-shadow:inset 0 0 0 2.5px #F3D88F;font-size:19px}
+.jg-day{min-width:82px}.jg-purse{min-width:84px;gap:6px;font-size:20px}
+.jg-dots{gap:7px}
+.jg-dots i{width:15px;height:15px;border:2.5px solid var(--line);border-radius:50%;background:#fff}
+.jg-dots i:last-child{width:22px;height:22px;border:0;background:none!important}
+.jg-dots .is-done{background:#8FD0B1}
+.jg-dots .is-now{background:#FFD25E}
+.jg-scene{position:relative;overflow:hidden}
+.jg-view{width:100%;height:auto}
+.jg .an-open,.jg .an-worry,.jg .is-happy .an-smile,.jg .is-sad .an-smile{display:none}
+.jg .is-happy .an-open,.jg .is-sad .an-worry{display:block}
+.jg-say{position:absolute;box-sizing:border-box;padding:9px 12px;border:3px solid var(--line);border-radius:20px;background:#FFFDF8;box-shadow:inset 0 0 0 2.5px #F3D88F,0 5px 0 rgba(81,65,104,.16)}
+.jg-say::after{content:"";position:absolute;left:-9.5px;top:55%;width:14px;height:14px;background:#FFFDF8;border:3px solid var(--line);border-width:0 0 3px 3px;transform:rotate(45deg)}
+.jg-say p{margin:0;text-wrap:balance;font-size:16px;font-weight:600;line-height:1.22}
+.jg-say.is-new,.jg-over>div{animation:jg-soft .25s ease-out}
+@keyframes jg-soft{from{opacity:0}}
+.jg-pay{position:absolute;z-index:2;display:flex;align-items:center;gap:5px;font-size:26px;opacity:0;pointer-events:none}
+.jg-pay b{padding:0 8px;border:2.5px solid var(--line);border-radius:12px;background:#fff}
+.jg-pay.is-up{animation:jg-up 1.5s ease-out}
+@keyframes jg-up{0%{opacity:0;transform:translateY(20px)}20%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+.jg-tip{position:relative;z-index:1;margin:-2px 0 0;padding:5px 14px 9px;min-height:20px;background:var(--bg);color:var(--ink);font-size:16px;font-weight:600;line-height:20px;text-align:center}
+.jg-work{box-sizing:border-box;min-height:256px;padding:0 14px 16px}
+.jg-over{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:12px;overflow:auto;background:rgba(235,245,238,.88)}
+.jg-new{display:inline-flex;align-items:center;gap:12px;margin:0 0 16px;padding:7px 22px 7px 12px;border:2.5px solid #A9DBC1;border-radius:18px;background:#EDF8F0;text-align:left;font-size:15px}
+.jg-new b{display:block;font-size:21px}
+.jg-end .jk-bonus{font-size:19px}.jg-end .jk-bonus b{font-size:26px}
+.jg-btn{padding:8px 28px;border:3px solid var(--line);border-radius:20px;background:linear-gradient(#FFE08A,#FFC94A);box-shadow:inset 0 2px 0 #FFF3C9,0 4px 0 #C98F2E;font-size:18px;font-weight:700}
+.jg-btn:active{transform:translateY(3px);box-shadow:none}
+@media (max-width:620px){
+.jg{border-width:0;border-radius:0;min-height:100vh;min-height:100dvh}
+.jg-top{padding:7px 10px 28px}
+.jg-day,.jg-dots,.jg-purse{height:36px;padding:0 11px}.jg-day,.jg-purse{min-width:74px;font-size:17px}
+.jg-dots{gap:6px}
+.jg-say{border-radius:18px}
+.jg-say::after{left:62px;top:auto;bottom:-9.5px;border-width:0 3px 3px 0}
+.jg-tip{padding:3px 8px 7px;font-size:15px;line-height:19px}
+.jg-work{padding:0 10px 14px}
+}
+@media (prefers-reduced-motion:reduce){.jg *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}

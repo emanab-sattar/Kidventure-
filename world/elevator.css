@@ -1,0 +1,53 @@
+.lift{position:relative;border:3px solid #4F7F70;border-radius:22px;overflow:hidden;background:#E6F5E8;font-family:Fredoka,"Trebuchet MS",sans-serif;color:#514168;user-select:none;-webkit-user-select:none}
+.lift-scene{position:relative}
+.lift-view{display:block;width:100%;height:auto}
+.lift-plate{position:absolute;right:3.2%;top:9%;width:24.5%;box-sizing:border-box;padding:2% 2.2%;background:linear-gradient(160deg,#FFFFFF,#FBF5E4);border:3px solid #4F7F70;border-radius:18px;box-shadow:inset 0 0 0 4px #EBC46C;display:grid;grid-template-columns:1fr 1fr;gap:min(7px,.9vw) 10px;justify-items:center}
+.lift-btn{position:relative;width:min(100%,54px,6.1vw);aspect-ratio:1;padding:0;border:2.5px solid #514168;border-radius:50%;background:#fff;box-shadow:0 3px 0 #9DBFAA;cursor:pointer;touch-action:manipulation;font:inherit;color:inherit;transition:transform .12s,box-shadow .12s,background .2s}
+.lift-btn svg{display:block;width:76%;margin:auto}
+.lift-btn b{position:absolute;right:-6px;bottom:-4px;min-width:19px;height:19px;box-sizing:border-box;padding:0 3px;border:2px solid #514168;border-radius:10px;background:#CFE8D6;font-size:11px;line-height:15px;font-weight:700;text-align:center}
+.lift-btn span{display:none}
+.lift-btn:hover{background:#EFF8F0}
+.lift-btn:active,.lift-btn.is-on{transform:translateY(3px);box-shadow:0 0 0 #9DBFAA}
+.lift-btn.is-on{background:#FFE27A;box-shadow:0 0 0 4px #FFF0B0,0 0 16px 5px #FFD23F}
+.lift-btn:focus-visible{outline:3px solid #7b4fd6;outline-offset:3px}
+.lift-btn.is-done{background:#FFF1C6;border-color:#B9A9C9;box-shadow:none;cursor:default}
+.lift-btn.is-done>svg{opacity:.4}
+.lift-btn.is-done b{padding:0;border-color:transparent;background:none}
+.lift-btn.is-done b svg{width:21px;margin:-3px 0 0 -1px}
+.lift.is-guided .lift-btn{color:inherit;cursor:default}
+.lift.is-guided .lift-btn:not(.is-on):not(.is-done):not(.lift-moon){box-shadow:none;background:#fff}
+.lift-moon{grid-column:1/-1;background:#7C93E0}
+.lift-moon:hover{background:#93A8EE}
+.lift-moon.is-on{background:#667ED2}
+.lift g[data-hoot]{transition:transform .75s cubic-bezier(.45,.05,.4,1)}
+.lift .lift-door{transition:transform .8s cubic-bezier(.6,.05,.3,1)}
+.lift .lift-dim{opacity:0;transition:opacity .7s;pointer-events:none}
+.lift.is-dream .lift-dim{opacity:.38}
+.lift .hop{animation:lift-hop .25s ease-in-out infinite alternate}
+@keyframes lift-hop{to{transform:translateY(-4px)}}
+.lift .puff{animation:lift-puff .7s ease-out both;transform-box:fill-box;transform-origin:center}
+@keyframes lift-puff{0%{opacity:0;transform:scale(.3)}35%{opacity:1}100%{opacity:0;transform:scale(1.35)}}
+.lift [data-spill]{transition:opacity .8s}
+/* Hoot tells his dream */
+.lift-talk{position:absolute;left:17%;top:59%;width:39%;box-sizing:border-box;padding:16px 34px 14px 18px;border:3px solid #4F7F70;border-radius:20px;background:#FFFDF5;color:#2B3A4A;font:600 clamp(14px,2.3vw,19px)/1.35 Fredoka,"Trebuchet MS",sans-serif;text-align:left;cursor:pointer;box-shadow:0 6px 0 rgba(80,95,170,.25)}
+.lift-talk[hidden]{display:none}
+.lift-talk b{position:absolute;left:14px;top:-14px;padding:1px 11px;border:2.5px solid #4F7F70;border-radius:12px;background:#EBC46C;font-size:13px;font-weight:700}
+.lift-talk::after{content:"";position:absolute;left:-13px;bottom:16px;width:18px;height:18px;background:inherit;border:3px solid #4F7F70;border-width:0 0 3px 3px;transform:rotate(45deg) skew(12deg,12deg)}
+.lift-talk i{position:absolute;right:13px;bottom:13px;border:7px solid transparent;border-top-color:#4F9A7E;border-bottom:0;animation:lift-next .6s ease-in-out infinite alternate}
+.lift-talk:focus-visible{outline:3px solid #2F4C86;outline-offset:3px}
+.lift-talk.is-new span{display:block;animation:lift-say .35s ease-out}
+@keyframes lift-next{to{transform:translateY(4px)}}
+@keyframes lift-say{from{opacity:0;transform:translateY(5px)}}
+/* phone: the same elevator, taller, with the button panel beside the doors */
+@media (max-width:560px){
+.lift{display:grid;grid-template-columns:minmax(0,1fr) 124px;min-height:min(620px,78vh)}
+.lift-view{position:absolute;inset:0;height:100%}
+.lift-plate{position:static;width:auto;border-width:0 0 0 3px;border-radius:0;padding:14px 9px 12px;gap:6px 6px;align-content:space-evenly}
+.lift-btn{width:44px;margin-bottom:15px}
+.lift-moon{width:52px}
+.lift-btn span{display:block;position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);font-size:11px;line-height:13px;font-weight:600;white-space:nowrap}
+.lift-btn b{right:-5px;bottom:-2px;min-width:17px;height:17px;font-size:10px;line-height:13px}
+.lift-talk{left:8px;right:8px;top:auto;width:auto;padding:16px 26px 13px 14px;font-size:15px}
+.lift-talk::after{left:calc(50% - 9px);bottom:-12px;border-width:0 3px 3px 0;transform:rotate(45deg)}
+}
+@media (prefers-reduced-motion:reduce){.lift *{animation:none!important}}

@@ -1,0 +1,52 @@
+/* Hoot's Clinic */
+.jg-doctor{--bg:#C4E6EA;--a:#7CCBC7;--ink:#28606B}
+.jg-doctor .jg-say{left:auto;right:3%;top:17%;width:31%}
+.jg-doctor .jg-say p{font-size:18px}
+.dc-guest.is-in{animation:dc-in .45s ease-out}
+@keyframes dc-in{from{opacity:0;transform:translateX(30px)}}
+.dc-desk{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:238px;padding:14px;border:3px solid var(--line);border-radius:20px;background:#FBFEFE;box-shadow:inset 0 0 0 5px #FBFEFE,inset 0 0 0 7px var(--gold)}
+.dc-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.jg .dc-tools button{display:grid;justify-items:center;gap:3px;width:118px;padding:9px 4px 8px;border:2.5px solid var(--line);border-radius:18px;background:#E9F7F7;box-shadow:0 4px 0 #9CCBCD;font-size:16px;font-weight:600}
+.jg .dc-tools button:active{transform:translateY(3px);box-shadow:none}
+.jg .dc-tools button:disabled{opacity:.4;box-shadow:none}
+.dc-side{display:flex;align-items:center;justify-content:center;gap:26px}
+.dc-col{display:grid;justify-items:center;gap:12px;width:100%}
+.dc-part{display:grid;justify-items:center;gap:12px}
+.dc-col .dc-part{min-height:56px}
+.dc-opts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.jg .dc-tile{display:grid;place-items:center;min-width:60px;min-height:52px;padding:4px 13px;border:3px solid var(--line);border-radius:15px;background:linear-gradient(#FFF0C0,#FFDC83);box-shadow:0 4px 0 #D5A544;font-size:24px;font-weight:700}
+.jg .dc-tile:active{transform:translateY(3px);box-shadow:none}
+.jg .dc-tile:disabled{opacity:.4;box-shadow:none}
+.jg .dc-tile.is-pic{background:#fff;box-shadow:0 4px 0 #B9CBD6}
+.jg .dc-tile.is-on{background:#FFE9A3;box-shadow:0 4px 0 #D5A544}
+.jg .dc-tile.is-long{width:250px;font-size:18px;font-weight:600}
+.dc-side .dc-part:has(.is-long) .dc-opts{flex-direction:column}
+.jg .dc-heart{padding:4px 12px;border:0;background:none;font-size:16px;font-weight:600;text-decoration:underline}
+.dc-heart .is-beat{animation:dc-beat .42s ease-out}
+@keyframes dc-beat{0%,100%{transform:none}35%{transform:scale(1.16)}}
+.dc-skin{width:min(100%,330px)}.dc-xray{width:min(100%,370px)}.dc-mouth{width:min(100%,360px)}
+.dc-desk [role=button]{cursor:pointer}
+.is-wash{animation:dc-wash .9s ease-out forwards;pointer-events:none}
+@keyframes dc-wash{60%{opacity:1}to{opacity:0}}
+.dc-letters{transition:filter .25s}
+.jg-btn:disabled{background:#EDEAF2!important;box-shadow:none!important;color:#6F6188!important}
+.dc-kind{display:grid;gap:10px;width:min(94%,440px)}
+.jg .dc-kind button{padding:11px 16px;border:2.5px solid var(--line);border-radius:18px;background:#E9F7F7;font-size:18px;font-weight:600;line-height:1.2}
+.jg .dc-kind button:disabled{opacity:.45}
+.dc-air{position:relative;display:grid;place-items:center;width:180px;height:180px}
+.dc-air i{position:absolute;inset:0;box-sizing:border-box;border:3px solid var(--line);border-radius:50%;background:#BFE6F2;transform:scale(.5);transition:transform 2.1s ease-in-out}
+.dc-air.is-big i{transform:none}
+.dc-air b{position:relative;font-size:32px}
+.dc-side .jg-btn{min-width:150px}
+@media (max-width:620px){
+.jg-doctor .jg-say{left:4%;right:auto;top:12%;width:92%;text-align:center}
+.jg-doctor .jg-say::after{left:calc(50% - 8px)}
+.jg-doctor .jg-say p{font-size:17px}
+.dc-desk{min-height:310px;padding:14px 9px}
+.dc-tools{gap:9px}
+.jg .dc-tools button{width:106px;padding:9px 0 8px;font-size:14.5px}
+.dc-side{flex-direction:column;gap:14px}
+.dc-side>svg{width:150px}
+.dc-opts{gap:8px}
+.jg .dc-tile.is-pic{padding:4px 8px}
+}

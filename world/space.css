@@ -1,0 +1,62 @@
+/* Hoot's Space Station */
+.jg-astronaut{--bg:#CFD9F7;--a:#F6A08E;--ink:#454F8C}
+.sp-sky{display:block;width:min(100%,430px);touch-action:manipulation}
+.jg .sp-play{width:min(100%,470px);cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border-radius:16px}
+.sp-play:focus{outline:none}
+.sp-play:focus-visible{outline:4px solid #F2B53A}
+.sp-bag{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.sp-bag i{display:grid;place-items:center;width:48px;height:48px;border:2.5px dashed #A9B6E4;border-radius:14px;background:#F3F6FE}
+.sp-bag svg{opacity:.3}
+.sp-bag .is-in{border:2.5px solid var(--line);background:#FFEDB5}
+.sp-bag .is-in svg{opacity:1}
+.sp-dish{display:flex;align-items:center;justify-content:center;gap:12px;width:100%}
+.sp-dish .sp-play{flex:0 1 470px;min-width:0}
+.jg .sp-moon{width:min(100%,430px)}
+.dk-desk:has(>.sp-hand){position:relative}
+.sp-hand{position:absolute;z-index:3;pointer-events:none;animation:sp-hand 1s ease-in-out infinite alternate}
+.sp-hand svg{display:block;margin:-3px 0 0 -13px;filter:drop-shadow(0 3px 0 rgba(81,65,104,.25))}
+@keyframes sp-hand{from{transform:translateY(12px)}}
+.sp-bits [data-i]{cursor:pointer;outline:none}
+.sp-bits .is-goal .sp-ring,.sp-bits [data-i]:focus-visible .sp-ring{fill:rgba(255,210,94,.5);stroke:#FFD25E;stroke-width:3;stroke-dasharray:none}
+.sp-ask{animation:sp-ask 1s ease-in-out infinite alternate}
+@keyframes sp-ask{to{transform:scale(1.14)}}
+.sp-fuel{position:relative;width:min(100%,340px);height:32px;border:3px solid var(--line);border-radius:18px;background:#fff;overflow:hidden;box-sizing:border-box}
+.sp-fuel i{position:absolute;top:0;bottom:0;background:#8CCFA0;box-shadow:0 0 0 3px var(--line)}
+.sp-fuel u{position:absolute;left:0;top:7px;bottom:7px;width:0;border-radius:0 9px 9px 0;background:#F6A08E;box-shadow:0 0 0 2.6px var(--line)}
+.sp-fuel.is-good u{background:#FFD25E}
+.jg .sp-push{min-width:210px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.jg .sp-push.is-now{background:linear-gradient(#B5E6C2,#8CCFA0);box-shadow:none}
+.jg .sp-push.is-down{transform:translateY(3px);filter:brightness(.95);box-shadow:none}
+.jg .sp-turn{display:grid;place-items:center;flex:none;width:60px;height:60px;border:3px solid var(--line);border-radius:50%;background:linear-gradient(#FFB9A8,#F6A08E);box-shadow:0 4px 0 #CE7B69;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.jg .sp-turn:active{transform:translateY(3px);box-shadow:none}
+.sp-pop{animation:sp-pop .5s cubic-bezier(.3,1.7,.5,1)}
+@keyframes sp-pop{from{transform:scale(0)}}
+.sp-bob{animation:sp-bob 2.2s ease-in-out infinite alternate}
+@keyframes sp-bob{to{transform:translateY(-9px) rotate(10deg)}}
+.sp-all{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;padding:10px 8px;border:3px solid var(--line);border-radius:18px;background:#5D68B5;box-sizing:border-box}
+.jg .sp-all button{display:grid;justify-items:center;align-content:center;flex:1;min-width:0;padding:4px 1px;border:2.5px solid transparent;border-radius:14px;background:none;color:#fff;font-size:15px;font-weight:600}
+.jg .sp-all button:hover{background:rgba(255,255,255,.14)}
+.jg .sp-all button:disabled{opacity:.35}
+.jg .sp-all button.is-yes{opacity:1;border-color:#FFD25E;background:rgba(255,255,255,.18)}
+.sp-all svg{width:100%;max-width:74px;height:auto}
+.jg .sp-rocket button{width:100px}
+.sp-fly{animation:sp-fly 2.6s ease-in forwards}
+@keyframes sp-fly{12%{transform:translateY(-6px)}100%{transform:translateY(-420px)}}
+.sp-fire{animation:sp-fire .16s linear infinite alternate;transform-origin:0 0}
+@keyframes sp-fire{to{transform:scaleY(1.25)}}
+.sp-trip{animation:sp-trip 2.9s ease-in-out forwards}
+@keyframes sp-trip{from{transform:translate(-330px,120px)}to{transform:translate(150px,-34px)}}
+.sp-star{animation:sp-star 2.9s linear}
+@keyframes sp-star{from{transform:translate(90px,-34px)}to{transform:translate(-90px,34px)}}
+.sp-hop{animation:sp-hop 1.1s cubic-bezier(.3,.1,.6,1) infinite alternate}
+@keyframes sp-hop{to{transform:translateY(-34px)}}
+.sp-bag .is-next{border-style:solid;border-color:#F2B53A;background:#FFF1B8}
+@media (prefers-reduced-motion:reduce){.sp-fly,.sp-trip{animation-duration:.01s}.sp-star,.sp-hop,.sp-fire,.sp-bob,.sp-pop,.sp-hand,.sp-ask{animation:none}}
+@media (max-width:620px){
+.sp-all{flex-wrap:wrap;gap:2px}
+.jg .sp-all button{flex:0 0 23.5%;font-size:14px}
+.sp-all svg{max-width:62px}
+.sp-dish{flex-wrap:wrap;gap:10px 44px}.sp-dish .sp-play{order:-1;flex:0 0 100%}
+.sp-bag i{width:44px;height:44px}
+.jg .sp-rocket button{width:calc(33.3% - 6px)}
+}

@@ -37,3 +37,4 @@ Files were converted to MP3 and their volume levelled; the sounds themselves are
 | career-pilot: steering | "ps_fast_flighby_01.wav" by laribum (https://freesound.org/people/laribum/sounds/215447/), through ESC-50. Cut short and made softer | CC0 1.0 |
 | career-doctor: rain with the ambulance | "rain_session_27sec_2006.wav" by vibe_crc (https://freesound.org/people/vibe_crc/sounds/50060/), through ESC-50. Cut short and made softer | CC0 1.0 |
 | career-pilot: wheels, signing; flaps | Ben Burnes, *Toolbox Rummaging*, *Books, Paper, Writing*; sfx-brain-kit | CC0 1.0 |
+| world-map-1, world-lift-1, world-sleep-1, world-baker-1, world-florist-1, world-teacher-1, world-doctor-1, world-fashion-1, world-architect-1, world-engineer-1, world-scientist-1 | Music for Kidventure World (the map, the lift, bedtime and the jobs), made for this project in code (Python synth, no samples or outside recordings) | Ours (CC0) |

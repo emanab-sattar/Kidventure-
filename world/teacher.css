@@ -1,0 +1,85 @@
+/* Hoot's Classroom */
+.jg-teacher{--bg:#DCE8F6;--a:#B7D0EF;--ink:#46618C}
+.jg-teacher .jg-say{left:25%;top:13%;width:50%;transform:none;text-align:center}
+.jg-teacher .jg-say::after{left:calc(var(--tail,50%) - 8px);top:auto;bottom:-9.5px;border-width:0 3px 3px 0}
+.jg-teacher .jg-say p{font-size:18px}
+.tc-kid{cursor:pointer;outline:none}
+.tc-kid.is-happy{cursor:default}
+.tc-kid:focus-visible>rect:first-child{stroke:#3F78B5;stroke-width:3}
+/* everyone moves a little, and never at the same time */
+.tc-arm{animation:tc-wave 3.4s ease-in-out infinite}
+.tc-lean{animation:tc-lean 5s ease-in-out infinite alternate}
+.tc-head{animation:tc-nod 4.4s ease-in-out infinite alternate}
+.tc-kid.is-happy .tc-lean{animation:tc-hop 1.5s ease-in-out infinite}
+.tc-hoot{transform-box:fill-box;transform-origin:50% 100%;animation:tc-lean 4s ease-in-out infinite alternate}
+@keyframes tc-lean{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
+@keyframes tc-nod{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes tc-hop{0%,60%,100%{transform:none}30%{transform:translateY(-5px)}}
+@keyframes tc-wave{0%,70%,100%{transform:none}78%{transform:rotate(6deg)}86%{transform:rotate(-5deg)}93%{transform:rotate(4deg)}}
+.tc-desk{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:232px;padding:16px 14px;border:3px solid var(--line);border-radius:20px;background:#FFFDF6;box-shadow:inset 0 0 0 5px #FFFDF6,inset 0 0 0 7px var(--gold)}
+.tc-rest p{margin:0;font-size:22px;font-weight:700}
+.tc-page{box-sizing:border-box;width:min(100%,400px);display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:12px 14px 12px 28px;border:2.5px solid var(--line);border-radius:10px;background:linear-gradient(90deg,#0000 16px,#F28F7E 16px 18px,#0000 18px),repeating-linear-gradient(#fff 0 25px,#CFE3F3 25px 27px)}
+.tc-page button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:2.5px solid #C5D6E6;border-radius:12px;background:#fff;font-size:21px;font-weight:600}
+.tc-page .is-ok{border-color:#57A77E;background:#E3F5E8}
+.tc-page .is-bad{border-color:#E5705F;background:#FFE9E3}
+.tc-page .is-bad b{text-decoration:line-through}
+.tc-opts{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;min-height:52px}
+.jg .tc-tile{min-width:52px;height:50px;padding:0 12px;border:3px solid var(--line);border-radius:14px;background:linear-gradient(#FFF0C0,#FFDC83);box-shadow:0 4px 0 #D5A544;font-size:24px;font-weight:700}
+.jg .tc-tile:active{transform:translateY(3px);box-shadow:none}
+.jg .tc-tile:disabled{opacity:.35;box-shadow:none;cursor:default}
+.jg .tc-tile.is-word{min-width:96px}
+.tc-opts .tc-tile:nth-child(odd){rotate:-2.5deg}.tc-opts .tc-tile:nth-child(even){rotate:2deg}
+.tc-word{display:flex;align-items:center;gap:16px}
+.tc-say{font-size:34px}
+.tc-slots{display:flex;gap:8px}
+.tc-slots i{box-sizing:border-box;display:grid;place-items:center;min-width:50px;height:54px;padding:0 6px;border:3px dashed #A9B9A8;border-radius:13px;background:#F3F8F0;font-style:normal;font-size:27px;font-weight:700}
+.tc-slots .is-in{border:3px solid #57A77E;background:#E3F5E8}
+.tc-clock{display:flex;align-items:center;gap:22px}
+.tc-clock>div{display:grid;gap:10px;justify-items:center}
+.tc-h,.tc-m{transition:transform .2s}
+.tc-turn{display:grid;grid-template-columns:78px 52px 52px;align-items:center;gap:8px;font-size:18px}
+.tc-turn .is-hour{color:#C4483A}.tc-turn .is-min{color:#2F659E}
+.tc-jar{width:100%}
+.tc-share{display:flex;justify-content:center;gap:8px}
+.tc-share>div{position:relative}
+.jg .tc-friend{display:grid;justify-items:center;padding:4px 4px 6px;border:2px solid #C9DAEF;border-radius:18px;background:linear-gradient(#FFFEFB,#F1F6FC)}
+.tc-friend svg{max-width:100%}
+.jg .tc-back{position:absolute;right:3px;top:3px;width:32px;height:32px;padding:0;border:2.5px solid var(--line);border-radius:50%;background:#fff;font-size:18px;font-weight:700;line-height:1}
+.jg .tc-back:disabled{visibility:hidden}
+.jg-btn:disabled{background:#EDEAF2!important;box-shadow:none!important;color:#6F6188!important}
+.tc-kind{display:grid;gap:10px;width:min(94%,440px)}
+.jg .tc-kind button{padding:11px 16px;border:2.5px solid var(--line);border-radius:18px;background:#F1F6FC;font-size:18px;font-weight:600;line-height:1.2}
+.jg .tc-kind .is-ok{background:#BFE8CC}
+.jg .tc-kind button:disabled:not(.is-ok){opacity:.45}
+.tc-row,.tc-bags,.tc-sum{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.tc-row{flex-wrap:nowrap}
+.tc-row svg{width:46px;min-width:0}
+.tc-row i,.tc-sum i{box-sizing:border-box;display:grid;place-items:center;min-width:46px;height:50px;padding:0 8px;border:3px dashed #A9B9A8;border-radius:13px;background:#F3F8F0;font-style:normal;font-size:27px;font-weight:700}
+.tc-sum{gap:13px;font-size:36px}
+.tc-sum i{min-width:66px;height:60px;font-size:36px}
+.tc-sum .is-in{border:3px solid #57A77E;background:#E3F5E8}
+.tc-bags svg{width:86px}
+.jg .tc-tile.is-shape{width:58px;height:56px;padding:0;display:grid;place-items:center}
+.tc-tile.is-shape svg{width:38px}
+.tc-pizza{width:176px;overflow:visible}
+.tc-slice{cursor:pointer;outline:none;transition:transform .15s}
+.tc-slice:focus-visible path:first-child{stroke:#3F78B5;stroke-width:3.4}
+@media (max-width:620px){
+.jg-teacher .jg-say{left:9.6%;width:80.8%;top:13%}
+.jg-teacher .jg-say p{font-size:16px}
+.tc-desk{min-height:300px;padding:14px 9px}
+.tc-word{gap:10px}.tc-word svg{width:88px}.tc-slots{gap:6px}.tc-slots i{min-width:44px;height:50px;font-size:25px}
+.tc-page{padding:12px 8px 12px 24px;gap:8px}
+.tc-page button{font-size:19px;gap:5px}
+.tc-clock{flex-direction:column;gap:12px}
+.tc-clock svg{width:150px}
+.tc-share{gap:5px}
+.tc-friend svg:first-child{width:62px}
+.tc-friend svg:last-child{width:74px}
+.tc-word.is-long{flex-direction:column}
+.tc-word.is-long .tc-slots{gap:5px}.tc-word.is-long .tc-slots i{min-width:42px}
+.tc-row{gap:4px}.tc-row svg{width:40px}.tc-row i{min-width:38px;height:44px;padding:0 4px}
+.tc-sum{gap:9px;font-size:31px}
+.tc-opts.is-five{gap:6px}.jg .is-five .tc-tile{min-width:46px;padding:0 6px}
+.tc-bags svg{width:74px}
+}

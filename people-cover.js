@@ -16,14 +16,15 @@ var PEOPLE_LOAD_WAIT_MS = 60000;      // the first time, the models are about 20
 var PEOPLE_MAX_SIDE = 1600;           // big photos are made smaller first (faster, and enough to see objects)
 var PEOPLE_TOO_MUCH = 0.6;            // if people fill more than this part of the photo, it is a photo of people
 
-// Detection tuning (reduces false hits on standalone objects like socks, shoes, and toys)
+// Detection tuning (reduces false hits on standalone objects like socks, shoes, dolls, and toys)
 var PERSON_BOX_THRESHOLD = 0.62;      // EfficientDet-Lite0 min confidence for "person" on the whole photo
-var TILE_PERSON_THRESHOLD = 0.72;     // Stricter threshold on zoomed-in tiles where surrounding context is cropped out
-var TILE_HIGH_CONF_PERSON = 0.78;     // A tile-only person box with no DeepLab backing must be at least this confident
+var TILE_PERSON_THRESHOLD = 0.76;     // Stricter threshold on zoomed-in tiles where surrounding context is cropped out
+var TILE_HIGH_CONF_PERSON = 0.82;     // A tile-only person box with no DeepLab backing must be at least this confident
 var FACE_BOX_THRESHOLD = 0.78;        // BlazeFace min confidence for a face (prevents stripes/patterns from triggering)
-var TILE_HIGH_CONF_FACE = 0.85;       // A tile-only face box with no DeepLab backing must be at least this confident
+var TILE_FACE_THRESHOLD = 0.84;       // Stricter threshold for zoomed-in tiles so tiny painted doll faces trigger less often
+var TILE_HIGH_CONF_FACE = 0.88;       // A tile-only face box with no DeepLab backing must be at least this confident
 var DEEPLAB_WHOLE_MIN_RATIO = 0.02;   // 2% of whole photo
-var DEEPLAB_TILE_MIN_RATIO = 0.05;    // 5% of a zoomed tile
+var DEEPLAB_TILE_MIN_RATIO = 0.06;    // 6% of a zoomed tile
 var REQUIRE_DETECTOR_FOR_DEEPLAB = true; // Only apply DeepLab pixel mask when EfficientDet or BlazeFace also confirms a person/face
 var DEBUG_PEOPLE_COVER = false;       // Set to true temporarily to see which model fired in DevTools Console
 
@@ -108,6 +109,7 @@ function peopleLookAt(tools, source, region, found) {
       if (!box) return;
       var score = d.categories && d.categories[0] ? d.categories[0].score : 0;
       if (!region.whole && tag === 'OBJECT' && score < TILE_PERSON_THRESHOLD) return;
+      if (!region.whole && tag === 'FACE' && score < TILE_FACE_THRESHOLD) return;
       if (DEBUG_PEOPLE_COVER) {
         console.log('[people-cover]', tag, { whole: region.whole, score: score, box: box, region: region });
       }
@@ -239,11 +241,11 @@ async function hidePeopleInPhoto(photoUrl) {
     var found = { pendingLayers: [], boxes: [], personPixels: 0 };
     peopleRegions(w, h).forEach(function (region) { peopleLookAt(tools, canvas, region, found); });
 
-    // Only keep DeepLab pixel masks that are backed up by a person/face box (prevents shoes/objects from being covered alone)
-    var anyDetectorHit = found.boxes.length > 0;
+    // Only keep DeepLab pixel masks that are backed up by a person/face box in THAT same region
+    // (prevents a false hit in one zoomed corner tile from masking dolls or objects across the whole photo)
     var keptLayers = found.pendingLayers.filter(function (item) {
       if (!REQUIRE_DETECTOR_FOR_DEEPLAB) return true;
-      return item.regionHasPersonBox || (item.region.whole && anyDetectorHit);
+      return item.regionHasPersonBox;
     });
 
     keptLayers.forEach(function (item) {
@@ -271,7 +273,7 @@ async function hidePeopleInPhoto(photoUrl) {
     });
 
     if (Math.max(found.personPixels, biggestBox) > w * h * PEOPLE_TOO_MUCH) {
-      return { ok: false, error: 'This photo is mostly a person. Please take a photo of just your objects, with no people in it!' };
+      return { ok: false, error: 'This photo looks like mostly a person (or a close-up doll like a Barbie). Take a photo of your other objects, or type your toy\'s name in the notes box with no photo!' };
     }
     return {
       ok: true,

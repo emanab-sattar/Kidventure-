@@ -1,0 +1,47 @@
+/* Hoot's Music Room */
+.jg-musician{--bg:#DDD3F6;--a:#F6C667;--ink:#57458A}
+.mu-xylo{display:block;width:min(100%,520px);touch-action:manipulation}
+.mu-bar{transition:filter .15s}
+.mu-bar.is-lit>*{filter:brightness(1.13);transform:translateY(-6px)}
+.mu-bar>*{transition:transform .12s}
+.mu-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.mu-dots i{width:15px;height:15px;border:2.5px solid var(--line);border-radius:50%;background:#fff}
+.mu-dots i.is-on{background:#FFD25E}
+.mu-line{display:flex;width:min(100%,520px);height:84px;border:3px solid var(--line);border-radius:16px;background:repeating-linear-gradient(90deg,#0000 0 calc(100%/var(--n) - 2px),#D9CFF0 calc(100%/var(--n) - 2px) calc(100%/var(--n))),#F7F3FF;overflow:hidden}
+.jg .mu-line button{display:grid;place-items:center;height:100%;padding:0;border:0;border-right:3px solid var(--line);background:var(--f)}
+.jg .mu-line .is-fixed{background:#E4DDF3;cursor:default}
+.jg .mu-line .is-lit{background:#FFF1B8}
+.mu-notes{display:flex;gap:9px}
+.jg .mu-notes button{display:grid;justify-items:center;width:104px;padding:5px 4px;border:3px solid var(--line);border-radius:15px;background:var(--f);box-shadow:0 4px 0 rgba(81,65,104,.3);font-size:15px;font-weight:600}
+.jg .mu-notes button:active{transform:translateY(3px);box-shadow:none}
+.jg .mu-ins{width:96px!important;min-height:92px!important}
+.mu-pick{display:flex;gap:7px}
+.jg .mu-pick button{min-width:88px;min-height:44px;padding:4px 12px;border:2.5px solid var(--line);border-radius:22px;background:#fff;font-size:16px;font-weight:600}
+.jg .mu-pick .is-on{background:#FFD978}
+.mu-birds{display:flex;justify-content:center;gap:14px}
+.mu-bird{display:grid;justify-items:center;gap:7px}
+.jg .mu-bird button{border:3px solid var(--line);border-radius:18px;background:#F3EFFD}
+.jg .mu-bird [data-hear]{width:138px;padding:7px 4px}
+.jg .mu-bird [data-hear].is-lit{background:#FFF1B8}
+.jg .mu-bird [data-pick]{min-height:44px;padding:4px 16px;border-radius:22px;background:linear-gradient(#FFF0C0,#FFDC83);font-size:16px;font-weight:700}
+.jg .mu-bird button:disabled{opacity:.45}
+.mu-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;width:min(100%,440px)}
+.jg .mu-grid button{height:32px;padding:0;border:2px solid #C9BCE8;border-radius:9px;background:#F7F3FF}
+.jg .mu-grid button.is-on{border-color:var(--line);background:var(--f)}
+.jg .mu-grid button.is-now{border-color:#F28F4E;background-color:#FFF1B8}
+.jg .mu-grid button.is-on.is-now{background:var(--f);outline:3px solid #F28F4E}
+.mu-sway{animation:mu-sway .9s ease-in-out infinite alternate}
+@keyframes mu-sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+.mu-float{opacity:0;animation:mu-float 3.4s linear infinite}
+@keyframes mu-float{15%{opacity:1}100%{opacity:0;transform:translateY(-120px)}}
+@media (prefers-reduced-motion:reduce){.mu-sway,.mu-float{animation:none}}
+@media (max-width:620px){
+.jg .mu-notes button{width:94px}
+.jg .mu-ins{width:calc(33.3% - 6px)!important;min-height:84px!important}
+.mu-birds{gap:7px;width:100%}.mu-bird{flex:1}
+.jg .mu-bird [data-hear]{width:100%}.mu-bird svg{width:100%;height:auto}
+.jg .mu-bird [data-pick]{padding:4px 8px;font-size:15px}
+.jg .mu-grid button{height:36px}
+.jg .mu-pick button{min-width:74px;padding:4px 9px;font-size:15px}
+.mu-pick{gap:5px}
+}

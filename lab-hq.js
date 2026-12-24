@@ -268,7 +268,7 @@ var HQ_ROBOT_SVG = '<svg viewBox="0 0 60 80" aria-hidden="true">' +
 // Footprints and periodic cleaner robot timings for Hoot's hallway
 var HQ_PRINT_MAX = 36; // keep the trail messy without slowing the page down
 var HQ_PRINT_GAP = 30; // drawing units between steps
-var HQ_BOT_DOCK_X = 367; // open spot between the bubbling tank (358) and Wire Room door (430)
+var HQ_BOT_DOCK_X = 1114; // centered in the open wall space between Memory Room door (1100) and giant brain jar (1182)
 var HQ_BOT_DOCK_Y = 132;
 var HQ_BOT_FLOOR_Y = 170;
 var HQ_BOT_W = 54;
