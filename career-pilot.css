@@ -374,3 +374,27 @@
 .gt-mara { display: none; }
 .has-mara .gt-mara { display: inline; }
 @media (prefers-reduced-motion: reduce) { .story-steps li.is-new, .story-steps li.is-new > i, .ph-body, .is-ringing .ph-wave { animation: none !important; } }
+
+/* THE JOB BOX: the job and its steps sit together on a very light color, for the Pilot */
+.story-side > .pilot-job, .story-side > .story-todo { flex: none; box-sizing: border-box; padding: 12px 16px 14px; border-radius: 22px; background: #F6F0FD; }
+.pilot-job .story-steps-top { margin-top: 10px; padding: 0; }
+.story-todo .story-steps-top { margin: 0; padding: 0; }
+.pilot-job .story-steps-top b, .story-todo .story-steps-top b { background: #FFFFFF; }
+@media (min-width: 861px) and (max-height: 760px) { .story-side > .pilot-job, .story-side > .story-todo { padding: 8px 14px 10px; } .pilot-job .story-steps-top { margin-top: 7px; } }
+@media (max-width: 860px) { .story-side > .pilot-job, .story-side > .story-todo { padding: 10px 12px 12px; } }
+/* small laptops: a long list of steps still fits without scrolling */
+@media (min-width: 861px) and (max-height: 760px) {
+  .story-side:has(> .pilot-job .story-steps) { gap: 7px; padding-top: 10px; padding-bottom: 10px; }
+  .story-side:has(> .pilot-job .story-steps) > .story-owl svg { max-height: 104px; }
+  .story-side > .pilot-job:has(.story-steps) { padding: 6px 14px 9px; }
+  .story-side > .pilot-job:has(.story-steps) h1 { font-size: 20px; line-height: 1.2; }
+  .pilot-job .story-steps:not(.story-capsule) { gap: 5px; }
+  .pilot-job .story-steps:not(.story-capsule) li { padding: 2px 12px; }
+}
+@media (min-width: 861px) and (max-height: 760px) {
+  .story-side:has(> .story-todo) { gap: 6px; padding-top: 8px; padding-bottom: 8px; }
+  .story-side > .story-todo { padding: 6px 10px 8px; }
+  .story-todo .story-steps-top + .story-steps { margin-top: 4px; }
+  .story-side:has(> .story-todo) .story-choices { gap: 6px; }
+  .story-todo .story-steps.story-capsule li { flex-direction: row; padding: 5px 7px; gap: 7px; min-height: 0; text-align: left; }
+}

@@ -803,7 +803,7 @@
     function aside(me, side) {
       var a = me.aside, list = [{ who: 'teacher', mood: a.mood, words: [a.text] }], over = a.step === 'over', look = a.step === 'look';
       a.steps.capsule = true;
-      side.innerHTML = talk(list) + (look ? '<div class="story-job"><b>Your job</b><h1>' + safe(a.job) + '</h1>' + capsule(a.steps) + '</div>' : '') + (over ? '<button type="button" class="button button-yellow" data-story>Back to the story</button>' : '') +
+      side.innerHTML = talk(list) + (look ? '<div class="story-job pilot-job"><b>Your job</b><h1>' + safe(a.job) + '</h1>' + capsule(a.steps) + '</div>' : '') + (over ? '<button type="button" class="button button-yellow" data-story>Back to the story</button>' : '') +
         tools((root.speechSynthesis ? READ : '') + (over ? '' : '<button type="button" class="button button-white button-small" data-story>Back to the story</button>'));
       $('[data-story]').onclick = function () { hush(); me.aside = null; var shut = $('.story-stage [data-fun=close]'); if (shut) shut.dispatchEvent(new MouseEvent('click', { bubbles: true })); show(); };
       if ($('[data-read]')) $('[data-read]').onclick = function () { say(read(list).concat(look ? a.job : [])); };
@@ -935,12 +935,12 @@
       var line = me.line || [], words = P(me).words, job = me.job ? words.acts[me.job].job : words.job;
       if (me.chat) { // a talk on the radio: what they say, and what the child can say
         var chat = me.chat;
-        side.innerHTML = (chat.mine ? '<p class="story-mine"><b>You said</b>' + safe(chat.mine) + '</p>' : '') + (chat.says ? talk([{ who: chat.who, mood: chat.mood || 'smile', words: [chat.says] }]) : '') + (chat.options ? '<h1>' + safe(chat.ask) + '</h1><div class="story-choices">' + chat.options.map(function (t, i) { return '<button type="button" class="story-choice" data-chat="' + i + '">' + safe(t) + '</button>'; }).join('') + '</div>' : '') + (me.steps && me.steps.capsule ? capsule(me.steps) : '') + tools(root.speechSynthesis ? READ : '');
+        side.innerHTML = (chat.mine ? '<p class="story-mine"><b>You said</b>' + safe(chat.mine) + '</p>' : '') + (chat.says ? talk([{ who: chat.who, mood: chat.mood || 'smile', words: [chat.says] }]) : '') + (chat.options ? '<h1>' + safe(chat.ask) + '</h1><div class="story-choices">' + chat.options.map(function (t, i) { return '<button type="button" class="story-choice" data-chat="' + i + '">' + safe(t) + '</button>'; }).join('') + '</div>' : '') + (me.steps && me.steps.capsule ? '<div class="story-todo">' + capsule(me.steps) + '</div>' : '') + tools(root.speechSynthesis ? READ : '');
         box.querySelectorAll('[data-chat]').forEach(function (b) { b.onclick = function () { hush(); chat.pick(+b.getAttribute('data-chat')); }; });
         if ($('[data-read]')) $('[data-read]').onclick = function () { say((chat.says ? [chat.says] : []).concat(chat.options ? [chat.ask].concat(chat.options) : [])); };
         return;
       }
-      side.innerHTML = talk(line) + '<div class="story-job"><b>Your job</b><h1>' + job + '</h1>' + (me.steps ? capsule(me.steps) : '') + '</div><button type="button" class="button button-yellow" data-done="' + (me.result ? me.result.sad ? 'sad' : safe(me.result.key) : '') + '"' + (me.result ? '' : ' aria-disabled="true"') + '>I’m done</button>' +
+      side.innerHTML = talk(line) + '<div class="story-job pilot-job"><b>Your job</b><h1>' + job + '</h1>' + (me.steps ? capsule(me.steps) : '') + '</div><button type="button" class="button button-yellow" data-done="' + (me.result ? me.result.sad ? 'sad' : safe(me.result.key) : '') + '"' + (me.result ? '' : ' aria-disabled="true"') + '>I’m done</button>' +
         tools((root.speechSynthesis ? READ : '') + (me.job ? '' : '<button type="button" class="button button-white button-small" data-again>Show me again</button>'));
       $('[data-done]').onclick = function () { if (me.result) { if (me.job) endJob(me); else begin(me); } else scene.help(); }; // too early: say what is missing
       if ($('[data-again]')) $('[data-again]').onclick = function () { hush(); me.phase = 'show'; me.shown = 0; me.lit = -1; root.scrollTo({ top: 0, behavior: 'instant' }); show(); };

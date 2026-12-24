@@ -967,7 +967,7 @@
     // The activity: the picture is live, and the job stays next to it until the child is done
     function activity(me, side) {
       var line = me.line, words = P(me).words, job = me.job ? words.acts[me.job].job : words.job;
-      side.innerHTML = talk(line) + '<div class="story-job"><b>Your job</b><h1>' + job + '</h1></div><button type="button" class="button button-yellow" data-done="' + (me.result ? me.result.sad ? 'sad' : safe(me.result.key) : '') + '"' + (me.result ? '' : ' aria-disabled="true"') + '>I’m done</button>' +
+      side.innerHTML = talk(line) + '<div class="story-job doctor-job"><b>Your job</b><h1>' + job + '</h1></div><button type="button" class="button button-yellow" data-done="' + (me.result ? me.result.sad ? 'sad' : safe(me.result.key) : '') + '"' + (me.result ? '' : ' aria-disabled="true"') + '>I’m done</button>' +
         tools((root.speechSynthesis ? READ : '') + (me.job ? '' : '<button type="button" class="button button-white button-small" data-again>Show me again</button>'));
       $('[data-done]').onclick = function () { if (me.result) { if (me.job) endJob(me); else begin(me); } else scene.help(); }; // too early: say what is missing
       if ($('[data-again]')) $('[data-again]').onclick = function () { hush(); me.phase = 'show'; me.shown = 0; me.lit = -1; root.scrollTo({ top: 0, behavior: 'instant' }); show(); };

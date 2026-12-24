@@ -1280,7 +1280,7 @@
     // The activity: the picture is live, and the job stays next to it until the child is done
     function activity(me, side) {
       var line = me.line, job = sceneOf(me).job;
-      side.innerHTML = talk(line[0], line[1], line[2]) + '<div class="story-job"><b>Your job</b><h1>' + job + '</h1></div><button type="button" class="button button-yellow" data-done="' + (me.result ? me.result.sad ? 'sad' : safe(me.result.key) : '') + '"' + (me.result ? '' : ' disabled') + '>I’m done</button>' +
+      side.innerHTML = talk(line[0], line[1], line[2]) + '<div class="story-job teacher-job"><b>Your job</b><h1>' + job + '</h1></div><button type="button" class="button button-yellow" data-done="' + (me.result ? me.result.sad ? 'sad' : safe(me.result.key) : '') + '"' + (me.result ? '' : ' disabled') + '>I’m done</button>' +
         tools((root.speechSynthesis ? READ : '') + '<button type="button" class="button button-white button-small" data-again>Show me again</button>');
       $('[data-done]').onclick = function () { begin(me); };
       $('[data-again]').onclick = function () { hush(); me.phase = 'show'; me.shown = 0; me.lit = -1; root.scrollTo({ top: 0, behavior: 'instant' }); show(); };
