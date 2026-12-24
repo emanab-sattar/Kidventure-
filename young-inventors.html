@@ -128,7 +128,7 @@
         v: 1, savedAt: Date.now(), step: lab.step, background: labBackground, bgPicked: lab.bgPicked,
         battle: lab.battle, soloAvatar: currentSoloAvatar(), teams: lab.teams.map(function (t) { return { animal: t.animal, tries: t.tries.slice() }; }),
         planTeam: lab.planTeam, finishOrder: lab.finishOrder.slice(),
-        mission: lab.mission, flipped: lab.flipped, planChecks: lab.planChecks, sketched: lab.sketched,
+        mission: lab.mission, voiceTokens: lab.voiceTokens, flipped: lab.flipped, planChecks: lab.planChecks, sketched: lab.sketched,
         timerMinutes: lab.timerMinutes, round: lab.round, tries: lab.tries, used: lab.used,
         hadMiss: lab.hadMiss, perfect: lab.perfect, fixed: lab.fixed, testedFive: lab.testedFive,
         twistDone: lab.twistDone, beatClock: lab.beatClock, fixRound: lab.fixRound,
@@ -195,7 +195,7 @@
         }),
         planTeam: d.planTeam === 1 ? 1 : 0,
         finishOrder: (Array.isArray(d.finishOrder) ? d.finishOrder : []).filter(function (t, i, all) { return (t === 0 || t === 1) && all.indexOf(t) === i; }),
-        mission: mission, flipped: boolList(d.flipped, 3), planChecks: boolList(d.planChecks, 3), sketched: d.sketched === true,
+        mission: mission, voiceTokens: d.voiceTokens && typeof d.voiceTokens === 'object' ? d.voiceTokens : {}, flipped: boolList(d.flipped, 3), planChecks: boolList(d.planChecks, 3), sketched: d.sketched === true,
         timerMinutes: LAB_TIMER_CHOICES.indexOf(d.timerMinutes) !== -1 ? d.timerMinutes : lab.timerMinutes,
         round: d.round === 2 ? 2 : 1, tries: triesList(d.tries), used: boolList(d.used, 3),
         hadMiss: d.hadMiss === true, perfect: d.perfect === true, fixed: d.fixed === true, testedFive: d.testedFive === true,
@@ -211,7 +211,7 @@
       lab.resume = null;
       if (!r) { clearLabResume(user); drawLabPage(); return; }
       resetMission();
-      ['battle', 'soloAvatar', 'teams', 'planTeam', 'finishOrder', 'mission', 'flipped', 'planChecks', 'sketched', 'timerMinutes', 'round', 'tries', 'used',
+      ['battle', 'soloAvatar', 'teams', 'planTeam', 'finishOrder', 'mission', 'voiceTokens', 'flipped', 'planChecks', 'sketched', 'timerMinutes', 'round', 'tries', 'used',
         'hadMiss', 'perfect', 'fixed', 'testedFive', 'twistDone', 'beatClock', 'fixRound', 'review', 'cardName', 'model'].forEach(function (k) { lab[k] = r[k]; });
       lab.timerStarted = false; // the build timer starts again from the top
       labBackground = r.background;
@@ -219,7 +219,7 @@
       lab.musicStarted = true;
       goTo(r.step);
       if (r.step === 'test' && !lab.battle && !lab.sketchInkUrl && !lab.sketchUrl && !lab.model) requestModel(); // only fall back to AI model when no sketch exists
-      labHootsSaysLineText('Welcome back, inventor! Let\'s keep going.');
+      labHootsSaysLineText('Welcome back, inventor! Let\'s keep going.', 'labBack');
     }
 
     function resumeCardHtml() {
@@ -455,6 +455,8 @@
       drawLabPage();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (lab.hootLine) labSay(lab.hootLine);
+      var clientLine = step === 'mission' && lab.mission && tokenFor(lab.mission.say) ? [{ text: lab.mission.say, token: tokenFor(lab.mission.say), player: 'Superstar' }] : [];
+      labGetNextLinesReady(step, lab.battle, clientLine);
       labMusic();
     }
 
@@ -472,16 +474,38 @@
     }
 
     // The drawing rules for Hoot's picture of the child's invention (only numbers and colour names come back)
-    function shapesGuide() {
-      return 'DRAWING: "shapes" must turn what the child ACTUALLY built in the photo into an unmistakable, cute Kidventure-style cartoon illustration (like a friendly kids\' picture-book sticker—NOT a filtered photo, NOT photorealistic, NOT their earlier plan sketch, and NOT an abstract geometric box). ' +
-        'Use 24 to 42 clean, bold layered shapes on a 100 by 100 canvas (x goes right, y goes down), standing squarely on the floor at y = 94 and filling most of the canvas (width 68 to 88). ' +
-        'Shapes: {"s": "circle", "x", "y", "r"}, {"s": "ellipse", "x", "y", "rx", "ry"}, {"s": "rect", "x", "y", "w", "h", "round"}, {"s": "poly", "points": [[x, y], ...] (3 to 10 points)}, {"s": "line", "points": [[x, y], ...], "width": 2 to 8}. ' +
-        'Every shape has a "color" from: ' + SHAPE_COLOR_NAMES.join(', ') + '. ' +
-        'MATCH REAL MATERIALS & COLORS (CRITICAL): If the build uses cardboard boxes, tubes, or flaps, ALWAYS draw them in warm cardboard colors: "brown" for the main box walls/shaded sides, "skin" for lighter tan front faces or open flaps, "dark" for thin fold creases, corner lines, and inside shadows, and short "yellow" or "white" strips for tape! ' +
-        'NEVER turn cardboard into random bright blue/yellow/pink panels, NEVER put an abstract triangle roof on top unless there is a real pointed flap/ramp, and NEVER add random white ovals unless the real object actually has cutout holes/handles there! ' +
-        'If there are colored plastic/paper parts (cups, spoons, blocks, bands, balls, lids, wheels), match each part\'s REAL color using the closest Kidventure color name. Ignore hands, people, tables, walls, glare, and background clutter. ' +
-        'Layer strictly from back to front: (1) back walls, open rear flaps, and inside hollow space (slightly darker "brown" or "dark"), (2) main body/box/base with clear front & angled side faces, (3) every real attached piece (ramps, catapult spoon/lever, flaps, handles, wheels, arches, lids, rubber bands, cups, stacked blocks) connected right where it attaches in the photo, (4) crisp recognizable details (tape strips holding joints, fold lines, cutout windows, corrugation lines, and any small ball/toy sitting on it). ' +
-        'A child looking at the drawing should instantly recognize THEIR exact cardboard build! NO photorealism, NO sparkles, stars, glitter, floating dots, text, or people. ';
+    function partsGuide(hasPhoto) {
+      return 'DRAWING: "parts" lists every real part of the child\'s invention, so our app can draw it in the same places. ' +
+        (hasPhoto
+          ? 'Look at the FIRST photo very carefully, like tracing it. List ONLY what you can really see in it: the exact things, the exact number of each (3 blocks means 3 parts), each in its real place, size and colour. Never guess, never tidy it up, never add a part the mission or the words mention if it is not in the photo, and never swap one thing for another. '
+          : 'There is no photo, so list only the parts the child described in their own words, placed the way they explained. Never add other things. ') +
+        'Leave out hands, people, flat purple patches, tables, floors, walls, shadows and things in the background that are not part of the invention. List 1 to ' + LAB_MAX_PARTS + ' parts, from the back to the front (a part that covers another comes later). ' +
+        'Each part: {"name": what it really is in 1 to 3 words, "kind": see below, "color": its main real colour, "color2": a second colour ONLY if it really has a band, stripe or lid in another colour, "box": [top, left, bottom, right] tight around this one part, as numbers from 0 to 1000 of the photo (top and left are 0)}. ' +
+        'KINDS: "cup", "bowl", "bottle", "tube", "plate", "ball", "sock" and "box" for exactly those things. For a cup, bowl, bottle or tube also give "open": "up", "down", "left" or "right" (where its open or cap end points; an upside-down cup is "down"). ' +
+        '"line" for thin things such as tape, string, a rubber band, a stick or a spoon handle, with "outline": [[x, y], ...] of 2 to 8 points along it. "round" for any other round thing, such as a lid, a wheel or a spoon head. ' +
+        '"shape" for everything else (a book, toy, block, pillow, towel, flap, ramp, folded paper...), with "outline": [[x, y], ...] of 4 to 16 points that follow its real edge in order, 0 to 1000 like the box. For a toy or a teddy, add its clear parts (ears, wheels, windows) as their own parts. ' +
+        'Colours: ' + SHAPE_COLOR_NAMES.join(', ') + ' ("skin" is light tan, "dark" is black or very dark). Pick the closest to the real colour, allowing for dim or yellow light: a white cup is "white". Use "brown" only for things that are really brown or cardboard. ' +
+        'Before you reply, compare your list with the photo once more: right things, right number, right places, right colours. ';
+    }
+
+    // The photo's width divided by its height
+    function photoRatio(base64, mimeType) {
+      if (!base64) return Promise.resolve(1);
+      return loadHtmlImage('data:' + mimeType + ';base64,' + base64)
+        .then(function (img) { return img.naturalWidth / img.naturalHeight || 1; }).catch(function () { return 1; });
+    }
+
+    // Turns the AI's parts into the drawing. If the list is missing or shows other things than the photo,
+    // the AI looks at the photo once more, only for the drawing.
+    async function drawInvention(parts, photo, things) {
+      var ratio = await photoRatio(photo.data, photo.mimeType);
+      var shapes = labPartsMatch(parts, things) ? cleanShapes(labPartsToShapes(parts, ratio), LAB_MAX_SHAPES) : null;
+      if (shapes || !photo.data) return shapes || cleanShapes(labPartsToShapes(parts, ratio), LAB_MAX_SHAPES);
+      var again = await askKidventureAI('You look at a photo of a child\'s homemade invention and list its parts for a drawing. ' + SAFETY_RULES +
+        'Things already seen in the photo: ' + things.join(', ') + '. ' + partsGuide(true) + 'Reply with ONLY valid JSON: {"parts": [...]}',
+        '', photo.data, photo.mimeType, { temperature: 0 });
+      var better = again.ok && again.data ? cleanShapes(labPartsToShapes(again.data.parts, ratio), LAB_MAX_SHAPES) : null;
+      return better || cleanShapes(labPartsToShapes(parts, ratio), LAB_MAX_SHAPES);
     }
 
     // The client's things from the story: a drawing we have, or the AI's shapes (numbers and colour names only, checked)
@@ -664,6 +688,7 @@
       if (lab.loadingMode === 'evaluate') {
         var materialsText = listText(lab.mission.materials) + ', paper, cardboard';
         var croppedBase64 = '', mimeType = '', unsafeInPhoto = '';
+        lab.photoObjects = [];
         if (lab.images.length > 0) {
           var scanResult = await scanAndCropImages(lab.images);
           if (!stillWaiting()) return;
@@ -671,6 +696,7 @@
           if (scanResult.objects && scanResult.objects.length > 0) {
             unsafeInPhoto = findUnsafeItem(scanResult.objects.join(' '));
             var safePhotoObjects = removeUnsafeItems(scanResult.objects);
+            lab.photoObjects = safePhotoObjects;
             if (safePhotoObjects.length > 0) materialsText = safePhotoObjects.join(', ');
           }
           croppedBase64 = scanResult.croppedBase64;
@@ -706,14 +732,14 @@
           '"nextGoal": 1 measurable next challenge telling what the build must DO (never how), pushing ONE clear variable tweak or new trade-off safely on the floor. ' +
           '"inventionName": a fun 2 to 3 word name for this invention (like "The Snack Saver"). ' +
           '"powers": honest, kind whole numbers from 2 to 4 for strong, clever, and creative. ' +
-          shapesGuide() +
+          partsGuide(!!croppedBase64) +
           readingRule + ' Be warm and encouraging. ' + grownUpRule +
 
           'Reply with ONLY valid JSON: ' +
           '{"praise": "1 short sentence", "ask": "1 short question", "tips": ["strategy 1", "strategy 2"], "nextGoal": "a goal to test again", ' +
-          '"inventionName": "2 to 3 words", "powers": {"strong": 3, "clever": 3, "creative": 3}, "shapes": [...]}';
+          '"inventionName": "2 to 3 words", "powers": {"strong": 3, "clever": 3, "creative": 3}, "parts": [...]}';
 
-        var evalResult = await askKidventureAI(evalPrompt, lab.explanation, croppedBase64, mimeType, { wantVoice: true });
+        var evalResult = await askKidventureAI(evalPrompt, lab.explanation, croppedBase64, mimeType, { wantVoice: true, temperature: 0.4 });
         if (!stillWaiting()) return;
         if (!evalResult.ok) return showError(evalResult.error);
         var fb = evalResult.data || {};
@@ -723,6 +749,8 @@
         }
         var powers = fb.powers && typeof fb.powers === 'object' ? fb.powers : {};
         function power(value) { var n = Math.round(Number(value)); return n >= 2 && n <= 4 ? n : 3; }
+        var drawing = await drawInvention(fb.parts, { data: croppedBase64, mimeType: mimeType }, lab.photoObjects);
+        if (!stillWaiting()) return;
         lab.voiceTokens = evalResult.voiceTokens || {};
         lab.review = {
           praise: aiText(fb.praise, 'What a clever build! I love how you made it your own.', 180),
@@ -731,10 +759,11 @@
           nextGoal: aiText(fb.nextGoal, 'Show your invention to someone at home and explain how it works!', 160),
           name: aiText(fb.inventionName, 'My Super Invention', 32),
           powers: { strong: power(powers.strong), clever: power(powers.clever), creative: power(powers.creative) },
-          shapes: cleanShapes(fb.shapes, LAB_MAX_SHAPES) || LAB_BACKUP_SHAPES
+          shapes: drawing || LAB_BACKUP_SHAPES
         };
         lab.cardName = lab.review.name;
         lab.replies = [];
+        lab.reviewClip = reviewLines().map(function (line) { return loadHootClip(line, tokenFor(line), 'Superstar'); })[0];
         goTo('reveal');
         playShowReveal();
         return;
@@ -774,7 +803,14 @@
       lab.replies.push(answer);
       lab.replyText = '';
       goTo('reveal');
-      sayInOrder([answer.praise, answer.ask]);
+      sayInOrder(reviewLines(answer));
+    }
+
+    // What Hoot says about the invention: one recording when the server signed the two lines together, otherwise two
+    function reviewLines(answer) {
+      var a = answer || lab.review;
+      var together = a.praise + ' ' + a.ask;
+      return tokenFor(together) ? [together] : [a.praise, a.ask];
     }
 
     // Hoot says a few lines one after another (stops if the child moves on)
@@ -911,7 +947,10 @@
       if (bubble) bubble.textContent = drum;
       playHootSound('shuffle');
       labSay(drum);
-      setTimeout(function () {
+      // The curtain opens when Leda is ready to talk about the invention (it waits 5 seconds at most)
+      var ready = Promise.race([lab.reviewClip || Promise.resolve(''), new Promise(function (ok) { setTimeout(ok, 5000); })]);
+      setTimeout(async function () {
+        await ready;
         if (myTalk !== lab.talkId) return;
         stage.classList.add('is-open');
         playHootSound('reveal');
@@ -921,7 +960,7 @@
           if (bubble) bubble.textContent = 'Ta-da!';
           playHootSound('cheer');
           launchConfetti(stage);
-          sayInOrder([lab.review.praise, lab.review.ask]);
+          sayInOrder(reviewLines());
         }, calm ? 100 : 900);
       }, calm ? 300 : 1500);
     }
@@ -1242,15 +1281,16 @@
           ? 'The picture is the child\'s own sketch of their plan. Look closely at every line, stamp, and part, and reproduce the child\'s ACTUAL design faithfully: the exact same silhouette, proportions, number of legs/cups/walls/ramps/wheels/flaps, and where each part attaches. Do NOT simplify it into a generic plain box or stack of rectangles! Fill in realistic colours matching the named materials. Ignore any writing or scribbles in the sketch and never repeat words from it. '
           : 'Draw a detailed, clever, recognizable side-or-front view of how a child aged ' + (user.ageGroup || '6-8') + ' would actually build this exact goal from these exact materials—show every real part (braces, flaps, cups, handles, folds, tape joints, wheels, ramps), NOT a generic box. ') +
         'Do not draw the toys or snacks that sit on it (the game adds those), and no people, animals or text. ' +
-        'MODEL: "shapes" is a list of 14 to 24 layered shapes on a 100 by 100 canvas (x goes right, y goes down), standing squarely on the floor at y = 94 and about 70 to 80 wide. ' +
+        'MODEL: "shapes" is a list of 6 to 24 layered shapes on a 100 by 100 canvas (x goes right, y goes down), standing squarely on the floor at y = 94 and about 70 to 80 wide. ' +
         'Shapes: {"s": "circle", "x", "y", "r"}, {"s": "ellipse", "x", "y", "rx", "ry"}, {"s": "rect", "x", "y", "w", "h", "round"}, {"s": "poly", "points": [[x, y], ...]}, {"s": "line", "points": [[x, y], ...], "width"}, each with a "color" from: ' + SHAPE_COLOR_NAMES.join(', ') + '. ' +
-        'Layer from back to front: main frame/body in material-accurate light colours (brown for cardboard, white for paper), attached functional parts in distinct bright colours, plus realistic detail lines (white tape strips across joints, darker edges/folds, rims, dots/fasteners). ' +
+        'READY PIECES (use these whenever the thing is in the build, they always look right): {"s": "cup", "x", "y", "w", "h", "color", "color2" (only for a second real colour), "open": "up", "down", "left" or "right"} for every paper or plastic cup (one piece per cup, usually "white"; "open" is where its wide end faces, so an upside-down cup is "down"), {"s": "sock", "x", "y", "w", "h", "color"}, {"s": "tube", "x", "y", "w", "h", "color"} for cardboard rolls, {"s": "box", "x", "y", "w", "h", "color"} for cardboard boxes. x, y is the top-left corner. ' +
+        'Layer from back to front: main frame/body in material-accurate light colours (brown only for real cardboard, white for paper and paper cups), attached functional parts in distinct bright colours, plus realistic detail lines (white tape strips across joints, darker edges/folds, rims, dots/fasteners). ' +
         '"top": the EXACT y (15 to 85) of the flat resting surface on your drawn model where small test items sit. "left" and "right": the exact x where that resting surface starts and ends. ' +
         'Reply with ONLY valid JSON: {"shapes": [...], "top": 40, "left": 20, "right": 80}';
       askKidventureAI(prompt, '', sketchBase64, sketchBase64 ? 'image/png' : '', {}).then(function (res) {
         if (lab.model !== model) return;
         var d = res && res.ok && res.data ? res.data : {};
-        model.shapes = cleanShapes(d.shapes, 24);
+        model.shapes = cleanShapes(d.shapes, LAB_MAX_SHAPES);
         model.status = model.shapes ? 'ready' : 'failed';
         model.top = modelNumber(d.top, 15, 85, 45);
         model.left = modelNumber(d.left, 0, 90, 20);
@@ -1769,9 +1809,12 @@
       labHootSays(root, lab.hootLine);
     }
 
-    function labHootsSaysLineText(text) {
+    // Shows a line with team names in it, and says one of Hoot's ready-made lines (if any) that means the same
+    function labHootsSaysLineText(text, sayKey) {
       lab.hootLine = text;
-      labHootSays(root, text);
+      var bubble = root.querySelector('.lab-hoot-bubble');
+      if (bubble) bubble.textContent = text;
+      if (sayKey) labSay(labLine(sayKey));
     }
 
     function bindShowForm() {
@@ -1895,7 +1938,7 @@
         if (labCountWorked(lab.teams[0].tries) === 5 || labCountWorked(lab.teams[1].tries) === 5) lab.perfect = true;
         lab.tries = lab.teams[battleWinner()].tries.slice();
         // the last try is in: a short drumroll, then the winner shows on its own (no button to press)
-        lab.hootLine = 'Drumroll, please!';
+        lab.hootLine = labLine('labDrumroll');
         drawLabPage();
         labSay(lab.hootLine);
         var myTalk = lab.talkId;
@@ -1994,7 +2037,7 @@
         playHootSound('whoosh');
         goTo('plan');
         lab.hootLine = labTeamName(lab.teams[1]) + ', your turn to sketch!';
-        labHootSays(root, lab.hootLine);
+        labHootsSaysLineText(lab.hootLine, 'labNextTeam');
       }
       else if (act === 'to-build' || act === 'to-build-skip') {
         if (act === 'to-build-skip' && !lab.battle) lab.sketched = false;
@@ -2035,7 +2078,7 @@
         if (race) race.innerHTML = raceHtml();
         var nextBtn = race && race.querySelector('button');
         if (nextBtn) nextBtn.focus();
-        labHootsSaysLineText(lab.finishOrder.length === 1 ? labTeamName(lab.teams[ft]) + ' finished first!' : 'Both teams are done! Time for the battle test!');
+        labHootsSaysLineText(lab.finishOrder.length === 1 ? labTeamName(lab.teams[ft]) + ' finished first!' : 'Both teams are done! Time for the battle test!', lab.finishOrder.length === 1 ? 'labFirstDone' : 'labBothDone');
       }
       else if (act === 'built') {
         if (lab.timer && lab.timer.left() > 0 && lab.timerStarted) lab.beatClock = true;
@@ -2126,6 +2169,7 @@
         lab.teams[0].animal = other;
         lab.teams[1].animal = other === 'fox' ? 'bunny' : 'fox';
         drawLabPage();
+        labGetNextLinesReady('home', false);
         // every tap (a flip, a try, a team finishing...) updates the saved mission, after the tap has done its work
         root.addEventListener('click', function () { saveLabResume(); });
         root.addEventListener('change', function () { saveLabResume(); });
