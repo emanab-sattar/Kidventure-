@@ -153,6 +153,63 @@ function labPowerDots(level) {
   return '<span class="lab-dots" aria-label="' + level + ' out of 4">' + html + '</span>';
 }
 
+// ----- Drawing the child's real invention -----
+// The AI looks at the photo and lists every part it sees: what it is, its colour and where it is in the photo
+// (0 to 1000). Each part is drawn in that same place and size, so the picture matches the photo.
+// ratio is the photo's width divided by its height, so nothing gets stretched.
+var LAB_MAX_PARTS = 18;
+function labPartsToShapes(parts, ratio) {
+  if (!Array.isArray(parts)) return null;
+  var wide = ratio > 0 ? Math.max(0.3, Math.min(3, ratio)) : 1;
+  function num(v) { var n = Number(v); return v !== null && v !== '' && isFinite(n) ? Math.max(0, Math.min(1000, n)) : null; }
+  function points(list) {
+    if (!Array.isArray(list)) return [];
+    var ok = list.map(function (p) { return Array.isArray(p) ? [num(p[0]), num(p[1])] : [null, null]; })
+      .filter(function (p) { return p[0] !== null && p[1] !== null; }).map(function (p) { return [p[0] * wide, p[1]]; });
+    if (ok.length <= 20) return ok;
+    return Array.from({ length: 20 }, function (x, i) { return ok[Math.floor(i * ok.length / 20)]; });
+  }
+  var clean = [];
+  parts.slice(0, LAB_MAX_PARTS).forEach(function (p) {
+    if (!p || typeof p !== 'object') return;
+    var pts = points(p.outline);
+    var box = Array.isArray(p.box) && p.box.length === 4 ? p.box.map(num) : null; // [top, left, bottom, right]
+    var area = box && box.indexOf(null) === -1 && box[2] - box[0] >= 8 && box[3] - box[1] >= 8
+      ? [box[1] * wide, box[0], box[3] * wide, box[2]] : null;
+    if (!area && pts.length >= 2) {
+      var xs = pts.map(function (q) { return q[0]; }), ys = pts.map(function (q) { return q[1]; });
+      area = [Math.min.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, xs), Math.max.apply(null, ys)];
+    }
+    if (area) clean.push({ kind: String(p.kind || '').toLowerCase(), color: p.color, color2: p.color2, open: p.open, area: area, pts: pts });
+  });
+  if (!clean.length) return null;
+  var left = Math.min.apply(null, clean.map(function (c) { return c.area[0]; })), top = Math.min.apply(null, clean.map(function (c) { return c.area[1]; }));
+  var right = Math.max.apply(null, clean.map(function (c) { return c.area[2]; })), bottom = Math.max.apply(null, clean.map(function (c) { return c.area[3]; }));
+  var k = 96 / Math.max(right - left, bottom - top, 1);
+  function X(v) { return 2 + (v - left) * k; }
+  function Y(v) { return 2 + (v - top) * k; }
+  return clean.map(function (c) {
+    var pts = c.pts.map(function (q) { return [X(q[0]), Y(q[1])]; });
+    if (c.kind === 'line' && pts.length >= 2) return { s: 'line', color: c.color, points: pts.slice(0, 10), width: 5 };
+    var spot = { color: c.color, color2: c.color2, open: c.open, x: X(c.area[0]), y: Y(c.area[1]), w: (c.area[2] - c.area[0]) * k, h: (c.area[3] - c.area[1]) * k };
+    if (KIT_THINGS.indexOf(c.kind) !== -1) { spot.s = c.kind; return spot; }
+    if (pts.length >= 3) return { s: 'poly', color: c.color, points: pts };
+    if (c.kind === 'round') return { s: 'ellipse', color: c.color, x: spot.x + spot.w / 2, y: spot.y + spot.h / 2, rx: spot.w / 2, ry: spot.h / 2 };
+    spot.s = 'rect'; spot.round = 1;
+    return spot;
+  });
+}
+
+// Does the list of parts include at least one of the things seen in the photo? (If not, the AI drew something else.)
+function labPartsMatch(parts, things) {
+  if (!Array.isArray(parts) || !parts.length) return false;
+  var last = function (name) { return String(name || '').toLowerCase().replace(/[^a-z ]/g, ' ').trim().split(/ +/).pop().replace(/(es|s)$/, ''); };
+  var words = things.map(last).filter(Boolean);
+  if (!words.length) return true;
+  var seen = parts.map(function (p) { return p ? (String(p.name || '') + ' ' + String(p.kind || '')).toLowerCase() : ''; }).join(' ');
+  return words.some(function (word) { return seen.indexOf(word) !== -1; });
+}
+
 // ----- Hoot in the Lab: the owl with one short line in a speech bubble -----
 function labHootHtml(text, extraClass) {
   return '<div class="lab-hoot' + (extraClass ? ' ' + extraClass : '') + '">' +
@@ -163,12 +220,35 @@ function labHootHtml(text, extraClass) {
 // Picks Hoot's next line for a moment (a shuffled bag, so it doesn't repeat) and says it out loud
 function labLine(key) {
   var list = HOOT_LAB_LINES[key] || [''];
-  return hootBagNext('lab-' + key, list);
+  var line = hootReadyLineNext('lab-' + key, list);
+  var following = hootBagPeek('lab-' + key, list);
+  if (!isHootClipReady(following)) loadHootClip(following, '', 'Superstar'); // ready for next time
+  return line;
+}
+
+// Gets Hoot's next lines ready before the child taps, so he answers right away
+var LAB_NEXT_LINES = {
+  home: ['labHello'], teams: ['labHello'], loading: ['labHello', 'labDrumroll'],
+  mission: ['labMaterials'], materials: ['labPlan'], plan: ['labBuild'], build: ['labTest', 'labHalfway', 'labTimeUp'],
+  test: ['labWorked', 'labMissed', 'labTarget', 'labFixIt', 'labShow'], show: ['labDrumroll'],
+  reveal: ['labTwist', 'labDone'], twist: ['labBuild', 'labDone'], 'battle-result': ['labShow']
+};
+var LAB_NEXT_BATTLE_LINES = {
+  teams: ['labHello', 'labBattle'], plan: ['labNextTeam', 'labBattleRace'], build: ['labFirstDone', 'labBothDone', 'labBattleTest'],
+  test: ['labWorked', 'labMissed', 'labDrumroll', 'labBattleEnd']
+};
+function labGetNextLinesReady(step, battle, extra) {
+  var keys = (battle && LAB_NEXT_BATTLE_LINES[step]) || LAB_NEXT_LINES[step] || [];
+  var items = (extra || []).concat(keys.map(function (key) {
+    return { text: hootBagPeek('lab-' + key, HOOT_LAB_LINES[key]), token: '', player: 'Superstar' };
+  }));
+  preloadHootVoice(items);
 }
 
 function labSay(text, token) {
   if (!text) return;
-  try { hootSay(text, token || ''); } catch (err) { /* the words still show in the bubble */ }
+  // Hoot's short lines answer a tap: on time, or not at all (the words are in the bubble)
+  try { hootSay(text, token || '', '', isHootFixedLine(text) ? 2500 : 0); } catch (err) { /* the words still show in the bubble */ }
 }
 
 // Puts a new line in the Hoot bubble on the page (and says it)
