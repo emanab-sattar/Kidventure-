@@ -1,19 +1,19 @@
 // The clothes for Hoot's Design Studio. A "look" is { shape, fabric, color, pattern, extra }. The chin is at 0,0 and the feet are near 0,114.
 var CLOTHES = (function () {
-  var A = ART, K = A.K, p = A.p, r = A.r, c = A.c, e = A.e, at = A.at, ln = A.ln, many = A.many, id = 0, NOSHOES = false;
-  var M = 'stroke="' + K + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"', S = M.replace('"1.8"', '"2.6"'), CREAM = '#FFF8EA', GOLD = '#FFCF5C';
+  var A = ART, K = '#7A6590', DARK = A.K, p = A.p, r = A.r, c = A.c, e = A.e, at = A.at, ln = A.ln, many = A.many, id = 0, NOSHOES = false;
+  var M = 'stroke="' + K + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"', S = M.replace('"1.8"', '"2.6"'), CREAM = '#FFF8EA', GOLD = '#EFC766';
   function tone(hex, k) { return '#' + [1, 3, 5].map(function (i) { var v = parseInt(hex.substr(i, 2), 16); v = Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k); return ('0' + v.toString(16)).slice(-2); }).join(''); }
   // every color comes with a second color that looks good with it, for bows, sashes and shoes
-  var COLORS = { coral: '#F9937F', yellow: '#FFD25E', green: '#86CDA0', teal: '#69C5C6', blue: '#8DB6F4', purple: '#C2A5F1', white: '#FFFAF0', navy: '#6379C2' };
-  var MATE = { coral: '#FFE3A3', yellow: '#F58E78', green: '#FFB9A3', teal: '#FFD98A', blue: '#FFD98A', purple: '#FFE3A3', white: '#F9937F', navy: '#FFCF5C' };
+  var COLORS = { coral: '#F2A79B', yellow: '#F9DC92', green: '#A8D0AE', teal: '#8FCBCB', blue: '#A9C5F0', purple: '#CDBAF0', white: '#FFFBF3', navy: '#7486C4' };
+  var MATE = { coral: '#FFF0D6', yellow: '#EFA79C', green: '#FBE7C0', teal: '#FFE9C2', blue: '#FBDDD6', purple: '#FBE6BE', white: '#EFA79C', navy: '#F7DE9C' };
   // [name, what it is good for, first day]
   var FABRICS = { cotton: ['Cotton', 'light and cool', 1], rain: ['Rain cloth', 'keeps water out', 1], wool: ['Wool', 'very warm', 1], denim: ['Denim', 'very strong', 1], silk: ['Silk', 'soft and shiny', 2], fleece: ['Fleece', 'fluffy and cozy', 3] };
   var SHAPES = { shorts: ['Shirt and shorts', 1], dress: ['Dress', 1], coat: ['Coat', 1], overalls: ['Overalls', 1], pajamas: ['Pajamas', 3], gown: ['Ball gown', 5] };
   var PATTERNS = { plain: 'Plain', stripes: 'Stripes', dots: 'Dots', stars: 'Stars', flowers: 'Flowers', checks: 'Checks' };
   var EXTRAS = { none: 'Nothing', bow: 'Bow', rose: 'Rose', pearls: 'Pearls', scarf: 'Scarf', sparkle: 'Sparkles' };
   function print(kind, f, u) {
-    var pale = f === COLORS.white, k = pale ? '#FBC3B4' : tone(f, .62), a = { stripes: [13, 13, r(0, 3, 13, 4.4, 0, k, '')], dots: [16, 16, c(4, 4, 2.5, k, '') + c(12, 12, 2.5, k, '')], stars: [22, 22, at(6, 6, .46, p(A.star, k, '')) + at(17, 17, .46, p(A.star, k, ''))],
-      flowers: [26, 26, [[7, 7], [20, 20]].map(function (q) { return many(5, function (i) { var t = i * 1.257; return c((q[0] + 3.3 * Math.sin(t)).toFixed(1), (q[1] - 3.3 * Math.cos(t)).toFixed(1), 2.4, pale ? '#F9A996' : '#fff', ''); }) + c(q[0], q[1], 1.9, '#FFC24A', ''); }).join('')], checks: [16, 16, r(0, 0, 8, 16, 0, k, 'opacity=".55"') + r(0, 0, 16, 8, 0, k, 'opacity=".55"')] }[kind];
+    var pale = f === COLORS.white, k = pale ? '#FBC3B4' : tone(f, .62), a = { stripes: [10, 10, r(1, 0, 3.4, 10, 0, k, '') + r(6.6, 0, 1, 10, 0, k, '')], dots: [12, 12, c(3, 3, 1.7, k, '') + c(9, 9, 1.7, k, '')], stars: [22, 22, at(6, 6, .46, p(A.star, k, '')) + at(17, 17, .46, p(A.star, k, ''))],
+      flowers: [22, 22, [[6, 6], [17, 17]].map(function (q) { return ln('M' + (q[0] + 3) + ' ' + (q[1] + 3) + ' l3 2.4', pale ? '#A9CDB0' : tone(f, -.22), 2) + many(5, function (i) { var t = i * 1.257; return c((q[0] + 2.6 * Math.sin(t)).toFixed(1), (q[1] - 2.6 * Math.cos(t)).toFixed(1), 1.9, pale ? '#F9A996' : '#fff', ''); }) + c(q[0], q[1], 1.5, '#F2C25C', ''); }).join('')], checks: [16, 16, r(0, 0, 8, 16, 0, k, 'opacity=".55"') + r(0, 0, 16, 8, 0, k, 'opacity=".55"')] }[kind];
     return a ? '<pattern id="' + u + 'p" width="' + a[0] + '" height="' + a[1] + '" patternUnits="userSpaceOnUse">' + a[2] + '</pattern>' : '';
   }
   function weave(kind, f, u) {
@@ -37,7 +37,7 @@ var CLOTHES = (function () {
   function fluff(list, a) { return list.map(function (q) { return c(q[0], q[1], a + 1.3, K, ''); }).join('') + list.map(function (q) { return c(q[0], q[1], a, CREAM, ''); }).join('') + list.map(function (q) { return ln('M' + (q[0] - 2) + ' ' + (q[1] + 1) + ' q2 2 4 0', '#E9DCC6', 1.1); }).join(''); }
   function row(x0, x1, y, n, sag) { return Array.from({ length: n }, function (z, i) { var t = i / (n - 1); return [x0 + (x1 - x0) * t, y + (sag || 0) * 4 * t * (1 - t)]; }); }
   function bow(x, y, k, f) { return at(x, y, k, p('M-2 2 L-9 17 L-3.6 14.6 L-.6 18 L1 4 Z M2 2 L9 17 L3.6 14.6 L.6 18 L-1 4 Z', tone(f, -.1), M) + p('M0 0 C-7 -11 -18 -10 -18 -1 C-18 8 -7 8 0 0 Z M0 0 C7 -11 18 -10 18 -1 C18 8 7 8 0 0 Z', f, M) + ln('M-5 -1 C-9 -4 -12 -4 -14 -2 M5 -1 C9 -4 12 -4 14 -2', tone(f, -.22), 1.3) + r(-4, -4.6, 8, 9.2, 3.6, tone(f, .25), M)); }
-  function rose(x, y, k) { var o = 'stroke="#B8414A" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"'; return at(x, y, k, p('M-9 5 C-17 2 -18 10 -14 13 C-8 13 -6 9 -9 5 Z M9 5 C17 2 18 10 14 13 C8 13 6 9 9 5 Z', '#7CC48F', M) + p('M0 -11 C6 -14 12 -9 11 -3 C15 1 12 9 6 10 C3 13 -3 13 -6 10 C-12 9 -15 1 -11 -3 C-12 -9 -6 -14 0 -11 Z', '#F4766F', o) + p('M-11 -3 C-8 3 -4 5 0 5 M11 -3 C11 4 5 9 -2 9', 'none', o) + p('M0 -8 C5 -9 8 -5 7 -1 C7 4 3 6 -1 5 C-6 5 -8 1 -7 -3 C-6 -6 -3 -8 0 -8 Z', '#FB9C93', o) + p('M3 -3 C2 -6 -3 -5 -3 -1 C-3 2 2 2 3 0', 'none', o)); }
+  function rose(x, y, k) { var o = 'stroke="#A8485A" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"'; return at(x, y, k, p('M-9 5 C-17 2 -18 10 -14 13 C-8 13 -6 9 -9 5 Z M9 5 C17 2 18 10 14 13 C8 13 6 9 9 5 Z', '#7CC48F', M) + p('M0 -11 C6 -14 12 -9 11 -3 C15 1 12 9 6 10 C3 13 -3 13 -6 10 C-12 9 -15 1 -11 -3 C-12 -9 -6 -14 0 -11 Z', '#E58A86', o) + p('M-11 -3 C-8 3 -4 5 0 5 M11 -3 C11 4 5 9 -2 9', 'none', o) + p('M0 -8 C5 -9 8 -5 7 -1 C7 4 3 6 -1 5 C-6 5 -8 1 -7 -3 C-6 -6 -3 -8 0 -8 Z', '#F2B0AE', o) + p('M3 -3 C2 -6 -3 -5 -3 -1 C-3 2 2 2 3 0', 'none', o)); }
   // round collar with a soft edge
   function collar(f, edge) { return both(function (d) { return p(X('MX0 11 CX-5 21 X-22 22 X-25 11 CX-26 5 X-21 2 X-16 1 CX-12 8 X-6 11 X0 11 Z', d), f, S) + p(X('MX-3 14.4 CX-9 19 X-19 18.6 X-21.6 10', d), 'none', 'stroke="' + edge + '" stroke-width="1.8" stroke-linecap="round" stroke-dasharray=".1 3.6"'); }); }
   function shoes(kind, f) {
@@ -56,9 +56,10 @@ var CLOTHES = (function () {
 
   var CUT = {
     dress: function (q) {
-      var y = 84, hem = wave(-49, 49, y, 7, 7, 5), sk = 'M-17 37 C-28 46 -43 64 -49 ' + y + hem + ' C43 64 28 46 17 37 Z';
-      return shoes('', q.mate) + p('M-24 50 C-36 60 -45 76 -47 90' + wave(-47, 47, 90, 9, 6, 5) + ' C45 76 36 60 24 50 Z', '#fff', S) + q.cut(sk, { folds: p('M-9 36 C-17 54 -25 72 -27 96 H-15 C-14 72 -9 54 -5 36 Z M9 36 C17 54 25 72 27 96 H37 C34 70 24 52 14 36 Z', DIM, '') + p('M-15 40 C-27 52 -36 68 -40 88 L-34 90 C-30 70 -22 52 -12 40 Z M2 40 C3 56 4 74 3 92 H9 C10 72 8 54 5 40 Z', LIT, '') }) +
-        p('M-47.4 77' + wave(-47.4, 47.4, 77, 7, 7, 5), 'none', 'stroke="' + q.light + '" stroke-width="2.6" stroke-linecap="round"') + puff(q, '#fff') + q.cut('M-17 3 C-23 12 -21 26 -17 39 C-6 43 6 43 17 39 C21 26 23 12 17 3 C9 11 -9 11 -17 3 Z', { folds: p('M10 0 C16 14 14 28 10 44 H24 V0 Z', DIM, '') }) + collar('#fff', q.f === COLORS.white ? '#F9A996' : q.f) + p('M-18.6 34 C-7 39 7 39 18.6 34 L19.4 42 C7 47 -7 47 -19.4 42 Z', q.mate, M) + bow(0, 42, .82, q.mate);
+      var y = 88, sk = 'M-15 36 C-30 44 -48 64 -54 ' + y + wave(-54, 54, y, 8, 6, 6) + ' C48 64 30 44 15 36 Z', lace = q.f === COLORS.white ? '#FBE3DC' : '#FFFDF8';
+      return shoes('', q.mate) + p('M-26 54 C-40 66 -49 80 -51 94' + wave(-51, 51, 94, 12, 5, 6) + ' C49 80 40 66 26 54 Z', '#FFFDF8', M) + q.cut(sk, { folds: p('M-8 36 C-18 54 -28 74 -31 104 H-19 C-16 76 -10 54 -4 36 Z M8 36 C18 54 28 74 31 104 H42 C38 72 26 50 13 36 Z', DIM, '') + p('M-14 40 C-30 54 -40 70 -45 92 L-38 94 C-33 72 -23 54 -11 40 Z M1 40 C3 58 4 78 2 100 H9 C11 78 8 56 4 40 Z', LIT, '') }) +
+        p('M-50 76' + wave(-50, 50, 76, 8, 6, 6) + ' L52.6 83' + wave(52.6, -52.6, 83, 8, 5, 6) + ' Z', lace, 'stroke="' + tone(q.f, -.3) + '" stroke-width="1.2" stroke-linejoin="round"') + [[-37, 82.6], [-13, 86.4], [13, 86.4], [37, 82.6]].map(function (a) { return p('M' + (a[0] - 5.500) + ' ' + a[1] + ' q-4 -3 -6 1 q3 3 6 -1 M' + (a[0] + 5.500) + ' ' + a[1] + ' q4 -3 6 1 q-3 3 -6 -1', '#A9CDB0', 'stroke="#7FA98A" stroke-width=".9"') + rose(a[0], a[1], .4); }).join('') +
+        puff(q, lace) + q.cut('M-16 3 C-22 12 -20 26 -15.500 38 C-6 42 6 42 15.500 38 C20 26 22 12 16 3 C9 11 -9 11 -16 3 Z', { folds: p('M10 0 C16 14 14 28 10 44 H24 V0 Z', DIM, '') }) + ln('M-6 20 L-4.600 37 M6 20 L4.600 37', tone(q.f, -.25), 1.1) + many(3, function (i) { return c(0, 22 + i * 5, 1.4, '#FFFDF8', 'stroke="' + tone(q.f, -.4) + '" stroke-width=".9"'); }) + collar(lace, q.f === COLORS.white ? '#EFA79C' : q.f) + p('M-17 34 C-7 39 7 39 17 34 L17.600 40.600 C7 45 -7 45 -17.600 40.600 Z', q.mate, M) + bow(0, 41, .74, q.mate);
     },
     coat: function (q) {
       var soft = q.fabric === 'wool' || q.fabric === 'fleece', wet = q.fabric === 'rain';
@@ -70,7 +71,7 @@ var CLOTHES = (function () {
       var t = cloth({ color: 'white' }), leg = 'M-23 44 C-28 62 -31 82 -31 97 C-23 101 -11 101 -4 98 C-4 86 -2 76 0 68 C2 76 4 86 4 98 C11 101 23 101 31 97 C31 82 28 62 23 44 Z';
       return shoes('sport', q.mate) + t.cut('M-17 3 C-26 12 -26 36 -23 50 H23 C26 36 26 12 17 3 C9 11 -9 11 -17 3 Z') + both(function (d) { return t.cut(X('MX15 4 CX29 1 X39 12 X41 25 CX36 31 X29 31 X24 27 LX19 18 Z', d), { folds: ln(X('MX20 10 LX38 9 MX22 17 LX41 15.4 MX24 24 LX42 22', d), q.mate, 2.8) }) + p(X('MX23 25 CX28 31 X36 31 X41 24 LX42 28 CX37 35 X27 35 X22.4 29 Z', d), '#fff', M); }) +
         q.cut(leg, { folds: p('M12 44 C18 62 20 82 20 102 H34 L24 44 Z M-8 46 C-7 58 -9 72 -11 100 H-3 L0 68 L2 46 Z', DIM, '') + p('M-20 48 C-24 64 -27 80 -27 98 H-22 C-22 80 -19 64 -15 48 Z', LIT, '') }) + both(function (d) { return p(X('MX3.6 93 CX11 97 X23 97 X31.4 92 LX32 100 CX23 105 X11 105 X3.4 101 Z', d), q.light, M) + ln(X('MX23 50 CX22 58 X16 60 X12 58', d), GOLD, 1.8); }) +
-        q.cut('M-14 20 C-7 23 7 23 14 20 L19 45 C7 49 -7 49 -19 45 Z') + ln('M-11.6 23.6 C-6 26 6 26 11.6 23.6', GOLD, 1.6) + ln('M-20 45 C-7 49.6 7 49.6 20 45', K, 2) + both(function (d) { return p(X('MX10 22 CX12 12 X12 8 X13 3 LX19 4 CX19 12 X17 18 X16 23 Z', d), q.f, M) + c(d * 13, 22.6, 3.4, GOLD, M); }) + p('M-7 29 H7 V37 C7 41 3 42.6 0 43.4 C-3 42.6 -7 41 -7 37 Z', q.light, M) + at(0, 32, .44, p(A.heart, '#F4766F', '')) + at(-18, 78, .42, many(5, function (i) { var a = i * 1.257; return c((8 * Math.sin(a)).toFixed(1), (-8 * Math.cos(a)).toFixed(1), 6.4, '#fff', M); }) + c(0, 0, 5, GOLD, M));
+        q.cut('M-14 20 C-7 23 7 23 14 20 L19 45 C7 49 -7 49 -19 45 Z') + ln('M-11.6 23.6 C-6 26 6 26 11.6 23.6', GOLD, 1.6) + ln('M-20 45 C-7 49.6 7 49.6 20 45', K, 2) + both(function (d) { return p(X('MX10 22 CX12 12 X12 8 X13 3 LX19 4 CX19 12 X17 18 X16 23 Z', d), q.f, M) + c(d * 13, 22.6, 3.4, GOLD, M); }) + p('M-7 29 H7 V37 C7 41 3 42.6 0 43.4 C-3 42.6 -7 41 -7 37 Z', q.light, M) + at(0, 32, .44, p(A.heart, '#E58A86', '')) + at(-18, 78, .42, many(5, function (i) { var a = i * 1.257; return c((8 * Math.sin(a)).toFixed(1), (-8 * Math.cos(a)).toFixed(1), 6.4, '#fff', M); }) + c(0, 0, 5, GOLD, M));
     },
     shorts: function (q) {
       return shoes('sport', q.mate) + q.cut('M-22 48 C-27 58 -32 68 -33 79 C-24 84 -11 84 -4 81 L0 67 L4 81 C11 84 24 84 33 79 C32 68 27 58 22 48 Z', { f: q.mate, folds: p('M10 48 C16 60 18 72 18 86 H36 L24 48 Z', DIM, '') }) + both(function (d) { return ln(X('MX23.4 53 CX27 61 X30 70 X31 78', d), '#fff', 2.8); }) + p('M-33 79 C-24 84 -11 84 -4 81 M33 79 C24 84 11 84 4 81', 'none', S) +
@@ -90,17 +91,17 @@ var CLOTHES = (function () {
     }
   };
   function extra(kind, shape) {
-    if (kind === 'bow') return shape === 'gown' ? bow(0, 44, .9, '#F4766F') : bow(0, 13, .86, '#F4766F');
+    if (kind === 'bow') return shape === 'gown' ? bow(0, 44, .9, '#E58A86') : bow(0, 13, .86, '#E58A86');
     if (kind === 'rose') return rose(shape === 'gown' ? -18 : -13, shape === 'gown' ? 10 : 18, .8);
     if (kind === 'pearls') return Array.from({ length: 11 }, function (z, i) { var t = (i - 5) / 5; return c((t * 20).toFixed(1), (15 - t * t * 11).toFixed(1), 2.8, '#fff', 'stroke="#8D80A8" stroke-width="1.2"') + c((t * 20 - .8).toFixed(1), (14.2 - t * t * 11).toFixed(1), .8, '#FFE9D6', ''); }).join('');
-    if (kind === 'scarf') return p('M9 10 C14 20 12 32 15 43 L4 45 C3 34 3 22 1 12 Z', '#F4766F', S) + ln('M3.4 33 L13.6 31.4 M4 38.6 L14.4 37', '#FFE3A3', 2.4) + ln('M5 45 V50 M9.4 44.6 V49.6 M14 43.4 V48.4', K, 1.8) + p('M-24 0 C-12 11 12 11 24 0 C28 5 28 10 25 13 C12 22 -12 22 -25 13 C-28 10 -28 5 -24 0 Z', '#F4766F', S) + ln('M-17 7 L-19 15 M-6 10 L-6.6 18.4 M17 7 L19 15', '#FFE3A3', 2.4);
+    if (kind === 'scarf') return p('M9 10 C14 20 12 32 15 43 L4 45 C3 34 3 22 1 12 Z', '#E58A86', S) + ln('M3.4 33 L13.6 31.4 M4 38.6 L14.4 37', '#FFE3A3', 2.4) + ln('M5 45 V50 M9.4 44.6 V49.6 M14 43.4 V48.4', K, 1.8) + p('M-24 0 C-12 11 12 11 24 0 C28 5 28 10 25 13 C12 22 -12 22 -25 13 C-28 10 -28 5 -24 0 Z', '#E58A86', S) + ln('M-17 7 L-19 15 M-6 10 L-6.6 18.4 M17 7 L19 15', '#FFE3A3', 2.4);
     if (kind === 'sparkle') return [[-13, 27, .5], [12, 33, .42], [-22, 62, .56], [8, 70, .5], [20, 76, .5], [-14, 82, .4]].slice(0, shape === 'shorts' || shape === 'pajamas' ? 5 : 6).map(function (q) { return at(q[0], q[1], q[2], p('M0 -13 C1.4 -4 4 -1.4 13 0 C4 1.4 1.4 4 0 13 C-1.4 4 -4 1.4 -13 0 C-4 -1.4 -1.4 -4 0 -13 Z', '#FFFBE0', 'stroke="#E0A23A" stroke-width="2"')); }).join('');
     return '';
   }
-  function garment(look, arm) { var q = cloth(look); q.arm = arm; NOSHOES = !!look.bare; var o = q.defs + CUT[look.shape || 'shorts'](q) + extra(look.extra, look.shape); NOSHOES = false; return o; }
+  function garment(look, arm) { var q = cloth(look); q.arm = arm; NOSHOES = !!look.bare; var o = q.defs + CUT[look.shape || 'shorts'](q) + extra(look.extra, look.shape); NOSHOES = false; return o.split(K).join({ yellow: '#A9803F', white: '#A58C7C' }[look.color] || (COLORS[look.color] ? tone(q.f, -.42) : '#A58C7C')); }
   // a whole customer: legs, paws, clothes and head
   function person(n, look) {
-    var f = ANIMALS.fur[n], leg = both(function (d) { return ln('M' + d * 14 + ' 60 V106', K, 17) + ln('M' + d * 14 + ' 60 V106', f, 11.8); }), arm = both(function (d) { return ln('M' + d * 23 + ' 14 C' + d * 32 + ' 24 ' + d * 37 + ' 36 ' + d * 42 + ' 48', K, 15.4) + ln('M' + d * 23 + ' 14 C' + d * 32 + ' 24 ' + d * 37 + ' 36 ' + d * 42 + ' 48', f, 10.2) + c(d * 44, 53, 8.2, f, S); });
+    var f = ANIMALS.fur[n], leg = both(function (d) { return ln('M' + d * 14 + ' 60 V106', DARK, 17) + ln('M' + d * 14 + ' 60 V106', f, 11.8); }), arm = both(function (d) { return ln('M' + d * 23 + ' 14 C' + d * 32 + ' 24 ' + d * 37 + ' 36 ' + d * 42 + ' 48', DARK, 15.4) + ln('M' + d * 23 + ' 14 C' + d * 32 + ' 24 ' + d * 37 + ' 36 ' + d * 42 + ' 48', f, 10.2) + c(d * 44, 53, 8.2, f, S.split(K).join(DARK)); });
     // the skirt of a big dress goes under the paws
     return leg + (look.shape === 'gown' ? garment(look, arm) : arm + garment(look)) + ANIMALS.draw(n, true);
   }

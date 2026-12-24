@@ -48,7 +48,7 @@ function startFlorist(box) {
   }
   function drawVase() {
     vase.innerHTML = B.vase(put) + B.heads(put); vase.querySelectorAll('.fl-head').forEach(function (h, i) { h.setAttribute('role', 'button'); h.setAttribute('tabindex', '0'); h.setAttribute('aria-label', 'Take out the ' + F[put[i]].name); });
-    give.classList.toggle('is-ready', put.length > 0 && ready);
+    give.classList.toggle('is-ready', put.length > 0 && ready); if (order && order.kind === 'story' && ready) rules();
     if (order && order.kind === 'pattern' && ready) want.querySelectorAll('[data-slot]').forEach(function (el, i) { el.classList.toggle('is-in', i < put.length); if (order.row && i >= order.show) el.innerHTML = put[i] ? B.pic(put[i], 40) : '<b>?</b>'; });
   }
 
@@ -113,12 +113,15 @@ function startFlorist(box) {
     ['My grandma is sick.', 'She', 'Get well soon!'], ['It is my mom\'s birthday!', 'She', 'Happy birthday!'], ['My teacher helped me read.', 'He', 'Thank you!'], ['I broke my friend\'s toy.', 'He', 'I am sorry!'],
     ['My sister won her race!', 'She', 'Well done!'], ['My friend is moving away.', 'She', 'I will miss you!'], ['My dad cooks for us every day.', 'He', 'Thank you!'], ['My brother is in hospital.', 'He', 'Get well soon!'], ['It is grandpa\'s birthday!', 'He', 'Happy birthday!']
   ], CARDS = ['Get well soon!', 'Happy birthday!', 'Thank you!', 'I am sorry!', 'Well done!', 'I will miss you!'];
-  var LIKES = [['big bouquets', function (l) { return l.length >= 6; }], ['small bouquets', function (l) { return l.length <= 4; }], ['many different flowers', function (l) { return Object.keys(count(l)).length >= 3; }]];
+  // what they like: [in the story, the rule on the list, the check, what to do when it is not right]
+  var LIKES = [['big bouquets', '6 or more flowers', function (l) { return l.length >= 6; }, 'A big bouquet has 6 or more flowers. Add some more!'], ['small bouquets', '3 or 4 flowers', function (l) { return l.length >= 3 && l.length <= 4; }, 'A small bouquet has 3 or 4 flowers. Tap a flower in the vase to put it back.'], ['many different flowers', '3 or more kinds', function (l) { return Object.keys(count(l)).length >= 3; }, 'Use 3 or more different kinds of flowers.']];
+  function lovely(l) { return l.length >= 3 && l.filter(function (k) { return F[k].color === order.color; }).length * 2 >= l.length; }
+  function rules() { want.querySelectorAll('[data-rule]').forEach(function (el, i) { el.classList.toggle('is-ok', i ? order.like[2](put) : lovely(put)); }); }
   function story() {
     var i; do { i = any(STORIES.length); } while (i === lastStory); lastStory = i;
     var t = STORIES[i], colors = B.ORDER.slice(0, s.known).map(function (k) { return F[k].color; }), color = colors[any(colors.length)], like = LIKES[any(3)], cards = [t[2]];
     while (cards.length < 3) { var x = CARDS[any(CARDS.length)]; if (cards.indexOf(x) < 0) cards.push(x); } cards.sort(function () { return Math.random() - .5; });
-    return { kind: 'story', she: t[1], color: color, like: like, card: t[2], cards: cards, text: t[0] + ' ' + t[1] + ' loves ' + color + ', and ' + like[0] + '.', chips: '', paper: '', ribbon: '' };
+    return { kind: 'story', she: t[1], color: color, like: like, card: t[2], cards: cards, text: t[0] + ' ' + t[1] + ' loves ' + color + ' flowers and ' + like[0] + '.', chips: '<span class="fl-rule" data-rule><i></i>Half or more ' + color + '</span><span class="fl-rule" data-rule><i></i>' + like[1] + '</span>', slips: 0, paper: '', ribbon: '' };
   }
 
   // ----- the customers -----
@@ -132,7 +135,10 @@ function startFlorist(box) {
     hint(special ? 'You choose! Make something that will make ' + (order.she === 'She' ? 'her' : 'him') + ' smile.' : s.day === 1 && !s.served ? 'Tap the flowers they want, then tap Wrap it!' : s.day === 1 && s.served === 1 ? 'Running low? Tap an empty pot to plant more.' : order.help || 'Make the bouquet for ' + B.GUESTS[n].name + '.');
   }
   function wrong() {
-    if (order.kind === 'story') return put.length < 3 ? 'Pick at least 3 flowers.' : '';
+    if (order.kind === 'story') { // both rules must be right. A mistake costs one heart
+      if (put.length < 3) return 'Pick at least 3 flowers.';
+      var no = !order.like[2](put) ? order.like[3] : !lovely(put) ? order.she + ' loves ' + order.color + '. At least half of the flowers must be ' + order.color + '.' : ''; if (no) order.slips++; return no;
+    }
     if (order.kind === 'pattern') return put.join() === order.row.join() ? '' : put.length < order.row.length ? 'The pattern needs ' + order.row.length + ' flowers. Keep going!' : 'Look at the pattern again, from the start.';
     var have = count(put), bad = Object.keys(order.list).filter(function (k) { return have[k] !== order.list[k]; }), extra = put.some(function (k) { return !order.list[k]; });
     if (order.kind === 'plain') bad.forEach(function (k) { q('[data-want="' + k + '"]').classList.add('is-wrong'); });
@@ -141,7 +147,7 @@ function startFlorist(box) {
   give.addEventListener('click', function () {
     if (!ready) return; if (!put.length) { hint('The vase is empty. Tap some flowers first.'); tone(SOUND.oops); return; }
     if (order.kind !== 'pattern') bubble(order.text, order.chips);
-    var no = wrong(); if (no) { tone(SOUND.oops); say.querySelector('p').textContent = (order.kind === 'story' ? '' : 'Oops, not quite! ') + order.text; hint(no); return; }
+    var no = wrong(); if (no) { tone(SOUND.oops); say.querySelector('p').textContent = 'Oops, not quite! ' + order.text; if (order.kind === 'story') rules(); hint(no); return; }
     wrap();
   });
   shelf.addEventListener('click', function (ev) {
@@ -160,15 +166,15 @@ function startFlorist(box) {
     over.innerHTML = '<div class="fl-card" role="dialog" aria-label="Wrap the bouquet"><h3>Wrap it up!</h3><p class="fl-ask">' + (st ? '' : B.ribbonPic(order.ribbon, 34) + (order.paper ? B.paperPic(order.paper, 30) : '')) + '<span>' + ask + '</span></p><div class="fl-table"><div class="fl-big"></div><div class="fl-sets"><div>' + Object.keys(B.PAPERS).map(function (k) { return '<button type="button" data-paper="' + k + '" aria-label="' + k + ' paper">' + B.paperPic(k, 46) + '</button>'; }).join('') + '</div><div>' + Object.keys(B.RIBBONS).map(function (k) { return '<button type="button" data-ribbon="' + k + '" aria-label="' + k + ' ribbon">' + B.ribbonPic(k, 50) + '</button>'; }).join('') + '</div>' + (st ? '<div class="fl-cards">' + order.cards.map(function (t) { return '<button type="button" data-card="' + t + '">' + t + '</button>'; }).join('') + '</div>' : '') + '</div></div><p class="fl-note" aria-live="polite">' + (st ? 'Choose the paper, the ribbon and a card.' : order.paper ? 'Choose the paper and the ribbon.' : 'Any paper you like! Then the ribbon.') + '</p><button type="button" class="fl-go" data-done>Give it!</button></div>';
     var big = over.querySelector('.fl-big'), note = over.querySelector('.fl-note');
     function draw() {
-      big.innerHTML = B.svg(put.length > 6 ? '-66 -86 132 160' : put.length > 3 ? '-56 -66 112 138' : '-48 -50 96 120', 210, B.bouquet(put, pick.paper, pick.ribbon) + (pick.card ? '<g transform="translate(15 34) rotate(8)"><rect x="-2" y="-9" width="42" height="24" rx="3" fill="#fff" stroke="#514168" stroke-width="2"/><path d="M4 -2 H34 M4 4 H26" stroke="#CDB9F2" stroke-width="2.4" stroke-linecap="round"/><path d="' + ART.heart + '" transform="translate(32 6) scale(.42)" fill="#FA9E88"/></g>' : ''));
+      big.innerHTML = B.svg(put.length > 6 ? '-74 -94 148 180' : put.length > 3 ? '-66 -72 132 158' : '-62 -58 124 146', 210, B.bouquet(put, pick.paper, pick.ribbon) + (pick.card ? '<g transform="translate(17 30) rotate(8)"><rect x="-2" y="-9" width="42" height="24" rx="3" fill="#fff" stroke="#514168" stroke-width="2"/><path d="M4 -2 H34 M4 4 H26" stroke="#CDB9F2" stroke-width="2.4" stroke-linecap="round"/><path d="' + ART.heart + '" transform="translate(32 6) scale(.42)" fill="#FA9E88"/></g>' : ''));
       ['paper', 'ribbon', 'card'].forEach(function (t) { over.querySelectorAll('[data-' + t + ']').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset[t] === pick[t]); }); });
     }
     draw(); over.querySelector('[data-paper]').focus({ preventScroll: true });
     over.onclick = function (ev) {
       var b = ev.target.closest('button'); if (!b) return;
       if (!('done' in b.dataset)) { ['paper', 'ribbon', 'card'].forEach(function (t) { if (b.dataset[t]) pick[t] = b.dataset[t]; }); note.textContent = ''; tone(SOUND.pop); draw(); return; }
-      var no = !pick.paper ? 'Choose a paper first.' : !pick.ribbon ? 'Now choose a ribbon.' : st && !pick.card ? 'Now choose a card.' : order.paper && pick.paper !== order.paper ? 'Oops, not quite! They want ' + order.paper + ' paper.' : order.ribbon && pick.ribbon !== order.ribbon ? 'Oops, not quite! They want a ' + order.ribbon + ' ribbon.' : '';
-      if (no) { note.textContent = no; tone(SOUND.oops); return; }
+      var no = !pick.paper ? 'Choose a paper first.' : !pick.ribbon ? 'Now choose a ribbon.' : st && !pick.card ? 'Now choose a card.' : order.paper && pick.paper !== order.paper ? 'Oops, not quite! They want ' + order.paper + ' paper.' : order.ribbon && pick.ribbon !== order.ribbon ? 'Oops, not quite! They want a ' + order.ribbon + ' ribbon.' : st && pick.card !== order.card ? 'Oops! "' + pick.card + '" does not fit. Read the story again.' : '';
+      if (no) { if (st && pick.paper && pick.ribbon && pick.card) order.slips++; note.textContent = no; tone(SOUND.oops); return; }
       over.hidden = true; over.innerHTML = ''; over.onclick = null; paused = false; paid(pick);
     };
   }
@@ -176,9 +182,8 @@ function startFlorist(box) {
   async function paid(pick) {
     ready = false; var amount, thanks, st = order.kind === 'story';
     if (st) {
-      var loves = put.filter(function (k) { return F[k].color === order.color; }).length * 2 >= put.length, likes = order.like[1](put), card = pick.card === order.card, n = loves + likes + card;
-      amount = 5 + n; thanks = n === 3 ? 'It is perfect! ' + order.she + ' will be so happy!' : n ? 'How kind! ' + order.she + ' will smile.' : 'Thank you for helping me!';
-      hint(n === 3 ? 'You listened so well! 3 out of 3 hearts.' : n + ' out of 3 hearts. ' + (!loves ? order.she + ' loves ' + order.color + ', so use more ' + order.color + ' next time.' : !likes ? order.she + ' likes ' + order.like[0] + '.' : 'A card that says "' + order.card + '" fits best.'));
+      var n = Math.max(0, 3 - order.slips); amount = 5 + n; thanks = 'It is perfect! ' + order.she + ' will be so happy!';
+      hint(n === 3 ? 'You listened so well! 3 out of 3 hearts.' : n + ' out of 3 hearts. You fixed it, and it is just right now!');
     } else { amount = put.reduce(function (n, k) { return n + F[k].price; }, 0) + (order.kind === 'plain' ? 0 : 1); thanks = THANKS[any(THANKS.length)]; hint(order.kind === 'plain' ? 'What a pretty bouquet!' : 'You solved it! +1 coin.'); }
     s.coins += amount; s.today += amount; s.served++; var flowers = put; put = []; save(); tone(SOUND.coins);
     who.insertAdjacentHTML('beforeend', ART.at(132, 160, .8, B.bouquet(flowers, pick.paper, pick.ribbon))); who.classList.add('is-happy'); bubble(thanks); vase.innerHTML = B.vase([]); give.classList.remove('is-ready');

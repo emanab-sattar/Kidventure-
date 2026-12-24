@@ -11,39 +11,43 @@ var FLORIST = (function () {
   // color: what customers call it. needs: what it wants while it grows, w = water, s = sun
   var F = {
     rose: { name: 'rose', many: 'roses', color: 'red', price: 2, needs: 'www', head: function () {
-      var d = '#B8414A';
-      return [-62, 62, 180].map(function (a) { return turn(a, p('M0 -9 C-3 -13 -3 -17 0 -20 C3 -17 3 -13 0 -9 Z', '#7DB98C', o('#4C8A62', 1))); }).join('') +
-        p('M0 -14 C7 -17 14 -11 13 -4 C18 1 15 10 8 11 C5 16 -5 16 -8 11 C-15 10 -18 1 -13 -4 C-14 -11 -7 -17 0 -14 Z', '#EF6A6A', o(d, 1.5)) +
-        p('M-13 -4 C-10 2 -6 5 -1 5 M13 -4 C13 4 7 10 -1 10 C-5 11 -8 11 -8 11', 'none', o(d, 1.3)) +
-        p('M0 -10 C6 -11 10 -7 9 -2 C9 4 4 7 -1 6 C-7 6 -10 1 -8 -4 C-7 -8 -4 -10 0 -10 Z', '#F98D86', o(d, 1.2)) + p('M4 -4 C3 -8 -4 -7 -4 -2 C-4 2 2 3 4 0 M0 -2.4 C1.6 -3 2 -1 .6 -.6', 'none', o(d, 1.3)) + p('M-9.6 -8 C-8 -11 -5 -12 -3 -11.6', 'none', o('#FFC4BC', 1.8)); } },
+      var d = '#A8485A';
+      return [-58, 58, 180].map(function (a) { return turn(a, p('M0 -11 C-4 -14 -3 -18 0 -21 C3 -18 4 -14 0 -11 Z', '#8DBE98', o('#5C9470', 1))); }).join('') +
+        many(5, function (i) { return turn(i * 72 + 36, p('M-3 -3 C-13 -7 -11 -17 0 -16.4 C11 -17 13 -7 3 -3 Z', i % 2 ? '#DE6C7A' : '#E57C87', o(d, 1.2))); }) +
+        many(4, function (i) { return turn(i * 90 + 10, p('M-3 0 C-10 -4 -8 -11.4 0 -11 C8 -11.4 10 -4 3 0 Z', i % 2 ? '#EC919A' : '#F0A0A6', o(d, 1.1))); }) +
+        c(0, 0, 5.6, '#F6B7B8', o(d, 1.1)) + p('M3.6 -2.4 C1 -5.4 -4.4 -3.4 -3.6 .8 C-3 4 2.4 3.8 2.6 .8 C2.6 -1 .4 -1.6 -.6 -.2', 'none', o(d, 1.2)) + p('M-9 -9.4 C-7.6 -11.6 -5.4 -12.8 -3 -13', 'none', o('#FBD0D0', 1.8)); } },
     tulip: { name: 'tulip', many: 'tulips', color: 'yellow', price: 1, needs: 'w', head: function () {
-      var d = '#CC8A1C';
-      return p('M-6 -14 C-2 -10 2 -10 6 -14 C10 -6 8 6 0 12 C-8 6 -10 -6 -6 -14 Z', '#F9BE3A', o(d)) + p('M-12 -12 C-5 -9 0 -2 0 13 C-10 14 -15 6 -14 -2 C-14 -6 -13 -9 -12 -12 Z', '#FFD75E', o(d, 1.4)) + p('M12 -12 C5 -9 0 -2 0 13 C10 14 15 6 14 -2 C14 -6 13 -9 12 -12 Z', '#FFD75E', o(d, 1.4)) + p('M-10.6 -4 C-10.6 1 -9 5 -6.4 7.6', 'none', o('#FFF0B0', 2.2)); } },
+      var d = '#C8933B';
+      return p('M-6 -14 C-2 -10 2 -10 6 -14 C10 -6 8 6 0 12 C-8 6 -10 -6 -6 -14 Z', '#F8CF72', o(d, 1.2)) + p('M-12 -12 C-5 -9 0 -2 0 13 C-10 14 -15 6 -14 -2 C-14 -6 -13 -9 -12 -12 Z', '#FFE6A3', o(d, 1.2)) + p('M12 -12 C5 -9 0 -2 0 13 C10 14 15 6 14 -2 C14 -6 13 -9 12 -12 Z', '#FFDF90', o(d, 1.2)) + p('M-10.6 -4 C-10.6 1 -9 5 -6.4 7.6', 'none', o('#FFF8DD', 2.2)) + ln('M7 0 C6.600 4 5 7 3 9', '#EDBE62', 1.2); } },
     daisy: { name: 'daisy', many: 'daisies', color: 'white', price: 1, needs: 'ws', head: function () {
-      return many(12, function (i) { return turn(i * 30 + 6, p('M0 -4 C-4.4 -8 -4 -15 0 -16 C4 -15 4.4 -8 0 -4 Z', i % 2 ? '#fff' : '#F4F1FB', o('#A79CC4', 1.2))); }) + c(0, 0, 5.8, '#FFCB45', o('#C98A20', 1.4)) + many(6, function (i) { return c(f1(3 * Math.cos(i * 1.05)), f1(3 * Math.sin(i * 1.05)), .8, '#E39A25', ''); }) + p('M-3 -2.6 q1 -1.4 2.6 -1.4', 'none', o('#FFF0B8', 1.4)); } },
+      return many(12, function (i) { return turn(i * 30 + 6, p('M0 -4 C-4.4 -8 -4 -15 0 -16 C4 -15 4.4 -8 0 -4 Z', i % 2 ? '#fff' : '#FBF6EE', o('#BDB1CC', 1.1))); }) + c(0, 0, 5.8, '#FFD67A', o('#C99A45', 1.2)) + many(6, function (i) { return c(f1(3 * Math.cos(i * 1.05)), f1(3 * Math.sin(i * 1.05)), .8, '#E39A25', ''); }) + p('M-3 -2.6 q1 -1.4 2.6 -1.4', 'none', o('#FFF0B8', 1.4)); } },
     lavender: { name: 'lavender', many: 'lavenders', color: 'purple', price: 2, needs: 's', head: function () {
-      return ln('M0 16 V-12', '#6FA57C', 2) + many(6, function (j) { var w = [3.4, 5.4, 6.4, 6.6, 6, 4.6][j], y = -13 + j * 4.7; return [-1, 1, 0].map(function (d) { return '<ellipse cx="' + f1(d * w * .74) + '" cy="' + f1(y + (d ? 0 : 1.8)) + '" rx="3.5" ry="3.1" fill="' + ['#C9B2F4', '#A98BE3', '#B99EEC'][(j + d + 4) % 3] + '" ' + o('#7A5CB8', 1) + '/>'; }).join(''); }) + e(0, -17.4, 2.5, 3, '#C9B2F4', o('#7A5CB8', 1)); } },
+      return ln('M0 16 V-12', '#6FA57C', 2) + many(6, function (j) { var w = [3.4, 5.4, 6.4, 6.6, 6, 4.6][j], y = -13 + j * 4.7; return [-1, 1, 0].map(function (d) { return '<ellipse cx="' + f1(d * w * .74) + '" cy="' + f1(y + (d ? 0 : 1.8)) + '" rx="3.5" ry="3.1" fill="' + ['#DACBF7', '#BBA5E6', '#CAB7F0'][(j + d + 4) % 3] + '" ' + o('#8C76BE', 1) + '/>'; }).join(''); }) + e(0, -17.4, 2.5, 3, '#C9B2F4', o('#7A5CB8', 1)); } },
     sunflower: { name: 'sunflower', many: 'sunflowers', color: 'yellow', price: 2, needs: 'sws', head: function () {
-      return many(16, function (i) { return turn(i * 22.5, e(0, -12.4, 3.4, 5.6, i % 2 ? '#FFD24A' : '#FFBC2E', o('#C98019', 1.1))); }) + c(0, 0, 8.6, '#8B5A3A', o('#5E3A28', 1.5)) + many(10, function (i) { return c(f1(5.2 * Math.cos(i * .628)), f1(5.2 * Math.sin(i * .628)), 1, '#C98B55', ''); }) + many(5, function (i) { return c(f1(2.3 * Math.cos(i * 1.257)), f1(2.3 * Math.sin(i * 1.257)), .9, '#C98B55', ''); }); } },
+      return many(16, function (i) { return turn(i * 22.5, e(0, -12.4, 3.4, 5.6, i % 2 ? '#FFE08C' : '#F9CB64', o('#C28F3C', 1))); }) + c(0, 0, 7.8, '#B07C58', o('#80573E', 1.2)) + many(10, function (i) { return c(f1(5.2 * Math.cos(i * .628)), f1(5.2 * Math.sin(i * .628)), 1, '#C98B55', ''); }) + many(5, function (i) { return c(f1(2.3 * Math.cos(i * 1.257)), f1(2.3 * Math.sin(i * 1.257)), .9, '#C98B55', ''); }); } },
     peony: { name: 'peony', many: 'peonies', color: 'pink', price: 3, needs: 'wsw', head: function () {
-      var d = '#D27A93';
+      var d = '#C9849A';
       return many(9, function (i) { var a = i * .698; return c(f1(10.4 * Math.cos(a)), f1(10.4 * Math.sin(a)), 5.7, '#F9B9C8', o(d, 1.2)); }) + many(7, function (i) { var a = i * .8976 + .3; return c(f1(6.2 * Math.cos(a)), f1(6.2 * Math.sin(a)), 5, '#FFD3DD', o(d, 1.1)); }) + many(5, function (i) { var a = i * 1.2566 + .2; return c(f1(2.9 * Math.cos(a)), f1(2.9 * Math.sin(a)), 3.4, '#FFEDF1', o(d, 1)); }) + c(0, 0, 2, '#FFD97A', o('#D9A23E', .9)); } },
     hydrangea: { name: 'hydrangea', many: 'hydrangeas', color: 'blue', price: 3, needs: 'ww', head: function () {
-      return c(0, 0, 14.6, '#7FA8E6', o('#4C74B8', 1.4)) + [[0, 0], [-8.6, -4.6], [8.4, -5], [-7.6, 6.6], [7.8, 6.8], [0, -10], [0, 10.4], [-13, 1.4], [13, 1]].map(function (q, i) { return '<g transform="translate(' + q[0] + ' ' + q[1] + ') rotate(' + (i * 27) + ')">' + many(4, function (j) { return turn(j * 90, e(0, -3, 2.5, 2.9, ['#B9D4FA', '#D3E4FF', '#A5C5F5'][i % 3], o('#5B84C9', .9))); }) + c(0, 0, 1.2, '#FFF3C4', '') + '</g>'; }).join(''); } },
+      return c(0, 0, 14.6, '#A9BEEC', o('#6F88BF', 1.2)) + [[0, 0], [-8.6, -4.6], [8.4, -5], [-7.6, 6.6], [7.8, 6.8], [0, -10], [0, 10.4], [-13, 1.4], [13, 1]].map(function (q, i) { return '<g transform="translate(' + q[0] + ' ' + q[1] + ') rotate(' + (i * 27) + ')">' + many(4, function (j) { return turn(j * 90, e(0, -3, 2.5, 2.9, ['#CFDCFA', '#E3EBFF', '#C2CFF6'][i % 3], o('#7F97CC', .8))); }) + c(0, 0, 1.2, '#FFF3C4', '') + '</g>'; }).join(''); } },
     orchid: { name: 'orchid', many: 'orchids', color: 'purple', price: 3, needs: 'sww', head: function () {
       var d = '#9A5FA8';
       return [0, 130, 230].map(function (a) { return turn(a, p('M0 -1 C-6.4 -6 -5.4 -15 0 -17 C5.4 -15 6.4 -6 0 -1 Z', '#F4DDF7', o(d, 1.2))); }).join('') + [-1, 1].map(function (s) { return p('M0 0 C' + s * 4 + ' -10 ' + s * 15 + ' -11 ' + s * 16 + ' -4 C' + s * 17 + ' 4 ' + s * 8 + ' 6 0 0 Z', '#FBEDFC', o(d, 1.3)) + ln('M' + s * 4 + ' -1.6 L' + s * 11 + ' -4 M' + s * 4 + ' .4 L' + s * 11 + ' 0', '#D9A8E2', 1.1); }).join('') + p('M0 -2 C-6 1 -6 5 -3 7 C-3 10 3 10 3 7 C6 5 6 1 0 -2 Z', '#C06FCB', o('#7F4590', 1.2)) + c(0, 1, 1.7, '#FFD75E', ''); } }
   };
   var ORDER = ['rose', 'tulip', 'daisy', 'lavender', 'sunflower', 'peony', 'hydrangea', 'orchid']; // a new one opens every day
-  var RIBBONS = { yellow: ['#FFD25E', '#E3A92E'], coral: ['#FA9E88', '#DB6F5A'], blue: ['#9CC4F4', '#6A98D6'], lilac: ['#CDB9F2', '#9C7FD6'] };
-  var PAPERS = { cream: ['#FFF4E2', '#F3DFC0'], green: ['#CFE9D3', '#A5D0AE'], sky: ['#D9EAFB', '#B3D0EF'], brown: ['#E3BF92', '#C99A66'] };
+  // [front, back, line]
+  var RIBBONS = { gold: ['#F3D58C', '#D9AE55', '#A67C2E'], red: ['#D9717F', '#B8505F', '#8C3646'], blue: ['#A9C3EC', '#7E9FD3', '#54739F'], lilac: ['#D2C2F1', '#AB94DC', '#7C66AE'] };
+  var PAPERS = { cream: ['#FFF7EA', '#F4E3CB', '#B99C78'], pink: ['#FBDDDD', '#F2C0C3', '#B97F88'], green: ['#DCEBD6', '#BAD5B6', '#779A78'], blue: ['#DCE8F8', '#BCD0EC', '#7990B5'] };
 
   function wrapSvg(v, w, art, cls) { return '<svg class="fl-pic ' + (cls || '') + '" viewBox="' + v + '" width="' + w + '" aria-hidden="true">' + art + '</svg>'; }
   function pic(k, w) { return wrapSvg('-20 -20 40 40', w, F[k].head()); }
   function stem(x0, y0, x1, y1) { return p('M' + f1(x0) + ' ' + f1(y0) + ' Q' + f1(x0 * .5 + x1 * .5) + ' ' + f1(y0 * .4 + y1 * .6) + ' ' + f1(x1) + ' ' + f1(y1), 'none', o('#5E9F70', 2.6)); }
-  function bow(x, y, k, q) { return at(x, y, k, p('M-2 2 L-10 21 L-3 18 L0 5 L3 18 L10 21 L2 2 Z', q[0], M) + p('M0 0 C-14 -12 -25 -8 -23 0 C-22 9 -9 9 0 0 Z M0 0 C14 -12 25 -8 23 0 C22 9 9 9 0 0 Z', q[0], M) + p('M-5 -1 L-14 -2 M5 -1 L14 -2', 'none', o(q[1], 1.8)) + c(0, 0, 4.6, q[1], M)); }
-  function ribbonPic(k, w) { return wrapSvg('-27 -14 54 38', w, bow(0, 0, 1, RIBBONS[k])); }
-  function paperPic(k, w) { var q = PAPERS[k]; return wrapSvg('-22 -22 44 44', w, p('M-18 -15 L-7 -10 L0 -16 L7 -10 L18 -15 L6 19 H-6 Z', q[0], M) + p('M-18 -15 L-3 2 L-6 19 Z M18 -15 L3 2 L6 19 Z', q[1], M)); }
+  function bow(x, y, k, q) { var l = o(q[2], 1.5); return at(x, y, k, // a soft satin bow with long tails
+    p('M-2 2 C-6 12 -14 18 -13 33 L-8 29 L-4 34 C-5 22 1 14 2 4 Z M2 2 C5 11 12 15 13 28 L8 25.500 L4 30 C4 20 -1 14 -2 4 Z', q[0], l) +
+    p('M-3 -3 C-12 -15 -29 -13 -27 -1 C-26 9 -11 8 -3 3 Z M3 -3 C12 -15 29 -13 27 -1 C26 9 11 8 3 3 Z', q[0], l) + p('M-3 -1 C-10 -7 -19 -7 -21 -2 C-18 3 -10 3 -3 1 Z M3 -1 C10 -7 19 -7 21 -2 C18 3 10 3 3 1 Z', q[1], '') +
+    p('M-22 -7 C-19 -10 -15 -10 -12 -8 M13 -9 C17 -11 21 -9 23 -6', 'none', o('rgba(255,255,255,.8)', 1.8)) + p('M-4.6 -4 C-2 -5.600 2 -5.600 4.6 -4 C5.600 -1 5.600 2 4.6 4.400 C2 5.600 -2 5.600 -4.6 4.400 C-5.600 2 -5.600 -1 -4.6 -4 Z', q[0], l)); }
+  function ribbonPic(k, w) { return wrapSvg('-30 -16 60 52', w, bow(0, 0, 1, RIBBONS[k])); }
+  function paperPic(k, w) { var q = PAPERS[k], l = o(q[2], 1.4); return wrapSvg('-24 -22 48 44', w, p('M-20 -9 Q-20 -16 -14 -15 Q-10 -21 -5 -17 Q0 -22 5 -17 Q10 -21 14 -15 Q20 -16 20 -9 L5 19 H-5 Z', q[1], l) + p('M-20 -8 Q-14 -10 -11 -5 Q-6 -6 -3 0 Q2 0 4 5 L5 19 H-5 Z', q[0], l) + p('M20 -8 Q14 -10 11 -5 Q6 -6 3 0 Q-2 2 -3 8 L-5 19 H5 Z', q[0], l)); }
 
   // where each flower sits: a soft dome, the back rows first
   var SHAPES = { 1: [1], 2: [2], 3: [1, 2], 4: [2, 2], 5: [2, 3], 6: [3, 3], 7: [2, 3, 2], 8: [3, 3, 2], 9: [2, 4, 3], 10: [3, 4, 3] };
@@ -55,16 +59,30 @@ var FLORIST = (function () {
     return (list.length ? greens(list.length) : '') + at0.map(function (q) { return stem(q[0], q[1] - 10, q[0] * .16, 34); }).join('') + p('M-19 0 C-15 12 -23 22 -21 36 C-20 45 20 45 21 36 C23 22 15 12 19 0 Z', 'rgba(214,238,250,.55)', M) + p('M-19.6 20 C-10 17 10 23 19.6 20 C21 26 21.6 32 21 36 C20 44 -20 44 -21 36 C-21.6 32 -21 26 -19.6 20 Z', 'rgba(140,200,235,.5)', '') + ln('M-14 8 C-13 14 -16 20 -16.4 28', '#fff', 3) + e(0, 0, 19, 3.6, 'rgba(255,255,255,.55)', M);
   }
   function heads(list, kx) { return places(list.length).map(function (q, i) { return '<g data-head="' + i + '" class="fl-head" transform="translate(' + f1(q[0] * (kx || 1)) + ' ' + f1(q[1] - 12) + ')">' + F[list[i]].head() + '</g>'; }).join(''); }
-  // the wrapped bouquet, held at 0,46
+  // little white filler flowers and a soft green sprig, both grow up from 0,0
+  function breath(x, y, a, k) { return at(x, y, k || 1, turn(a, ln('M0 0 C-1 -8 0 -14 -5 -21 M-1 -9 C2 -14 5 -16 6 -22 M0 -5 C1 -14 0 -20 0 -27', '#9CC3A2', 1.2) + [[-5, -22], [6, -23], [0, -28], [-2, -16], [4, -17]].map(function (q, i) { return c(q[0], q[1], i > 2 ? 2 : 2.6, '#fff', o('#C9BBD6', .9)) + c(q[0], q[1], .8, '#FFE08A', ''); }).join(''))); }
+  function sprig(x, y, a, k) { return at(x, y, k || 1, turn(a, ln('M0 0 C2 -10 0 -20 1 -30', '#7FA98A', 1.6) + [[-5, -8, -40], [6, -12, 40], [-5, -17, -36], [6, -21, 36], [-3.6, -26, -26], [1, -32, 0]].map(function (q, i) { return turn(q[2], e(q[0], q[1], 3.8, 5, i % 2 ? '#C3DCC4' : '#A9CDB0', o('#7FA98A', 1)), q[0], q[1]); }).join(''))); }
+  // a wavy paper edge through these points
+  function frill(pts, up) { return pts.map(function (q, i) { if (!i) return 'L' + f1(q[0]) + ' ' + f1(q[1]); var b = pts[i - 1], dx = q[0] - b[0], dy = q[1] - b[1], n = Math.sqrt(dx * dx + dy * dy) || 1; return 'Q' + f1((q[0] + b[0]) / 2 + dy / n * up) + ' ' + f1((q[1] + b[1]) / 2 - dx / n * up) + ' ' + f1(q[0]) + ' ' + f1(q[1]); }).join(' '); }
+  // the wrapped bouquet, tied at 0,46: ruffled paper, thin tissue, greens, the flowers, then the front folds and a satin bow
   function bouquet(list, paper, ribbon) {
-    var q = PAPERS[paper] || ['#fff', '#EDE9F4'], big = list.length > 6 ? 1.2 : list.length > 3 ? 1.05 : .86, W = f1(38 * big), up = f1(-26 * big);
-    return p('M' + -W + ' ' + up + ' L' + f1(-W * .55) + ' ' + f1(up - 12) + ' L' + f1(-W * .1) + ' ' + f1(up - 4) + ' L' + f1(W * .5) + ' ' + f1(up - 13) + ' L' + W + ' ' + up + ' L8 50 H-8 Z', q[1], M) + greens(list.length) + heads(list) +
-      p('M-7 44 L-13 66 H13 L7 44 Z', q[1], M) + p('M' + f1(-W * 1.04) + ' ' + f1(up + 8) + ' C' + f1(-W * .6) + ' 8 -14 8 3 12 L8 48 H-8 Z', q[0], M) + p('M' + f1(W * 1.04) + ' ' + f1(up + 8) + ' C' + f1(W * .6) + ' 8 10 6 -9 16 L-8 48 H8 Z', q[0], M) + ln('M' + f1(W * .7) + ' 5 L6 40 M' + f1(-W * .7) + ' 5 L-9 36', q[1], 1.6) +
-      (ribbon ? bow(0, 45, .82, RIBBONS[ribbon]) : r(-8, 42, 16, 5, 2, '#fff', T));
+    var q = PAPERS[paper] || ['#FFFFFF', '#F1EDF6', '#A79CC4'], l = o(q[2], 1.6), spots = places(list.length), side = 18, high = 0;
+    spots.forEach(function (s) { side = Math.max(side, Math.abs(s[0]) + 15); high = Math.min(high, s[1] - 26); });
+    function fan(w, h, n) { return many2(n, function (i) { var a = Math.PI * (1.03 - 1.06 * i / (n - 1)); return [Math.cos(a) * w, -4 - Math.sin(a) * h]; }); }
+    function many2(n, f) { var out = []; for (var i = 0; i < n; i++) out.push(f(i)); return out; }
+    var w = side + 15, h = -high + 5, n = list.length > 6 ? 10 : list.length > 3 ? 9 : 8, fill = side * .8, g = '';
+    [[-62, 1], [-34, 0], [-12, 1], [14, 0], [36, 1], [62, 0]].forEach(function (s) { var x = Math.sin(s[0] / 57.3) * fill, y = -8 + (1 - Math.cos(s[0] / 57.3)) * 14 + high * .34 * Math.cos(s[0] / 57.3); g += s[1] ? sprig(f1(x), f1(y), s[0] * .8, .92) : breath(f1(x), f1(y), s[0] * .8, 1.05); });
+    // front fold: one side. s = -1 left, 1 right
+    function fold(s, y1) { var top = [[s * w * .98, -2], [s * w * .72, 6], [s * w * .44, 11], [s * w * .16, 15], [-s * 5, y1]]; if (s < 0) return p('M-8 46 ' + frill(top, 3.4) + ' L7 46 Z', q[0], l); return p('M8 46 ' + frill(top, -3.4) + ' L-7 46 Z', q[0], l); }
+    return p('M-7 46 ' + frill(fan(w, h, n), 5.4) + ' L7 46 Z', q[1], l) + p('M-6 44 ' + frill(fan(w - 6, h - 6, n + 1), 4.4) + ' L6 44 Z', '#FFFDF8', o('#DCD0C4', 1)) +
+      g + greens(list.length) + heads(list) +
+      p('M-6 45 ' + frill([[-17, 65], [-9, 69], [0, 66], [9, 69], [17, 65]], -2.4) + ' L6 45 Z', q[1], l) + ln('M-3 50 L-7 64 M3 50 L7 64', q[2], .9) +
+      fold(-1, 20) + fold(1, 23) + ln('M' + f1(w * .66) + ' 12 C' + f1(w * .44) + ' 24 14 34 6 43 M' + f1(-w * .66) + ' 12 C' + f1(-w * .44) + ' 24 -14 34 -6 43 M' + f1(w * .3) + ' 19 C12 28 7 36 4 43', q[1], 1.7) + ln('M' + f1(-w * .84) + ' 6 C' + f1(-w * .6) + ' 14 ' + f1(-w * .4) + ' 24 -20 32', 'rgba(255,255,255,.85)', 2) +
+      (ribbon ? bow(0, 46, .92, RIBBONS[ribbon]) : p('M-8 43 H8 V48 H-8 Z', '#FFFDF8', l));
   }
 
   // ----- pots: grown goes from 0 (just soil) to 3 (open). 72 wide, 104 tall, the soil is at 0,0 -----
-  var POTS = ['#F2A184', '#9CC4F4', '#F6D27C', '#BFA6EC'];
+  var POTS = ['#F2BDB2', '#B9D0EE', '#F6DFA2', '#CFC0EC'];
   function pot(i, k, grown, sad) {
     var plant = '', g = '#6FAF80';
     if (k) {
@@ -83,7 +101,7 @@ var FLORIST = (function () {
   function pail(k, n) {
     var spots = [[-13, -10], [13, -10], [0, -20], [0, -4]].slice(0, n > 3 ? 4 : n);
     if (n === 1) spots = [[0, -10]]; if (n === 2) spots = [[-9, -10], [9, -10]]; if (n === 3) spots = [[-12, -8], [12, -8], [0, -17]];
-    return e(0, 34, 19, 3, 'rgba(47,95,80,.18)', '') + (n ? [-68, -36, 36, 68].map(function (a, i) { return leaf(f1(a / 6), 4, 1.02, a, i % 2 ? '#8FC79A' : '#6FAF80'); }).join('') : '') + spots.map(function (q) { return at(q[0], q[1], .92, F[k].head()); }).join('') + p('M-17 8 H17 L13.6 33 H-13.6 Z', '#EAF1F6', M) + ln('M-15.4 16 H15.4 M-14.4 25 H14.4', '#B9C9D6', 1.5) + r(-19, 5, 38, 5.4, 2.4, '#fff', M) + ln('M-11 13 L-9.6 27', '#fff', 2.6);
+    return e(0, 34, 19, 3, 'rgba(47,95,80,.18)', '') + (n ? [-68, -36, 36, 68].map(function (a, i) { return leaf(f1(a / 6), 4, 1.02, a, i % 2 ? '#8FC79A' : '#6FAF80'); }).join('') : '') + spots.map(function (q) { return at(q[0], q[1], .92, F[k].head()); }).join('') + p('M-17 7 C-16 18 -15 27 -11.6 33 H11.6 C15 27 16 18 17 7 Z', '#FFF8EC', M) + p('M-16 15.5 C-6 18.500 6 18.500 16 15.5 L15 21 C6 24 -6 24 -15 21 Z', '#D2C2F1', o('#9C87C9', 1.1)) + p('M-18.6 4.500 C-8 8 8 8 18.6 4.500 V9 C8 12.500 -8 12.500 -18.6 9 Z', '#FFFDF8', M) + ln('M-11.500 25 L-9.6 30', '#fff', 2.4);
   }
 
   // ----- the customers. Only the top half shows. The chin is at 0,0 -----
@@ -117,23 +135,26 @@ var FLORIST = (function () {
   function bloom(x, y, k, q) { return at(x, y, k, many(7, function (i) { var a = i * .8976 + .3; return c(f1(6 * Math.cos(a)), f1(6 * Math.sin(a)), 4.7, q[0], o(q[1], 1.1)); }) + many(5, function (i) { var a = i * 1.2566; return c(f1(3 * Math.cos(a)), f1(3 * Math.sin(a)), 3.7, q[2], o(q[1], .9)); }) + c(0, 0, 2.7, q[0], o(q[1], .9))); }
   function wisteria(x, y, n, k) { return ln('M' + x + ' ' + (y - 12) + ' V' + (y + n * 3 * k), '#6BA77C', 1.6) + many(n, function (j) { var w = (1 - j / n) * 8 * k; return [-1, 0, 1].map(function (d) { return e(f1(x + d * w * .8 + (mix(j, x) - .5) * 1.8), f1(y + j * 4.4 * k + (d ? 0 : 1.8)), 3.3 * k, 2.8 * k, ['#CDB9F2', '#B79CEB', '#E3D6FA'][(j + d + 3) % 3], ''); }).join(''); }) + leaf(x + 4, y, .55, 118) + leaf(x - 4, y, .55, -118, '#8FC79A'); }
   function bush(x, y, k, q) { return at(x, y, k, e(0, -6, 17, 11, '#8CC892', '') + e(-9, -3, 9, 7, '#7DBD86', '') + e(9, -4, 10, 8, '#9DD3A0', '') + many(9, function (i) { return c(f1(-14 + mix(i, x) * 28), f1(-13 + mix(i, y) * 13), 2.4, q[i % 2 ? 0 : 2], ''); })); }
+  var LINE = '#94796F';
+  function soft(s) { return s.split(K).join(LINE); } // the shop has soft brown lines, Hoot and the customers keep the dark one
+  function china(x, y, k, f) { return at(x, y, k, p('M-16 0 C-17 9 -13 18 -10 20 H10 C13 18 17 9 16 0 Z', '#FFFDF6', M) + p('M-16 6 C-6 9 6 9 16 6 L14.600 12 C6 15 -6 15 -14.600 12 Z', f, '') + r(-18.500, -3, 37, 5.600, 2.6, '#FFFDF6', M)); }
   function shop() {
-    return A.grad('fs1', '#E3EFDD', '#F4F8EC') + r(-110, -120, 660, 400, 0, 'url(#fs1)', '') + [[-90, 84], [206, 124], [340, 82], [436, 90]].map(function (q) { return r(q[0], -60, q[1], 218, 3, 'none', 'stroke="#C9DDC6" stroke-width="2.4"') + r(q[0] + 6, -54, q[1] - 12, 206, 2, 'none', 'stroke="#fff" stroke-width="1.6"'); }).join('') + r(-110, 166, 660, 60, 0, '#fff', '') + ln('M-110 166 H550', '#C9DDC6', 2.4) +
+    return soft(A.grad('fs1', '#FFF9EE', '#FBEEDF') + r(-110, -120, 660, 400, 0, 'url(#fs1)', '') + many(119, function (i) { var m = i % 7, x = -96 + Math.floor(i / 7) * 40 + m % 2 * 20, y = -88 + m * 33; return ln('M' + x + ' ' + (y + 8) + ' q1 -5 0 -9 M' + x + ' ' + (y + 5) + ' l-4 -2.500 M' + x + ' ' + (y + 5) + ' l4 -2.500', '#CFE0C8', 1.4) + c(x, y - 3, 2.8, '#F6CDC6', '') + c(x, y - 3, 1.1, '#FFF6E0', ''); }) + r(-110, 146, 660, 80, 0, '#C9DABF', '') + r(-110, 142, 660, 6, 2, '#FFFBF2', T) + [[-92, 88], [208, 104], [326, 96]].map(function (q) { return r(q[0], 156, q[1], 40, 4, '#D7E5CE', 'stroke="#AFC6A4" stroke-width="1.8"'); }).join('')) + soft(
       // garden doors
       p('M10 200 V66 C10 -20 200 -20 200 66 V200 Z', '#fff', M) + '<clipPath id="fsw"><path d="M20 200 V67 C20 -8 190 -8 190 67 V200 Z"/></clipPath><g clip-path="url(#fsw)">' + A.grad('fs2', '#B5E1F6', '#FFF6E2') + r(16, -10, 180, 214, 0, 'url(#fs2)', '') + A.sun('fs3', 152, 40, 10) + A.cloud(66, 44, 1.2) + A.cloud(122, 26, .8) + p('M16 106 C50 84 84 100 112 90 C146 78 170 92 194 84 V204 H16 Z', '#C9E8C0', '') + p('M16 122 C60 104 120 126 194 108 V204 H16 Z', '#B2DCA9', '') + A.tree(38, 122, 1.9, '#F7C0C8') + A.tree(172, 116, 2, '#F9CDD2') + A.tree(66, 112, 1, '#8CC892') + A.tree(148, 108, .95, '#8CC892') +
       p('M96 132 C84 150 66 176 50 204 H164 C146 176 128 150 116 132 Z', '#FBEBCF', '') + e(106, 136, 20, 5.6, '#fff', T) + e(106, 134.6, 16, 3.6, '#A9DDEE', '') + r(103, 114, 6, 20, 1, '#fff', T) + e(106, 114, 10, 3.2, '#fff', T) + ln('M106 111 V101 M106 102 q-9 0 -10 10 M106 102 q9 0 10 10', '#8FD0E8', 2) + bush(40, 166, 1.5, ROSES[0]) + bush(174, 164, 1.5, ROSES[1]) + bush(56, 140, .9, ROSES[1]) + bush(158, 138, .9, ROSES[2]) + '</g>' + p('M20 200 V67 C20 -8 190 -8 190 67 V200', 'none', 'stroke="' + GOLD + '" stroke-width="2.6"') +
       many(19, function (i) { var a = Math.PI * (i + .5) / 19; return leaf(f1(105 - 92 * Math.cos(a)), f1(64 - 68 * Math.sin(a)), .8, (i * 9.5 - 90 + (i % 2 ? 36 : -30)).toFixed(0), i % 2 ? '#8FC79A' : '#6FAF80'); }) + many(13, function (i) { var a = Math.PI * (i + .5) / 13; return bloom(f1(105 - 91 * Math.cos(a)), f1(64 - 67 * Math.sin(a)), i === 6 ? 1.25 : .9 + (i % 2) * .22, ROSES[(i + 2) % 3]); }) +
-      // left: sunflowers on a wooden stool
-      ln('M-84 176 L-90 214 M-32 176 L-26 214', '#C99763', 5) + r(-96, 166, 76, 8, 3, '#E8C292', M) + stem(-76, 78, -62, 130) + stem(-38, 82, -54, 130) + stem(-58, 56, -58, 130) + leaf(-66, 118, 1.2, -58) + leaf(-50, 116, 1.2, 54, '#8FC79A') + leaf(-60, 104, 1, -30) + at(-79, 78, 1.18, F.sunflower.head()) + at(-34, 82, 1.1, F.sunflower.head()) + at(-57, 54, 1.4, F.sunflower.head()) + p('M-76 126 H-40 C-34 140 -37 158 -46 166 H-70 C-79 158 -82 140 -76 126 Z', '#A9C8E8', M) + ln('M-71 134 C-74 142 -73 150 -69 157', '#fff', 3.4) + r(-79, 121, 42, 7, 3, '#C6DCF2', M) +
+      // left: a big vase of peonies and roses on a round table with a lace cloth
+      ln('M-72 180 L-78 214 M-40 180 L-34 214', '#D9BC92', 5) + p('M-98 164 C-98 158 -14 158 -14 164 L-10 184' + ' Q-17 191 -24 184 Q-31 191 -38 184 Q-45 191 -52 184 Q-59 191 -66 184 Q-73 191 -80 184 Q-87 191 -94 184 Q-99 188 -102 184 Z', '#FFFDF8', M) + sprig(-76, 108, -40, 1.5) + sprig(-38, 108, 40, 1.5) + sprig(-57, 96, 0, 1.6) + breath(-68, 98, -22, 1.6) + breath(-46, 98, 22, 1.6) + leaf(-78, 118, 1.2, -66) + leaf(-36, 118, 1.2, 66, '#8FC79A') + at(-57, 62, 1.1, F.peony.head()) + at(-80, 78, 1.05, F.rose.head()) + at(-34, 78, 1.05, F.peony.head()) + at(-57, 92, 1.12, F.rose.head()) + at(-81, 102, .92, F.peony.head()) + at(-33, 102, .92, F.rose.head()) + p('M-73 118 H-41 C-40 126 -34 132 -36 146 C-38 158 -44 162 -48 163 H-66 C-70 162 -76 158 -78 146 C-80 132 -74 126 -73 118 Z', '#DDE8F8', M) + ln('M-71 134 C-74 142 -73 150 -69 156', '#fff', 3.4) + r(-76, 114, 38, 6, 3, '#F1F6FD', M) +
       // a white shelf with little pots and a ribbon rack
-      r(212, 150, 112, 5, 1.6, '#fff', T) + p('M222 155 q0 9 -9 9 M314 155 q0 9 9 9', 'none', o('#C9DDC6', 2.4)) + [[232, 'coral'], [268, 'lilac'], [304, 'yellow']].map(function (q) { var z = RIBBONS[q[1]]; return r(q[0] - 9, 134, 18, 13, 1, z[0], T) + ln('M' + (q[0] - 5) + ' 134 v13 M' + q[0] + ' 134 v13 M' + (q[0] + 5) + ' 134 v13', z[1], 1) + r(q[0] - 12, 131, 24, 4, 1.6, '#fff', T) + r(q[0] - 12, 146, 24, 4, 1.6, '#fff', T); }).join('') +
-      // right: a tall stand with three rows of flowers
-      r(434, 24, 5, 190, 2, '#E8C292', T) + r(533, 24, 5, 190, 2, '#E8C292', T) + [['peony', 'daisy', 84], ['hydrangea', 'rose', 146]].map(function (q, j) { return [[461, q[0], '#F6D27C'], [510, q[1], '#9CC4F4']].map(function (z, i) { return leaf(z[0] - 8, q[2] - 18, .9, -46) + leaf(z[0] + 8, q[2] - 18, .9, 46, '#8FC79A') + at(z[0] - 11, q[2] - 26, .84, F[z[1]].head()) + at(z[0] + 11, q[2] - 26, .84, F[z[1]].head()) + at(z[0], q[2] - 38, .9, F[z[1]].head()) + p('M' + (z[0] - 15) + ' ' + (q[2] - 18) + ' h30 l-4 18 h-22 Z', (i + j) % 2 ? '#9CC4F4' : '#F2A184', M) + r(z[0] - 17, q[2] - 21, 34, 5.4, 2, (i + j) % 2 ? '#C6DCF2' : '#F9C3AE', M); }).join('') + r(428, q[2], 116, 7, 2.4, '#F3D3A6', M); }).join('') +
-      // wisteria from the ceiling
-      [[-94, 6, 11, 1.2], [-70, 0, 7, 1.1], [218, -4, 6, 1], [240, 0, 10, 1.15], [262, -4, 7, 1], [352, -4, 7, 1], [374, 2, 11, 1.2], [398, -2, 8, 1.05], [444, -4, 5, 1], [530, -2, 6, 1.05]].map(function (q) { return ln('M' + q[0] + ' -120 V' + q[1], '#6BA77C', 2) + wisteria(q[0], q[1], q[2], q[3]); }).join('');
+      r(212, 150, 112, 5, 1.6, '#fff', T) + p('M222 155 q0 9 -9 9 M314 155 q0 9 9 9', 'none', o('#AFC6A4', 2.4)) + [[232, 'red'], [268, 'lilac'], [304, 'gold']].map(function (q) { var z = RIBBONS[q[1]]; return r(q[0] - 9, 134, 18, 13, 1, z[0], T) + ln('M' + (q[0] - 5) + ' 134 v13 M' + q[0] + ' 134 v13 M' + (q[0] + 5) + ' 134 v13', z[1], 1) + r(q[0] - 12, 131, 24, 4, 1.6, '#fff', T) + r(q[0] - 12, 146, 24, 4, 1.6, '#fff', T); }).join('') +
+      // right: a white stand with china pots
+      r(434, 24, 5, 190, 2, '#FFFBF2', T) + r(533, 24, 5, 190, 2, '#FFFBF2', T) + [['peony', 'daisy', 84], ['hydrangea', 'rose', 146]].map(function (q, j) { return [[461, q[0]], [510, q[1]]].map(function (z, i) { return leaf(z[0] - 9, q[2] - 18, .9, -50) + leaf(z[0] + 9, q[2] - 18, .9, 50, '#8FC79A') + at(z[0] - 11, q[2] - 27, .84, F[z[1]].head()) + at(z[0] + 11, q[2] - 27, .84, F[z[1]].head()) + at(z[0], q[2] - 39, .9, F[z[1]].head()) + china(z[0], q[2] - 19, .95, ['#F6CDC6', '#C9DABF', '#F6E0A8', '#D8CBEF'][j * 2 + i]); }).join('') + r(428, q[2], 116, 6, 3, '#FFFBF2', M); }).join('') +
+      // a little wisteria in the corners
+      [[-94, 2, 8, 1.1], [-70, -6, 5, 1], [352, -8, 5, 1], [374, -2, 8, 1.1], [396, -8, 5, 1], [534, -6, 6, 1]].map(function (q) { return ln('M' + q[0] + ' -120 V' + q[1], '#8DB594', 2) + wisteria(q[0], q[1], q[2], q[3]); }).join(''));
   }
   function counter() {
-    return r(-110, 200, 660, 30, 0, '#FBE9CE', M) + ln('M-90 211 H20 M60 219 H180 M320 210 H430 M450 221 H530', '#E9CBA0', 1.8) + r(-110, 229, 660, 9, 0, '#D9A66C', M) + r(-110, 238, 660, 40, 0, '#B9DDBB', '') + [[-60, 208, 20], [130, 214, -30], [392, 214, 40]].map(function (q, i) { return turn(q[2], e(q[0], q[1], 5, 2.8, i % 2 ? '#FFC8B8' : '#F9B4BC', ''), q[0], q[1]); }).join('');
+    return soft(r(-110, 200, 660, 24, 0, '#FFFCF5', M) + ln('M-84 209 q30 6 60 2 M92 216 q34 -7 70 -1 M330 208 q40 7 90 1 M452 216 q30 -5 60 0', '#EADFD3', 1.6) + r(-110, 224, 660, 60, 0, '#E9B7AE', M) + many(24, function (i) { return p('M' + (-110 + i * 27.500) + ' 224 h27.500 q-13.750 12 -27.500 0 Z', '#FFFCF5', T); })) + [[-60, 208, 20], [130, 213, -30], [410, 213, 40]].map(function (q, i) { return turn(q[2], e(q[0], q[1], 5, 2.8, i % 2 ? '#F6CDC6' : '#EFB3AE', ''), q[0], q[1]); }).join('');
   }
   return { F: F, ORDER: ORDER, RIBBONS: RIBBONS, PAPERS: PAPERS, GUESTS: GUESTS, pic: pic, ribbonPic: ribbonPic, paperPic: paperPic, svg: wrapSvg, vase: vase, heads: heads, places: places, bouquet: bouquet, pot: pot, pail: pail, guest: guest, shop: shop, counter: counter, drop: drop, shine: shine, can: can };
 })();

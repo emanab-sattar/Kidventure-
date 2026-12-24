@@ -1,4 +1,4 @@
-// Hoot's Classroom: help the pupils with their hands up, and notice the one who looks sad. One short day of 5 pupils, then it closes (jobkit.js).
+// Hoot's Classroom: help the pupils with their hands up, and notice the one who looks sad. One short day of 4 pupils, then it closes (jobkit.js).
 function startTeacher(box) {
   var A = ART, K = A.K, T = A.T, p = A.p, r = A.r, c = A.c, e = A.e, at = A.at, ln = A.ln, many = A.many, mix = A.mix, any = JOB.any, shuffle = JOB.shuffle, SOUND = JOB.SOUND, tone = JOB.tone;
   var M = 'stroke="' + K + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"', FONT = 'font-family="Fredoka,sans-serif" font-weight="600"';
@@ -19,23 +19,38 @@ function startTeacher(box) {
     TREE: function () { return r(-4, 4, 8, 20, 1, '#B98055', M) + p('M0 -27 C12 -28 18 -18 15 -12 C25 -8 21 8 10 8 H-10 C-21 8 -25 -8 -15 -12 C-18 -18 -12 -28 0 -27 Z', '#7CC48F', M) + ln('M-8 -14 q4 -6 9 -5', '#CDEBCF', 3); },
     BOOK: function () { return JOB.ART_FOR.read(); }
   };
-  var HAND = p('M-6 14 V2 C-13 0 -13 -7 -7 -6 V-13 C-7 -17 -2 -17 -2 -13 V-15 C-2 -19 3 -19 3 -15 V-12 C3 -15 8 -15 8 -11 V3 C8 8 6 11 5 14 Z', '#FFE3B8', M);
+  // a paw, for the pupils and the picture on the table
+  function paw(f, k) { return at(0, 0, k || 1, p('M-9 8 C-13 1 -11 -5 -9 -8 C-8 -13 -3 -13 -2 -10 C-1 -14 5 -14 5 -9 C8 -13 13 -8 10 -3 C12 3 10 8 7 10 C2 13 -5 12 -9 8 Z', f, M) + e(0, 3.500, 4, 3.200, '#F2B0AE', '') + c(-5, -4, 1.7, '#F2B0AE', '') + c(1, -6, 1.7, '#F2B0AE', '') + c(6.4, -3.6, 1.6, '#F2B0AE', '')); }
 
   // ----- the classroom: 640 x 262. The phone shows the middle -----
-  function shelfBooks(x, y, w, seed) { var o = '', a = x, i = 0; while (a < x + w - 6) { var b = 6 + mix(i, seed) * 5, h = 20 + mix(i, seed + 9) * 9; if (a + b > x + w) break; o += r(a, y - h, b, h, 1, ['#E77B6A', '#5E9ED0', '#F2C14E', '#6DBB92', '#B596E0', '#F0A067'][Math.floor(mix(i, seed + 4) * 6)], T); a += b + .8; i++; } return o; }
-  var X = [168, 244, 320, 396, 472], Y = 192;
-  var SCENE = A.grad('tcw', '#FFEFC2', '#FFF8E2') + r(0, 0, 640, 262, 0, 'url(#tcw)', '') + many(76, function (i) { return c((i % 19) * 35 + (Math.floor(i / 19) % 2) * 17, 34 + Math.floor(i / 19) * 30, 1.7, '#F7DB92', ''); }) +
-    r(0, 150, 640, 50, 0, '#B9DDCB', '') + ln('M0 150 H640', '#86BDA5', 4) + many(16, function (i) { return ln('M' + (20 + i * 40) + ' 156 V194', '#A5D0BC', 2); }) + r(0, 196, 640, 8, 0, '#E7BE8B', '') + r(0, 204, 640, 58, 0, '#F0CE9E', '') + many(17, function (i) { var x = 320 + (i - 8) * 44; return ln('M' + x + ' 204 L' + (320 + (i - 8) * 60) + ' 262', '#DDB57F', 1.6); }) +
-    // chalkboard
-    r(160, 24, 320, 122, 5, '#CF9A62') + r(168, 32, 304, 104, 3, '#5C9E87', T) + p('M168 116 C230 100 300 130 472 104 V136 H168 Z', 'rgba(255,255,255,.08)', '') + '<g fill="#FFFDF2" ' + FONT + '><text x="186" y="66" font-size="24">Hello!</text><text x="186" y="100" font-size="24">2 + 3 = 5</text></g>' + ln('M186 74 h64', '#FFE08A', 2.4) + ln('M372 104 V76 L396 56 L420 76 V104 Z M389 104 V88 H403 V104', '#FFE9A8', 3) + c(446, 54, 8, 'none', 'stroke="#FFD96B" stroke-width="3"') + ln('M446 41 v-4 M446 67 v4 M433 54 h-4 M459 54 h4 M437 45 l-3 -3 M455 63 l3 3 M455 45 l3 -3 M437 63 l-3 3', '#FFD96B', 2.6) + ln('M344 104 v-13 M344 91 c-13 -2 -11 -20 0 -20 c11 0 13 18 0 20', '#BFF0CE', 3) + r(280, 141, 80, 8, 3, '#E5B47C', T) + ln('M292 139 h12 M310 139 h8', '#fff', 4) + ln('M328 139 h10', '#FFB5A4', 4) +
-    // window, clock and children's pictures
-    r(22, 40, 98, 92, 4, '#fff') + A.grad('tcs', '#BFE6F7', '#EAF7E4') + r(30, 48, 82, 76, 2, 'url(#tcs)', T) + A.cloud(54, 66, .9) + p('M30 104 C52 94 78 110 112 96 V124 H30 Z', '#A8D79A', '') + A.tree(92, 108, 1.6, '#7FC48B') + ln('M71 48 V124 M30 84 H112', '#fff', 4) + p('M16 36 H56 C52 70 38 96 22 104 Z', '#FA9E88', T) + p('M126 36 H86 C90 70 104 96 120 104 Z', '#FA9E88', T) + ln('M12 35 H130', '#CF9A62', 6) +
-    c(562, 58, 24, '#fff') + many(12, function (i) { return c(562 + 18 * Math.cos(i * .5236), 58 + 18 * Math.sin(i * .5236), 1.4, K, ''); }) + ln('M562 58 V44 M562 58 L571 63', K, 3) +
-    // bookcase
-    r(536, 98, 96, 128, 4, '#D9A66E') + [[134, 3], [174, 8], [216, 14]].map(function (q) { return r(543, q[0] - 32, 82, 32, 0, '#F7E3C0', T) + shelfBooks(545, q[0], q[1] === 8 ? 44 : 78, q[1]); }).join('') + c(607, 160, 12, '#7CC3E8', T) + p('M598 156 C603 149 610 152 608 157 C604 162 600 161 598 156 Z M608 164 C615 160 619 165 613 169 Z', '#8FD08F', '') + ln('M607 172 V174 M599 174 H615', '#B9793F', 3) +
-    A.shade(80, 252, 50, 6) + at(80 - 80 * .92, 118, .92, A.hoot('Teacher')) + A.leafy(518, 232, .8, '#EE9A74') + '<g class="tc-kids"></g>';
+  var LINE = '#8A7565';
+  function soft(s) { return s.split(K).join(LINE); } // the room has soft brown lines, Hoot and the pupils keep the dark one
+  function books(list, y) { return list.map(function (q) { return '<g transform="rotate(' + (q[3] || 0) + ' ' + q[0] + ' ' + y + ')">' + r(q[0], y - q[2], q[1], q[2], 1.6, q[4], T) + ln('M' + (q[0] + 2) + ' ' + (y - q[2] + 5) + ' h' + (q[1] - 4), 'rgba(255,255,255,.75)', 1.6) + '</g>'; }).join(''); }
+  function chalk(d, f, w) { return ln(d, f, w || 2.6); }
+  var SCENE = soft(A.grad('tcw', '#FFF7E3', '#FFFBF1') + r(0, 0, 640, 262, 0, 'url(#tcw)', '') + many(60, function (i) { var x = 16 + (i % 15) * 44 + Math.floor(i / 15) % 2 * 22, y = 40 + Math.floor(i / 15) * 30; return at(x, y, .3, p(A.star, '#F8E6B8', '')); }) +
+    p('M0 158 C120 150 240 162 360 155 C480 149 560 160 640 154 V210 H0 Z', '#D3E4CC', '') + ln('M0 158 C120 150 240 162 360 155 C480 149 560 160 640 154', '#AECBA6', 3) + r(0, 200, 640, 62, 0, '#F4DDBB', '') + ln('M0 200 H640', '#E0C196', 2) + [220, 241].map(function (y, k) { return ln('M0 ' + y + ' H640', '#E8CBA2', 1.3) + many(9, function (i) { return ln('M' + (26 + i * 76 + k * 36) + ' ' + y + ' v20', '#E8CBA2', 1.3); }); }).join('') +
+    // a big round rug
+    e(320, 240, 214, 34, '#C9DBF1', '') + e(320, 240, 200, 29, 'none', 'stroke="#FFFDF6" stroke-width="3" stroke-dasharray=".1 8" stroke-linecap="round"') + e(320, 240, 150, 20, '#DCE8F7', '') +
+    // the chalkboard, with chalk doodles
+    p('M170 28 C240 23 400 23 470 28 C480 29 483 36 483 44 C486 74 486 100 482 128 C481 138 476 143 468 144 C400 149 240 149 172 144 C164 143 159 138 158 128 C154 100 154 74 157 44 C157 36 160 29 170 28 Z', '#E3BD8A') + p('M174 35 C250 31 390 31 466 35 C474 36 476 41 476 47 C479 76 479 100 475 126 C474 133 470 136 464 137 C390 141 250 141 176 137 C170 136 166 133 165 126 C161 100 161 76 164 47 C164 41 166 36 174 35 Z', '#7DB3A0', T) + p('M172 120 C240 96 330 132 472 104 L470 130 C400 140 250 140 172 135 Z', 'rgba(255,255,255,.1)', '') +
+    '<g fill="#FFFDF2" ' + FONT + '><text x="184" y="70" font-size="25" transform="rotate(-3 184 70)">Hello!</text><text x="186" y="103" font-size="21" transform="rotate(1.500 186 103)">2 + 3 = 5</text></g>' + chalk('M185 78 q9 -5 18 0 t18 -1 t18 -1 t16 -1', '#FFE7A3') +
+    many(3, function (i) { var a = 26 - i * 6; return chalk('M' + (338 - a) + ' 96 C' + (338 - a) + ' ' + (96 - a * 1.3) + ' ' + (338 + a) + ' ' + (96 - a * 1.3) + ' ' + (338 + a) + ' 96', ['#FFC9BE', '#FFE7A3', '#CDEBD4'][i], 3); }) + chalk('M396 104 C395 96 395 88 396 82 L413 64 C419 69 425 75 431 82 C432 90 431 97 431 104 C420 105 408 105 396 104 M409 104 V93 C412 89 416 89 419 93 V104', '#FFF0C4') + chalk('M413 60 c-7 -8 -1 -13 0 -7 c2 -6 8 0 0 7', '#FFC9BE') + c(452, 60, 8, 'none', 'stroke="#FFE08A" stroke-width="2.8"') + many(8, function (i) { var a = i * .785; return chalk('M' + (452 + 12 * Math.cos(a)).toFixed(1) + ' ' + (60 + 12 * Math.sin(a)).toFixed(1) + ' L' + (452 + 16 * Math.cos(a)).toFixed(1) + ' ' + (60 + 16 * Math.sin(a)).toFixed(1), '#FFE08A', 2.4); }) +
+    // an arched window with curtains
+    p('M30 134 V74 C30 34 114 34 114 74 V134 Z', '#FFFDF8') + A.grad('tcs', '#CBE6F6', '#FFF6E0') + '<clipPath id="tcc"><path d="M37 128 V75 C37 42 107 42 107 75 V128 Z"/></clipPath><g clip-path="url(#tcc)">' + r(30, 36, 84, 96, 0, 'url(#tcs)', '') + A.cloud(58, 72, .9) + p('M30 110 C54 96 80 112 114 100 V132 H30 Z', '#BADBB2', '') + A.tree(88, 112, 1.5, '#F6C7CC') + '</g>' + ln('M72 50 V128 M37 90 H107', '#FFFDF8', 4) + p('M18 40 C30 36 46 36 56 40 C52 74 42 98 24 112 C18 90 17 62 18 40 Z M126 40 C114 36 98 36 88 40 C92 74 102 98 120 112 C126 90 127 62 126 40 Z', '#F6D3C8', T) + ln('M28 42 C30 62 28 84 26 100 M42 41 C42 60 36 80 30 94 M116 42 C114 62 116 84 118 100 M102 41 C102 60 108 80 114 94', '#EDB9AC', 1.5) + ln('M12 38 Q72 31 132 38', '#D6AE79', 5) + r(24, 131, 96, 7, 3, '#FFFDF8', T) +
+    // pictures the class made, drying on a string, and a round clock
+    ln('M514 98 Q572 112 634 96', '#C9A67C', 1.8) + [[530, -5, 0], [566, 3, 1], [603, -4, 2]].map(function (q) { return '<g transform="translate(' + q[0] + ' 104) rotate(' + q[1] + ')">' + r(-14, 0, 28, 25, 2, '#FFFEFA', T) + [p('M0 20 C-14 11 -8 3 0 9 C8 3 14 11 0 20 Z', '#F2B0AE', ''), many(5, function (i) { var a = i * 1.257; return c((5 * Math.sin(a)).toFixed(1), (11 - 5 * Math.cos(a)).toFixed(1), 3.4, '#B5CDEF', ''); }) + c(0, 11, 2.6, '#F6CF7E', '') + ln('M0 17 V22', '#9CC3A2', 1.8), p('M-10 21 C-6 12 0 12 3 17 C6 12 10 14 11 21 Z', '#B4D6B8', '') + c(5, 7, 3.400, '#F6CF7E', '')][q[2]] + r(-2.6, -4, 5.2, 8, 1.4, '#E3BD8A', T) + '</g>'; }).join('') +
+    c(574, 62, 21, '#F2B5AA') + c(574, 62, 16.500, '#FFFEFA', T) + many(4, function (i) { return c(574 + 12.500 * Math.cos(i * 1.571), 62 + 12.500 * Math.sin(i * 1.571), 1.4, LINE, ''); }) + ln('M574 62 V52.500 M574 62 L581 66', LINE, 2.6) +
+    // the reading corner: a low shelf, a globe, a plant and a soft cushion
+    p('M534 158 C534 153 538 151 542 151 H630 C634 151 637 154 637 158 V222 H534 Z', '#EBCB9C') + p('M541 160 H630 V187 H541 Z M541 193 H630 V218 H541 Z', '#FBEED8', T) + books([[544, 7, 22, 0, '#F2B5AA'], [552, 8, 19, 0, '#B5CDEF'], [561, 6, 23, 0, '#F6DC98'], [568, 8, 20, 0, '#B4D6B8'], [582, 7, 21, -16, '#D2C2F1'], [602, 9, 22, 0, '#F6DC98'], [612, 7, 18, 0, '#F2B5AA'], [620, 7, 22, 0, '#B5CDEF']], 187) + books([[546, 8, 20, 0, '#D2C2F1'], [555, 7, 17, 0, '#B4D6B8'], [566, 7, 20, -14, '#F2B5AA']], 218) + p('M588 200 H626 C626 210 622 217 616 218 H598 C592 217 588 210 588 200 Z', '#E3BD8A', T) + c(598, 199, 5, '#F2B5AA', T) + c(608, 197, 6, '#F6DC98', T) + c(618, 199, 5, '#B5CDEF', T) +
+    c(558, 137, 12, '#A9CFEA', T) + p('M549 133 C554 126 561 129 559 134 C555 139 551 138 549 133 Z M560 141 C567 137 570 142 565 146 Z', '#B4D6B8', '') + ln('M558 149 v2 M550 151 h16', '#C9A067', 3) + at(604, 151, .62, A.leafy(0, 0, 1, '#F2B5AA')) +
+    e(588, 240, 40, 12, '#D2C2F1', T) + e(588, 236, 34, 8, '#E4D9F7', '') + c(588, 236, 2.4, '#A994D6', '') +
+    A.shade(80, 252, 50, 6)) + '<g class="tc-hoot">' + at(80 - 80 * .92, 118, .92, A.hoot('Teacher')) + '</g><g class="tc-kids"></g>';
 
-  var kit = JOB.run(box, { job: 'Teacher', place: 'The classroom', save: 'kidventure-teacher-preview', scene: SCENE, wide: [0, 0, 640, 262], phone: [122, 0, 396, 262], pay: [288, 64],
+  // where the pupils sit: two in front, two in the back. up: the side of the hand that goes up, lean: how the head tilts
+  var SEAT = [{ x: 180, y: 194, k: .82, up: -1, lean: 7, wear: '#B5CDEF' }, { x: 274, y: 157, k: .7, up: 1, lean: -6, wear: '#F6DC98' }, { x: 366, y: 194, k: .82, up: 1, lean: -8, wear: '#F2B5AA' }, { x: 460, y: 157, k: .7, up: 1, lean: 7, wear: '#D2C2F1' }];
+  var X = SEAT.map(function (q) { return q.x; });
+
+  var kit = JOB.run(box, { job: 'Teacher', place: 'The classroom', count: 4, save: 'kidventure-teacher-preview', scene: SCENE, wide: [0, 0, 640, 262], phone: [122, 0, 396, 262], pay: [288, 64],
     news: function (day) { return { 2: [r(-26, 4, 52, 8, 3, '#E9B66B', M) + [-16, 0, 16].map(function (x) { return c(x, -5, 8, '#F0C27A', M) + c(x - 2, -7, 1.6, '#8A5A44', '') + c(x + 3, -3, 1.6, '#8A5A44', ''); }).join(''), 'Sharing'], 3: [[[-20, 12], [0, 20], [20, 28]].map(function (q, i) { return r(q[0] - 8, 18 - q[1] * 1.3, 16, q[1] * 1.3, 2, ['#9CC4F4', '#FFD25E', '#FA9E88'][i], M); }).join(''), 'Smallest to biggest'], 4: [at(-14, 0, .5, PIC.CAT()) + at(15, 0, .5, PIC.HAT()), 'Words that rhyme'] }[day]; } });
   var s = kit.s, work = kit.work, kids = kit.q('.tc-kids'), say = kit.q('.jg-say'), now = -1, clean = true, busy = false;
   function name(i) { return ANIMALS.names[s.cast[i]]; }
@@ -75,25 +90,48 @@ function startTeacher(box) {
   function words(h, m) { return m === 0 ? h + "\u00a0o'clock" : m === 30 ? 'half past ' + h : m === 15 ? 'quarter past ' + h : 'quarter to ' + (h % 12 + 1); }
 
   // ----- the pupils -----
+  function limb(d, f, w) { return ln(d, K, w || 14) + ln(d, f, (w || 14) - 4.6); }
+  // different outfits, so nobody looks the same
+  function outfit(i, f) {
+    var body = 'M-33 66 C-40 34 -30 4 0 3 C30 4 40 34 33 66 Z', S = M.replace('"2"', '"3"'), id = 'tcb' + i, cream = '#FFFBF0';
+    return '<clipPath id="' + id + '"><path d="' + body + '"/></clipPath>' + p(body, i === 2 ? cream : f, '') + '<g clip-path="url(#' + id + ')">' + [
+      ln('M-44 22 Q0 32 44 22 M-44 36 Q0 46 44 36 M-44 50 Q0 60 44 50', cream, 5),
+      many(9, function (j) { return c(-27 + j % 5 * 14 + (j > 4 ? 6 : 0), j > 4 ? 48 : 32, 2.6, cream, ''); }),
+      ln('M-44 18 Q0 28 44 18 M-44 28 Q0 38 44 28', '#F9DDB0', 3) + p('M-22 34 H22 L36 70 H-36 Z', f, M) + ln('M-19 35 L-24 6 M19 35 L24 6', f, 7) + c(-18, 38, 3, '#F6CF7E', M) + c(18, 38, 3, '#F6CF7E', M),
+      p('M-40 58 C-14 66 14 66 40 58 V72 H-40 Z', cream, '') + at(0, 32, 1.1, p(A.heart, '#FFFBF0', ''))
+    ][i] + p('M14 2 C28 20 28 46 22 70 H44 V2 Z', 'rgba(74,48,110,.08)', '') + '</g>' + p(body, 'none', S) +
+      [p('M-16 5 C-8 15 8 15 16 5 L18 11 C8 21 -8 21 -18 11 Z', cream, M), p('M0 10 C-5 20 -20 19 -22 8 C-20 3 -15 2 -12 3 C-9 8 -5 10 0 10 Z M0 10 C5 20 20 19 22 8 C20 3 15 2 12 3 C9 8 5 10 0 10 Z', cream, M), '', p('M-20 2 C-12 14 12 14 20 2 L23 11 C11 23 -11 23 -23 11 Z', f, M) + ln('M-6 18 V31 M6 18 V28', cream, 2.6)][i];
+  }
+  // what lies on the desk
+  var THINGS = [
+    p('M-24 -2 C-18 -6 -10 -6 -6 -2 C-2 -6 6 -6 12 -2 V3 H-24 Z', '#FFFEFA', T) + ln('M-6 -2 V3', K, 1.4) + ln('M18 2 L30 -5', '#F6CF7E', 3.6),
+    p('M12 -12 H25 L23 3 H14 Z', '#B5CDEF', T) + ln('M15 -12 L13 -21 M19 -12 V-23 M22 -12 L25 -20', '#F2B5AA', 3),
+    p('M-32 3 L-28 -5 H-10 L-13 3 Z', '#FFFEFA', T) + ln('M-26 -1 h11', '#B5CDEF', 1.8) + ln('M18 1 h10 M20 -3 h10', '#B4D6B8', 3.4),
+    p('M-28 -10 H-16 V3 H-28 Z', '#F2B5AA', T) + ln('M-16 -7 q6 3 0 6', K, 1.8) + ln('M-25 -14 q3 -3 0 -6 M-20 -14 q3 -3 0 -6', '#D9CBE6', 1.6)
+  ];
+  function desk1(i, on) { // a curvy wooden desk, 84 wide. 0,0 is the middle of the top
+    return ln('M-28 10 L-32 34 M28 10 L32 34', K, 7) + ln('M-28 10 L-32 34 M28 10 L32 34', '#D9AF78', 3.6) + p('M-33 6 C-32 15 -30 21 -26 23 C-10 26 10 26 26 23 C30 21 32 15 33 6 Z', '#EBC592', M) + p('M-39 0 C-20 -5 20 -5 39 0 C43 2 43 8 39 9 C20 12 -20 12 -39 9 C-43 8 -43 2 -39 0 Z', on ? '#FFE08A' : '#FAE3BF', M) + THINGS[i];
+  }
   function drawKids() {
-    kids.innerHTML = X.map(function (x, i) {
-      var done = s.done.indexOf(i) >= 0, sad = s.ask[i].kind === 'kind' && !done, up = !done && !sad;
-      return '<g class="tc-kid ' + (done ? 'is-happy' : sad ? 'is-sad' : '') + (i === now ? ' is-on' : '') + '" data-kid="' + i + '"' + (done ? '' : ' role="button" tabindex="0" aria-label="' + name(i) + (sad ? ' looks sad' : ' has a hand up') + '"') + '>' + r(x - 38, 84, 76, 170, 8, 'transparent', '') +
-        (up ? '<g class="tc-arm" style="animation-delay:-' + i * .7 + 's">' + ln('M' + (x + 21) + ' 226 C' + (x + 32) + ' 214 ' + (x + 35) + ' 180 ' + (x + 34) + ' 150', K, 13) + ln('M' + (x + 21) + ' 226 C' + (x + 32) + ' 214 ' + (x + 35) + ' 180 ' + (x + 34) + ' 154', '#FFF6E6', 9) + at(x + 35, 140, .95, HAND) + '</g>' : '') +
-        at(x, Y, .7, ANIMALS.draw(s.cast[i])) + r(x - 35, 226, 70, 9, 3, i === now ? '#FFD25E' : '#F9DDAE') + r(x - 30, 235, 60, 19, 3, '#E5B47C') + (done ? at(x, 245, .8, p(A.star, '#FFD25E', T)) : ln('M' + (x - 14) + ' 244 H' + (x + 14), '#CF9A62', 3)) + '</g>';
+    kids.innerHTML = [1, 3, 0, 2].map(function (i) {
+      var q = SEAT[i], n = s.cast[i], f = ANIMALS.fur[n] === '#fff' ? '#FFFDF8' : ANIMALS.fur[n], done = s.done.indexOf(i) >= 0, sad = s.ask[i].kind === 'kind' && !done, up = !done && !sad, d = q.up, tall = i % 2;
+      function hand(d, y) { return '<g class="tc-arm" style="animation-delay:-' + i * .9 + 's;transform-origin:' + d * 26 + 'px 30px">' + limb('M' + d * 25 + ' 32 C' + d * (tall ? 58 : 42) + ' 30 ' + d * (tall ? 62 : 54) + ' ' + (y + 40) + ' ' + d * 49 + ' ' + (y + 9), f) + limb('M' + d * 24 + ' 32 Q' + d * (tall ? 41 : 35) + ' 30 ' + d * (tall ? 47 : 40) + ' 21', i === 2 ? '#FFFBF0' : q.wear, 18) + '<g transform="translate(' + d * 49 + ' ' + y + ') rotate(' + d * 10 + ')">' + paw(f, 1.05) + '</g></g>'; }
+      return '<g class="tc-kid ' + (done ? 'is-happy' : sad ? 'is-sad' : '') + (i === now ? ' is-on' : '') + '" data-kid="' + i + '"' + (done ? '' : ' role="button" tabindex="0" aria-label="' + ANIMALS.names[n] + (sad ? ' looks sad' : ' has a hand up') + '"') + ' transform="translate(' + q.x + ' ' + q.y + ') scale(' + q.k + ')">' + r(-48, -84, 96, 166, 14, 'transparent', '') +
+        '<g class="tc-lean" style="animation-delay:-' + i * 1.3 + 's">' + (up ? hand(d, -56) : done ? hand(-1, -34) + hand(1, -34) : '') + outfit(i, q.wear) + '<g transform="translate(0 ' + (sad ? 13 : 0) + ') rotate(' + (sad ? -9 : q.lean) + ')"><g class="tc-head" style="animation-delay:-' + i * 1.1 + 's">' + ANIMALS.draw(n, true) + '</g></g></g>' +
+        at(0, 47, 1.04, desk1(i, i === now)) + (up ? limb('M' + -d * 31 + ' 41 Q' + -d * 28 + ' 49 ' + -d * 16 + ' 46', f, 12) : sad ? limb('M-33 38 Q-26 49 -5 44', f, 12) + limb('M33 38 Q26 49 5 45', f, 12) : at(0, 61, .8, p(A.star, '#FFD25E', T))) + '</g>';
     }).join('');
   }
   function talk(i, t) { kit.say(t); if (i >= 0) say.style.setProperty('--tail', (X[i] - 160) / 320 * 100 + '%'); }
   function rest() {
     now = -1; busy = false; kit.say(''); drawKids(); var left = s.ask.filter(function (q, i) { return q.kind !== 'kind' && s.done.indexOf(i) < 0; }).length;
     kit.hint(left ? 'Tap a pupil with a hand up.' : 'Someone still looks sad. Go and see them.');
-    work.innerHTML = '<div class="tc-desk tc-rest"><svg viewBox="-26 -24 52 44" width="82" aria-hidden="true">' + (left ? HAND : at(0, -9, 1.6, p(A.heart, '#FA9E88', 'stroke="' + K + '" stroke-width="1.4"'))) + '</svg><p>' + (left ? 'Who needs help?' : 'Who needs a kind word?') + '</p></div>'; kit.ready = true;
+    work.innerHTML = '<div class="tc-desk tc-rest"><svg viewBox="-26 -24 52 44" width="82" aria-hidden="true">' + (left ? at(0, -2, 1.5, paw('#F6CF9E')) : at(0, -9, 1.6, p(A.heart, '#FA9E88', 'stroke="' + K + '" stroke-width="1.4"'))) + '</svg><p>' + (left ? 'Who needs help?' : 'Who needs a kind word?') + '</p></div>'; kit.ready = true;
   }
   function begin() {
-    if (s.cast.length !== 5 || s.ask.length !== 5) {
+    if (s.cast.length !== kit.PER_DAY || s.ask.length !== kit.PER_DAY) {
       var kinds = ['sums', 'spell', 'clock']; if (s.day > 1) kinds.push('share'); if (s.day > 2) kinds.push('order'); if (s.day > 3) kinds.push('rhyme');
-      var fresh = { 2: 'share', 3: 'order', 4: 'rhyme' }[s.day], set = shuffle(kinds).slice(0, 4); while (set.length < 4) set.push(['sums', 'spell'][any(2)]); if (fresh && set.indexOf(fresh) < 0) set[0] = fresh;
-      s.cast = shuffle(ANIMALS.names.map(function (n, i) { return i; })).slice(0, 5); s.ask = shuffle(set.concat('kind')).map(make); s.done = []; kit.save();
+      var fresh = { 2: 'share', 3: 'order', 4: 'rhyme' }[s.day], set = shuffle(kinds).slice(0, 3); while (set.length < 3) set.push(['sums', 'spell'][any(2)]); if (fresh && set.indexOf(fresh) < 0) set[0] = fresh;
+      s.cast = shuffle(ANIMALS.names.map(function (n, i) { return i; })).slice(0, kit.PER_DAY); s.ask = shuffle(set.concat('kind')).map(make); s.done = []; kit.save();
     }
     kit.top(); rest();
   }
@@ -103,7 +141,7 @@ function startTeacher(box) {
   async function win(t) {
     if (busy) return; busy = true; kit.ready = false; var i = now; tone(SOUND.good); kit.hint('Well done!'); talk(i, t);
     work.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
-    await kit.wait(500); kit.pay(i, kit.fee(clean)); now = -1; drawKids(); await kit.wait(1700);
+    await kit.wait(500); kit.pay(i, Math.round(kit.fee(clean) * 1.25)); now = -1; drawKids(); await kit.wait(1700);
     if (s.done.length >= kit.PER_DAY) kit.endDay(); else rest();
   }
   function onTap(fn) { work.firstChild.addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (b && !b.disabled && !busy) fn(b); }); }
