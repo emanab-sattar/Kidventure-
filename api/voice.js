@@ -135,6 +135,31 @@ function pcmToWav(pcmBuffer, sampleRate) {
   return Buffer.concat([header, pcmBuffer]);
 }
 
+// Helper 6b: Cut the quiet part before (and after) Hoot's words, so the voice starts right after a tap
+function trimQuiet(wav) {
+  try {
+    if (wav.toString('ascii', 0, 4) !== 'RIFF' || wav.toString('ascii', 8, 12) !== 'WAVE') return wav;
+    var at = 12, format = null, start = 0, size = 0;
+    while (at + 8 <= wav.length) {
+      var id = wav.toString('ascii', at, at + 4), length = wav.readUInt32LE(at + 4);
+      if (id === 'fmt ') format = { type: wav.readUInt16LE(at + 8), channels: wav.readUInt16LE(at + 10), rate: wav.readUInt32LE(at + 12), bits: wav.readUInt16LE(at + 22) };
+      if (id === 'data') { start = at + 8; size = Math.min(length, wav.length - start); break; }
+      at = at + 8 + length + (length % 2);
+    }
+    if (!format || format.type !== 1 || format.channels !== 1 || format.bits !== 16 || !size) return wav;
+    var total = Math.floor(size / 2), first = -1, last = -1;
+    for (var i = 0; i < total; i++) {
+      if (Math.abs(wav.readInt16LE(start + i * 2)) > 400) { if (first === -1) first = i; last = i; }
+    }
+    if (first === -1) return wav;
+    var from = Math.max(0, first - Math.round(format.rate * 0.04));
+    var to = Math.min(total, last + Math.round(format.rate * 0.2));
+    return pcmToWav(wav.subarray(start + from * 2, start + to * 2), format.rate);
+  } catch (error) {
+    return wav;
+  }
+}
+
 // Helper 7: Read the sample rate from a type like "audio/L16;codec=pcm;rate=24000"
 function getSampleRate(mimeType) {
   var match = /rate=(\d+)/i.exec(mimeType || '');
@@ -312,6 +337,11 @@ module.exports = async function handler(req, res) {
   }
 
   try {
+    // Look for a saved clip while the login is being checked (it is only sent if the login is fine)
+    var early = getRequestData(req) || {};
+    var earlyClip = typeof early.text === 'string' && voiceSigning.isFixedLine(early.text) && process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY
+      ? readSavedClip(savedClipName(voiceSigning.fillPlayer(early.text, typeof early.player === 'string' ? early.player : '')))
+      : null;
     var authResult = await verifySupabaseUser(getBearerToken(req));
     if (!authResult.ok) {
       return res.status(authResult.status).json({ ok: false, error: authResult.error });
@@ -341,11 +371,11 @@ module.exports = async function handler(req, res) {
     // Hoot's fixed lines are the same for everyone, so each one is made once and kept in Supabase
     var savedName = voiceSigning.isFixedLine(text) ? savedClipName(spokenText) : '';
     if (savedName) {
-      var savedClip = await readSavedClip(savedName);
+      var savedClip = await (earlyClip || readSavedClip(savedName));
       if (savedClip) {
         res.setHeader('X-Hoot-Voice', 'saved');
         res.setHeader('Content-Type', 'audio/wav');
-        return res.status(200).send(savedClip);
+        return res.status(200).send(trimQuiet(savedClip));
       }
     }
     if (body.savedOnly) {
@@ -383,6 +413,7 @@ module.exports = async function handler(req, res) {
       outContentType = 'audio/wav';
     }
 
+    if (outContentType === 'audio/wav') outAudio = trimQuiet(outAudio);
     if (savedName && outContentType === 'audio/wav') await saveClip(savedName, outAudio);
 
     res.setHeader('X-Hoot-Voice', 'gemini');
@@ -397,6 +428,7 @@ module.exports = async function handler(req, res) {
 
 // Exported for tests
 module.exports.pcmToWav = pcmToWav;
+module.exports.trimQuiet = trimQuiet;
 module.exports.getSampleRate = getSampleRate;
 module.exports.extractAudio = extractAudio;
 module.exports.explainGeminiError = explainGeminiError;
