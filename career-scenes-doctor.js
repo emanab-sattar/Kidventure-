@@ -355,7 +355,7 @@
   function person(p, spot) {
     if (p.who === 'teacher') return teacher(spot[2], p.mood);
     var arms = p.holds && !HANDS[p.arms] ? 'raise' : p.arms, hand = HANDS[arms];
-    return (root.KidventureKids ? dressed(drawKid(p.who, { mood: p.mood, arms: arms, place: 'stand' }), p.wear) : '') +
+    return (root.KidventureKids ? dressed(drawKid(p.who, { mood: p.mood, arms: arms, place: 'stand' }), p.spot === 'bed' && /^castLeg/.test(p.wear || '') ? '' : p.wear) : '') +
       (p.holds && hand ? at(hand[0], hand[1], arms === 'raise' ? 12 : 0, item({ item: p.holds }), 0.85) : '');
   }
   function placeFor(id, age, fresh) { if (fresh) return freshPlace(placeFor(id, id === 'waiting' ? '6-8' : age), id, fresh); var place = PLACES[id], more = (AGES[id] || {})[age]; return !more ? place : Object.assign({}, place, { cast: more.cast || place.cast, people: more.people || place.people, room: more.room || place.room, bubble: more.bubble, things: place.things.map(function (t) { return more[t.id] ? Object.assign({}, t, more[t.id]) : t; }).concat(more.extra || []) }); }
@@ -400,7 +400,7 @@
         return out + many(cast, function (first) { var p = Object.assign({}, first, (changes.people || {})[first.who]), s = place.people[p.spot]; return p.away ? '' : thing('person-' + p.who, at(s[0], s[1], 0, person(p, s), p.who === 'teacher' ? 1 : s[2])); });
       }
       return gone(t.id) || (t.also && gone(t.also)) ? '' : put(t);
-    }) + props(false);
+    }) + props(false) + (o.people === false ? '' : many(plan.people, function (first) { var p = Object.assign({}, first, (changes.people || {})[first.who]); return p.spot === 'bed' && !p.away && /^castLeg/.test(p.wear || '') ? restingLeg(drawKid(p.who, { mood: 'smile', arms: 'down', mark: false })) : ''; }));
     return '<svg class="kidventure-scene" viewBox="0 0 1200 900" role="group" aria-label="' + place.where + '" xmlns="http://www.w3.org/2000/svg">' + place.room((changes.things || {}).board || {}) + art +
       (o.names && o.people !== false ? many(plan.people, function (p) { var n = (place.names || {})[p.spot]; return n && !((changes.people || {})[p.who] || {}).away ? nameTag(n[0], n[1], nameOf(p.who, o.names), p.who) : ''; }) : '') + tags + '</svg>';
   }
@@ -519,7 +519,7 @@
         var WHO = z.patient || (z.age === '9-10' ? 'anya' : 'bao'), NAME = z.names[WHO], stuff = z.picture.querySelector('.zoom-stuff'), now = '', KIND = {
           grandma: [576, 548, 'Boom-boom', 'Boom-boom! That’s ' + NAME + '’s heart. It works all day and all night.', 'happy', 'Listen to ' + NAME + '’s heart'],
           clock: [812, 486, 'Tick-tock', 'Tick-tock! A clock has no heart. It has little wheels inside.', 'surprised', 'Listen to the clock'],
-          teddy: [1040, 540, 'Shhh', 'I hear nothing at all. Teddy is full of soft fluff!', 'confused', 'Listen to the teddy']
+          teddy: [1040, 540, 'Poof', 'No heartbeat! Teddy is full of soft fluff!', 'excited', 'Listen to the teddy']
         }, ids = Object.keys(KIND);
         var ART = {
           grandma: function () { return at(576, 398, 0, thin(drawKid(WHO, { mood: now === 'grandma' ? 'happy' : 'smile', arms: 'down', mark: false }), 0.95), 1.3); },
@@ -807,7 +807,7 @@
           if (slots.indexOf(null) !== -1) { z.done(null); return false; }
           var ok = slots[0] === TOP;
           z.room({ things: { board: { order: slots.slice() } } });
-          z.done(ok && !wrong ? 'first' : 'late', TOP, 'The order on the list is ' + slots.map(name).join(', ') + '.');
+          z.done(ok && !wrong ? 'first' : 'late', TOP, 'The order on the list is ' + slots.map(name).join(', ') + '.', !ok);
           if (OLD) z.say(ok ? 'Me first? Thank you!' : 'Do I have to wait? It really hurts.', ok ? 'smile' : 'worried', TOP); else if (ok) z.say('Thank… you.', 'smile', 'malik'); else z.say('It’s okay… I can… wait.', 'worried', 'malik');
           return true;
         }
@@ -1069,9 +1069,9 @@
         function () { return box(0, 0, 700, 600, 0, '#EFF6FD', 0) + box(0, 520, 700, 80, 0, '#E6E3EE', 0) + line('M0 520H700', 5) + view(60, 60) + who('anya', 380, 232, 1.42, 'bored', 'chin', 'desk'); },
         function () { return box(0, 0, 700, 600, 0, '#F1EAFB', 0) + view(60, 60, true) + box(238, 168, 424, 400, 30, WOOD, 5) + shape('M272 250Q262 214 300 216Q450 200 600 216Q638 214 628 250Q640 340 628 440H272Q260 340 272 250Z', WHITE, 5) + who('anya', 450, 290, 1.3, 'smile', 'hold') + shape('M226 474Q450 436 664 474V620H226Z', '#F8C9D8', 5) + line('M256 510Q450 478 644 510', 5, '#EFA9C0'); },
         function () { return box(0, 0, 700, 600, 0, '#B9B2E3', 0) + box(0, 520, 700, 80, 0, '#A49CD4', 0) + line('M0 520H700', 5) + view(60, 60, true) + who('anya', 200, 316, 1.12, 'worried', 'raise') +
-          box(356, 330, 302, 16, 8, WOOD_DARK, 5) + many(range(7), function (i) { return box(390 + i * 34, 346, 10, 150, 4, WOOD_DARK, 3.4); }) + box(366, 484, 282, 30, 10, WHITE, 5) + at(508, 306, 0, baby([[-66, 118], [66, 118]]), 1.12) +
+          (z.explain ? '' : '<g data-baby="1" class="zoom-tap" style="pointer-events:all" role="button" tabindex="0" aria-label="The baby is crying">') + box(356, 330, 302, 16, 8, WOOD_DARK, 5) + many(range(7), function (i) { return box(390 + i * 34, 346, 10, 150, 4, WOOD_DARK, 3.4); }) + box(366, 484, 282, 30, 10, WHITE, 5) + at(508, 306, 0, baby([[-66, 118], [66, 118]]), 1.12) +
           box(350, 312, 22, 236, 10, WOOD, 5) + box(642, 312, 22, 236, 10, WOOD, 5) + many(range(7), function (i) { return box(392 + i * 34, 436, 10, 80, 4, WOOD, 4); }) + box(346, 424, 322, 20, 9, WOOD, 5) + box(346, 508, 322, 20, 9, WOOD, 5) + dot(434, 430, 15, '#F7CFB0', 5) + dot(582, 430, 15, '#F7CFB0', 5) +
-          '<g class="sound">' + line('M424 258L400 244M432 230L416 210M592 258L616 244M584 230L600 210', 6, CORAL) + '</g>'; }
+          '<g class="sound">' + line('M424 258L400 244M432 230L416 210M592 258L616 244M584 230L600 210', 6, CORAL) + '</g>' + (z.explain ? '' : '</g>'); }
       ];
       function icon(i) { return i === 0 ? line('M-26 12H26M0 -26V-18M-24 -12L-18 -7M24 -12L18 -7', 5) + shape('M-16 12A16 16 0 0 1 16 12Z', YELLOW, 5) : i === 1 ? dot(0, 0, 15, YELLOW, 5) + many(range(8), function (n) { return at(0, 0, n * 45, line('M0 -22V-28', 5)); }) : i === 2 ? thinPic('home') : at(-3, 0, 0, shape('M4 -24A24 24 0 1 0 24 11A20 20 0 0 1 4 -24Z', '#FFF3C4', 5)); }
       function thinPic(k) { return at(0, 1, 0, thin(PIC[k](), 1.9), 0.46); }
@@ -1093,6 +1093,10 @@
       }
       function press(g, key) {
         if (g.dataset.stop) { turn(+g.dataset.stop, key); return; }
+        if (g.dataset.baby) { // he cries, and he wiggles while he does it
+          if (g.animate && !(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches)) g.animate([0, -7, 5, -7, 5, -4, 0].map(function (y) { return { transform: 'translateY(' + y + 'px)' }; }), { duration: 1100 });
+          return;
+        }
         if (right) return;
         if (now === 3) { right = true; paint(key && '[data-why]'); z.done([0, 1, 2].every(function (n) { return seen[n]; }) ? 'whole' : 'night', 'anya', 'They found out that Anya gets up at night for the baby.'); z.say(LINES[3][0], LINES[3][1], 'anya'); return; }
         z.say(now === 2 ? 'She goes to bed on time. What happens after that?' : 'She is already tired there. What happens before that?', 'thinking');
@@ -1267,7 +1271,7 @@
       function result() {
         var n = used(); if (n < 3) { z.done(null); return; }
         var key = !on.blanket && !on.light ? 'both' : !on.blanket ? 'cold' : !on.light ? 'dark' : !on.phone ? 'phone' : 'doors';
-        z.done(key, '', 'On: ' + ids.filter(function (k) { return on[k]; }).map(function (k) { return THINGS[k][0]; }).join(', ') + '. Off: ' + ids.filter(function (k) { return !on[k]; }).map(function (k) { return THINGS[k][0]; }).join(', ') + '.');
+        z.done(key, '', 'On: ' + ids.filter(function (k) { return on[k]; }).map(function (k) { return THINGS[k][0]; }).join(', ') + '. Off: ' + ids.filter(function (k) { return !on[k]; }).map(function (k) { return THINGS[k][0]; }).join(', ') + '.', hurts().length);
       }
       function press(g, key) {
         if (g.dataset.power === 'back') { view = false; z.done(null); paint(key && '[data-switch="light"]'); z.say('Turn one off, and then you can turn another one on.', 'smile'); return; }
@@ -1337,6 +1341,7 @@
   // The arm and the sling are under the chin, so they are drawn before the head
   function dressed(art, id) {
     if (!id) return art;
+    if (LIMB[id]) return LIMB[id](art);
     if (id === 'fever') return root.KidventureKids.blushes.reduce(function (a, c) { return a.split(c).join('#E9615C'); }, art); // red, hot cheeks
     var arm = (art.match(/<g class="kid-arm-left">.*?<\/g>/) || [])[0];
     if (id === 'jab' && arm) return art.replace(arm, function () { return bareArm() + jabPlaster(); });
@@ -1518,6 +1523,8 @@
 
   var CAST_HINTS = ['M-62 92Q-66 86 -58 82L-40 82L-34 94H6V127H-56Q-70 126 -68 110Z', 'M-62 92Q-66 86 -58 82L-40 82L-34 94H6V127H-56Q-70 126 -68 110Z', 'M20 91A20 20 0 1 1 19.9 91Z'];
   var SLING_ICON = function (k, x, y) { return k === 'cloth' ? at(x, y, 0, shape('M-62 -30H62L6 44Q0 50 -6 44Z', CLOTH, 5) + line('M-36 -14H36', 4, '#8FBFE0')) : k === 'knot' ? at(x, y, 0, shape('M0 0L-46 -28Q-56 0 -46 28ZM0 0L46 -28Q56 0 46 28Z', CLOTH, 5) + shape('M-6 8L-24 52H-4L4 10ZM6 8L24 52H4L-4 10Z', CLOTH, 5) + dot(0, 0, 14, CLOTH, 5)) : handIcon(x, y, SKIN); };
+  var CAST_HINTS_RIGHT = ['M62 92Q66 86 58 82L40 82L34 94H-6V127H56Q70 126 68 110Z', 'M62 92Q66 86 58 82L40 82L34 94H-6V127H56Q70 126 68 110Z', 'M-20 91A20 20 0 1 0 -19.9 91Z'];
+  var LEG_HINTS = { left: ['M-40 150H-2V174Q5 184 3 202H-45Q-47 184 -40 174Z', 'M-40 150H-2V174Q5 184 3 202H-45Q-47 184 -40 174Z', 'M-21 181A18 11 0 1 1 -21.1 181Z'], right: ['M40 150H2V174Q-5 184 -3 202H45Q47 184 40 174Z', 'M40 150H2V174Q-5 184 -3 202H45Q47 184 40 174Z', 'M21 181A18 11 0 1 1 20.9 181Z'] };
   var CAST_ICON = function (k, x, y) { return k === 'fingers' ? handIcon(x, y, '#BE8058') : at(x, y, 0, box(-46, -40, 92, 84, 14, k === 'soft' ? '#DDEBFA' : WHITE, 5) + oval(-46, 2, 15, 42, k === 'soft' ? '#C4DAF2' : '#EDE9F5', 5) + (k === 'soft' ? line('M-8 -40V44M18 -40V44', 3.4, '#A9C6E6') : line('M-14 -24L4 28M8 -30L28 26', 3.4, '#CFC8E6') + line('M-20 -8H34M-16 14H34', 3.4, '#CFC8E6'))); };
   var MASK_ICON = function (k, x, y, on) { return k === 'mask' ? at(x, y, 0, line('M-34 -14L-58 -26M34 -14L58 -26', 5) + shape('M-38 -18Q0 -44 38 -18Q46 26 0 46Q-46 26 -38 -18Z', '#E4F3FD', 5) + dot(0, 12, 10, WHITE, 4.5)) : k === 'power' ? toggle(x, y, 0.72, on) : at(x, y, 0, line('M-50 -18H14Q34 -18 34 -34Q34 -48 20 -48Q8 -48 8 -38M-50 4H40Q58 4 58 20Q58 34 44 34Q32 34 32 24M-50 26H4', 14) + line('M-50 -18H14Q34 -18 34 -34Q34 -48 20 -48Q8 -48 8 -38M-50 4H40Q58 4 58 20Q58 34 44 34Q32 34 32 24M-50 26H4', 6, SKY)); };
   var KNEE_ICON = function (k, x, y) { return k === 'water' ? at(x, y, 0, shape('M0 -50C-34 -8 -36 40 0 42C36 40 34 -8 0 -50Z', SKY, 5) + line('M-14 14Q-12 26 0 28', 5, WHITE)) : k === 'plaster' ? at(x, y, -30, thin(plaster(96), 1.2), 1.15) : at(x, y, 0, line('M-34 -40L20 -8L-6 46', 38) + line('M-34 -40L20 -8L-6 46', 28, BLUE) + shape('M-28 34H4Q22 38 24 54H-30Z', CORAL, 5)); };
@@ -1630,9 +1637,9 @@
     draw: function (n, mood, taps) { var kid = drawKid('malik', { mood: n === 2 && taps ? 'smile' : mood, arms: 'down', mark: false }); return n ? machine(kid, n > 1, taps || n > 2) : kid; }
   });
   CLOSEUPS.knee = steps({
-    kid: 'noor', title: 'Noor’s knee', hello: 'Roll up her trouser leg. Then you can see her knee.', first: 'worried', room: ROOMS.wait, order: ['roll', 'water', 'plaster'], shown: ['roll', 'water', 'plaster'],
-    tell: ['Roll up her trouser leg. Then you can see her knee.', 'Tap the water. It cleans the scratch.', 'Tap the band-aid. It keeps the dirt out.'],
-    early: { water: ['Not yet. Her trousers would get wet! Roll them up first.'], plaster: ['The band-aid comes last. Roll up her trouser leg first.', 'Not the band-aid yet. There’s still dirt on her knee. Tap the water first.'] }, note: 'They cleaned Noor’s knee and put a band-aid on it.',
+    kid: 'noor', title: 'Noor’s knee', hello: 'Roll up her pant leg. Then you can see her knee.', first: 'worried', room: ROOMS.wait, order: ['roll', 'water', 'plaster'], shown: ['roll', 'water', 'plaster'],
+    tell: ['Roll up her pant leg. Then you can see her knee.', 'Tap the water. It cleans the scratch.', 'Tap the band-aid. It keeps the dirt out.'],
+    early: { water: ['Not yet. Her pants would get wet! Roll them up first.'], plaster: ['The band-aid comes last. Roll up her pant leg first.', 'Not the band-aid yet. There’s still dirt on her knee. Tap the water first.'] }, note: 'They cleaned Noor’s knee and put a band-aid on it.',
     text: { roll: ['Roll up', 'There it is. It stings a bit.', 'worried'], water: ['Water', 'Brr, that’s cold! Is it clean now?', 'surprised'], plaster: ['Band-aid', 'Look, I can bend my knee again!', 'happy'] },
     help: ['', '', ''],
     hints: ['M-49 144H1V186H-49Z', 'M-23 150A17 17 0 1 1 -23.1 150Z', 'M-23 150A17 17 0 1 1 -23.1 150Z'],
@@ -1779,6 +1786,34 @@
       many((o.pics || []).slice(0, 2), function (p, i) { return gallery(p, 14 + i * 120, 104, 1.06); });
   };
   function handOf(art) { return (/<g class="kid-arm-left">.*?<circle[^>]*fill="(#\w+)"[^>]*>(?=<\/g>)/.exec(art || '') || [])[1] || '#BE8058'; }
+  // The other arm, or a leg. Everybody has the same arms and legs, so one drawing fits them all.
+  function mirrored(art) { return '<g transform="scale(-1 1)">' + art + '</g>'; }
+  function otherArm(art) { // the arms change places
+    var l = (art.match(/<g class="kid-arm-left">.*?<\/g>/) || [''])[0], r = (art.match(/<g class="kid-arm-right">.*?<\/g>/) || [''])[0];
+    return l && r ? art.split(l).join('@L').split(r).join('@R').replace('@L', function () { return mirrored(r); }).replace('@R', function () { return mirrored(l); }) : art;
+  }
+  // The cast goes on in the place of the shoe and under the clothes, and the toes look out. n: 0 = nothing yet, 1 = soft wrap, 2 = cast
+  function onLeg(art, right, n) {
+    var skin = handOf(art), pants = (art.match(/<path[^>]*d="M-45 134H45L41 186[^>]*>/) || [''])[0], shoe = (art.match(right ? /<path[^>]*d="M4 198C[^>]*>/ : /<path[^>]*d="M-38 198C[^>]*>/) || [''])[0]; if (!shoe) return art;
+    var foot = shape('M-34 198C-36 187 -28 186 -21 186C-14 186 -6 187 -8 198Z', skin, 3.6) + line('M-25.5 193V197M-16.5 193V197', 2.6);
+    var leg = !n ? box(-34, 146, 26, 42, 6, skin, 4) + shape('M-39 198C-41 181 -33 178 -21 178C-9 178 -1 181 -3 198Z', skin, 4) + line('M-29 191V197M-21 190V197M-13 191V197', 2.8) :
+      shape('M-36 146V175C-41 181 -42 189 -41 194Q-41 198 -36 198H-6Q-1 198 -1 194C0 189 -1 181 -6 175V146Z', n === 1 ? '#DDEBFA' : WHITE, 4) + (n === 1 ? line('M-33 167H-9M-36 178H-6', 2.8, '#A9C6E6') : line('M-30 167L-12 174M-31 178L-20 183', 2.8, '#CFC8E6')) + foot;
+    var hem = pants.replace('L41 186H5L0 160L-5 186H-41Z', right ? 'L43 163H5L0 157L-5 186H-41Z' : 'L41 186H5L0 157L-5 163H-43Z');
+    return art.replace(pants, '').replace(shoe, function () { return right ? mirrored(leg) : leg; }).replace('<clipPath id="kid-body', function (x) { return hem + x; });
+  }
+  // In bed the blanket would hide the cast, so the leg lies on a pillow on top of the blanket
+  function restingLeg(art) {
+    return '<g transform="translate(273 187) scale(.72)">' + box(478, 634, 206, 40, 18, WHITE, 5) + shape('M612 566C604 530 618 520 634 520C650 520 664 530 658 566Z', handOf(art), 5) + line('M626 526V538M643 526V538', 3) +
+      shape('M412 590H590Q606 584 606 560Q608 546 634 546T662 562V622Q662 644 640 644H412Z', WHITE, 5) + line('M446 602L470 632M492 602L516 632M538 602L562 632M620 574L650 584', 3.4, '#CFC8E6') + box(392, 580, 38, 74, 16, '#CDB8EC', 5) + '</g>';
+  }
+  function crutch() { return line('M80 84L88 196', 12) + line('M80 84L88 196', 5, '#E7B36A') + line('M66 86L94 82', 14) + line('M66 86L94 82', 6.5, SKY) + line('M72 131L94 129', 10) + line('M72 131L94 129', 4, '#E7B36A') + box(82, 192, 13, 8, 3, '#5D6884', 3); }
+  var LIMB = {
+    hurtRight: otherArm,
+    castRight: function (art) { return otherArm(art) + mirrored(WEAR.cast(art)); },
+    castLegLeft: function (art) { return crutch() + onLeg(art, false, 2); },
+    castLegRight: function (art) { return mirrored(crutch()) + onLeg(art, true, 2); }
+  };
+  function toesIcon(x, y, skin) { return at(x, y, 0, many([[-34, 6, 9], [-19, -4, 10], [-2, -9, 11], [18, -10, 13]], function (t) { return dot(t[0], t[1], t[2], skin, 5); }) + shape('M-44 14Q-40 6 -20 8T34 -2Q44 6 38 30Q32 46 -4 46T-44 14Z', skin, 5) + line('M-46 -16l-9 -9M-20 -28l-3 -13M20 -34l4 -13', 5, CORAL)); }
   function sideArt(who, mood, arms) { return drawKid(who, { mood: mood, arms: arms, mark: false }); }
 
   // The treatments in three steps, for everybody. w: who, name, he, his, him
@@ -1791,14 +1826,17 @@
       text: { cloth: ['Cloth', 'That’s soft.', 'thinking'], knot: ['Knot', 'Now my arm can’t swing.', 'smile'], fingers: ['Fingers', 'Look, I can wiggle them!', 'happy'] },
       hints: [POCKET, 'M-55 96L-30 74L-19 82L-36 97ZM1 96L4 76H19L18 98Z', 'M21 89A21 21 0 1 1 20.9 89Z'], icon: function (k, x, y) { return k === 'fingers' ? handIcon(x, y, L.skin) : SLING_ICON(k, x, y); },
       draw: function (n, mood) { var kid = sideArt(w.who, mood, 'cradle'); return n ? dressed(kid, n > 1 ? 'sling' : 'sling-cloth') : kid; } }; },
-    cast: function (w, L) { return {
+    cast: function (w, L) { var right = /Right/.test(w.limb), leg = /Leg/.test(w.limb), toes = leg ? 'toes' : 'fingers'; return {
       title: 'The cast', order: ['soft', 'hard', 'fingers'], first: 'worried',
-      tell: ['Tap the soft wrap. It goes on first.', 'Tap the cast. It gets hard, so the bone can keep still.', 'Tap the fingers. See if they can still move.'],
-      help: ['A hard cast on bare skin hurts. What goes under it?', 'The bone has to keep still. What is hard enough?', 'Now check the hand. Can the fingers still move?'],
-      early: { hard: ['The hard cast would hurt on bare skin. Tap the soft wrap first.'], fingers: ['We check the fingers at the end. Tap the soft wrap first.', 'The wrap is soft, so the bone can still move. Tap the cast first.'] },
-      text: { soft: ['Soft wrap', 'That feels like a pillow.', 'smile'], hard: ['Cast', 'It’s getting warm and hard!', 'surprised'], fingers: ['Fingers', 'I can move all of them!', 'happy'] },
-      hints: CAST_HINTS, icon: function (k, x, y) { return k === 'fingers' ? handIcon(x, y, L.skin) : CAST_ICON(k, x, y); },
-      draw: function (n, mood) { var kid = sideArt(w.who, mood, 'cradle'); return kid + (n === 1 ? WEAR.soft(kid) : n > 1 ? WEAR.cast(kid) : ''); } }; },
+      tell: ['Tap the soft wrap. It goes on first.', 'Tap the cast. It gets hard, so the bone can keep still.', 'Tap the ' + toes + '. See if they can still move.'],
+      help: ['A hard cast on bare skin hurts. What goes under it?', 'The bone has to keep still. What is hard enough?', 'Now check the ' + (leg ? 'foot' : 'hand') + '. Can the ' + toes + ' still move?'],
+      early: { hard: ['The hard cast would hurt on bare skin. Tap the soft wrap first.'], fingers: ['We check the ' + toes + ' at the end. Tap the soft wrap first.', 'The wrap is soft, so the bone can still move. Tap the cast first.'] },
+      text: { soft: ['Soft wrap', 'That feels like a pillow.', 'smile'], hard: ['Cast', 'It’s getting warm and hard!', 'surprised'], fingers: [leg ? 'Toes' : 'Fingers', 'I can move all of them!', 'happy'] },
+      hints: leg ? (right ? LEG_HINTS.right : LEG_HINTS.left) : right ? CAST_HINTS_RIGHT : CAST_HINTS, icon: function (k, x, y) { return k === 'fingers' ? (leg ? toesIcon : handIcon)(x, y, L.skin) : CAST_ICON(k, x, y); },
+      draw: function (n, mood) {
+        if (leg) return onLeg(sideArt(w.who, mood, 'down'), right, Math.min(n, 2));
+        var kid = sideArt(w.who, mood, 'cradle'), on = n === 1 ? WEAR.soft(kid) : n > 1 ? WEAR.cast(kid) : ''; return right ? otherArm(kid) + (on && mirrored(on)) : kid + on;
+      } }; },
     mask: function (w) { return {
       title: 'The breathing mask', order: ['mask', 'power', 'air'], first: 'worried', meter: 'Slow breaths',
       tell: ['Tap the mask. It goes over the nose and mouth.', 'Tap the switch. Then air comes into the mask.', 'Now breathe together, nice and slow. Tap “Breathe” until the bar is full.'],
@@ -1890,7 +1928,7 @@
       if (c.hello || task) say((task || {}).hello || c.hello, c.mood || 'smile', c.who);
       c.start({
         picture: picture, say: say, state: state, task: task, patient: (o.fresh || {}).patient, age: o.age, names: o.names || {}, room: merge, startMoods: startMoods(placeId, o.age),
-        done: function (key, who, note) { if (main && o.onDone) o.onDone(key ? { key: key, who: who || '', note: note } : null); },
+        done: function (key, who, note, sad) { if (main && o.onDone) o.onDone(key ? { key: key, who: who || '', note: note, sad: Boolean(sad) } : null); },
         on: function (name, run) { picture.addEventListener(name, run); },
         keys: function (run) { picture.addEventListener('keydown', function (e) { var g = e.target.closest('.zoom-tap'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); run(g); } }); },
         end: function (run) { ends.push(run); },

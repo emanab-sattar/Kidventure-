@@ -343,7 +343,7 @@
         skill: 'Creativity', rest: 'check', most: 5, kind: 'You had two halves of a class to think about, and you kept looking for a way.', more: 'When you explain something, let the other person guess first. Guessing makes people curious.',
         after: {
           both: ['malik|The plant with no light grew taller? But it looks so weak.', 'happy', 'kai:thinking isla:surprised:down mika:happy malik:surprised:down', 'why', 'You let both halves of the class guess. The bored ones and the lost ones all had something to think about.'],
-          quick: ['kai|Mika and I didn’t get to guess.', 'worried', 'kai:sad mika:sad isla:smile malik:smile', 'left', ['Only Isla and Malik got to guess. Adam and Mika felt that the lesson wasn’t for them.', 'Ask the ones who are lost to guess first. Their ideas are useful too.']],
+          quick: ['kai|Mika and I didn’t get to guess.', 'worried', 'kai:sad mika:sad isla:smile malik:smile', 'left', ['Adam and Mika didn’t get to guess. They felt that the lesson wasn’t for them.', 'Ask the ones who are lost to guess first. Their ideas are useful too.']],
           lost: ['isla|Malik and I didn’t get to guess. We’re just sitting here.', 'worried', 'isla:bored malik:bored kai:smile mika:smile', 'left', ['Isla and Malik didn’t get to guess. They felt left out, so they were bored again.', 'Give the quick ones a real question too. Then everyone has something to think about.']]
         },
         q: {
@@ -405,7 +405,7 @@
     'math-corner': {
       '6-8': ['Adam has 6 apples and 2 baskets. Both baskets need the same number of apples.', 'He put 4 in one and 2 in the other. He used all the apples, so he can’t see what is wrong.', 'Make both baskets the same, so Adam can see how.'],
       '9-10': ['Adam has a question: which slice is bigger, 1/2 of a pizza or 1/3 of a pizza?', 'He says 1/3, because 3 is bigger than 2. Really it’s 1/2. But Adam is sure, and he wants to go out and play.', 'Cut one pizza into 2 slices and the other into 3, so Adam can see which slice is bigger.'],
-      '11-12': ['Adam has a puzzle. The bag and 3 apples weigh the same as 8 apples. So how many apples are in the bag?', 'The answer is 5, but Adam says 8. He forgot about the 3 apples. The rest of your class is next door. They have finished, and they are waiting for you.', 'Take one apple off each side to get Adam started. Then you can stop, or show him more.']
+      '11-12': ['Adam has a puzzle. The bag and 3 apples weigh the same as 8 apples. So how many apples are in the bag?', 'The answer is 5, but Adam says 8. He forgot about the 3 apples. The rest of your class is next door. They have finished, and they are waiting for you.', 'Show Adam how to find out what’s in the bag. Take one apple off each side, so the scale stays level. Then stop and let him try, or show him more.']
     },
     'group-table': {
       '6-8': ['Adam, Zuri, Mika and Ravi are making one poster. They have only one red marker.', 'Adam has the marker and will not share it. The others are waiting.', 'Choose who colors each part. Tap a child, then tap a part.'],
@@ -459,7 +459,7 @@
       '11-12': { zoom: 'balance', tap: 'board', act: 'board', steps: [
         ['Adam has a puzzle. Tap the board to see it.'],
         ['This side has a bag and 3 apples.', ['[data-pan="0"]'], 'close'],
-        ['This side has 8 apples. The balance is level, so both sides weigh the same.', ['[data-pan="1"]'], 'close'],
+        ['This side has 8 apples. The scale is level, so both sides weigh the same.', ['[data-pan="1"]'], 'close'],
         ['So how many apples are in the bag? Adam says 8.', ['[data-take="00"]'], 'close'],
         ['But he forgot these 3 apples. The bag has only 5.', ['[data-take="01"]'], 'close'],
         ['Adam needs your help. But the rest of your class is next door. They’ve finished, and they’re waiting for you.', [], ADAM]] }
@@ -1270,7 +1270,7 @@
     // The activity: the picture is live, and the job stays next to it until the child is done
     function activity(me, side) {
       var line = me.line, job = sceneOf(me).job;
-      side.innerHTML = talk(line[0], line[1], line[2]) + '<div class="story-job"><b>Your job</b><h1>' + job + '</h1></div><button type="button" class="button button-yellow" data-done' + (me.result ? '' : ' disabled') + '>I’m done</button>' +
+      side.innerHTML = talk(line[0], line[1], line[2]) + '<div class="story-job"><b>Your job</b><h1>' + job + '</h1></div><button type="button" class="button button-yellow" data-done="' + (me.result ? me.result.sad ? 'sad' : safe(me.result.key) : '') + '"' + (me.result ? '' : ' disabled') + '>I’m done</button>' +
         tools((root.speechSynthesis ? READ : '') + '<button type="button" class="button button-white button-small" data-again>Show me again</button>');
       $('[data-done]').onclick = function () { begin(me); };
       $('[data-again]').onclick = function () { hush(); me.phase = 'show'; me.shown = 0; me.lit = -1; root.scrollTo({ top: 0, behavior: 'instant' }); show(); };

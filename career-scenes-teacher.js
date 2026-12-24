@@ -397,7 +397,7 @@
     'math-corner': {
       '9-10': { board: { drawing: 'fractions', tap: 'Show Adam with two pizzas', tag: [742, 88, 'Pizzas'], zoom: 'pizzas' }, 'basket-1': { item: 'pizzaPart', parts: 2 }, 'basket-2': { item: 'pizzaPart', parts: 3 },
         cast: [{ who: 'kai', spot: 'table-left', mood: 'bored', arms: 'chin' }, { who: 'teacher', spot: 'teacher', mood: 'thinking' }] },
-      '11-12': { board: { drawing: 'balance', tap: 'Show Adam on the balance', tag: [742, 88, 'Balance'], zoom: 'balance' }, 'basket-1': { item: 'scale' }, 'basket-2': { item: 'appleBag' },
+      '11-12': { board: { drawing: 'balance', tap: 'Show Adam on the scale', tag: [742, 88, 'Scale'], zoom: 'balance' }, 'basket-1': { item: 'scale' }, 'basket-2': { item: 'appleBag' },
         cast: [{ who: 'kai', spot: 'table-left', mood: 'worried', arms: 'hold' }, { who: 'teacher', spot: 'teacher', mood: 'thinking' }] }
     },
     'group-table': {
@@ -724,7 +724,7 @@
           if (!now) { z.say('Who goes first? Tap a child.', 'smile'); return; }
           g.classList.add('is-coloured'); var just = now; turns[now]++; now = null; paint();
           var left = waiting(), done = !z.picture.querySelector('[data-colour]:not(.is-coloured)');
-          if (done) z.done(left.length ? 'left' : 'all', left[0], left.length ? left.map(name).join(' and ') + ' did not get a turn with the marker.' : 'Every child colored one part of the poster.');
+          if (done) z.done(left.length ? 'left' : 'all', left[0], left.length ? left.map(name).join(' and ') + ' did not get a turn with the marker.' : 'Every child colored one part of the poster.', left.length);
           if (!left.length) z.say('Everyone had a turn!', 'excited');
           else if (done) z.say('I didn’t get a turn.', 'sad', left[0]);
           else if (turns[just] > 1) z.say('I’m still waiting.', 'sad', left[0]);
@@ -809,36 +809,69 @@
 
     // AGES 11-12: take the same off both sides, so Adam can see what is in the bag
     balance: {
-      title: 'The board', hello: 'Take one apple off each side. You can stop there, or go on.',
+      title: 'The board', hello: 'Let’s find out how many apples are in the bag. Take apples off, but keep the scale level. Tap an apple!',
       art: function () { return backdrop('#EFF9F3', '#E7F5ED') + box(40, 34, 1120, 800, 34, MINT) + box(78, 72, 1044, 724, 16, PAPER, 5) + '<g class="zoom-stuff"></g>' + box(20, 806, 1160, 40, 20, MINT); },
       start: function (z) {
-        var sides = [[1, 3], [0, 8]], IN_BAG = 5, stuff = z.picture.querySelector('.zoom-stuff');
-        function weight(n) { return sides[n][0] * IN_BAG + sides[n][1]; }
+        // on = bags and apples on the left and on the right, then the apples in the box. held = the place of the apple that was tapped
+        var on = [[1, 3], [0, 8], [0, 0]], IN_BAG = 5, stuff = z.picture.querySelector('.zoom-stuff'), held = null, drag = null, SIDE = ['left', 'right'];
+        function weight(n) { return on[n][0] * IN_BAG + on[n][1]; }
+        function spot(n, i, y) { return n === 2 ? [452 + (i % 6) * 58, 690 - Math.floor(i / 6) * 40] : [(n ? 766 : 294) + (i % 4) * 74, y - 34 - Math.floor(i / 4) * 68]; }
+        function apples(n, y) {
+          return many(Array.from({ length: on[n][1] }), function (x, i) {
+            var s = spot(n, i, y), up = held === n && i === on[n][1] - 1;
+            return button('data-take="' + n + '1" aria-pressed="' + up + '"', 'An apple ' + (n === 2 ? 'in the box' : 'on the ' + SIDE[n]), (up ? dot(s[0], s[1] - 14, 44, '#FFE58F', 4) : '') + apple(s[0], s[1] - (up ? 14 : 0), n === 2 ? 1.2 : 1.5));
+          });
+        }
         function pan(n) {
-          var x = n ? 880 : 320, y = 480 + Math.sign(weight(n) - weight(1 - n)) * 34, bags = sides[n][0], out = '', i;
-          if (bags) out += button('data-take="' + n + '0"', 'Take the bag off', at(x - 118, y, 0, bag(1.15)));
-          for (i = 0; i < sides[n][1]; i++) out += button('data-take="' + n + '1"', 'Take an apple off the ' + (n ? 'right' : 'left'), apple(x + (n ? -114 : -26) + (i % 4) * 74, y - 34 - Math.floor(i / 4) * 68, 1.5));
-          return '<g data-pan="' + n + '">' + line('M' + (x - 190) + ' ' + y + 'L' + x + ' ' + (y - 230) + 'L' + (x + 190) + ' ' + y, 4) + shape('M' + (x - 200) + ' ' + y + 'H' + (x + 200) + 'Q' + (x + 180) + ' ' + (y + 44) + ' ' + x + ' ' + (y + 44) + 'T' + (x - 200) + ' ' + y + 'Z', YELLOW, 5) + out + '</g>';
+          var x = n ? 880 : 320, y = 420 + Math.sign(weight(n) - weight(1 - n)) * 34;
+          return '<g data-pan="' + n + '">' + line('M' + (x - 190) + ' ' + y + 'L' + x + ' ' + (y - 230) + 'L' + (x + 190) + ' ' + y, 4) + shape('M' + (x - 200) + ' ' + y + 'H' + (x + 200) + 'Q' + (x + 180) + ' ' + (y + 44) + ' ' + x + ' ' + (y + 44) + 'T' + (x - 200) + ' ' + y + 'Z', YELLOW, 5) +
+            (on[n][0] ? button('data-take="' + n + '0"', 'The bag', at(x - 118, y, 0, bag(1.15))) : '') + apples(n, y) + '</g>' + (held !== null && held !== n ? button('data-put="' + n + '"', 'Put it on the ' + SIDE[n], pill(x, y + 92, 210, 'Put it here')) : '');
         }
         function paint(focus) {
-          var tilt = Math.sign(weight(1) - weight(0)) * 34;
-          stuff.innerHTML = line('M600 250V640M500 644H700', 13) + line('M320 ' + (250 - tilt) + 'L880 ' + (250 + tilt), 13) + dot(600, 250, 15, CORAL, 5) + pan(0) + pan(1) + '<g class="zoom-do">' + button('data-reset="1"', 'Put everything back', pill(600, 736, 270, 'Start again', PAPER)) + '</g>';
-          if (focus) { var g = stuff.querySelector(focus) || stuff.querySelector('[data-reset]'); g.focus({ preventScroll: true }); }
+          var tilt = Math.sign(weight(1) - weight(0)) * 34, here = held !== null && held !== 2;
+          stuff.setAttribute('data-scale', on.join('|'));
+          stuff.innerHTML = line('M600 190V570M500 574H700', 13) + line('M320 ' + (190 - tilt) + 'L880 ' + (190 + tilt), 13) + dot(600, 190, 15, CORAL, 5) + pan(0) + pan(1) +
+            '<g class="zoom-do">' + box(400, 630, 400, 90, 10, '#C99355', 5) + apples(2) + '<g pointer-events="' + (here ? 'auto' : 'none') + '">' + (here ? button('data-put="2"', 'Put it in the box', box(384, 706, 432, 74, 14, '#FFE58F', 5) + words(600, 756, 38, 'Put it in the box')) : box(384, 706, 432, 74, 14, '#EBC48B', 5) + words(600, 756, 36, 'Box')) + '</g>' +
+            button('data-reset="1"', 'Put everything back', pill(970, 742, 230, 'Start again', PAPER)) + '</g>';
+          if (focus) { var g = stuff.querySelector(focus) || stuff.querySelector('[data-take="01"], [data-take="11"], [data-reset]'); if (g) g.focus({ preventScroll: true }); }
         }
+        function some(n) { return n === 1 ? 'one apple' : n + ' apples'; }
+        // The owl always says what happened, and what to do next
+        function tell(from, to) {
+          var more = weight(1) - weight(0), level = !more, solved = level && !on[0][1], start = level && !on[2][1];
+          z.done(level && !start && (solved ? 'all' : 'step'), '', solved ? 'They solved the whole puzzle for Adam while he watched.' : 'They showed Adam the first step, taking an apple off both sides, and left the rest for him.');
+          if (start) z.say('It’s level, just like at the start. Take one apple off each side.', 'smile');
+          else if (solved) z.say('Oh, so it’s 5. You did that really fast.', 'surprised', 'kai');
+          else if (level) z.say('It’s level again! Stop here and let Adam try, or take off more.', 'happy');
+          else if (from !== 2 && to !== 2) z.say('Now one side has more and the other has less, so it tips a lot. Put that apple in the box instead.', 'thinking');
+          else if (more < 0 && on[0][1] < -more) z.say('The left side is heavier now. Put ' + some(-more) + ' back on the right.', 'thinking');
+          else z.say('The ' + SIDE[more > 0 ? 1 : 0] + ' side is heavier now. Take ' + some(Math.abs(more)) + ' off that side too.', 'thinking');
+        }
+        function hold(n, key) {
+          held = held === n ? null : n; paint(key && (held === null ? '[data-take="' + n + '1"]' : '[data-put]'));
+          z.say(held === null ? 'Tap an apple to take it off.' : n === 2 ? 'Which side does it go back to? Tap “Put it here”.' : 'Where does it go? Into the box, or to the other side?', 'smile');
+        }
+        function put(from, to, key) { held = null; on[from][1]--; on[to][1]++; paint(key && '[data-take="' + (from === 2 ? to : 1 - from) + '1"]'); tell(from, to); }
         function press(g, key) {
           var d = g.dataset;
-          if (d.reset) { sides = [[1, 3], [0, 8]]; paint(key && '[data-reset]'); z.say('Okay, back to the start.', 'smile', 'kai'); z.done(false); return; }
-          sides[+d.take[0]][+d.take[1]]--; paint(key && '[data-take="' + d.take + '"]');
-          var level = weight(0) === weight(1), solved = level && sides[0][0] && !sides[0][1];
-          z.done(level && sides[0][0] && (solved ? 'all' : 'step'), '', solved ? 'They solved the whole puzzle for Adam while he watched.' : 'They showed Adam the first step, taking an apple off both sides, and left the rest for him.');
-          if (!sides[0][0]) z.say('Wait, I still want to know what’s in the bag.', 'confused', 'kai');
-          else if (!level) z.say('Now it tips. That can’t be right.', 'confused', 'kai');
-          else if (sides[0][1]) z.say('It’s level again. So you can take the same off both sides?', 'thinking', 'kai');
-          else { z.say('Oh, so it’s 5. You did that really fast.', 'surprised', 'kai'); }
+          if (d.reset) { on = [[1, 3], [0, 8], [0, 0]]; held = null; paint(key && '[data-reset]'); z.say('Back to the start. Take one apple off each side, so the scale stays level.', 'smile'); z.done(false); return; }
+          if (d.put) return put(held, +d.put, key);
+          if (d.take[1] === '0') return z.say('The bag stays on. We want to find out how many apples are in it.', 'thinking');
+          hold(+d.take[0], key);
         }
         paint();
         z.on('click', function (e) { var g = e.target.closest('.zoom-tap'); if (g) press(g); });
         z.keys(function (g) { press(g, true); });
+        // An apple can be dragged too
+        z.on('pointerdown', function (e) { var g = e.target.closest('[data-take$="1"]'); if (g) { e.preventDefault(); drag = { n: +g.dataset.take[0], g: g, from: near(e, z.picture) }; } });
+        z.on('pointermove', function (e) {
+          if (!drag) return; var p = near(e, z.picture), dx = p.x - drag.from.x, dy = p.y - drag.from.y;
+          if (!drag.to && Math.hypot(dx, dy) < 14) return;
+          if (!drag.to) { if (held !== null) { held = null; } z.picture.setPointerCapture(e.pointerId); drag.g.style.pointerEvents = 'none'; }
+          drag.to = p; drag.g.setAttribute('transform', 'translate(' + dx + ' ' + dy + ')');
+        });
+        z.on('pointerup', function () { var d = drag; drag = null; if (!d || !d.to) return; var to = d.to.y > 590 && d.to.x > 330 && d.to.x < 870 ? 2 : d.to.x < 600 ? 0 : 1; if (to === d.n) paint(); else put(d.n, to); });
+        z.on('pointercancel', function () { if (drag) { drag = null; paint(); } });
       }
     },
 
@@ -1089,7 +1122,7 @@
         ready();
       } else { z.done(false); z.say(task.item ? left() + ' left.' : left() === 1 ? 'One coin left.' : left() + ' coins left.', 'smile'); }
     }
-    function ready() { z.done(last[3], last[4] || last[2], task.item ? 'Shared ' + total + ' like this (' + thing_ + '): ' + kids.map(function (k) { return name(k) + ' got ' + given[k]; }).join(', ') + '.' : 'They shared the ' + total + (has ? ' extra' : '') + ' coins like this: ' + kids.map(function (k) { return name(k) + ' got ' + given[k]; }).join(', ') + '.'); }
+    function ready() { z.done(last[3], last[4] || last[2], task.item ? 'Shared ' + total + ' like this (' + thing_ + '): ' + kids.map(function (k) { return name(k) + ' got ' + given[k]; }).join(', ') + '.' : 'They shared the ' + total + (has ? ' extra' : '') + ' coins like this: ' + kids.map(function (k) { return name(k) + ' got ' + given[k]; }).join(', ') + '.', /^(little|most|short)$/.test(last[3])); }
     if (!z.explain && !left()) { last = judge(given); ready(); } // the child came back to change it
     paint();
     z.on('click', function (e) { var g = e.target.closest('.zoom-tap'); if (g) press(g); });
@@ -1166,7 +1199,7 @@
       if (c.hello || task) say(c.hello || task.hello, c.mood || 'smile', c.who);
       c.start({
         picture: picture, say: say, state: state, task: task, age: o.age, names: o.names || {}, room: merge, startMoods: startMoods(placeId, o.age),
-        done: function (key, who, note) { if (main && o.onDone) o.onDone(key ? { key: key, who: who || '', note: note } : null); },
+        done: function (key, who, note, sad) { if (main && o.onDone) o.onDone(key ? { key: key, who: who || '', note: note, sad: Boolean(sad) } : null); },
         on: function (name, run) { picture.addEventListener(name, run); },
         keys: function (run) { picture.addEventListener('keydown', function (e) { var g = e.target.closest('.zoom-tap'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); run(g); } }); },
         end: function (run) { ends.push(run); }

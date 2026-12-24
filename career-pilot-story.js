@@ -83,7 +83,7 @@
         close: 'teacher:proud|It wasn’t the landing we planned, but everyone is safe.',
         more: 'Before you start with a plan, think about what you’ll do if it doesn’t work.',
         lead: { waited: 'copilot:worried|We’ve waited for 25 minutes, and the fog is still here. We can only wait for 5 more minutes.', tell: 'controlTheo:thinking|This is Theo at the airport on Sunny Island. Many families are waiting here for your passengers. One family waits for the singer of their wedding tonight.', ahead: 'copilot:smile|We’ll be in Green Bay in 20 minutes. From there, it’s 2 hours by bus.' },
-        acts: { land: { type: 'land', sky: 'day', title: 'Land in Green Bay', job: 'Stay over the middle of the runway. Don’t forget to let the wheels down!', after: 'copilot:happy|We’re on the ground, and everyone is okay.' } },
+        acts: { land: { type: 'land', sky: 'day', title: 'Land in Green Bay', job: 'Land the plane, step by step. Captain Eva tells you what to do.', after: 'copilot:happy|We’re on the ground, and everyone is okay.' } },
         q: {
           plan: { ask: 'You can wait for 30 minutes, or fly to Green Bay. What do you do?', again: 'Landing here isn’t safe. What do you do instead?', options: [
             { say: 'Wait here, and hope that the fog goes away', then: ['control:smile|Okay, Captain. Fly in circles. I’ll call you if anything changes.'], next: 'waited', helped: 5, well: 'You gave Sunny Island a chance, and you knew how long you could wait.' },
@@ -170,7 +170,7 @@
         acts: { fix: { type: 'lever', title: 'Test it again', job: 'Move the lever all the way down and up. Watch both wings, and then sign.', after: 'mechanic:smile|Both wings move the same way now, and you saw it yourself.' } },
         q: {
           tell: { ask: 'Rosa doesn’t know that you signed too early. What do you tell her?', again: 'Rosa still wants to know why you’re here. What do you tell her?', options: [
-            { say: 'I signed before I looked. The flaps on the right wing get stuck.', then: ['mechanic:thinking|I trusted that list, Captain. But I’m glad that you told me before the flight.'], next: 'late', helped: 9, well: 'You told Rosa yourself that you had signed too early. That wasn’t easy, but now she knows what is true.' },
+            { say: 'I signed too early. The flaps on one wing get stuck.', then: ['mechanic:thinking|I trusted that list, Captain. But I’m glad that you told me before the flight.'], next: 'late', helped: 9, well: 'You told Rosa yourself that you had signed too early. That wasn’t easy, but now she knows what is true.' },
             { say: 'The flaps on the right wing get stuck. I just saw it.', then: ['mechanic:surprised|You’re right, they do. Good that you saw it.'], next: 'half', helped: 4, well: 'You told Rosa about the wing before the flight, so the plane didn’t leave like that.' },
             { say: 'Someone must have broken it after I looked.', then: ['mechanic:confused|But nobody was here, only you and me. Are you sure?'], next: 'again', hurt: 8, tricky: 'You made up a reason. Rosa started to look for something that never happened.', tip: 'Say what you did, even if it’s only one sentence. It gets harder when you wait.' }] },
           half: { ask: 'Rosa sees that something isn’t right. What do you tell her?', again: 'Rosa is still waiting for an answer. What do you tell her?', options: [
@@ -254,27 +254,45 @@
           ['mom', 'Can we go soon? I have to catch another flight on Sunny Island.'],
           ['teacher', 'We can’t go yet. An older man called Walter is missing. His suitcase is on the plane. If he doesn’t come, we have to take it out before we fly.']],
         job: 'Ask everyone about Walter. Where could he be?',
-        after: ['teacher:thinking|Every flight leaves from its own gate, and this is Gate 4. You can call Walter with the microphone.'],
+        after: ['teacher:thinking|Every flight leaves from its own gate, and this is Gate 4. Now you can look for Walter.'],
         first: 'where',
         close: 'teacher:smile|That was a hard choice, Captain. You made it, and you talked with the person it was hardest for.',
         more: 'When every choice costs something, tell people what you chose, and why.',
         lead: { wait: 'teacher:thinking|It’s 10:25. Walter needs 15 minutes, so he’s here at 10:40.', nadia: 'mom:cross|So I miss my next flight because of a man that I don’t even know?', walter: 'grandpa:sad|You’re leaving without me? My daughter is waiting for me on Sunny Island.', five: 'grandpa:sad|I’m walking as fast as I can, Captain! And now you’re leaving without me?' },
         acts: { open: { type: 'board', title: 'Open the door', job: 'It’s time to go. Open the door for everyone!', after: 'teacher:smile|The door is closed, and the plane is ready.' } },
         q: {
-          where: { ask: 'Think about what everyone told you. Where do you call Walter?', again: 'Walter isn’t there. Where do you call him now?', options: [
-            { say: 'At Gate 14', then: ['grandpa:surprised|Oh no, I’m at the wrong gate! I walk slowly. I need 15 minutes.'], next: 'wait', show: 'far', helped: 8, well: 'You listened to everyone and understood that Walter had mixed up Gate 4 and Gate 14.' },
-            { say: 'At the café', then: ['cafe:thinking|This is Pia from the café. He was here, but he left 10 minutes ago.'], next: 'again', hurt: 2, tricky: 'You called the café, but Tomas had told you that Walter wasn’t there anymore.', tip: 'Think about who saw him last, and start there.' },
-            { say: 'On the plane', then: ['hostessNia:thinking|This is Nia. I’m on the plane. His seat is empty.'], next: 'again', hurt: 2, tricky: 'You called the plane, but nobody had seen Walter there.', tip: 'Think about who saw him last, and start there.' }] },
+          where: { ask: 'Think about what everyone told you. Where do you look for Walter?', again: 'Walter isn’t there. Where do you look now?', options: [
+            { say: 'At Gate 14', sure: ['You want to look for Walter at Gate 14.', 'Yes, go to Gate 14'], go: ['far', 'grandpa:surprised|Oh no, this is Gate 14? I’m at the wrong gate! And I walk so slowly.', 'teacher:thinking|You found him! It’s a long way back. Let’s call security, so someone can walk with him.', 'Call security'],
+              call: { who: 'securityMara', name: 'Mara', at: 'Security', talk: [
+                ['smile', 'Hello, Captain! This is Mara from security. What happened?', [['A passenger is at the wrong gate.', 1], ['I need your help at Gate 14.', 1]]],
+                ['thinking', 'I’m close to Gate 14. Who am I looking for?', [['Walter. He walks with a cane.', 3], ['An older man. That’s all I know.', 2]]],
+                ['confused', 'I see a few older men here. Do you know more about him?', [['His name is Walter, and he has a cane.', 3]]],
+                ['happy', 'I see him! What should I do now?', [['Please walk to Gate 4 with him.', 4], ['Tell him to run to Gate 4.', 5]]],
+                ['smile', 'Sure! We’ll walk slowly. That takes 15 minutes.', [['Thank you, Mara!', -1]]],
+                ['worried', 'He can’t run, Captain. I’ll walk with him. That takes 15 minutes.', [['That’s better. Thank you, Mara!', -1]]]] },
+              then: ['grandpa:smile|Thank you for sending Mara, Captain! We’re walking together now.'], next: 'wait', show: 'help', helped: 8, well: 'You listened to everyone and understood that Walter had mixed up Gate 4 and Gate 14.' },
+            { say: 'At the café', sure: ['You want to call Pia at the café.', 'Yes, call Pia'],
+              call: { who: 'cafe', name: 'Pia', at: 'The café', talk: [
+                ['smile', 'Hello, this is Pia from the café!', [['Is Walter there with you?', 1], ['Do you know where Walter went?', 2]]],
+                ['thinking', 'A man with a cane? He was here, but he left 10 minutes ago.', [['Do you know where he went?', 2], ['Okay. Thank you, Pia!', -1]]],
+                ['thinking', 'He bought water, and then he looked for his gate. I didn’t see where he went.', [['Okay. Thank you, Pia!', -1]]]] },
+              then: ['teacher:thinking|So Walter isn’t at the café anymore. Who talked to him after that?'], next: 'again', hurt: 2, tricky: 'You called the café, but Tomas had told you that Walter wasn’t there anymore.', tip: 'Think about who saw him last, and start there.' },
+            { say: 'On the plane', sure: ['You want to call Nia on the plane.', 'Yes, call Nia'],
+              call: { who: 'hostessNia', name: 'Nia', at: 'On the plane', talk: [
+                ['smile', 'Hello, Captain! This is Nia. I’m on the plane.', [['Is Walter in his seat?', 1], ['Can you look for Walter, please?', 2]]],
+                ['thinking', 'No, Captain. His seat is empty.', [['Can you look at the other seats too?', 2], ['Okay. Thank you, Nia!', -1]]],
+                ['thinking', 'I looked everywhere. Nobody is on the plane yet.', [['Thank you for looking, Nia!', -1]]]] },
+              then: ['teacher:thinking|So Walter isn’t on the plane. Who saw him last?'], next: 'again', hurt: 2, tricky: 'You called the plane, but nobody had seen Walter there.', tip: 'Think about who saw him last, and start there.' }] },
           wait: { ask: 'After 10:35, Nadia misses her next flight. What do you do?', options: [
-            { say: 'Wait for Walter until 10:40', then: ['grandpa:happy|Thank you, Captain! I’m on my way.'], next: 'nadia', show: 'wait', helped: 6, well: 'You waited, so Walter wasn’t left behind. And you didn’t hide that it was hard for Nadia.' },
+            { say: 'Wait for Walter until 10:40', then: ['grandpa:happy|Thank you, Captain! We’re on our way.'], next: 'nadia', show: 'wait', helped: 6, well: 'You waited, so Walter wasn’t left behind. And you didn’t hide that it was hard for Nadia.' },
             { say: 'Take his suitcase out and leave at 10:30', then: ['mom:smile|Then I can still catch my next flight. Thank you!'], next: 'walter', show: 'leave', helped: 6, well: 'You left on time, so Nadia could catch her next flight. And you told Walter yourself.' },
             { say: 'Wait until 10:35, then leave without him', then: ['mom:thinking|Okay, until 10:35. Then I can still catch my next flight.'], next: 'five', show: 'leave5', helped: 5, well: 'You gave Walter 5 more minutes, and you still thought of Nadia. It wasn’t enough for him, but you tried.' }] },
           nadia: { ask: 'Nadia is upset. What do you tell her?', again: 'Nadia still has a problem because of your choice. What do you tell her?', options: [
             { say: 'Yes, and I’m sorry. I’ll ask for a later flight for you.', then: ['mom:thinking|I’m still not happy about it. But thank you for helping me.'], next: 'open', helped: 9, well: 'You waited for Walter, and you also helped Nadia with the problem that it caused.' },
             { say: 'I didn’t want to leave Walter behind.', then: ['mom:thinking|I understand that. I still need a new flight, though.'], next: 'open', helped: 6, well: 'You told Nadia honestly why you waited. She understood it, even though it was bad for her.' },
             { say: 'It’s only one flight. That’s not so bad.', then: ['mom:cross|For you, maybe. Now I don’t know how I’ll get there today.'], next: 'again', hurt: 7, tricky: 'You told Nadia that her problem was small. For her, it wasn’t.', tip: 'When your choice is bad for someone, say that you see it, and ask what they need.' }] },
-          walter: { ask: 'Walter can hear you on the phone. What do you tell him?', again: 'Walter is still alone, and he doesn’t know what to do. What do you tell him now?', options: [
-            { say: 'I’m sorry. Someone will come to you with your suitcase.', then: ['grandpa:thinking|Okay. Then I’ll wait here, and I’ll call my daughter.'], next: 'open', helped: 8, well: 'You left without Walter, but you made sure that he wasn’t alone.' },
+          walter: { ask: 'Walter can hear you on Mara’s phone. What do you tell him?', again: 'Walter still doesn’t know what to do. What do you tell him now?', options: [
+            { say: 'I’m sorry. Mara will bring you your suitcase.', then: ['grandpa:thinking|Okay. Then I’ll stay with Mara, and I’ll call my daughter.'], next: 'open', helped: 8, well: 'You left without Walter, but you made sure that Mara helps him.' },
             { say: 'You went to the wrong gate. That’s your mistake.', then: ['grandpa:sad|I know that. But now I don’t know what to do.'], next: 'again', hurt: 7, tricky: 'Walter already knew that he was at the wrong gate. He needed help, and you only blamed him.', tip: 'When someone made a mistake, tell them what they can do now.' },
             { say: 'Someone here would miss her next flight. You can fly tomorrow.', then: ['grandpa:thinking|I’m sad about it, but I understand. Then I’ll tell my daughter.'], next: 'open', helped: 7, well: 'You told Walter the real reason, and when he could fly.' }] }
         }
@@ -687,7 +705,7 @@
         onSteps: function (steps) { me.steps = steps; if (me.phase === 'act') show(); },
         onSay: function (words, mood, who, more) {
           var list = [{ who: who, mood: mood, words: [words] }].concat((more || []).map(function (l) { return { who: l[0], mood: l[2], words: [l[1]] }; }));
-          if (me.phase === 'watch') return; if (me.busy && !me.inside) return; // nothing to tap there
+          if (me.phase === 'watch' || me.phase === 'call') return; if (me.busy && !me.inside) return; // nothing to tap there
           if (me.phase === 'act') { hush(); me.line = list; show(); return; }
           if ($('[data-back]')) { $('.story-talk').outerHTML = talk(list); return; }
           hush();
@@ -773,6 +791,7 @@
       side.classList.remove('can-hover');
       if (me.busy) { busy(me, side); return; }
       if (me.stuck) { stuck(me, side); return; }
+      if (me.phase === 'call') return; // the phone has its own pages
       if (me.phase === 'act') { activity(me, side); return; }
       if (me.phase === 'show') { intro(me, side); return; }
       if (me.inside) return;
@@ -791,10 +810,40 @@
         '<div class="story-choices">' + s.options.map(function (c, i) { return '<button type="button" class="story-choice" data-choice="' + i + '">' + safe(c.say) + '</button>'; }).join('') + '</div>' +
         ideaForm(me) +
         tools((root.speechSynthesis ? READ : '') + (mayStop(me) ? '<button type="button" class="button button-white button-small" data-end>End story</button>' : ''));
-      box.querySelectorAll('[data-choice]').forEach(function (b) { b.onclick = function () { var c = s.options[+b.getAttribute('data-choice')]; if (c.then) answer(c); else idea(me, c.say, false); }; });
+      box.querySelectorAll('[data-choice]').forEach(function (b) { b.onclick = function () { var c = s.options[+b.getAttribute('data-choice')]; if (c.sure && scene.phone) areYouSure(me, c); else if (c.then) answer(c); else idea(me, c.say, false); }; });
       ideaWorks(me, function (text) { idea(me, text, true); });
       if ($('[data-end]')) $('[data-end]').onclick = endNow;
       if ($('[data-read]')) $('[data-read]').onclick = function () { say(read(s.list).concat(s.ask, s.options.map(function (c) { return c.say; }))); };
+    }
+
+    // SOME CHOICES ARE A PHONE CALL. First the owl asks if the child is sure, then the phone opens, and they talk
+    function goBack(me) { me.phase = 'story'; show(); }
+    function areYouSure(me, c) {
+      var side = $('.story-side'), list = spoken(['teacher:thinking|' + c.sure[0] + ' Are you sure?']); hush(); me.phase = 'call'; root.scrollTo({ top: 0, behavior: 'instant' });
+      side.innerHTML = talk(list) + '<div class="story-sure"><button type="button" class="button button-yellow" data-yes>' + safe(c.sure[1]) + '</button><button type="button" class="button button-white" data-no>Go back</button></div>' + tools(root.speechSynthesis ? READ : '');
+      $('[data-no]').onclick = function () { hush(); goBack(me); };
+      $('[data-yes]').onclick = function () { hush(); if (c.go) goThere(me, c); else ring(me, c); };
+      if ($('[data-read]')) $('[data-read]').onclick = function () { say(read(list)); };
+    }
+    // first the captain goes there, and then calls somebody who can help
+    function goThere(me, c) {
+      scene.show(c.go[0]); var one = spoken([c.go[1]]), now = {}; now[one[0].who] = { mood: one[0].mood }; scene.change({ people: now });
+      nextPage(me, $('.story-side'), one, function () { nextPage(me, $('.story-side'), spoken([c.go[2]]), function () { ring(me, c); }); $('[data-on]').textContent = c.go[3]; });
+    }
+    function sound(n) { if (root.CareerSounds) root.CareerSounds.play(n); }
+    function ring(me, c) {
+      var side = $('.story-side'); root.scrollTo({ top: 0, behavior: 'instant' }); scene.phone(c.call, 'ring', 'smile'); sound('ring');
+      side.innerHTML = talk(spoken(['teacher:smile|Ring, ring… You’re calling ' + c.call.name + '.']));
+      setTimeout(function () { if (game !== me || me.phase !== 'call' || !side.isConnected) return; sound('pickup'); onPhone(me, c, 0, ''); }, 1900);
+    }
+    function onPhone(me, c, at, mine) {
+      var t = c.call.talk[at], side = $('.story-side'), ask = 'What do you say?'; scene.phone(c.call, 'talk', t[0]);
+      side.innerHTML = (mine ? '<p class="story-mine"><b>You said</b>' + safe(mine) + '</p>' : '') + talk([{ who: c.call.who, mood: t[0], words: [t[1]] }]) + '<h1>' + ask + '</h1><div class="story-choices">' + t[2].map(function (p, i) { return '<button type="button" class="story-choice" data-tell="' + i + '">' + safe(p[0]) + '</button>'; }).join('') + '</div>' + tools(root.speechSynthesis ? READ : '');
+      box.querySelectorAll('[data-tell]').forEach(function (b) { b.onclick = function () {
+        var p = t[2][+b.getAttribute('data-tell')]; hush(); if (p[1] >= 0) { onPhone(me, c, p[1], p[0]); return; }
+        sound('hangup'); scene.phone(null); me.phase = 'story'; answer(c);
+      }; });
+      if ($('[data-read]')) $('[data-read]').onclick = function () { say([t[1], ask].concat(t[2].map(function (p) { return p[0]; }))); };
     }
 
     // Only somebody talking, and a Next button
@@ -844,8 +893,17 @@
       if ($('[data-read]')) $('[data-read]').onclick = function () { say(read(list)); };
     }
 
-    // Shows what is done and what is still missing. It fills up while the child works
-    function capsule(list) { return '<p class="story-capsule-name">What you need to do to finish</p><ol class="story-steps story-capsule" aria-label="What you need to do to finish">' + list.map(function (s) { return '<li' + (s.done || s.part === 1 ? ' class="is-done"' : s.part ? ' class="is-half"' : '') + '><span>' + safe(s.text) + (s.done ? '<span class="sr-only"> (done)</span>' : '') + '</span></li>'; }).join('') + '</ol>'; }
+    // Shows what is done and what is still missing. A new check pops in once, also when the words next to it change at the same time
+    var checks = { at: {}, name: '' };
+    function capsule(list) {
+      var n = list.filter(function (s) { return s.done; }).length, all = n === list.length, now = Date.now(), name = list.map(function (s) { return s.text; }).join('|'), next = list.capsule && !list.order ? -1 : n;
+      if (checks.name !== name) checks = { at: {}, name: name };
+      return '<div class="story-steps-top"><span>Done so far</span><b>' + n + ' of ' + list.length + '</b></div><ol class="story-steps' + (list.capsule ? ' story-capsule' : '') + (all ? ' is-all' : '') + '">' + list.map(function (s, i) {
+        if (!s.done) delete checks.at[i]; else if (!checks.at[i]) checks.at[i] = now;
+        var age = s.done ? now - checks.at[i] : 0, fresh = s.done && age < 700;
+        return '<li class="' + (s.done ? 'is-done' : s.part ? 'is-half' : i === next ? 'is-now' : '') + (fresh ? ' is-new" style="--t:-' + age + 'ms' : '') + '"><i aria-hidden="true">' + (s.done ? '<svg viewBox="0 0 24 24"><path d="M5.500 12.500L10 17L18.500 7.500"/></svg>' : list.capsule && !list.order ? '' : i + 1) + '</i><span>' + safe(s.text) + (s.done ? '<span class="sr-only"> (done)</span>' : '') + '</span></li>';
+      }).join('') + '</ol>';
+    }
     // The activity: the picture is live, and the job stays next to it until the child is done
     function activity(me, side) {
       var line = me.line || [], words = P(me).words, job = me.job ? words.acts[me.job].job : words.job;
@@ -856,7 +914,7 @@
         if ($('[data-read]')) $('[data-read]').onclick = function () { say((chat.says ? [chat.says] : []).concat(chat.options ? [chat.ask].concat(chat.options) : [])); };
         return;
       }
-      side.innerHTML = talk(line) + '<div class="story-job"><b>Your job</b><h1>' + job + '</h1>' + (me.steps && me.steps.capsule ? capsule(me.steps) : me.steps ? '<ol class="story-steps">' + me.steps.map(function (s) { return '<li' + (s.done ? ' class="is-done"' : '') + '>' + safe(s.text) + (s.done ? '<span class="sr-only"> (done)</span>' : '') + '</li>'; }).join('') + '</ol>' : '') + '</div><button type="button" class="button button-yellow" data-done' + (me.result ? '' : ' aria-disabled="true"') + '>I’m done</button>' +
+      side.innerHTML = talk(line) + '<div class="story-job"><b>Your job</b><h1>' + job + '</h1>' + (me.steps ? capsule(me.steps) : '') + '</div><button type="button" class="button button-yellow" data-done="' + (me.result ? me.result.sad ? 'sad' : safe(me.result.key) : '') + '"' + (me.result ? '' : ' aria-disabled="true"') + '>I’m done</button>' +
         tools((root.speechSynthesis ? READ : '') + (me.job ? '' : '<button type="button" class="button button-white button-small" data-again>Show me again</button>'));
       $('[data-done]').onclick = function () { if (me.result) { if (me.job) endJob(me); else begin(me); } else scene.help(); }; // too early: say what is missing
       if ($('[data-again]')) $('[data-again]').onclick = function () { hush(); me.phase = 'show'; me.shown = 0; me.lit = -1; root.scrollTo({ top: 0, behavior: 'instant' }); show(); };

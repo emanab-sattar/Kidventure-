@@ -483,7 +483,7 @@
   // What the child can do with the hands. [name, for whom, the job, what it is for]
   var CAN = {
     sling: ['care', 'Put the sling on {P}’s arm.', 'an arm that is hurt but not broken. The doctor puts it in a sling so that it can rest'],
-    cast: ['care', 'Put the cast on {P}’s arm.', 'an arm bone that is broken, as the X-ray shows. The doctor puts a cast on it so that it can keep still'],
+    cast: ['care', 'Put the cast on {P}’s {L}.', 'a broken bone in the {L}, as the X-ray shows. The doctor puts a cast on it so that it can keep still'],
     mask: ['care', 'Help {P} breathe with the mask.', 'somebody who finds it hard to breathe. The doctor puts on a breathing mask and breathes slowly with them'],
     palm: ['care', 'Clean {P}’s hand and put a band-aid on it.', 'a scraped hand with dirt on it. The doctor cleans it, dries it and puts a band-aid on it'],
     measure: ['measure', 'Use all three tools. Fill in your notes.', 'somebody who does not feel well, and nobody knows why yet. The doctor listens to the heart, looks at the eyes and measures the temperature'],
@@ -499,6 +499,10 @@
   function asksFirst(can) { return can === 'sling' || can === 'cast'; }
   var FITS = { 'check-up': ['sling', 'measure', 'needs', 'measure', 'needs'], treatment: ['cast', 'mask', 'measure', 'needs', 'needs'], waiting: ['palm', 'mask', 'measure', 'needs', 'needs'] };
   var WORN = { sling: { arms: 'cradle', wear: 'sling' }, cast: { arms: 'cradle', wear: 'cast' }, mask: { arms: 'hold', wear: 'breathe' }, palm: { arms: 'down', wear: 'bandaid' } };
+  // A cast can be on every arm and every leg. The words follow the picture.
+  var LIMBS = { armLeft: [{ arms: 'cradle' }, { arms: 'cradle', wear: 'cast' }], armRight: [{ arms: 'cradle', wear: 'hurtRight' }, { arms: 'cradle', wear: 'castRight' }], castLegLeft: [{ arms: 'down' }, { arms: 'down', wear: 'castLegLeft' }], castLegRight: [{ arms: 'down' }, { arms: 'down', wear: 'castLegRight' }] };
+  function limbOf(leg) { return pickOne(leg ? ['castLegLeft', 'castLegRight'] : ['armLeft', 'armRight']); }
+  function partOf(limb) { return /Leg/.test(limb) ? 'leg' : 'arm'; }
   var BEFORE = { sling: { arms: 'cradle' }, cast: { arms: 'cradle' }, palm: { arms: 'down', wear: 'scrape' } };
   var FOUND = { heart: { good: 'The heart sounds good', fast: 'The heart is fast' }, eyes: { good: 'The eyes look good', tired: 'The eyes look tired', red: 'The eyes are red' }, heat: { fine: 'The temperature is fine', high: 'The temperature is high', low: 'The temperature is low' } };
   // Elements that are no help for a patient. Three of them lie between the right ones.
@@ -528,6 +532,11 @@
           ['“It’s nothing. Don’t worry!”', '{P}:worried|But you didn’t ask me anything.', 'You said it was nothing before you knew. {P} didn’t believe you.', 'Say what you know and what you don’t know yet. Then find it out together.', 4],
           ['“Your heart isn’t working well.”', '{P}:sad|Oh no! Do I have to stay here?', 'You scared {P} with something that you didn’t know.', 'Find the reason first. Until then, tell the patient what you will check next.', 5]] }],
     treatment: [
+      { can: 'cast', leg: true, kid: true, title: 'The High Swing', says: ['sad', 'I jumped off the swing. I can’t stand on my leg.'], c: 'I saw {him} jump, but not how {he} landed.', after: ['thinking', 'The cast is hard now. But my classroom is upstairs!'],
+        truth: '{P}’s classroom is upstairs, and {P} is worried about being alone downstairs while the class is up there.', ask: '{P} can’t stand on {his} leg. What do you do before you treat it?', options: [
+          ['Ask {him} how {he} landed', '{P}:thinking|On one foot, and it turned. Then I heard a crack.', 'You asked how it happened. That told you where to look on the X-ray.'],
+          ['Ask {him} to stand up and try', '{P}:sad|Ow! No, I can’t. That made it worse.', 'You asked {P} to stand on a leg that was already hurt. {P} is scared to try anything now.', 'When someone can’t stand, let the leg rest. Ask what happened first.', 6],
+          ['Say that it will be fine soon', '{P}:worried|How do you know? You didn’t look at it.', 'You wanted to be kind, but you hadn’t looked at the leg yet. {P} didn’t believe you.', 'Listen first, and then look closely. After that you can say what will help.', 4]] },
       { can: 'cast', kid: true, title: 'The Climbing Wall', says: ['sad', 'I fell off the climbing wall. I can’t move my arm.'], c: 'I saw {him} fall, but not how {he} landed.', after: ['thinking', 'The cast is hard now. How do I look after it at home?'],
         truth: '{P} has a swimming class tomorrow and does not know that a cast must stay dry.', ask: '{P} can’t move {his} arm. What do you do before you treat it?', options: [
           ['Ask {him} how {he} landed', '{P}:thinking|On my hand, with my arm stretched out. Then I heard a crack.', 'You asked how it happened. That told you where to look on the X-ray.'],
@@ -583,7 +592,7 @@
     our: 'our patients', here: 'in our clinic', doNext: 'What will you do for the patient?', last: 'before the patient goes', one: 'a patient', One: 'The patient', them: 'this patient',
     act: 'CARE. The reason is known, and the doctor acts on it. The patient begins to do their part.', arePeople: 'PATIENTS ARE PEOPLE, NOT REACTIONS',
     story: 'the story is about patients and the care they need, so a thing never becomes the problem.', life: 'real life that is not about treating anybody',
-    waits: ['THE TREATMENT COMES LATER. The arm has not been treated yet. This step is only about finding out what happened, so nobody treats the arm or talks as if it were done.\n', 'THE ARM HAS NOT BEEN TREATED YET.\n'],
+    waits: ['THE TREATMENT COMES LATER. What hurts has not been treated yet. This step is only about finding out what happened, so nobody treats it or talks as if it were done.\n', 'WHAT HURTS HAS NOT BEEN TREATED YET.\n'],
     alone: function () { return ' From the words alone nobody can tell which one is best, and they are about the same length.'; },
     room: ROOM, things: THINGS, about: about, stranger: stranger, notPlayer: PATIENT,
     start: function (g) { return HEADER + skillText(g.place, g.age) + DOCTOR; }
@@ -615,11 +624,11 @@
 
   // From a start (ours or Gemini's) to a story that the game can play. It has the same form as a ready story.
   function toPart(s, place, age, cast) {
-    var P = cast[0], C = cast[1], w = they(P), can = CAN[s.can], F = root.CareerProps || {}, ask1 = asksFirst(s.can);
-    function fill(t) { return String(t).replace(/\{(P|C|he|his|him|His)\}/g, function (x, k) { return k === 'P' ? NAMES[P] : k === 'C' ? NAMES[C] || 'somebody' : w[k]; }); }
+    var P = cast[0], C = cast[1], w = they(P), can = CAN[s.can], F = root.CareerProps || {}, ask1 = asksFirst(s.can), limb = s.can === 'cast' ? s.limb || limbOf(s.leg) : '';
+    function fill(t) { return String(t).replace(/\{(P|C|L|he|his|him|His)\}/g, function (x, k) { return k === 'L' ? partOf(limb) : k === 'P' ? NAMES[P] : k === 'C' ? NAMES[C] || 'somebody' : w[k]; }); }
     function line(t) { var cut = t.indexOf('|'), a = t.slice(0, cut).split(':'); return (a[0] === '{C}' ? C : P) + ':' + a[1] + '|' + fill(t.slice(cut + 1)); }
     var start = s.said ? s.said.concat([['teacher', 'smile', ask1 ? 'Don’t treat {P} yet. First find out what happened.' : OWL[s.can]]]) : [['teacher', 'smile', '{P} needs your help today. Tap {P}!'], [P, s.says[0], s.says[1]]].concat(C && s.c ? [[C, place === 'waiting' ? 'thinking' : 'worried', s.c]] : []).concat([['teacher', 'smile', ask1 ? 'Don’t treat {P} yet. First find out what happened.' : s.owl || OWL[s.can]]]);
-    var task = { type: can[0], place: place, who: P, kid: P, name: NAMES[P], His: w.His, title: s.title };
+    var task = { type: can[0], place: place, who: P, kid: P, name: NAMES[P], His: w.His, title: s.title, limb: limb };
     if (can[0] === 'care') { task.care = s.can; task.hello = 'What comes first, doctor?'; if (age === '6-8') task.hello = { sling: 'Tap the cloth. It goes under the sore arm.', cast: 'Tap the soft wrap. It goes on first.', mask: 'Tap the mask. It goes over the nose and mouth.', palm: 'Tap the water. It cleans the hand.' }[s.can]; }
     if (can[0] === 'measure') {
       task.hello = 'Pick a tool, and we’ll see what it tells us.'; task.first = s.found.heat[0] === 'high' ? 'sad' : 'worried'; task.hot = s.found.heat[0] === 'high'; task.T = {};
@@ -635,8 +644,8 @@
     if (can[0] === 'care') s.did = 'The doctor did this: ' + fill(can[1]);
     function label(id) { var l = F[id][2]; return l.charAt(0).toUpperCase() + l.slice(1); }
     var moods = {}; cast.forEach(function (id, i) { moods[id] = i ? 'thinking' : s.can === 'measure' || !s.says ? 'worried' : s.says[0]; });
-    var dress = { start: {}, q1: {}, job: {} }; if (BEFORE[s.can]) dress.start[P] = BEFORE[s.can]; if (task.hot) dress.start[P] = { arms: 'hold', wear: 'fever' }; if (WORN[s.can]) dress[ask1 ? 'job' : 'q1'][P] = WORN[s.can];
-    var pics = { sling: ['slingCloth', 'xRay'], cast: ['armCast', 'xRay'], mask: ['breathingMask', 'breathingMachine'], palm: ['plaster', 'cottonBalls'], measure: ['stethoscope', 'thermometer'], needs: ['form', 'bodyChart'] }[s.can];
+    var dress = { start: {}, q1: {}, job: {} }; if (BEFORE[s.can]) dress.start[P] = limb ? LIMBS[limb][0] : BEFORE[s.can]; if (task.hot) dress.start[P] = { arms: 'hold', wear: 'fever' }; if (WORN[s.can]) dress[ask1 ? 'job' : 'q1'][P] = limb ? LIMBS[limb][1] : WORN[s.can];
+    var pics = { sling: ['slingCloth', 'xRay'], cast: partOf(limb) === 'leg' ? ['crutches', 'brokenBoneXRay'] : ['armCast', 'xRay'], mask: ['breathingMask', 'breathingMachine'], palm: ['plaster', 'cottonBalls'], measure: ['stethoscope', 'thermometer'], needs: ['form', 'bodyChart'] }[s.can];
     var lines = start.map(function (l) { return [l[0], fill(l[2]), l[1]]; }), set = skillSet(place, age);
     return {
       title: s.title, main: s.issue ? fill(s.issue) : '', truth: fill(s.truth), facts: fill(s.facts || lines.filter(function (l) { return l[0] !== 'teacher'; }).map(function (l) { return NAMES[l[0]] + ' says: ' + l[1]; }).join(' ')), did: s.did, goals: s.goals || ['Find out what is really going on with ' + NAMES[P] + '.', 'Give the care that fits.', 'Think about what happens after today.'], cast: cast, own: s.options ? 'q1' : '', askFirst: ask1,
@@ -662,16 +671,16 @@
   function about(id) { var k = root.KidventureKids.list.concat(root.KidventureKids.adults).filter(function (x) { return x.id === id; })[0]; return NAMES[id] + ' (' + they(id).he + ', ' + (root.KidventureKids.list.indexOf(k) >= 0 ? 'a child' : 'a grown-up') + ')'; }
   function newPlot(place) {
     var can = pickOne(FITS[place].filter(function (c) { return c !== lastCan(); }));
-    return { can: can, cast: newCast(place, false) };
+    return { can: can, limb: can === 'cast' ? limbOf(Math.random() < 0.5) : '', cast: newCast(place, false) };
   }
   function helpful() { var F = root.CareerProps || {}; return Object.keys(F).filter(function (id) { return !F[id][4] && OTHER.indexOf(id) < 0 && !/toy|injection|medicine|syrup|pill|tweezers|scissors|knife|puppy|kitten|rabbit|hamster|parrot|turtle|pet|bone|leash|toolbox|cape|pirate|ambulance|frontDesk|waitingSeats/i.test(id); }); }
   function startPrompt(place, age, plot) {
-    var P = NAMES[plot.cast[0]], most = { '6-8': 10, '9-10': 15, '11-12': 20 }[age], can = CAN[plot.can];
+    var P = NAMES[plot.cast[0]], most = { '6-8': 10, '9-10': 15, '11-12': 20 }[age], can = CAN[plot.can], part = partOf(plot.limb);
     return HEADER + 'WRITE THE START OF A NEW STORY.\n\n' + skillText(place, age) + DOCTOR +
       '\nMake up any problem that a doctor can have in ' + ROOM[place] + ', as long as the child needs these three skills to solve it. ' + (place === 'waiting' ? 'More people need something here, and the doctor cannot do everything at once. ' : '') + 'Choose what is wrong, how it began, and what matters to the patient today. It is a small, everyday thing that children know. The simpler the story, the better.\n' +
       (used.length ? 'STORIES THAT WERE PLAYED ALREADY: ' + used.map(function (u) { return u.split('|')[0]; }).concat(newest).slice(-16).join(' / ') + '. This one must be a really different story: another problem, another reason, another question behind it.\n' : '') +
       '\nWHO IS IN THE STORY: the patient ' + about(plot.cast[0]) + (plot.cast.length > 1 ? ', and ' + plot.cast.slice(1).map(about).join(' and ') + (place === 'waiting' ? ', who wait in the same room' : ', who came along') : '') + '. And Dr. Samira. No other names, and nobody else comes in.\n' +
-      (asksFirst(plot.can) ? 'AFTER THE START THE DOCTOR ASKS ' + P + ' WHAT HAPPENED. So the start only tells what hurts, and leaves it open how it happened.\nLATER THE CHILD DOES THIS WITH THE HANDS: "' : 'RIGHT AFTER THE START THE CHILD DOES THIS WITH THE HANDS: "') + can[1].replace('{P}', P) + '" It is for ' + can[2] + '. It must be exactly the right thing for this patient, and what the people say must lead to it. Dr. Samira explains it herself with these words: ' + JSON.stringify(OWL[plot.can].replace('{P}', P)) + '\n' +
+      (asksFirst(plot.can) ? 'AFTER THE START THE DOCTOR ASKS ' + P + ' WHAT HAPPENED. So the start only tells what hurts, and leaves it open how it happened.\nLATER THE CHILD DOES THIS WITH THE HANDS: "' : 'RIGHT AFTER THE START THE CHILD DOES THIS WITH THE HANDS: "') + can[1].replace('{P}', P).replace('{L}', part) + '" It is for ' + can[2].replace('{L}', part) + '. ' + (plot.limb ? 'Only the ' + part + ' is hurt. Never say if it is the left or the right one.' : '') + ' It must be exactly the right thing for this patient, and what the people say must lead to it. Dr. Samira explains it herself with these words: ' + JSON.stringify(OWL[plot.can].replace('{P}', P)) + '\n' +
       '\nFILL IN THESE FIELDS IN THIS ORDER. Each one follows from the ones before it, and they never disagree.\n' +
       'title: 2 to 4 words.\n' +
       'facts: 2 or 3 sentences for yourself. What really happened: what is wrong, how it began, and what each person wants today. There is one cause behind it all, and it could really happen. The doctor finds this step by step.\n' +
@@ -687,11 +696,13 @@
       '\nReturn only JSON in this form:\n{"title":"","facts":"","truth":"","issue":"","patient":"","patientMood":"",' + (plot.cast.length > 1 ? '"other":"",' : '') + (plot.can === 'measure' ? '"found":{"heart":{"is":"","says":""},"eyes":{"is":"","says":""},"heat":{"is":"","says":""}},' : '') + (plot.can === 'needs' ? '"needs":[{"note":"","item":"","says":""},{"note":"","item":"","says":""},{"note":"","item":"","says":""}],' : '') + '"after":"","afterMood":"","goals":["","",""]}';
   }
   function stranger(text, cast) { return Object.keys(NAMES).some(function (id) { return cast.every(function (c) { return NAMES[c] !== NAMES[id]; }) && !/^(Mom|Dad|Grandma|Grandpa|Nurse)$/.test(NAMES[id]) && new RegExp('\\b' + NAMES[id] + '\\b').test(text); }); }
+  // The words name the other limb, or a side that the picture doesn't show
+  function againstPicture(t, part) { return (part === 'leg' ? /\b(arm|elbow|wrist)\b/i : /\b(leg|knee|ankle)\b/i).test(t) || /\b(left|right) (arm|elbow|wrist|hand|leg|knee|ankle|foot)\b/i.test(t); }
   // Gives back a story that can be played, or null
   function checkStart(d, place, age, plot) {
     if (!d || typeof d !== 'object') return null;
-    var F = root.CareerProps || {}, long = age === '6-8' ? 110 : 170, s = { can: plot.can, title: clean(d.title, 40).replace(/[."“”]/g, ''), facts: clean(d.facts, 500), truth: clean(d.truth, 240), issue: clean(d.issue, 190), goals: (Array.isArray(d.goals) ? d.goals : []).map(function (g) { return clean(g, 160); }).filter(Boolean).slice(0, 3) }, bad = false;
-    function say(x, most) { var t = clean(x, most || long).replace(/^["“”']+|["“”']+$/g, ''); if (!t || /…$/.test(t) || /[{}]/.test(t) || stranger(t, plot.cast)) bad = true; return t; }
+    var F = root.CareerProps || {}, long = age === '6-8' ? 110 : 170, s = { can: plot.can, limb: plot.limb, title: clean(d.title, 40).replace(/[."“”]/g, ''), facts: clean(d.facts, 500), truth: clean(d.truth, 240), issue: clean(d.issue, 190), goals: (Array.isArray(d.goals) ? d.goals : []).map(function (g) { return clean(g, 160); }).filter(Boolean).slice(0, 3) }, bad = false;
+    function say(x, most) { var t = clean(x, most || long).replace(/^["“”']+|["“”']+$/g, ''); if (!t || /…$/.test(t) || /[{}]/.test(t) || stranger(t, plot.cast) || (plot.limb && againstPicture(t, partOf(plot.limb)))) bad = true; return t; }
     function one(x, list, or) { x = String(x || '').toLowerCase().trim(); return list.indexOf(x) >= 0 ? x : or; }
     var hurt = say(d.patient), start = [['teacher', 'smile', NAMES[plot.cast[0]] + ' needs your help today. Tap ' + NAMES[plot.cast[0]] + '!'], [plot.cast[0], one(d.patientMood, ['worried', 'sad', 'thinking', 'bored', 'confused'], 'worried'), hurt]];
     if (plot.cast.length > 1) { var o = say(d.other); start.push([plot.cast[1], faceFor(o, 'thinking'), o]); }
@@ -702,6 +713,7 @@
       var ok = helpful(), seen = {}; s.needs = (Array.isArray(d.needs) ? d.needs : []).slice(0, 3).map(function (n) { n = n || {}; var note = clean(n.note, 40).replace(/[.!]$/, ''); if (!note || note.length > 18 || ok.indexOf(n.item) < 0 || seen[n.item]) bad = true; seen[n.item] = true; return [note, n.item, say(n.says, 90)]; });
       if (s.needs.length < 3) bad = true;
     }
+    if (plot.limb && againstPicture(s.issue, partOf(plot.limb))) bad = true;
     if (bad || !s.title || !s.facts || !s.truth || s.goals.length < 3) return null;
     return s;
   }
@@ -940,7 +952,7 @@
     // The activity: the picture is live, and the job stays next to it until the child is done
     function activity(me, side) {
       var line = me.line, words = P(me).words, job = me.job ? words.acts[me.job].job : words.job;
-      side.innerHTML = talk(line) + '<div class="story-job"><b>Your job</b><h1>' + job + '</h1></div><button type="button" class="button button-yellow" data-done' + (me.result ? '' : ' aria-disabled="true"') + '>I’m done</button>' +
+      side.innerHTML = talk(line) + '<div class="story-job"><b>Your job</b><h1>' + job + '</h1></div><button type="button" class="button button-yellow" data-done="' + (me.result ? me.result.sad ? 'sad' : safe(me.result.key) : '') + '"' + (me.result ? '' : ' aria-disabled="true"') + '>I’m done</button>' +
         tools((root.speechSynthesis ? READ : '') + (me.job ? '' : '<button type="button" class="button button-white button-small" data-again>Show me again</button>'));
       $('[data-done]').onclick = function () { if (me.result) { if (me.job) endJob(me); else begin(me); } else scene.help(); }; // too early: say what is missing
       if ($('[data-again]')) $('[data-again]').onclick = function () { hush(); me.phase = 'show'; me.shown = 0; me.lit = -1; root.scrollTo({ top: 0, behavior: 'instant' }); show(); };
@@ -1076,7 +1088,7 @@
     var lastRoom = '';
     function anyRoom() { var ids = T.places.filter(function (p) { return p.bubble && p.id !== lastRoom; }).map(function (p) { return p.id; }); return lastRoom = pickOne(ids); }
     function create(id) {
-      var plot = newPlot(id), late = false, begun = toPart({ can: plot.can, title: '', says: ['worried', ''], owl: '', truth: '', after: ['smile', ''], found: { heart: ['good', ''], eyes: ['good', ''], heat: ['fine', ''] }, needs: [] }, id, age, plot.cast);
+      var plot = newPlot(id), late = false, begun = toPart({ can: plot.can, limb: plot.limb, title: '', says: ['worried', ''], owl: '', truth: '', after: ['smile', ''], found: { heart: ['good', ''], eyes: ['good', ''], heat: ['fine', ''] }, needs: [] }, id, age, plot.cast);
       room(id, false, begun); var me = game;
       function write() {
         me.busy = 'I’m thinking of a new story for you.'; me.stuck = null; show();

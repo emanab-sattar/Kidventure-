@@ -321,7 +321,7 @@
   }
   function play(box, o, tell) {
     var H = o.hook || null; // in a story, the talk is next to the picture and not in it
-    var push = 0, lean = 0, up = 0, speed = 1, wantLean = 0, wantUp = 0, landing = false, drag = null, high = 10000, head = 0, wantSpeed = 1, km = 800, wantKm = 800, pull = null, skip = false, clouds = FLY.map(function (c) { return { x: c.x, y: c.y, z: c.z }; }), frame, last = 0, move = { slow: 0, mid: 0, fast: 0 }, calm = root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var push = 0, lean = 0, up = 0, speed = 1, wantLean = 0, wantUp = 0, landing = false, ground = 900, way = 1, drag = null, high = 10000, head = 0, wantSpeed = 1, km = 800, wantKm = 800, pull = null, skip = false, clouds = FLY.map(function (c) { return { x: c.x, y: c.y, z: c.z }; }), frame, last = 0, move = { slow: 0, mid: 0, fast: 0 }, calm = root.matchMedia('(prefers-reduced-motion: reduce)').matches;
     box.innerHTML = svg(o);
     var pic = box.querySelector('svg'), one = function (q) { return pic.querySelector(q); }, tilt = one('.ck-tilt'), tilt2 = one('.ck-tilt2'), yoke = one('.ck-yoke'), lucky = one('.ck-lucky'), flyers = Array.from(one('.ck-fly').children);
     function point(e) { var p = pic.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(pic.getScreenCTM().inverse()); }
@@ -331,14 +331,14 @@
       var d = Math.min(50, t - last) / 16; last = t;
       lean += (wantLean + push - lean) * .08 * d; up += (wantUp - up) * .08 * d;
       head = (head + lean * .03 * d + 136) % 136; one('.ck-num-high').textContent = (Math.round(high / 50) * 50).toLocaleString('en-US') + ' m'; one('.ck-needle-high').style.setProperty('--a', (landing ? -110 : (high - 10000) / 2000 * 100) + 'deg');
-      turn(tilt, -lean, 600, 330, up * 46); turn(tilt2, -lean, 320, 596, up * 30); turn(yoke, lean * 1.7, 399, 822, up * -12); turn(lucky, lean * 1.5 + (calm ? 0 : Math.sin(t / 700) * 2.5), 600, 0);
+      turn(tilt, -lean, 600, 330, up * 46 * way); turn(tilt2, -lean, 320, 596, up * 30 * way); turn(yoke, lean * 1.7, 399, 822, up * (way < 0 ? 24 : -12)); turn(lucky, lean * 1.5 + (calm ? 0 : Math.sin(t / 700) * 2.5), 600, 0);
       speed += (wantSpeed - speed) * .06 * d; km += (wantKm - km) * .08 * d; one('.ck-num-speed').textContent = Math.round(km / 10) * 10 + ' km/h';
       clouds.forEach(function (c, i) {
         c.z -= .0062 * d * (calm ? .15 : speed) * Math.max(.35, c.z / 2); c.x -= lean * .35 * d * c.z / 2; if (c.x < -760) c.x += 1500; if (c.x > 760) c.x -= 1500;
         if (c.z < .36) { c.z = 4; c.x = (Math.random() < .5 ? -1 : 1) * (170 + Math.random() * 420); c.y = Math.random() < .3 ? -50 - Math.random() * 60 : 60 + Math.random() * 100; flyers[i].parentNode.insertBefore(flyers[i], flyers[i].parentNode.firstChild); }
         flyers[i].setAttribute('transform', place(c)); flyers[i].setAttribute('opacity', see(c));
       });
-      high = landing ? 900 : Math.max(9000, Math.min(12000, high + up * 5 * d)); 
+      high = landing ? ground : Math.max(9000, Math.min(12000, high + up * 5 * d)); 
       if (pic.classList.contains('is-calling')) fly(t, d);
       frame = requestAnimationFrame(step);
     }
@@ -352,7 +352,7 @@
     function nextSpeed(e) { var word = e && e.target.closest('[data-speed]'); if (word) return setSpeed(word.dataset.speed); if (H) { var y = e && e.target.closest('.ck-lever,[data-speed]') && e.clientY ? point(e).y : 0; if (y) return setSpeed(y < 806 ? 'fast' : y > 846 ? 'slow' : gear === 'slow' ? 'normal' : 'slow'); return setSpeed(gear === 'slow' ? 'normal' : 'slow'); } setSpeed(gear === 'normal' ? 'fast' : gear === 'fast' ? 'slow' : 'normal'); }
     pic.addEventListener('pointerdown', function (e) { if (e.target.closest('[data-yoke],[data-tap=yoke]')) { e.preventDefault(); drag = point(e); drag.left = e.target.closest('[data-tap=yoke]') ? (pic.leftNext = !pic.leftNext) : drag.x < 399; pic.setPointerCapture(e.pointerId); } });
     pic.addEventListener('pointermove', function (e) { if (!drag) return; var p = point(e); wantLean = Math.max(-13, Math.min(13, (p.x - drag.x) / 9)); wantUp = Math.max(-1, Math.min(1, (p.y - drag.y) / 80)); drag.moved = true; tell(Math.abs(wantLean) > 4 ? (wantLean > 0 ? 'We turn right. Look, the round dial leans too!' : 'We turn left. Look, the round dial leans too!') : wantUp > .4 ? 'Pull it towards you and we go up.' : wantUp < -.4 ? 'Push it away and we go down.' : 'Hold it steady.'); });
-    function drop() { if (!drag) return; if (!drag.moved) { wantLean = H ? (drag.left ? -10 : 10) : lean > 2 ? -10 : 10; setTimeout(function () { if (!drag) wantLean = 0; }, 1300); tell('Hold the wheel and move it. Then the whole plane leans.'); } else { wantLean = wantUp = 0; } drag = null; }
+    function drop() { if (!drag) return; if (!drag.moved && way < 0) { wantUp = 1; setTimeout(function () { if (!drag) wantUp = 0; }, 900); } else if (!drag.moved) { wantLean = H ? (drag.left ? -10 : 10) : lean > 2 ? -10 : 10; setTimeout(function () { if (!drag) wantLean = 0; }, 1300); tell('Hold the wheel and move it. Then the whole plane leans.'); } else { wantLean = wantUp = 0; } drag = null; }
     pic.addEventListener('pointerup', drop); pic.addEventListener('pointercancel', drop);
     var SAYS = { lights: ['Our lights shine far ahead now.', 'Lights off.'], wipers: ['Wipers on. The glass stays clear.', 'Wipers off.'], belts: ['Ding! Belts on. Click!', 'Belts off. People can walk around now.'], gear: ['Wheels down! Three green lights mean all the wheels are out.', 'Wheels up. We need them again when we land.'] };
     function flip(n, quiet) { var on = pic.classList.toggle('has-' + n), b = one('.ck-switch[data-tap=' + n + ']'); if (b) { b.setAttribute('aria-checked', on); if (!quiet) b.classList.add('is-used'); } if (n === 'belts' && !quiet) { pic.classList.remove('blink-on', 'blink-off'); void pic.getBoundingClientRect(); pic.classList.add(on ? 'blink-on' : 'blink-off'); } if (!quiet) tell(SAYS[n][on ? 0 : 1], n === 'belts' ? 'Leo' : ''); }
@@ -431,7 +431,7 @@
     pic.addEventListener('click', tap);
     pic.addEventListener('keydown', function (e) { var y = e.target.closest('[data-yoke],[data-tap=yoke]'), k = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (y && k) { e.preventDefault(); wantLean = k[0]; wantUp = k[1]; } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(e); } });
     var letGo = 0; pic.addEventListener('keydown', function () { clearTimeout(letGo); }, true); pic.addEventListener('keyup', function () { clearTimeout(letGo); letGo = setTimeout(function () { wantLean = wantUp = 0; }, 700); });
-    return { clouds: clouds, low: function () { landing = true; high = 900; }, lean: function (n) { wantLean = n; }, turning: function () { return wantLean; }, push: function (n) { push = n; }, leaning: function () { return lean; }, gear: function () { return gear; },
+    return { clouds: clouds, low: function () { landing = true; high = 900; }, lean: function (n) { wantLean = n; }, turning: function () { return wantLean; }, down: function () { return wantUp; }, landing: function (n) { way = -1; ground = n; wantKm = 250 + n / 3; }, stopped: function () { drag = null; wantLean = wantUp = 0; ground = 0; wantKm = 0; }, push: function (n) { push = n; }, leaning: function () { return lean; }, gear: function () { return gear; },
       has: function (n) { return n === 'slow' ? gear === 'slow' : pic.classList.contains('has-' + n); },
       set: function (n, on) { if (n === 'slow') return setSpeed(on ? 'slow' : 'normal', true); if (pic.classList.contains('has-' + n) !== on) flip(n, true); },
       blink: function (on) { if (pic.classList.contains('has-belts') !== on) flip('belts'); },
@@ -519,15 +519,27 @@
       // what lies on top: the torch, and the tool that measures the air in a tire
       '<g class="hg-torch-lies">' + at(262, 690, 0, box(-34, -11, 46, 20, 7, '#5F7FC4', 4) + shape('M12 -12L30 -19V17L12 10Z', YELLOW, 4) + dot(-14, -1, 4, WHITE, 2.6)) + '</g>' + at(344, 684, 0, line('M-20 14Q-34 4 -22 -8', 5) + dot(0, 0, 19, WHITE, 4) + line('M0 2L8 -8', 3.6, RED) + line('M-11 -4A12 12 0 0 1 11 -4', 3, GREEN));
   }
+  // Where to look for each line of the list: the places on the plane, what the big picture shows, and how big
+  var SPOTS = [{ id: 'lights', big: 3, at: [[2, 224, 60, 76], [1138, 224, 60, 76]], see: [[44, 278], [1156, 278]] }, { id: 'covers', big: 2, at: [[396, 352, 74, 122], [730, 352, 74, 122]] }, { id: 'flaps', big: 1.55, line: 'wing', at: [[62, 340, 152, 120], [986, 340, 152, 120]] }, { id: 'door', big: 3.1, at: [[678, 320, 72, 68]] }, { id: 'tail', big: 1.3, line: 'tail', at: [[534, 40, 132, 192]] }];
   // The list that the captain signs, and the box that Rosa leaves under the plane
   function checks() {
     return many([['left', 66, 344, 146, 112], ['right', 988, 344, 146, 112], ['tail', 534, 40, 132, 192]], function (p) { return '<g class="hg-part" data-tap="part" data-part="' + p[0] + '" tabindex="0" role="button" aria-label="Move the ' + (p[0] === 'tail' ? 'tail' : p[0] + ' wing') + '"><rect class="hg-partbox" x="' + p[1] + '" y="' + p[2] + '" width="' + p[3] + '" height="' + p[4] + '" rx="24" fill="#FFE07A" fill-opacity=".12" stroke="#F5C64F" stroke-width="7" stroke-dasharray="14 12"/><g class="hg-okay">' + at(p[1] + p[3] - 8, p[2] + 8, 0, dot(0, 0, 25, '#8ED3AC') + line('M-10 1L-3 9L11 -8', 7, WHITE)) + '</g><g class="hg-notokay">' + at(p[1] + p[3] - 8, p[2] + 8, 0, dot(0, 0, 25, RED) + line('M0 -12V3M0 12V12.500', 7, WHITE)) + '</g></g>'; }) +
-      '<g class="hg-guide" pointer-events="none">' + '<g class="hg-gwing">' + many([0, 1], function (r) { var l = line('M78 419L200 443', 6, '#F07C72', ' stroke-dasharray="12 9"'); return r ? mirror(l) : l; }) + '</g>' + '<g class="hg-gtail">' + line('M552 104V212M648 104V212', 6, '#F07C72', ' stroke-dasharray="12 9"') + '</g>' + '</g>' +
+      '<g class="hg-guide" pointer-events="none">' + '<g class="hg-gwing" id="hg-gwing">' + many([0, 1], function (r) { var l = line('M78 419L200 443', 6, '#F07C72', ' stroke-dasharray="12 9"'); return r ? mirror(l) : l; }) + '</g>' + '<g class="hg-gtail" id="hg-gtail">' + line('M552 104V212M648 104V212', 6, '#F07C72', ' stroke-dasharray="12 9"') + '</g>' + '</g>' +
       '<g class="hg-levers">' + box(414, 690, 136, 178, 24, '#8494AE') + line('M482 712V846', 22) + line('M482 712V846', 12, '#DCE4EE') + line('M508 712H526M508 770H526M508 828H526', 6) + '<g data-tap="lever" tabindex="0" role="button" aria-label="The lever for the flaps. Use the arrow keys"><rect x="414" y="690" width="136" height="178" fill="transparent"/><g class="hg-knob">' + box(440, 696, 84, 38, 17, YELLOW) + line('M456 710H508M456 720H508', 4, '#E2A93B') + '</g></g>' + '<g class="hg-small">' + box(664, 700, 172, 170, 14, '#B98552') + box(680, 722, 140, 134, 6, WHITE, 4) + box(720, 688, 60, 26, 8, STEEL, 4) + line('M694 748l8 8l14 -16M694 780l8 8l14 -16', 6, GREEN) + line('M728 750H806M728 782H806', 6, '#C6CEDC') + line('M694 838H806', 4) + '<path class="hg-name" d="M702 832C712 800 722 806 716 826C726 808 736 808 734 828C746 806 754 814 750 828C764 812 772 816 768 828Q782 822 798 816" fill="none" stroke="#5F7FC4" stroke-width="6" stroke-linecap="round"/></g></g>' +
-      '<g class="hg-spots" pointer-events="none">' + many([['lights', [[2, 222, 62, 78], [1136, 222, 62, 78]]], ['covers', [[396, 352, 74, 122], [730, 352, 74, 60]]], ['flaps', [[62, 344, 150, 112], [988, 344, 150, 112]]], ['door', [[676, 318, 78, 70]]], ['tail', [[534, 40, 132, 192]]]], function (s) { return '<g class="hg-spot" data-spot="' + s[0] + '">' + many(s[1], function (r) { return '<rect x="' + r[0] + '" y="' + r[1] + '" width="' + r[2] + '" height="' + r[3] + '" rx="24" fill="none" stroke="#F5C64F" stroke-width="8" stroke-dasharray="14 11"/>'; }) + '</g>'; }) + '</g>' +
+      '<g class="hg-spots" pointer-events="none">' + many(SPOTS, function (s) {
+        return '<g class="hg-spot" data-spot="' + s.id + '"><mask id="hg-m-' + s.id + '" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="900"><rect width="1200" height="900" fill="#fff"/>' + many(s.at, function (q) { return '<rect x="' + q[0] + '" y="' + q[1] + '" width="' + q[2] + '" height="' + q[3] + '" rx="22" fill="#000"/>'; }) + '</mask><rect width="1200" height="900" fill="#2A3B62" opacity=".55" mask="url(#hg-m-' + s.id + ')"/>' +
+          many(s.at, function (q, i) {
+            var x = s.at.length > 1 ? [380, 774][i] : 600, y = 590, R = 138, cx = q[0] + q[2] / 2, cy = q[1] + q[3] / 2, fx = s.see ? s.see[i][0] : cx, fy = s.see ? s.see[i][1] : cy, far = Math.hypot(x - cx, y - cy), k = 'hg-z-' + s.id + i, down = q[1] + q[3];
+            return '<g class="hg-glow">' + '<path d="M' + cx + ' ' + down + 'L' + (cx + (x - cx) * (far - R) / far).toFixed(0) + ' ' + (cy + (y - cy) * (far - R) / far).toFixed(0) + '" stroke="#FFE07A" stroke-width="7" stroke-dasharray="4 15" stroke-linecap="round"/><rect x="' + q[0] + '" y="' + q[1] + '" width="' + q[2] + '" height="' + q[3] + '" rx="22" fill="#FFE07A" fill-opacity=".16" stroke="#FFE07A" stroke-width="10"/></g>' +
+              dot(x, y, R + 11, '#FFE07A') + '<clipPath id="' + k + '"><circle cx="' + x + '" cy="' + y + '" r="' + R + '"/></clipPath><g clip-path="url(#' + k + ')"><rect x="' + (x - R) + '" y="' + (y - R) + '" width="' + 2 * R + '" height="' + 2 * R + '" fill="#CDE7F8"/><g transform="translate(' + (x - fx * s.big) + ' ' + (y - fy * s.big) + ') scale(' + s.big + ')"><use href="#hg-plane"/>' + (s.line ? '<use href="#hg-g' + s.line + '"/>' : '') + '</g></g>' + dot(x, y, R, 'none', 4.5);
+          }) + '</g>';
+      }) + '</g>' +
       '<g class="hg-bulbs">' + '<circle class="hg-dark-lamp" cx="32" cy="262" r="30" fill="none" stroke="#F5C64F" stroke-width="7" stroke-dasharray="12 9"/>' + box(440, 734, 340, 128, 24, '#98A5B8') + box(454, 746, 312, 104, 16, '#DCE4EE', 4) + many([['red', '#F07C72', 510], ['green', '#7FDDB0', 610], ['yellow', '#FFE07A', 710]], function (b) { return '<g data-tap="bulb" data-bulb="' + b[0] + '" tabindex="0" role="button" aria-label="The ' + b[0] + ' bulb"><rect x="' + (b[2] - 48) + '" y="736" width="96" height="124" fill="transparent"/><g class="hg-glass">' + shape('M' + (b[2] - 15) + ' 812V796C' + (b[2] - 40) + ' 782 ' + (b[2] - 36) + ' 752 ' + b[2] + ' 752C' + (b[2] + 36) + ' 752 ' + (b[2] + 40) + ' 782 ' + (b[2] + 15) + ' 796V812Z', b[1]) + box(b[2] - 15, 810, 30, 28, 6, STEEL, 4) + line('M' + (b[2] - 13) + ' 820H' + (b[2] + 13) + 'M' + (b[2] - 13) + ' 829H' + (b[2] + 13), 3) + line('M' + (b[2] - 17) + ' 780Q' + (b[2] - 16) + ' 768 ' + (b[2] - 6) + ' 764', 5, WHITE) + '</g></g>'; }) + '</g>';
   }
-  function clipboard() { return '<g class="hg-list" data-tap="paper">' + at(110, 800, -3, box(-50, -50, 100, 104, 9, '#B98552') + box(-40, -36, 80, 82, 4, WHITE, 3.4) + box(-20, -58, 40, 18, 6, STEEL, 3.6) + many([-20, 2, 24], function (y) { return line('M-30 ' + y + 'l6 6l10 -12', 4.4, GREEN) + line('M-6 ' + y + 'H30', 4, '#B9C3D6'); })) + '</g>'; }
+  function clipboard() { // on its own stand, with a small mark for every line that is checked
+    return '<g class="hg-list" data-tap="paper"><ellipse cx="790" cy="868" rx="104" ry="11" fill="#5B6B8C" opacity=".22"/>' + line('M742 800L714 866M838 800L866 866', 16) + line('M742 800L714 866M838 800L866 866', 7, '#C98F5A') + '<g class="cl-board">' + at(790, 748, 0, box(-82, -90, 164, 186, 15, '#B98552') + box(-66, -70, 132, 152, 7, WHITE, 4) + box(-32, -104, 64, 30, 10, STEEL, 4.5) +
+      many(LINES, function (l, i) { var y = -48 + i * 24; return box(-54, y - 8, 16, 16, 4, WHITE, 3) + line('M-26 ' + y + 'H' + [44, 52, 38, 50, 32][i], 5, '#B9C3D6') + '<g class="cl-mark" data-mark="' + l[0] + '"><g class="cl-yes">' + line('M-54 ' + (y - 1) + 'l6 7l12 -15', 6, '#3FA873') + '</g><g class="cl-no">' + line('M-53 ' + (y - 7) + 'l14 14M-39 ' + (y - 7) + 'l-14 14', 5.500, '#E0605A') + '</g></g>'; })) + '</g></g>';
+  }
   // the list, big: every line shows if the captain has looked at it already
   var LINES = [['lights', 'The lights work'], ['covers', 'All red covers are off'], ['flaps', 'Both flaps go down'], ['door', 'Small doors are closed'], ['tail', 'The tail moves']];
   function button(id, x, y, w, t, more) { return '<g data-tap="' + id + '"' + (more || '') + ' tabindex="0" role="button" aria-label="' + t + '">' + box(x, y, w, 56, 28, YELLOW, 4.5) + words(x + w / 2, y + 38, 29, t) + '</g>'; }
@@ -687,7 +699,7 @@
       line('M780 -10V60M1020 -10V60', 9) + line('M780 -10V60M1020 -10V60', 3.4, STEEL) + box(720, 56, 360, 150, 24, '#6F809C') + box(734, 70, 332, 122, 16, DARK, 4) + text(900, 152, 54, 'Gate 14', YELLOW, 'middle') +
       box(790, 286, 252, 334, 18, '#6F809C') + box(808, 304, 216, 316, 8, '#CFE4F6', 4) + flat('M824 306H852L830 618H812Z', WHITE, .5) + line('M916 306V618', 5) + line('M898 446V500M934 446V500', 8) + dot(916, 292, 12, DARK, 4) + dot(916, 292, 7, '#F07C72', 0) +
       many([150, 270, 390, 510], function (x) { return box(x - 54, 520, 108, 94, 20, BLUE) + line('M' + (x - 36) + ' 548V588', 5, '#B9D0F4') + box(x - 58, 608, 116, 28, 12, '#98B6EA'); }) + line('M110 646H552', 12) + line('M110 646H552', 5, STEEL) + line('M170 648V692M492 648V692', 12) + line('M170 648V692M492 648V692', 5, STEEL) +
-      '<g class="gt-walter" transform="translate(640 600) scale(1.25)">' + root.KidventureKids.draw('grandpa', { mood: 'surprised', arms: 'down' }) + '</g>' + A.name(640, 886, 'Walter');
+      '<g class="gt-walter" transform="translate(640 600) scale(1.25)">' + root.KidventureKids.draw('grandpa', { mood: 'surprised', arms: 'down' }) + '</g>' + A.name(640, 886, 'Walter') + '<g class="gt-mara"><g transform="translate(900 600) scale(1.25)">' + root.KidventureKids.draw('securityMara', { mood: 'smile', arms: 'hips' }) + '</g>' + A.name(900, 886, 'Mara') + '</g>';
   }
   function play(host, age, hook) {
     var fresh = hook.fresh; host.innerHTML = svg(age, fresh); if (fresh) age = fresh.kind === 'late' ? 'late' : 'new'; PEOPLE.forEach(function (p) { p.sits = false; });
@@ -769,6 +781,7 @@
         if (what === 'far') { called = true; pic.classList.add('is-far'); clock(25); }
         if (what === 'wait') { comes = true; later(function () { pic.classList.remove('is-far'); }, 1800); clock(26); }
         if (/^leave/.test(what)) { late = what === 'leave5'; pic.classList.remove('is-far'); pic.classList.add('has-left-case'); clock(26); }
+        if (what === 'help') pic.classList.add('has-mara');
         if (what === 'near') pic.classList.remove('is-far');
       },
       bar: function (name) {
@@ -1251,10 +1264,11 @@
   // =====================================================================
   // GATE 3: THE HIDDEN QUEST. Someone from security looks for three lost things. Whoever finds them gets a sticker.
   // =====================================================================
+  // id, name, x, y, size, turn, and what it hides behind: only a part of it looks out. 'case' = x and y start at the last suitcase
   var LOST = {
-    '6-8': [['teddy', 'teddy', 832, 584, .74, 8], ['toyCar', 'toy car', 656, 866, .62, 0], ['sunHat', 'sun hat', 914, 628, .72, -6]],
-    '9-10': [['headphones', 'headphones', 838, 590, .66, 10], ['camera', 'camera', 942, 806, .56, 0], ['scarf', 'scarf', 1160, 262, .74, 0]],
-    '11-12': [['glasses', 'glasses', 838, 598, .62, 0], ['key', 'key', 900, 560, .6, 30], ['book', 'book', 942, 804, .58, -8]]
+    '6-8': [['teddy', 'teddy', 292, 792, .66, 14, 'desk'], ['toyCar', 'toy car', 40, -10, .6, 0, 'case'], ['sunHat', 'sun hat', 944, 238, .7, 8, 'board']],
+    '9-10': [['headphones', 'headphones', 1000, 664, .56, 12, 'scale'], ['camera', 'camera', 290, 812, .56, 8, 'desk'], ['scarf', 'scarf', 1180, 236, .66, 0, 'board']],
+    '11-12': [['glasses', 'glasses', 176, 690, .56, -12, 'desk'], ['key', 'key', 902, 196, .56, 60, 'board'], ['book', 'book', 40, -6, .52, 10, 'case']]
   };
   // The guard: always someone who makes the group at the gate more mixed, light and dark
   function guardOf(svg) {
@@ -1263,7 +1277,7 @@
   }
   // how light someone's skin is, read from the drawing itself
   function tone(id) { var s = root.KidventureKids.look(id).skin; return parseInt(s.slice(1, 3), 16) * .3 + parseInt(s.slice(3, 5), 16) * .59 + parseInt(s.slice(5), 16) * .11; }
-  function guardArt(svg) { var id = guardOf(svg); return '<g transform="translate(1104 640) scale(.88)">' + kid(id, 'smile', 'down') + '</g>' + A.name(1104, 852, called(id)); }
+  function guardArt(svg) { var id = guardOf(svg); return '<g transform="translate(1104 640) scale(.88)">' + kid(id, 'smile', 'down') + '</g>' + '<g class="gd-name">' + A.name(1104, 852, called(id)) + '</g>'; }
   function prop(id) { var p = (root.CareerProps || {})[id]; return p ? '<g transform="translate(-50 -50)">' + p[3] + '</g>' : dot(0, 0, 34, YELLOW); }
   function medal(c, art) { var p = many(range(12), function (i) { var a = i * Math.PI / 6; return dot(Math.cos(a) * 46, Math.sin(a) * 46, 15, WHITE, 0); }); return '<g>' + dot(0, 3, 62, INK, 0).replace('/>', ' opacity=".18"/>') + p + dot(0, 0, 50, c, 4) + art + '</g>'; }
   var JET = shape('M0 -34C8 -34 10 -17 10 -11L36 9V20L10 11L8 28L19 37V43L0 39L-19 43V37L-8 28L-10 11L-36 20V9L-10 -11C-10 -17 -8 -34 0 -34Z', WHITE, 4);
@@ -1273,30 +1287,50 @@
   function quest(svg) { return svg.__quest || (svg.__quest = { on: false, got: {}, n: 0, pick: '' }); }
   function lookFor(q, age, big) { return many(LOST[age], function (l, i) { var ok = q.got[l[0]]; return at(540 + i * 210, big, 0, dot(0, 0, 82, ok ? '#D5F1E1' : '#E9EFF8', 4) + '<g transform="scale(1.12)">' + prop(l[0]) + '</g>' + (ok ? at(58, -56, 0, dot(0, 0, 24, '#8ED3AC') + line('M-10 1L-3 9L11 -8', 7, WHITE)) : '')) + words(540 + i * 210, big + 122, 28, l[1].charAt(0).toUpperCase() + l[1].slice(1)); }); }
   function guard(wet, age, svg) {
-    var q = quest(svg), all = q.n === 3, t = q.pick ? 'Thanks for your help!|You can change your sticker.' : all ? 'You found everything!|Pick a sticker.' : q.on ? (q.n === 2 ? 'One thing is still lost.' : 3 - q.n + ' things are still lost.') + '|Look around!' : 'Someone lost three things in here.|Can you find them?', L = [''];
+    var q = quest(svg), all = q.n === 3, t = q.pick ? 'Thank you for helping me!|Your sticker is on your desk.|You can change it here.' : all ? 'You found all three things!|Thank you so much for helping me.|Now pick a sticker!' : q.on ? (q.n === 2 ? 'One thing is still lost.' : 3 - q.n + ' things are still lost.') + '|Is it too hard? Tap “Hint”.' : 'People lost three things in here.|Can you help me find them?', L = [''];
     L = t.split('|');
     return '<clipPath id="qs-c"><rect x="68" y="122" width="1064" height="710" rx="34"/></clipPath><g clip-path="url(#qs-c)"><rect x="68" y="122" width="352" height="710" fill="#DCE7F8"/>' + at(244, 470, 0, '<g class="qs-jon">' + kid(guardOf(svg), all ? 'happy' : 'smile', all ? 'raise' : 'hips') + '</g>', 1.36) + '</g>' + words(244, 800, 34, called(guardOf(svg))) +
       box(452, 156, 640, L.length * 44 + 48, 30, '#EFE4FC', 4) + many(L, function (l, i) { return words(772, 208 + i * 44, 34, l); }) +
-      (all ? many(STICKERS, function (s, i) { return hit('st-' + s[0], s[1], '<circle class="st-ring" cx="' + (560 + i % 3 * 210) + '" cy="' + (430 + Math.floor(i / 3) * 210) + '" r="86"/>' + '<g class="st-art">' + at(560 + i % 3 * 210, 430 + Math.floor(i / 3) * 210, 0, s[2], 1.12) + '</g>', q.pick === s[0] ? 'is-on' : ''); }) + '<g class="st-note"></g>' : lookFor(q, age, 440) + hit('go', 'I’ll look for them', box(582, 664, 380, 84, 42, YELLOW) + words(772, 719, 36, q.on ? 'Keep looking' : 'I’ll look for them')));
+      (all ? many(STICKERS, function (s, i) { return hit('st-' + s[0], s[1], '<circle class="st-ring" cx="' + (560 + i % 3 * 210) + '" cy="' + (446 + Math.floor(i / 3) * 204) + '" r="86"/>' + '<g class="st-art">' + at(560 + i % 3 * 210, 446 + Math.floor(i / 3) * 204, 0, s[2], 1.12) + '</g>', q.pick === s[0] ? 'is-on' : ''); }) + '<g class="st-note"></g>' : lookFor(q, age, 440) + hit('go', 'I’ll look for them', box(582, 664, 380, 84, 42, YELLOW) + words(772, 719, 36, q.on ? 'Keep looking' : 'I’ll look for them')));
   }
   function playGuard(g) {
     var svg = g.ownerSVGElement, q = quest(svg);
     return function (id, e) {
       if (id === 'go') { q.on = true; svg.classList.add('has-quest'); return 'close'; }
       if (id.indexOf('st-')) return; q.pick = id.slice(3); g.querySelectorAll('.fun-hit').forEach(function (h) { h.classList.toggle('is-on', h === e); }); badge(svg);
-      g.querySelector('.st-note').innerHTML = words(772, 798, 30, 'It’s on your desk and on our plane now!');
+      g.querySelector('.st-note').innerHTML = words(772, 798, 30, 'Great choice! It’s on your desk now.');
     };
   }
-  function badge(svg) { var c = svg.querySelector('.lost-count'); if (c) c.innerHTML = ''; var q = quest(svg), s = svg.querySelector('.gt-badge'); if (s) s.innerHTML = q.pick ? at(52, 800, -8, sticker(q.pick), .5) : ''; root.PilotFun.sticker = q.pick || root.PilotFun.sticker; }
+  function badge(svg) { var c = svg.querySelector('.lost-count'); if (c) c.innerHTML = ''; var q = quest(svg), s = svg.querySelector('.gt-badge'); root.PilotFun.sticker = q.pick || root.PilotFun.sticker; if (q.pick) svg.classList.add('quest-over'); if (s) s.innerHTML = root.PilotFun.sticker ? at(62, 786, -8, sticker(root.PilotFun.sticker), .54) : ''; }
   // The lost things in the room. They are only there after the child says yes.
   function hide(svg, age) {
     var q = quest(svg), top = svg.querySelector('.gt-tags'), g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); if (!top) return; g.setAttribute('class', 'gt-lost');
-    g.innerHTML = many(LOST[age] || LOST['6-8'], function (l) { return '<g class="lost" data-lost="' + l[0] + '" tabindex="0" role="button" aria-label="A lost thing: ' + l[1] + '"><g transform="translate(' + l[2] + ' ' + l[3] + ') rotate(' + l[5] + ') scale(' + l[4] + ')"><rect x="-78" y="-78" width="156" height="156" fill="transparent"/>' + prop(l[0]) + '</g></g>'; }) + '<g class="lost-count" pointer-events="none"></g>';
+    var cases = svg.querySelectorAll('.gt-case'), last = cases[cases.length - 1], m = last && /translate\(([\d.]+)[ ,]+([\d.]+)/.exec(last.innerHTML), list = (LOST[age] || LOST['6-8']).map(function (l) {
+      var x = l[2], y = l[3], back = svg.querySelector('[data-thing=' + (l[6] === 'case' ? 'desk' : l[6]) + ']');
+      if (l[6] === 'case') { if (m) { x += +m[1]; y += +m[2]; back = cases[0]; } else { x = 292; y = 850; } }
+      var how = 'translate(' + x + ' ' + y + ') rotate(' + l[5] + ') scale(' + l[4] + ')', a = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      a.setAttribute('class', 'gt-lost'); a.setAttribute('pointer-events', 'none'); a.innerHTML = '<g class="lost-art" data-art="' + l[0] + '" transform="' + how + '">' + prop(l[0]) + '</g>'; if (back) back.parentNode.insertBefore(a, back);
+      return { id: l[0], name: l[1], x: x, y: y, how: how };
+    });
+    g.innerHTML = many(list, function (l) { return '<g class="lost" data-lost="' + l.id + '" tabindex="0" role="button" aria-label="A lost thing: ' + l.name + '"><circle cx="' + l.x + '" cy="' + l.y + '" r="54" fill="transparent"/><g class="lost-found" transform="' + l.how + '">' + prop(l.id) + '</g></g>'; }) + '<g class="lost-light" pointer-events="none"></g><g class="lost-count"></g>';
     top.parentNode.insertBefore(g, top); var b = document.createElementNS('http://www.w3.org/2000/svg', 'g'); b.setAttribute('class', 'gt-badge'); b.setAttribute('pointer-events', 'none'); top.parentNode.insertBefore(b, top);
-    function count() { g.querySelector('.lost-count').innerHTML = q.pick ? '' : box(1012, 826, 184, 46, 16, q.n === 3 ? '#A5E3C1' : WHITE, 4) + words(1104, 858, 26, q.n === 3 ? 'Tap ' + called(guardOf(svg)) + '!' : q.n + ' of 3 found'); } count();
+    badge(svg);
+    function count() {
+      g.querySelector('.lost-count').innerHTML = q.pick ? '' : q.n === 3 ? box(1012, 838, 184, 46, 16, '#A5E3C1', 4) + words(1104, 870, 26, 'Tap ' + called(guardOf(svg)) + '!') :
+        '<g class="lost-hint" data-lost-hint="1" tabindex="0" role="button" aria-label="Hint: light up a hiding place"><rect x="908" y="826" width="134" height="70" fill="transparent"/>' + box(914, 838, 120, 46, 23, YELLOW, 4) + at(940, 858, 0, shape('M-6 9V5Q-13 0 -13 -7A13 13 0 0 1 13 -7Q13 0 6 5V9Z', WHITE, 3.4) + line('M-5 14H5', 4), .92) + words(988, 870, 26, 'Hint') + '</g>' + box(1042, 838, 154, 46, 16, WHITE, 4) + words(1119, 869, 23, q.n + ' of 3 found');
+    } count();
+    var dark = 0, turn = 0;
+    function hint() { // lights up the place of one thing that is still lost, the next tap shows the next one
+      var left = list.filter(function (l) { return !q.got[l.id]; }), l = left[turn++ % left.length], spot = g.querySelector('.lost-light'); if (!l) return;
+      spot.innerHTML = '<g class="lost-glow">' + dot(l.x, l.y, 66, '#FFE58F', 0).replace('/>', ' opacity=".3"/>') + '<circle cx="' + l.x + '" cy="' + l.y + '" r="66" fill="none" stroke="' + INK + '" stroke-width="13"/><circle cx="' + l.x + '" cy="' + l.y + '" r="66" fill="none" stroke="#FFC93C" stroke-width="7"/></g>';
+      clearTimeout(dark); dark = setTimeout(function () { spot.innerHTML = ''; }, 3200);
+    }
     function take(e) {
-      var t = e.target.closest && e.target.closest('[data-lost]'); if (!t || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); e.stopPropagation(); var id = t.dataset.lost; if (q.got[id] || !q.on || svg.parentNode.querySelector('.scene-light')) return;
-      var l = (LOST[age] || LOST['6-8']).filter(function (x) { return x[0] === id; })[0]; q.got[id] = true; q.n++; t.style.transform = 'translate(' + (1104 - l[2]) + 'px,' + (720 - l[3]) + 'px)'; t.classList.add('is-got'); t.setAttribute('tabindex', '-1'); count(); if (q.n === 3) svg.classList.add('quest-done');
+      if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ' || !e.target.closest) return;
+      if (e.target.closest('[data-lost-hint]')) { e.preventDefault(); e.stopPropagation(); if (q.on && !svg.parentNode.querySelector('.scene-light')) hint(); return; }
+      var t = e.target.closest('[data-lost]'); if (!t) return; e.preventDefault(); e.stopPropagation(); var id = t.dataset.lost; if (q.got[id] || !q.on || svg.parentNode.querySelector('.scene-light')) return;
+      var l = list.filter(function (x) { return x.id === id; })[0], art = svg.querySelector('[data-art="' + id + '"]'); q.got[id] = true; q.n++; if (art) art.remove(); g.querySelector('.lost-light').innerHTML = ''; clearTimeout(dark);
+      t.style.transform = 'translate(' + (1104 - l.x) + 'px,' + (720 - l.y) + 'px)'; t.classList.add('is-got'); t.setAttribute('tabindex', '-1'); count(); if (q.n === 3) svg.classList.add('quest-done');
     }
     svg.addEventListener('click', take); svg.addEventListener('keydown', take);
   }
@@ -1351,7 +1385,7 @@
   function apron(wet) {
     function arrow(id, x, d, name) { return hit(id, name, '<circle cx="' + x + '" cy="576" r="64" fill="transparent"/>' + dot(x, 576, 40, YELLOW, 5) + line(d, 11), 'ld-arrow'); }
     return '<clipPath id="ld-c"><rect x="70" y="124" width="1060" height="706" rx="32"/></clipPath><g clip-path="url(#ld-c)"><linearGradient id="ld-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + (wet ? '#8E9FC6' : '#8FCBF5') + '"/><stop offset="1" stop-color="' + (wet ? '#D5DDEC' : '#E4F4FD') + '"/></linearGradient><rect x="60" y="120" width="1080" height="420" fill="url(#ld-sky)"/>' + gray(wet, (wet ? '' : cloud(990, 210, .7)) + cloud(150, 230, .5)) + (wet ? rain(80, 126, 1050, 400) : '') + flat('M60 440Q300 390 560 422T1140 410V520H60Z', '#B5DDB2') + '<rect x="60" y="484" width="1080" height="350" fill="#C3CCD9"/>' + line('M60 484H1140', 4, '#DDE4EC') +
-      (wet ? windbag(wet) : '') + '<g transform="translate(30 60) scale(.92)"><ellipse cx="610" cy="500" rx="440" ry="18" fill="' + INK + '" opacity=".18"/><g class="ld-plane" transform="translate(620 346) scale(1.02)">' + side() + (root.PilotFun && root.PilotFun.sticker ? at(318, -4, 0, sticker(root.PilotFun.sticker), .5) : '') + '<g class="ld-lights">' + many([[438, 4], [-446, -218]], function (l) { return dot(l[0], l[1], 26, '#FFF0A6', 0) + dot(l[0], l[1], 9, YELLOW, 4); }) + '</g></g>' +
+      (wet ? windbag(wet) : '') + '<g transform="translate(30 60) scale(.92)"><ellipse cx="610" cy="500" rx="440" ry="18" fill="' + INK + '" opacity=".18"/><g class="ld-plane" transform="translate(620 346) scale(1.02)">' + side() + '<g class="ld-lights">' + many([[438, 4], [-446, -218]], function (l) { return dot(l[0], l[1], 26, '#FFF0A6', 0) + dot(l[0], l[1], 9, YELLOW, 4); }) + '</g></g>' +
       hit('do-bags', 'Put the suitcases in', '<g transform="translate(-116.6 -192.9) scale(1.27)">' + '<rect x="170" y="440" width="360" height="370" fill="transparent"/><g class="ld-bob">' + beltcar() + '</g>' + many(BAGS, function (b, i) { return '<g class="ld-case ld-case-' + i + '">' + b + '</g>'; }) + at(484, 704, 0, '<g class="ld-kid">' + kid('loader', 'smile', 'down') + '</g>', .5) + tick(402, 640) + '</g>', 'ld-car') +
       hit('do-fuel', 'Fill up the fuel', '<g transform="translate(-194.4 -264.4) scale(1.36)">' + '<rect x="410" y="600" width="370" height="210" fill="transparent"/>' + many([[15, INK], [6, '#F59A90']], function (h) { return '<path class="ld-hose" d="M548 742C476 730 476 610 540 540" fill="none" stroke="' + h[1] + '" stroke-width="' + h[0] + '" stroke-linecap="round"/>'; }) + '<g transform="translate(-22 0)"><g class="ld-bob">' + fuelcar() + '</g></g>' + tick(684, 636) + at(464, 704, 0, '<g class="ld-kid">' + kid('fueler', 'smile', 'hips') + '</g>', .5) + '</g>', 'ld-car') +
       hit('do-food', 'Bring the food', '<g transform="translate(-285.0 -212.8) scale(1.3)">' + '<rect x="740" y="590" width="340" height="220" fill="transparent"/><g class="ld-bob">' + foodcar() + '</g>' + tick(1064, 632) + at(778, 704, 0, '<g class="ld-kid">' + kid('steward', 'smile', 'down') + '</g>', .5) + '</g>', 'ld-car') +
@@ -1514,7 +1548,7 @@
       if (id === 'cockpit') { if (cabin) cabin.stop(); cabin = root.PilotCockpit.play(host, { sky: sky, mood: moods[PILOT] || LEO[o.age], hook: hook, who: fresh ? { copilot: PILOT, tower: fresh.tower && fresh.tower[0], tower2: fresh.tower && fresh.tower[1] } : null }, tell); if (rainy) { cabin.set('wipers', false); cabin.set('belts', false); one('svg').classList.add('is-dry'); } if (sky === 'fog') cabin.set('lights', false); }
       if (id === 'hangar') { hangar = root.PilotHangar.play(host, conf, tell); one('svg').classList.toggle('is-tidy', !fresh && o.age !== '6-8'); if (!fresh && o.age === '11-12') one('svg').classList.add('has-list', 'has-cover'); one('svg').classList.toggle('is-dim', conf.bad === 'lights'); }
       if (id === 'gate') gate = root.PilotGate.play(host, o.age, { fresh: fresh, say: say, done: function (k) { done(k); } });
-      if (TOYS[id]) toys(id, one('svg'), o.age); if (one('.has-list')) { tagged(one('svg'), A.tag(110, 836, 'My list', 'paper')); tagged(one('svg'), root.PilotHangar.paper()); LIST.seen = {}; paper(false); } one('svg').classList.add('is-story', 'fade-in'); allow([], true);
+      if (TOYS[id]) toys(id, one('svg'), o.age); if (one('.has-list')) { tagged(one('svg'), A.tag(790, 866, 'My list', 'paper')); tagged(one('svg'), root.PilotHangar.paper()); LIST.seen = {}; paper(false); } one('svg').classList.add('is-story', 'fade-in'); allow([], true);
       Object.keys(moods).forEach(function (w) { face(w, moods[w]); });
     }
     function face(who, mood, arms) {
@@ -1581,7 +1615,7 @@
       // bumpy air: the wind pushes the plane, and the captain holds it straight. The ball stays in the green part
       level: function () {
         cabin.inside(); act.quiet = true; var gusts = [-9, 10, -11], n = 0, good = 0, rest = true, told = 0, g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); allow(['yoke']); cabin.set('belts', true);
-        act.bar = function () { return [['First gust', n > 0], ['Second gust', n > 1], ['Last gust', n > 2]]; };
+        act.order = true; act.bar = function () { return [['First gust', n > 0], ['Second gust', n > 1], ['Last gust', n > 2]]; };
         g.setAttribute('class', 'pl-level'); g.innerHTML = A.box(400, 418, 400, 62, 31, '#FFFFFF', 5) + A.box(414, 432, 372, 34, 17, '#FBD3CD', 3) + A.box(540, 432, 120, 34, 17, '#8ED3AC', 3) + '<g class="pl-ball">' + A.dot(600, 449, 21, '#FFE07A', 5) + A.line('M590 443Q594 435 602 435', 4, '#FFFFFF') + '</g>'; one('.ck-in').insertBefore(g, one('[data-thing=person-teacher]')); var ball = g.querySelector('.pl-ball');
         function side(x) { return x > 0 ? 'right' : 'left'; }
         function gust() { rest = false; good = 0; cabin.push(gusts[n]); say('Whoa! The wind pushes us to the ' + side(gusts[n]) + '. Turn ' + side(-gusts[n]) + ', and hold it there!', 'surprised', PILOT); told = Date.now(); }
@@ -1596,34 +1630,53 @@
         act.end = function () { clearInterval(watch); one('svg').classList.remove('is-wrong'); g.remove(); cabin.push(0); cabin.lean(0); };
         say('Do you see the ball? When it’s in the green part, the plane is straight.', 'smile', PILOT); later(gust, 2600);
       },
-      // the landing: stay over the middle of the runway while it comes closer, and let the wheels down in time
+      // the landing, one step after the other: get over the runway, open the wheels, bring the plane down
       land: function (t) {
-        sky = t.sky || 'day'; build(); act.quiet = true; allow(['yoke', 'gear']); cabin.set('lights', true); cabin.set('slow', true); cabin.low();
-        var p = 0, off = 210, wind = 0, clock = 0, told = Date.now(), lined = false, down = false, g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'pl-runway'); one('.ck-tilt').appendChild(g);
-        act.bar = function () { return [['Over the runway', lined], ['Wheels down', cabin.has('gear')], ['On the ground', down]]; };
+        sky = t.sky || 'day'; build(); act.quiet = true; allow(['yoke']); cabin.set('lights', true); cabin.set('slow', true); cabin.low();
+        var p = 0, off = 210, step = 'line', ticks = 0, told = Date.now(), busy = Date.now(), held = false, close = false, g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'pl-runway'); one('.ck-tilt').appendChild(g);
+        var hand = document.createElementNS('http://www.w3.org/2000/svg', 'g'); hand.setAttribute('pointer-events', 'none'); one('svg').appendChild(hand);
+        act.order = true; act.bar = function () { return [['Over the runway', step !== 'line'], ['Wheels open', cabin.has('gear')], ['On the ground', act.over]]; };
         function draw() {
           var top = 330, y = 372 + p * 300, x1 = 600 + off * (.55 + p * .3), x2 = 600 + off * (.9 + p * 1.5), a = 16 + p * 60, b = 66 + p * 640; function X(k, s) { return x1 + (x2 - x1) * k + (a + (b - a) * k) * s; } function Y(k) { return top + (y - top) * k; }
           g.innerHTML = '<rect x="-400" y="326" width="2000" height="700" fill="#BFE3B4"/>' + A.flat('M-400 326Q0 296 400 326T1200 322T1700 326V350H-400Z', '#A3D6A0') + A.shape('M' + [[0, -1], [0, 1], [1, 1], [1, -1]].map(function (q) { return X(q[0], q[1]).toFixed(1) + ' ' + Y(q[0]).toFixed(1); }).join('L') + 'Z', '#8F9BB0', 4) + A.many([.06, .2, .4, .66], function (k) { var e = k + .035 + k * .13; return A.flat('M' + [[k, -.05], [k, .05], [e, .05], [e, -.05]].map(function (q) { return X(q[0], q[1]).toFixed(1) + ' ' + Y(q[0]).toFixed(1); }).join('L') + 'Z', '#FFFFFF'); }) + A.many([.08, .22, .42, .7, 1], function (k) { return A.many([-1.12, 1.12], function (s) { return A.dot(X(k, s).toFixed(1), Y(k).toFixed(1), (3 + k * (4 + p * 8)).toFixed(1), '#FFE07A', 3); }); });
         }
-        draw();
+        // the hand shows what to do: move the wheel to the side, tap Wheels, or pull the wheel down
+        var shown = ''; function show(how) { if (how === shown) return; shown = how; hand.innerHTML = how ? '<g class="pl-hand pl-hand-' + how + '">' + at(how === 'tap' ? 872 : 399, how === 'tap' ? 800 : 726, 0, HAND, .8) + '</g>' : ''; }
+        function side() { return off > 0 ? 'right' : 'left'; }
+        function owl(text, mood) { told = Date.now(); say(text, mood || 'smile'); }
+        draw(); cabin.landing(900);
         watch = setInterval(function () {
-          if (!alive || act.over) return; var w = cabin.turning(); clock += .06; wind = Math.sin(clock * .7) * 1.5; off += -w * .62 + (lined && !w ? wind : 0); off = Math.max(-330, Math.min(330, off));
-          var ok = Math.abs(off) < 74, worse = !ok && w * off < 0 && Math.abs(w) > 3; if (ok) lined = true; one('svg').classList.toggle('is-wrong', worse);
-          if (ok && (p < .55 || cabin.has('gear'))) p = Math.min(1, p + .0062 * (calm ? 1.6 : 1)); draw();
-          if (p >= 1) { down = act.over = true; one('svg').classList.remove('is-wrong'); cabin.lean(0); allow([]); done('all'); say('Bump! We’re on the ground. That was a smooth landing!', 'happy', PILOT); return; }
-          if (Date.now() - told < 2400) return;
-          if (worse) { told = Date.now(); say('Now we fly away from the runway! Turn ' + (off > 0 ? 'right' : 'left') + '.', 'worried', PILOT); shakeWords(); }
-          else if (!ok) { told = Date.now(); say('The runway is on the ' + (off > 0 ? 'right' : 'left') + '. Turn the wheel that way.', 'thinking', PILOT); }
-          else if (p >= .55 && !cabin.has('gear')) { told = Date.now() + 1500; say('We’re almost there, but the wheels are still up! Tap Wheels.', 'surprised', PILOT); }
-          else if (!act.fine) { act.fine = true; told = Date.now(); say(cabin.has('gear') ? 'Now we’re over the middle. Keep it like this!' : 'Now we’re over the middle. And don’t forget the wheels!', 'smile', PILOT); }
+          if (!alive || act.over) return; var w = cabin.turning(), d = cabin.down(), now = Date.now(), quiet = now - told; if (Math.abs(w) > 3 || Math.abs(d) > .3) busy = now;
+          if (step === 'line') {
+            off = Math.max(-330, Math.min(330, off - w * .62)); var worse = Math.abs(off) > 50 && w * off < 0 && Math.abs(w) > 3; one('svg').classList.toggle('is-wrong', worse); show(now - busy > 5000 ? off > 0 ? 'right' : 'left' : '');
+            ticks = Math.abs(off) < 50 ? ticks + 1 : 0;
+            if (ticks > 5) { step = 'gear'; busy = now; allow(['yoke', 'gear']); owl('Great, we’re over the runway! Step 2: Open the wheels. Tap “Wheels”.', 'happy'); }
+            else if (worse && quiet > 1800) { owl('Now we fly away from the runway! Move the wheel to the ' + side() + '.', 'worried'); shakeWords(); }
+            else if (quiet > 9000) owl('The runway is on the ' + side() + '. Hold the blue wheel and move it that way.', 'thinking');
+          } else {
+            off = off * .94 - w * .3;
+            if (step === 'gear') {
+              p = Math.min(.24, p + .002); show(now - busy > 5000 ? 'tap' : '');
+              if (cabin.has('gear')) { step = 'wait'; show(''); allow([]); owl('The wheels are open! Do you see the three green lights?', 'happy'); later(function () { step = 'down'; allow(['yoke']); show('down'); owl('Step 3: Land the plane. Hold the blue wheel and pull it down, like the hand.'); }, 2600); }
+              else if (d > .5 && quiet > 1800) { owl('Wait! Without wheels, the plane would slide on its belly. Tap “Wheels” first.', 'surprised'); }
+              else if (quiet > 9000) owl('The plane can’t roll without its wheels. Tap “Wheels”.', 'thinking');
+            } else if (step === 'down') {
+              if (d > .3) { p = Math.min(1, p + (p > .75 ? .0055 : .0085) * d); show(''); if (!held) { held = true; owl('Good, we’re going down. Keep holding it!', 'happy'); } else if (p > .75 && !close) { close = true; owl('Almost there! Keep holding it, nice and slow…', 'surprised'); } }
+              else if (d < -.3) { p = Math.max(.24, p - .004); if (quiet > 1800) owl('Now we’re going up again! Pull the wheel down.', 'worried'); }
+              else { if (now - busy > 1600) show('down'); if (held && quiet > 2600 && now - busy > 1200 && now - busy < 5000 || quiet > 9000) owl(held ? 'We’re not on the ground yet. Pull the wheel down again, and hold it.' : 'Hold the blue wheel and pull it down, like the hand.', 'thinking'); }
+              cabin.landing(Math.min(900, Math.round(900 * (1 - p) / .76)));
+            }
+          }
+          draw();
+          if (p >= 1) { act.over = true; show(''); cabin.stopped(); one('svg').classList.add('is-bump'); allow([]); done('all'); say('Bump! The wheels are on the runway. That was a smooth landing!', 'happy', PILOT); }
         }, 60);
-        act.help = function () { say(Math.abs(off) >= 74 ? 'Hold the wheel and turn it to the ' + (off > 0 ? 'right' : 'left') + ', where the runway is.' : !cabin.has('gear') ? 'Tap Wheels to let the wheels down.' : 'Stay over the middle of the runway.', 'thinking'); };
+        act.help = function () { busy = 0; owl(step === 'line' ? 'First we need to be over the runway. Hold the blue wheel and move it to the ' + side() + '.' : step === 'gear' ? 'Now open the wheels. Tap “Wheels”.' : 'Hold the blue wheel and pull it down until we’re on the ground.', 'thinking'); };
         act.end = function () { clearInterval(watch); cabin.stop(); cabin = null; host.innerHTML = airport(false, 'Green Bay'); one('svg').classList.add('is-story', 'fade-in'); allow([]); };
-        say('There’s the runway! It’s on the right. Turn the wheel that way.', 'smile', PILOT);
+        owl('Step 1: Get over the runway. It’s on the right, so hold the blue wheel and move it right.');
       },
       steer: function () {
         cabin.inside(); act.quiet = true; var turns = [1, -1, 1], n = 0, rest = false, told = 0, tilt = one('.ck-tilt');
-        allow(['yoke']); act.bar = function () { return [['First cloud', n > 0], ['Second cloud', n > 1], ['Last cloud', n > 2]]; };
+        allow(['yoke']); act.order = true; act.bar = function () { return [['First cloud', n > 0], ['Second cloud', n > 1], ['Last cloud', n > 2]]; };
         function cloud() {
           var s = turns[n], g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'pl-cloud');
           g.innerHTML = at(600 + s * 200, 250, 0, flat('M-92 28A28 28 0 0 1 -84 -22A34 34 0 0 1 -38 -42A46 46 0 0 1 42 -48A36 36 0 0 1 86 -14A24 24 0 0 1 84 30Q64 42 40 32Q8 44 -28 33Q-62 42 -92 28Z', '#66779F') + line('M-52 14q18 12 40 4M4 18q24 10 50 -2', 6, '#52628A'), 2.1);
@@ -1659,12 +1712,13 @@
         allow(['part', 'works', 'stuck']); pic.classList.add('has-parts');
         act.bar = function () { return [['Left wing', seen.left], ['Right wing', seen.right], ['Tail', seen.tail]]; };
         function show() { ids.forEach(function (k) { one('.hg-part[data-part=' + k + ']').setAttribute('class', 'hg-part' + (seen[k] ? k === bad ? ' is-bad' : ' is-good' : '') + (now === k ? ' is-now' : '')); }); pic.classList.toggle('has-choice', !!now && !busy); }
-        function move(k) { now = k; busy = true; show(); hangar.move(k, k === bad ? .4 : 1); say(k === 'tail' ? 'Look at the tail. It should move left and right, just as far.' : 'Look under the ' + NAME[k] + '. Its flaps should go all the way down to the yellow line.', 'thinking', FIXER); later(function () { busy = false; show(); say('What did you see? You decide.', 'smile', FIXER); }, 2300); }
+        function hear(k) { pic.classList.remove('cue-flaps', 'cue-tail'); void pic.getBoundingClientRect(); later(function () { pic.classList.add(k === 'tail' ? 'cue-tail' : 'cue-flaps'); }, 60); }
+        function move(k) { now = k; busy = true; show(); hear(k); hangar.move(k, k === bad ? .4 : 1); say(k === 'tail' ? 'Look at the tail. It should move left and right, just as far.' : 'Look under the ' + NAME[k] + '. Its flaps should go all the way down to the yellow line.', 'thinking', FIXER); later(function () { busy = false; show(); say('What did you see? You decide.', 'smile', FIXER); }, 2300); }
         host.addEventListener('click', act.click = function (e) {
           var g = e.target.closest('[data-tap]'), k = g && g.dataset.tap; if (!g || busy) return;
           if (k === 'part') return move(g.dataset.part);
           if ((k !== 'works' && k !== 'stuck') || !now) return;
-          if ((k === 'stuck') !== (now === bad)) { say(now === bad ? 'Hmm, are you sure? Watch it one more time.' : 'I think it went all the way. Watch it one more time.', 'thinking', FIXER); var again_ = now; busy = true; show(); later(function () { hangar.move(again_, again_ === bad ? .4 : 1); }, 900); later(function () { busy = false; show(); }, 3200); return; }
+          if ((k === 'stuck') !== (now === bad)) { say(now === bad ? 'Hmm, are you sure? Watch it one more time.' : 'I think it went all the way. Watch it one more time.', 'thinking', FIXER); var again_ = now; busy = true; show(); later(function () { hear(again_); hangar.move(again_, again_ === bad ? .4 : 1); }, 900); later(function () { busy = false; show(); }, 3200); return; }
           seen[now] = true; hangar.move(''); var last = now; now = ''; show(); var left = ids.filter(function (n) { return !seen[n]; }); if (!left.length) { act.over = true; done('all'); }
           say((last === bad ? 'You’re right. It stops too early.' : 'Yes, it moves all the way.') + (left.length ? ' Now check another part.' : ' You checked all three parts.'), last === bad ? 'worried' : 'smile', FIXER);
         });
@@ -1675,25 +1729,25 @@
       // after the repair: the captain moves both wings with the lever, and signs only after looking
       lever: function () {
         act.quiet = true; var pic = one('svg'), low = false, back = false, signed = false, held = false, v = 0; conf.stuck = ''; pic.classList.remove('has-torch', 'has-lens'); pic.classList.add('has-lever'); allow(['lever', 'sign']);
-        act.bar = function () { return [['Flaps down', low], ['Flaps up', back], ['Sign', signed]]; };
+        act.order = true; act.bar = function () { return [['Flaps down', low], ['Flaps up', back], ['Sign', signed]]; };
         function set(n) {
           if (signed) return; v = Math.max(0, Math.min(1, n)); hangar.flaps(v); one('.hg-knob').setAttribute('transform', 'translate(0 ' + (v * 116).toFixed(1) + ')');
-          if (!low && v > .96) { low = true; say('Both sides go all the way down now! Pull the lever up again.', 'happy', FIXER); }
-          else if (low && !back && v < .04) { back = true; pic.classList.add('has-sign'); if (pic.classList.contains('has-list')) { LIST.seen.covers = LIST.seen.flaps = 'is-true'; } say(pic.classList.contains('has-list') ? 'Up again, both together. Now every line is true. Tap My list, and sign it!' : 'Up again, both together. Now you’ve seen it. You can sign!', 'smile', FIXER); }
+          if (!low && v > .96) { low = true; pic.classList.remove('cue-flaps', 'cue-up'); pic.classList.add('cue-flaps'); say('Both sides go all the way down now! Pull the lever up again.', 'happy', FIXER); }
+          else if (low && !back && v < .04) { back = true; pic.classList.remove('cue-flaps'); pic.classList.add('cue-up'); pic.classList.add('has-sign'); if (pic.classList.contains('has-list')) { LIST.seen.covers = LIST.seen.flaps = 'is-true'; } say(pic.classList.contains('has-list') ? 'Up again, both together. Now every line is true. Tap the clipboard, and sign it!' : 'Up again, both together. Now you’ve seen it. You can sign!', 'smile', FIXER); }
         }
         function y(e) { var s = one('svg'), p = s.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(s.getScreenCTM().inverse()).y; }
         act.down = function (e) { if (!e.target.closest('[data-tap=lever]')) return; e.preventDefault(); held = true; set((y(e) - 700) / 116); }; act.move = function (e) { if (held) set((y(e) - 700) / 116); }; act.up = function () { held = false; };
         act.key = function (e) { if (!e.target.closest || !e.target.closest('[data-tap=lever]')) return; var d = { ArrowDown: .25, ArrowUp: -.25 }[e.key]; if (d) { e.preventDefault(); set(v + d); } };
         act.click = function (e) { if (!e.target.closest('[data-tap=sign]') || !back || signed) return; signed = act.over = true; pic.classList.add('is-signed'); later(function () { paper(false); }, 1300); done('all'); say('Now your name is there, and it’s true.', 'happy', FIXER); };
         host.addEventListener('pointerdown', act.down); root.addEventListener('pointermove', act.move); root.addEventListener('pointerup', act.up); root.addEventListener('pointercancel', act.up); host.addEventListener('keydown', act.key); host.addEventListener('click', act.click);
-        act.help = function () { say(!low ? 'Pull the yellow lever all the way down, and watch the wings.' : !back ? 'Now pull the lever up again.' : pic.classList.contains('has-list') && !LIST.open ? 'Tap My list. Then tap Sign.' : 'Tap Sign on the list.', 'thinking'); };
+        act.help = function () { say(!low ? 'Pull the yellow lever all the way down, and watch the wings.' : !back ? 'Now pull the lever up again.' : pic.classList.contains('has-list') && !LIST.open ? 'Tap the clipboard. Then tap Sign.' : 'Tap Sign on the list.', 'thinking'); };
         act.end = function () { host.removeEventListener('pointerdown', act.down); root.removeEventListener('pointermove', act.move); root.removeEventListener('pointerup', act.up); root.removeEventListener('pointercancel', act.up); host.removeEventListener('keydown', act.key); host.removeEventListener('click', act.click); hangar.flaps(0); pic.classList.remove('has-lever', 'has-sign', 'is-signed'); };
         set(0); say('I fixed it! Pull the yellow lever down, and watch both wings.', 'smile', FIXER);
       },
       // one light on the wing stays dark: find the bulb with the same color
       bulbs: function () {
         act.quiet = true; var pic = one('svg'), on = false, put = false; pic.classList.remove('has-torch', 'has-lens', 'has-lights'); pic.classList.add('is-broken'); allow(['lights']);
-        act.bar = function () { return [['Lights on', on], ['New bulb', put], ['Try again', act.over]]; };
+        act.order = true; act.bar = function () { return [['Lights on', on], ['New bulb', put], ['Try again', act.over]]; };
         host.addEventListener('click', act.click = function (e) {
           var g = e.target.closest('[data-tap]'), k = g && g.dataset.tap;
           if (k === 'lights') {
@@ -1714,25 +1768,34 @@
       // the list that the captain signed: read a line, look at the plane, and decide if the line is true
       list: function () {
         act.quiet = act.reads = true; var pic = one('svg'), seen = LIST.seen, now = '', busy = false, LINES = ['lights', 'covers', 'flaps', 'door', 'tail'], BAD = ['covers', 'flaps']; conf.stuck = 'right'; pic.classList.remove('has-torch', 'has-lens', 'is-signed', 'cover-off');
-        var LOOK = { lights: 'Look at the ends of both wings. Is a light on?', covers: 'Look next to the windows. Pilots put red covers there when the plane sleeps.', flaps: 'Look under the wings. Both sides should go down to the red line.', door: 'Look at the side of the plane. Is a small door open?', tail: 'Look at the tail. Does it move to both sides, just as far?' };
-        var SAW = { lights: 'Red here and green there. This line is true.', covers: 'One red cover is still on! This line isn’t true.', flaps: 'The right side stops too early. This line isn’t true.', door: 'Every small door is closed. This line is true.', tail: 'It moves to both sides. This line is true.' };
-        allow(['line', 'yes', 'no']); act.bar = function () { var n = Object.keys(seen).length; return [['1', n > 0], ['2', n > 1], ['3', n > 2], ['4', n > 3], ['5', n > 4]]; };
+        // first how it should be, then what to look at
+        var LOOK = { lights: 'A plane has a red light on one wing and a green light on the other. So other pilots see which way it flies. Do both of them blink?', covers: 'These small tubes measure how fast we fly. Red covers keep them clean when the plane is parked. Before a flight, both covers have to be off. Are they?', flaps: 'Flaps are parts of the wings that slide down. They help us fly slowly, so we can land. Both have to reach the red line. Do they?', door: 'Behind this small door are parts that Rosa checks. When it’s closed, it’s flat, and you can’t see inside. Is it closed?', tail: 'The tail helps the plane turn. It has to move to both sides, all the way to the red lines. Does it?' };
+        var AGAIN = { lights: 'Look at the two circles. One light should be red, and the other one green. Do you see both?', covers: 'Look at the circle on the left. What is hanging there?', flaps: 'Watch the circle on the right. Does the flap really reach the red line?', door: 'Look at the circle. The door is flat, and you can’t see inside. That’s how it should be.', tail: 'Watch the tail again. Does it reach the red line on both sides?' };
+        var SAW = { lights: 'Yes, one is green and one is red. This line is true.', covers: 'Right, one red cover is still on! This line isn’t true.', flaps: 'Right, one flap stops too early. This line isn’t true.', door: 'Yes, the small door is closed. This line is true.', tail: 'Yes, it moves all the way to both sides. This line is true.' };
+        // a short sign for the sounds: what moves or happens right now
+        function cue(k) { pic.setAttribute('class', pic.getAttribute('class').replace(/ ?cue-\w+/g, '')); void pic.getBoundingClientRect(); if (k) pic.classList.add('cue-' + k); }
+        function play(k) { cue(k); if (k === 'flaps') { hangar.wings(0, 0); later(function () { if (now === k) hangar.wings(1, .4); }, 60); } if (k === 'tail') hangar.move('tail', 1); wiggle('.hg-on', k === 'lights' ? 'cl-blink .5s steps(1) 3' : '', k === 'lights' ? '.9' : ''); wiggle('.hg-ribbon', k === 'covers' ? 'cl-swing .5s ease-in-out 3' : ''); }
+        // set on the parts themselves, so the round pictures move too
+        function wiggle(q, how, see) { host.querySelectorAll('#hg-plane ' + q).forEach(function (g) { g.style.animation = 'none'; void g.getBoundingClientRect(); g.style.animation = calm ? '' : how; g.style.opacity = see || ''; g.style.transformOrigin = '432px 398px'; }); }
+        host.querySelectorAll('.hg-find').forEach(function (g) { g.style.display = g.dataset.find === 'cover' ? '' : 'none'; }); one('#hg-plane .hg-shut').style.display = 'inline'; // the round pictures show only what is really there
+        allow(['line', 'yes', 'no']); act.bar = function () { return [['Lights', seen.lights], ['Covers', seen.covers], ['Flaps', seen.flaps], ['Doors', seen.door], ['Tail', seen.tail]]; };
         function show() {
           pic.classList.toggle('is-asking', !!now); pic.classList.toggle('has-answer', !!now && !busy); if (now) one('.hg-asked').textContent = one('.hg-line[data-line=' + now + '] text').textContent;
-          pic.setAttribute('data-look', now || ''); pic.classList.toggle('has-lights', now === 'lights'); 
+          pic.setAttribute('data-look', now || ''); pic.classList.toggle('has-lights', now === 'lights'); pic.classList.toggle('wants-list', !now && Object.keys(seen).length < LINES.length);
+          host.querySelectorAll('.cl-mark').forEach(function (m) { m.setAttribute('class', 'cl-mark ' + (seen[m.dataset.mark] || '')); });
         }
-        function look(k) { now = k; busy = true; show(); hangar.move(''); if (k === 'flaps') hangar.wings(1, .4); if (k === 'tail') hangar.move('tail', 1); say(LOOK[k], 'thinking'); later(function () { busy = false; show(); }, k === 'flaps' || k === 'tail' ? 2300 : 900); }
+        function look(k) { now = k; busy = true; hangar.move(''); show(); play(k); say(LOOK[k], 'smile'); later(function () { busy = false; show(); }, k === 'flaps' || k === 'tail' ? 2300 : 1200); }
         host.addEventListener('click', act.click = function (e) {
           var g = e.target.closest('[data-tap]'), k = g && g.dataset.tap; if (!g || busy) return;
           if (k === 'line') { if (seen[g.dataset.line]) return say('You checked this line already. ' + SAW[g.dataset.line], 'smile'); paper(false); return look(g.dataset.line); }
           if ((k !== 'yes' && k !== 'no') || !now) return; var bad = BAD.indexOf(now) >= 0;
-          if ((k === 'no') !== bad) { say(bad ? 'Hmm, look at the plane again. Is it really like that?' : 'Look at the plane again. I think it’s okay.', 'thinking'); var n = now; later(function () { if (now === n) { var was = one('.hg-spot[data-spot=' + n + ']'); if (was) { was.classList.remove('is-hint'); void was.getBoundingClientRect(); was.classList.add('is-hint'); } if (n === 'flaps') { hangar.wings(0, 0); later(function () { hangar.wings(1, .4); }, 500); } if (n === 'tail') hangar.move('tail', 1); } }, 500); return; }
-          seen[now] = bad ? 'is-false' : 'is-true'; var last = now, left = LINES.length - Object.keys(seen).length; now = ''; show(); hangar.move(''); if (!left) { act.over = true; done('all'); }
-          say(SAW[last] + (left ? ' Tap My list for the next line.' : ' You read the whole list. Two lines aren’t true.'), bad ? 'worried' : 'smile');
+          if ((k === 'no') !== bad) { var n = now; cue('no'); say(AGAIN[n], 'thinking'); later(function () { if (act && now === n) play(n); }, 900); return; }
+          seen[now] = bad ? 'is-false' : 'is-true'; var last = now, left = LINES.length - Object.keys(seen).length; now = ''; show(); cue('yes'); wiggle('.hg-on', ''); if (last === 'flaps') later(function () { cue('up'); }, 480); hangar.move(''); if (!left) { act.over = true; done('all'); }
+          say(SAW[last] + (left ? ' Tap the clipboard for the next line.' : ' You read the whole list. Two lines aren’t true.'), bad ? 'worried' : 'smile');
         });
-        act.help = function () { say(now ? 'Look at the plane. Is this line true? Tap Yes or No.' : LIST.open ? 'Tap a line. Then you see the plane again.' : 'Tap My list, and pick a line.', 'thinking'); };
-        act.end = function () { host.removeEventListener('click', act.click); hangar.move(''); pic.setAttribute('data-look', ''); pic.classList.remove('is-asking', 'has-answer', 'has-lights'); pic.classList.add('cover-off'); };
-        show(); say('Your name is on this list. Tap My list, and pick a line to check.', 'smile');
+        act.help = function () { if (now && !busy) play(now); say(now ? LOOK[now] : LIST.open ? 'Tap a line. Then you see the plane again.' : 'Tap the clipboard, and pick a line.', 'thinking'); };
+        act.end = function () { host.removeEventListener('click', act.click); hangar.move(''); pic.setAttribute('data-look', ''); cue(''); pic.classList.remove('wants-list', 'is-asking', 'has-answer', 'has-lights'); pic.classList.add('cover-off'); };
+        show(); say('Your name is on this list. Tap the clipboard, and pick a line to check.', 'smile');
       },
       check: function () { // the short list before a flight: fans, lights, tires
         act.quiet = false; var at_ = 0, LIST = ['Check the fans in the engines', 'Check the lights on the wings', 'Check all three pairs of tires'], SAY = ['Start with number 1. Tap Fans.', 'Now number 2. Tap Lights.', 'Now number 3. Tap Tires.'], USE = [['fan'], ['lights'], ['tires', 'set']];
@@ -1767,7 +1830,7 @@
     // It always shows what is done and what is still missing
     var barClock = 0, barWas = '';
     function bar() {
-      if (!act || !act.bar || !o.onSteps) return; var list = act.bar().map(function (b) { return { text: b[0], done: !!b[1], part: b[1] ? 1 : b[2] || 0 }; }), now = JSON.stringify(list); if (now === barWas) return; barWas = now; list.capsule = true; o.onSteps(list);
+      if (!act || !act.bar || !o.onSteps) return; var list = act.bar().map(function (b) { return { text: b[0], done: !!b[1], part: b[1] ? 1 : b[2] || 0 }; }), now = JSON.stringify(list); if (now === barWas) return; barWas = now; list.capsule = true; list.order = Boolean(act.order); o.onSteps(list);
     }
     function leave() { if (!act) return; clearInterval(barClock); barWas = ''; var a = act; if (a.end) a.end(); act = null; host.classList.remove('is-flying'); allow([]); if (o.onChat) o.onChat(null); if (o.onSteps) o.onSteps(null); }
 
@@ -1806,6 +1869,15 @@
       explain: explain,
       act: function (name, task) { if (shutFun) shutFun(); paper(false); leave(); host.querySelectorAll('.scene-light').forEach(function (g) { g.remove(); }); tour = false; var t = Object.assign({}, task), kind = t.type || name; act = {}; host.classList.toggle('is-flying', /^(level|land|steer)$/.test(kind)); ACTS[kind](t); bar(); barClock = setInterval(bar, 150); },
       close: leave, back: function () {},
+      // the phone opens over the picture: who it is, and if it still rings
+      phone: function (who, state, mood) {
+        var pic = one('svg'), g = one('.ph'); if (!who) { if (g) g.remove(); return; } if (shutFun) shutFun();
+        if (!g) { g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'ph'); pic.appendChild(g); }
+        g.classList.toggle('is-ringing', state === 'ring');
+        g.innerHTML = '<rect width="1200" height="900" fill="' + INK + '" opacity=".45"/><g class="ph-body">' + box(382, 44, 436, 812, 64, '#5F7FC4') + box(408, 92, 384, 716, 34, '#F3F7FD', 4) + box(540, 62, 120, 14, 7, '#46629F', 0) + words(600, 164, 34, state === 'ring' ? 'Calling…' : 'On the phone') +
+          '<circle class="ph-wave" cx="600" cy="388" r="150" fill="none" stroke="#8FB1EE" stroke-width="10"/><circle class="ph-wave ph-wave2" cx="600" cy="388" r="150" fill="none" stroke="#8FB1EE" stroke-width="10"/>' + dot(600, 388, 150, '#CFE4F6') + '<clipPath id="ph-face"><circle cx="600" cy="388" r="147"/></clipPath><g clip-path="url(#ph-face)">' + at(600, 408, 0, root.KidventureKids.draw(who.who, { mood: mood || 'smile', arms: 'down', mark: false }), 1.22) + '</g>' +
+          words(600, 610, 48, who.name) + words(600, 656, 30, who.at) + dot(600, 736, 42, state === 'ring' ? '#8ED3AC' : '#F07C72') + '<g transform="translate(600 736) rotate(' + (state === 'ring' ? 0 : 135) + ') scale(1.15)">' + shape('M-20 -14C-22 6 -6 22 14 20L20 12L10 4L4 8C-2 6 -6 2 -8 -4L-4 -10L-12 -20Z', WHITE, 3) + '</g></g>';
+      },
       change: function (more) { if (shutFun) shutFun(); paper(false); var all = (more || {}).people || {}, sad = Object.keys(all).some(function (w) { return /^(worried|sad|surprised|cross)$/.test((all[w] || {}).mood) && w !== 'teacher'; });
         [PILOT, FIXER].forEach(function (w) { if (sad && !all[w] && /^(happy|proud|excited)$/.test(moods[w])) face(w, 'thinking'); }); Object.keys((more || {}).people || {}).forEach(function (w) { var p = more.people[w]; if (p && p.mood) face(w, p.mood, p.arms); }); },
       show: function (what) { if (shutFun) shutFun();
