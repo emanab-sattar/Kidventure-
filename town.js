@@ -1457,16 +1457,48 @@ var TOWN_BUS_SVG = '<svg viewBox="0 0 140 56" aria-hidden="true">' +
   '<rect x="10" y="12" width="20" height="16" rx="3" fill="#E6F6FF" stroke="#514168" stroke-width="1.6"/>' +
   '<rect x="36" y="12" width="20" height="16" rx="3" fill="#E6F6FF" stroke="#514168" stroke-width="1.6"/>' +
   '<rect x="62" y="12" width="20" height="16" rx="3" fill="#E6F6FF" stroke="#514168" stroke-width="1.6"/>' +
-  // passengers in the windows
-  '<circle cx="20" cy="22" r="5" fill="#F6D2B8" stroke="#514168" stroke-width="1"/><path d="M15 21a5 5 0 0 1 10 0z" fill="#B5651D"/><circle cx="18.4" cy="22.4" r=".8" fill="#514168"/><circle cx="21.6" cy="22.4" r=".8" fill="#514168"/>' +
-  '<circle cx="46" cy="22" r="5" fill="#A86B45" stroke="#514168" stroke-width="1"/><path d="M41 21a5 5 0 0 1 10 0z" fill="#2E2238"/><circle cx="44.4" cy="22.4" r=".8" fill="#514168"/><circle cx="47.6" cy="22.4" r=".8" fill="#514168"/>' +
   '<rect x="96" y="12" width="18" height="30" rx="2" fill="#CDEBFD" stroke="#514168" stroke-width="1.6"/><path d="M105 12v30" stroke="#514168" stroke-width="1.2"/>' +
   '<path d="M120 12h10q5 0 5 6v10h-15z" fill="#E6F6FF" stroke="#514168" stroke-width="1.6" stroke-linejoin="round"/>' +
-  '<circle cx="127" cy="22" r="4.6" fill="#E0A97E" stroke="#514168" stroke-width="1"/><path d="M122.4 21a4.6 4.6 0 0 1 9.2 0z" fill="#514168"/>' +
+  '<g class="bus-people"></g>' +
   '<rect x="128" y="34" width="6" height="4" rx="1" fill="#FFFFFF" stroke="#514168" stroke-width=".8"/>' +
   '<g class="bus-wheel"><circle cx="28" cy="45" r="8" fill="#6F6A86" stroke="#514168" stroke-width="2"/><path d="M28 39v12M22 45h12" stroke="#D8CFEA" stroke-width="1.4"/></g>' +
   '<g class="bus-wheel"><circle cx="112" cy="45" r="8" fill="#6F6A86" stroke="#514168" stroke-width="2"/><path d="M112 39v12M106 45h12" stroke="#D8CFEA" stroke-width="1.4"/></g>' +
   '</svg>';
+
+// The people on the bus: new ones get on every time it comes back (loading-adventure.js asks for them)
+// skin, hair colour, shirt, hair style, extra (glasses, beard, bow)
+var TOWN_RIDERS = [
+  ['#F6D2B8', '#B5651D', '#5BD6A8', 'short'], ['#A86B45', '#2E2238', '#FF8A6B', 'curly'], ['#E0A97E', '#4A3428', '#7A9FE0', 'long'],
+  ['#F9DDC8', '#F2C14E', '#C38CFF', 'pigtails'], ['#7A4A2E', '#2E2238', '#FFD23F', 'bun'], ['#E8B78F', '#7FC4B0', '#7FC4B0', 'scarf'],
+  ['#F6D2B8', '#D9D2E6', '#8FB4F5', 'bun', 'glasses'], ['#C98B5E', '#2E2238', '#5BD6A8', 'short', 'beard'], ['#F9DDC8', '#D9583B', '#8FD0B1', 'long', 'bow'],
+  ['#8A5636', '#4A2E22', '#C38CFF', 'long', 'glasses'], ['#E0A97E', '#EE7C66', '#7A9FE0', 'cap'], ['#C98B5E', '#C38CFF', '#C38CFF', 'scarf'],
+  ['#F6D2B8', '#5E3A26', '#FFB347', 'curly', 'glasses'], ['#7A4A2E', '#2E2238', '#FF9DB8', 'pigtails', 'bow'], ['#F9DDC8', '#D9D2E6', '#6DB39A', 'short', 'beard'], ['#A86B45', '#3F8F78', '#FFD23F', 'cap']
+];
+var townRidersLeft = [];
+function townRider(x, o) {
+  var skin = o[0], hair = o[1], style = o[3], extra = o[4], ink = ' stroke="#514168" stroke-width="1" stroke-linejoin="round"', back = '', front = '<path d="M-4.7 -.8C-5 -7 5 -7 4.7 -.8C2 -1.4 0 -2.4 -1 -3.4C-2 -2 -3.4 -1.2 -4.7 -.8z" fill="' + hair + '"' + ink + '/>';
+  if (style === 'long') back = '<path d="M-5.4 6V-1C-5.4 -7.4 5.4 -7.4 5.4 -1V6z" fill="' + hair + '"' + ink + '/>';
+  if (style === 'bun') back = '<circle cy="-6" r="2.3" fill="' + hair + '"' + ink + '/>';
+  if (style === 'pigtails') back = '<ellipse cx="-6" cy="1.6" rx="1.9" ry="3" fill="' + hair + '"' + ink + '/><ellipse cx="6" cy="1.6" rx="1.9" ry="3" fill="' + hair + '"' + ink + '/>';
+  if (style === 'curly') front = '<path d="M-5 .2C-7.4 -1 -6.6 -4 -4.8 -4C-4.8 -6.6 -1.8 -7.2 -.6 -5.8C.8 -7.4 4 -6.8 4.4 -4.4C6.8 -4 7 -1 5 .2C4 -.8 3.6 -2 2.4 -2.2C.8 -1.4 -.8 -1.4 -2.4 -2.2C-3.6 -2 -4 -.8 -5 .2z" fill="' + hair + '"' + ink + '/>';
+  if (style === 'cap') front = '<path d="M-4.9 -1.4C-5 -7.4 5 -7.4 4.9 -1.4z" fill="' + hair + '"' + ink + '/><path d="M1 -1.4H7.4Q7 -3 4.6 -3z" fill="' + hair + '"' + ink + '/>';
+  if (style === 'scarf') { back = '<path d="M-6 7C-7 -8.6 7 -8.6 6 7z" fill="' + hair + '"' + ink + '/>'; front = ''; }
+  return '<g transform="translate(' + x + ' 21.4)">' + back + '<path d="M-7 8C-7 4.4 -4 4 0 4C4 4 7 4.4 7 8z" fill="' + o[2] + '"' + ink + '/>' +
+    '<circle r="' + (style === 'scarf' ? 4.2 : 4.7) + '" fill="' + skin + '"' + ink + '/>' + front +
+    (extra === 'beard' ? '<path d="M-4.4 1.4C-4 6 4 6 4.4 1.4C2 2.4 -2 2.4 -4.4 1.4z" fill="' + hair + '" stroke="#514168" stroke-width=".7"/>' : '') +
+    '<circle cx="-1.7" cy=".6" r=".8" fill="#514168"/><circle cx="1.7" cy=".6" r=".8" fill="#514168"/>' +
+    (extra === 'beard' ? '' : '<path d="M-1.2 2.3q1.2 1 2.4 0" fill="none" stroke="#514168" stroke-width=".7" stroke-linecap="round"/>') +
+    (extra === 'glasses' ? '<path d="M-.3 .6h.6" stroke="#514168" stroke-width=".7"/><circle cx="-1.9" cy=".6" r="1.6" fill="none" stroke="#514168" stroke-width=".7"/><circle cx="1.9" cy=".6" r="1.6" fill="none" stroke="#514168" stroke-width=".7"/>' : '') +
+    (extra === 'bow' ? '<path d="M3 -4.4l-2.4 -1.6v3.2zM3 -4.4l2.4 -1.6v3.2z" fill="#FF8CB8" stroke="#514168" stroke-width=".7" stroke-linejoin="round"/>' : '') + '</g>';
+}
+function townBusPeople() {
+  // like a pack of cards: nobody rides again until everyone else has had a turn
+  if (townRidersLeft.length < 3) townRidersLeft = TOWN_RIDERS.filter(function (o) { return townRidersLeft.indexOf(o) < 0 && townLastRiders.indexOf(o) < 0; }).sort(function () { return Math.random() - .5; }).concat(townRidersLeft);
+  townLastRiders = townRidersLeft.splice(-3);
+  return '<clipPath id="townBusWin"><path d="M10.8 12.8h18.4v14.4H10.8zM36.8 12.8h18.4v14.4H36.8zM120.6 12.6H130q4.4 0 4.4 5.4v9.4H120.6z"/></clipPath>' +
+    '<g clip-path="url(#townBusWin)">' + townRider(20, townLastRiders[0]) + townRider(46, townLastRiders[1]) + townRider(127, townLastRiders[2]) + '</g>';
+}
+var townLastRiders = [];
 
 // The book your animal carries (closed), and the open book while reading
 function townHeldBookSvg(color, open) {
