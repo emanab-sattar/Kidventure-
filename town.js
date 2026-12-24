@@ -96,7 +96,7 @@ var TOWN_HELP = {
 var TOWN_MAX_SUM = 40;
 
 // What you have collected in town (kept while you go in and out of places)
-var townBag = { bakeSpent: 0, treats: 0, groceries: 0, books: 0, waves: 0, rides: 0, treatList: [], groceryList: [] }; // what is in your bakery bag and your grocery bag
+var townBag = { bakeSpent: 0, treats: 0, groceries: 0, books: 0, waves: 0, rides: 0, treatList: [], groceryList: [], cake: null }; // what is in your bakery bag and your grocery bag
 
 // ----- Small drawing helpers -----
 var TOWN_LINE = 'stroke="#514168" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"';
@@ -392,6 +392,15 @@ function townMouseDoor(i, x, y) {
     '<text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 4) + '" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="11" fill="#514168">' + (i + 1) + '</text></g></g>';
 }
 
+// The hands show the real time and keep moving. Each one starts part of the way round.
+function townClockHands() {
+  var now = new Date(), s = now.getSeconds(), m = now.getMinutes() * 60 + s, h = now.getHours() % 12 * 3600 + m;
+  function hand(length, width, color, round, at) { // round: seconds for one full turn
+    return '<path class="town-clock-hand" style="animation-duration: ' + round + 's; animation-delay: -' + at + 's" d="M330 58v-' + length + '" stroke="' + color + '" stroke-width="' + width + '" stroke-linecap="round"/>';
+  }
+  return hand(7, 2.4, '#514168', 43200, h) + hand(11, 1.8, '#514168', 3600, m) + hand(11.5, 1, '#FF4F93', 60, s);
+}
+
 function drawTownHouseArt() {
   var L = ADV_LINE;
   var stairs = '';
@@ -412,7 +421,7 @@ function drawTownHouseArt() {
     '<rect y="228" width="640" height="32" fill="#E2B88A" ' + L + '/>' +
     advRepeat(8, function (i) { return '<path d="M' + (i * 80 + 30) + ' 228v32" stroke="#C99A6B" stroke-width="1.6"/>'; }) +
     // fairy lights along the ceiling
-    townLights(0, 6, 210, 6, 14, 14, TOWN_LIGHT_LOOKS.house) + townLights(210, 6, 420, 6, 14, 14, TOWN_LIGHT_LOOKS.house) +
+    townLights(0, 6, 210, 6, 14, 14, TOWN_LIGHT_LOOKS.house) + townLights(210, 6, 420, 6, 14, 14, TOWN_LIGHT_LOOKS.house) + townLights(420, 6, 640, 6, 14, 14, TOWN_LIGHT_LOOKS.house) +
     // the door back outside
     '<g class="adv-tap town-door" data-door="exit"><rect x="16" y="120" width="44" height="108" rx="4" fill="#BFE7FF" ' + L + '/>' +
     '<g class="town-door-leaf"><rect x="16" y="120" width="44" height="108" rx="4" fill="#8E63D6" ' + L + '/><circle cx="52" cy="176" r="2.4" fill="#FFE066"/>' +
@@ -420,11 +429,11 @@ function drawTownHouseArt() {
     '<rect x="20" y="104" width="36" height="12" rx="3" fill="#6CC46A" ' + L + '/><text x="38" y="113" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="8" fill="#FFFFFF">OUT</text>' +
     // pictures and a clock on the wall
     '<rect x="96" y="54" width="56" height="40" rx="3" fill="#FFFFFF" stroke="#C98B5A" stroke-width="4"/><path d="M100 90l14-16 10 10 8-8 16 14z" fill="#8FCF6E" stroke="#514168" stroke-width="1.2" stroke-linejoin="round"/><circle cx="140" cy="66" r="4.5" fill="#FFE066"/>' +
-    '<rect x="166" y="60" width="34" height="30" rx="3" fill="#FFFFFF" stroke="#C98B5A" stroke-width="4"/><path d="M177 80c-4-4-10 0-6 6l6 5 6-5c4-6-2-10-6-6z" fill="#FF6B9A"/>' +
+    '<rect x="166" y="60" width="34" height="30" rx="3" fill="#FFFFFF" stroke="#C98B5A" stroke-width="4"/><path d="M183 84.500c-13 -8.500 -11 -17.500 -5.500 -17.500q4 0 5.500 4q1.500 -4 5.500 -4c5.500 0 7.500 9 -5.500 17.500z" fill="#FF6B9A" stroke="#514168" stroke-width="1.200" stroke-linejoin="round"/>' +
     // the clock (tap: the hands spin round and it chimes)
     '<g class="adv-tap town-clock" data-tap="clock"><circle cx="330" cy="58" r="16" fill="#FFFFFF" ' + L + '/>' +
     '<circle cx="330" cy="45" r="1.2" fill="#514168"/><circle cx="343" cy="58" r="1.2" fill="#514168"/><circle cx="330" cy="71" r="1.2" fill="#514168"/><circle cx="317" cy="58" r="1.2" fill="#514168"/>' +
-    '<g class="adv-abs town-clock-hands"><path d="M330 58v-10M330 58l7 4" stroke="#514168" stroke-width="2" stroke-linecap="round"/></g></g>' +
+    '<g class="adv-abs town-clock-hands">' + townClockHands() + '</g><circle cx="330" cy="58" r="1.800" fill="#514168"/></g>' +
     // a rug, the sofa with cushions, and a teddy
     '<ellipse cx="200" cy="242" rx="96" ry="10" fill="#C38CFF" opacity=".55"/><ellipse cx="200" cy="242" rx="70" ry="6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="6 5"/>' +
     // the sofa (tap it, or press Up next to it, to sit down)
@@ -479,6 +488,523 @@ function drawTownHouseArt() {
 }
 
 // ----- Inside the bakery: tap a treat and the baker gives it to you -----
+// ----- The cake you make at the bakery: tap the big cake to open the cake kitchen -----
+// Stack the layers, pour the icing, drag the decorations on, put something on top. Then it goes in a box, and you pay.
+// The layers wear the colours of the town: the pink house, the purple roof, the blue library, the mint supermarket and the yellow bus
+var TOWN_CAKE_FLAVORS = { pink: ['Pink diamonds', '#FF9CC4', 'quilt'], cream: ['Pearls and bows', '#FFF4EC', 'swag'], lilac: ['Purple stripes', '#B28CF0', 'stripes'], blue: ['Blue sky', '#8FCBFA', 'clouds'], mint: ['Mint frills', '#93E0BC', 'frills'], lemon: ['Yellow dots', '#FFDC6B', 'dots'] }; // name, colour, pattern
+var TOWN_CAKE_ICINGS = { white: ['Vanilla icing', '#FFFFFF', 'gold'], berry: ['Strawberry icing', '#FF6FA8', 'white'], purple: ['Grape icing', '#9B74E8', 'gold'], sky: ['Blueberry icing', '#5FB2F5', 'cream'], mint: ['Mint icing', '#5FCFA0', 'white'], lemon: ['Lemon icing', '#FFD23F', 'pink'] }; // name, icing, what goes around the bottom
+var TOWN_CAKE_BITS = { sprinkles: 'Sprinkles', bow: 'Bow', butterfly: 'Butterfly', gem: 'Gem', heart: 'Heart', star: 'Star', moon: 'Moon', cloud: 'Cloud', lolly: 'Lollipop', candy: 'Candy', rose: 'Rose', tulip: 'Tulip', daisy: 'Daisy', leaf: 'Leaf' };
+var TOWN_CAKE_TOPS = { crown: 'Crown', rainbow: 'Rainbow', flowers: 'Flowers', bow: 'Bow', candles: 'Candles' };
+var TOWN_CAKE_TIERS = [178, 132, 88]; // how wide each layer is, from the bottom up
+var TOWN_CAKE_LAYER = 48;             // how tall each layer is
+var TOWN_SPRINKLES = ['#FF5C9E', '#FFD23F', '#5FAEF5', '#5BD6A8', '#A66BE0', '#FFFFFF'];
+var TOWN_CAKE_MAX_BITS = 40, TOWN_CAKE_MAX_SPRINKLES = 160;
+function townNewCake() { return { layers: [], top: '', lit: true }; } // a layer is { flavor, icing, bits }
+function townCakePrice(cake) { return cake.layers.length * 2 + (cake.top ? 1 : 0); } // 2 coins for a layer, 1 for the top
+
+// Everything sweet that goes on a cake. Each drawing is around (0, 0).
+var TOWN_SWEETS = (function () {
+  var T = 'stroke="#514168" stroke-width="1.500" stroke-linejoin="round" stroke-linecap="round"';
+  var S = {};
+  S.at = function (x, y, size, art, turn) { return '<g class="adv-abs" transform="translate(' + (+x).toFixed(1) + ' ' + (+y).toFixed(1) + ') rotate(' + (turn || 0) + ') scale(' + size + ')">' + art + '</g>'; };
+  function shine(d) { return '<path d="' + d + '" fill="none" stroke="#FFFFFF" stroke-width="1.800" stroke-linecap="round" opacity=".85"/>'; }
+  S.pearl = function (x, y, r, color) { return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '" fill="' + color + '" stroke="#514168" stroke-width="1.200"/><circle cx="' + (x - r * .3).toFixed(1) + '" cy="' + (y - r * .35).toFixed(1) + '" r="' + r * .32 + '" fill="#FFFFFF"/>'; };
+  S.bow = function (color, dark, light) {
+    return '<path d="M-2 2q-5 9 -11 14l6 .5 2 4q5 -8 6 -16zM2 2q5 9 11 14l-6 .5 -2 4q-5 -8 -6 -16z" fill="' + dark + '" ' + T + '/><path d="M0 0C-7 -13 -22 -13 -20 0C-19 10 -7 8 0 0zM0 0C7 -13 22 -13 20 0C19 10 7 8 0 0z" fill="' + color + '" ' + T + '/>' +
+      '<path d="M-5 -1q-6 -4 -11 -1.500M5 -1q6 -4 11 -1.500" fill="none" stroke="' + dark + '" stroke-width="1.500" stroke-linecap="round"/><ellipse rx="4" ry="4.800" fill="' + light + '" ' + T + '/>';
+  };
+  S.pinkBow = S.bow('#FF7FB2', '#E0538F', '#FFC0D8');
+  S.butterfly = '<path d="M0 -1C-5 -15 -20 -14 -17 -4C-16 1 -8 2 0 1zM0 -1C5 -15 20 -14 17 -4C16 1 8 2 0 1z" fill="#B794F4" ' + T + '/><path d="M0 1C-9 2 -14 8 -10 12C-6 15 -1 8 0 1zM0 1C9 2 14 8 10 12C6 15 1 8 0 1z" fill="#FFA9CB" ' + T + '/><circle cx="-11" cy="-6" r="2.300" fill="#FFFFFF"/><circle cx="11" cy="-6" r="2.300" fill="#FFFFFF"/><path d="M0 -5v13" stroke="#514168" stroke-width="3" stroke-linecap="round"/><path d="M0 -6q-1 -5 -4 -6M0 -6q1 -5 4 -6" fill="none" ' + T + '/>';
+  S.gem = '<path d="M-8 -9h16l6 7 -14 14 -14 -14z" fill="#8FCBFA" ' + T + '/><path d="M-14 -2h28M-8 -9l3 7 5 14 5 -14 3 -7M-5 -2l5 -7 5 7" fill="none" stroke="#FFFFFF" stroke-width="1.300" stroke-linejoin="round" opacity=".9"/>';
+  S.heart = '<path d="M0 13C-17 2 -16 -12 -7.500 -12Q-2 -12 0 -6Q2 -12 7.500 -12C16 -12 17 2 0 13z" fill="#FF6FA8" ' + T + '/>' + shine('M-10 -3q0 -5 4 -5.500');
+  S.star = '<path d="M0 -13Q2 -4.500 3.500 -4.500T13 -3.500Q6.500 1.500 6 3T8 11.500Q1.500 7.500 0 7.500T-8 11.500Q-5.500 4.500 -6 3T-13 -3.500Q-5 -3.500 -3.500 -4.500T0 -13z" fill="#FFD94F" ' + T + '/>' + shine('M-6 -1.500q3 0 4 -2.500');
+  S.moon = '<path d="M4 -13a13.500 13.500 0 1 0 9 18a11 11 0 0 1 -9 -18z" fill="#FFE27A" ' + T + '/><path d="M-4 1q2 2 4 .5" fill="none" ' + T + '/><circle cx="-6" cy="5" r="1.800" fill="#FFB3CF"/>';
+  S.cloud = '<path d="M-17 7q-7 -1 -6 -7q1 -5 7 -5q2 -9 11 -8q7 0 9 6q9 -3 13 3q6 0 6 6q0 5 -6 5z" fill="#FFFFFF" ' + T + '/><path d="M-13 2q6 3 11 0" fill="none" stroke="#C9B2F2" stroke-width="1.600" stroke-linecap="round"/>';
+  S.lolly = '<path d="M0 8v19" stroke="#514168" stroke-width="5" stroke-linecap="round"/><path d="M0 8v19" stroke="#FFFFFF" stroke-width="2.200" stroke-linecap="round"/><circle r="12" fill="#FF8CB8" ' + T + '/><path d="M0 0c3 -4 8 0 5.500 4.500c-3.500 5.500 -12 3 -11.500 -4.500c.5 -7 9.500 -9.500 14 -4" fill="none" stroke="#FFFFFF" stroke-width="2.800" stroke-linecap="round"/>';
+  S.candy = '<path d="M-9 0l-9 -6v12zM9 0l9 -6v12z" fill="#C6A5F7" ' + T + '/><circle r="10" fill="#7FDDB3" ' + T + '/><path d="M-5 -7q5 7 0 14M2 -8.500q5 8.500 0 17" fill="none" stroke="#FFFFFF" stroke-width="2.600" stroke-linecap="round"/>';
+  S.rose = function (dark, color, light) {
+    return '<path d="M-1 -9C-7 -11 -12 -5 -9.500 0C-12 5 -7 11 -1 9C3 12 10 8 9.500 2.500C12.500 -2.500 9 -9 4 -8C2 -10.500 0 -10 -1 -9z" fill="' + color + '" ' + T + '/><path d="M-7 -2.500C-6.500 -8 6 -9 7 -2.500C7.300 3 2.500 6.500 -.5 6.500C-4 6.500 -7.500 2.500 -7 -2.500z" fill="' + light + '"/>' +
+      '<path d="M-9 .5C-5.600 1.600 -4.800 7.200 .8 7C5.600 6.500 5.600 2.500 9.500 2.100M-6.500 -2C-5.600 -7 4.900 -7.700 6.500 -2.400C6.800 1.700 3.300 4.400 0 4.200C-2.900 3.900 -3.900 .8 -2.600 -1.300C-1 -3.600 2.600 -2.800 2.400 -.3" fill="none" stroke="' + dark + '" stroke-width="1.500" stroke-linecap="round"/>';
+  };
+  S.pinkRose = S.rose('#C93F7C', '#FF7FB0', '#FFB0CE');
+  S.whiteRose = S.rose('#E08CB0', '#FFE3EE', '#FFF7FA');
+  S.redRose = S.rose('#A92E66', '#EC5B95', '#FF8CB8');
+  S.leaf = '<path d="M0 0q-9 -6 -4 -17q9 5 4 17z" fill="#8ED18F" ' + T + '/><path d="M-.5 -3l-2 -8" stroke="#4F9A5C" stroke-width="1.200" stroke-linecap="round"/>';
+  S.tulip = function (color, light) {
+    return '<path d="M0 7V25" stroke="#5FAE6A" stroke-width="2.400" stroke-linecap="round"/><path d="M0 24q-9 -2 -9 -13q8 3 9 13z" fill="#8ED18F" ' + T + '/><path d="M-7 -8Q-3 -4 0 -12Q3 -4 7 -8Q10 5 0 9Q-10 5 -7 -8z" fill="' + color + '" ' + T + '/><path d="M0 -10Q-5.500 1 0 7.500Q5.500 1 0 -10z" fill="' + light + '"/>';
+  };
+  S.daisy = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return '<ellipse class="adv-abs" cy="-7.500" rx="2.900" ry="4.800" fill="#FFFFFF" stroke="#514168" stroke-width="1.100" transform="rotate(' + i * 40 + ')"/>'; }).join('') + '<circle r="4.200" fill="#FFD23F" ' + T + '/>';
+  S.crown = '<path d="M-25 4l-5 -27 14 10 16 -20 16 20 14 -10 -5 27q-25 7 -50 0z" fill="#FFD34F" ' + T + '/><path d="M-25 -2q25 7 50 0" fill="none" stroke="#E59C22" stroke-width="2"/><path d="M-22 -9l-1.500 -7M9 -21l-6 -8" stroke="#FFF4C8" stroke-width="2.400" stroke-linecap="round"/>' +
+    S.pearl(-30, -24, 3.600, '#FFA9CB') + S.pearl(0, -34, 4.200, '#FFA9CB') + S.pearl(30, -24, 3.600, '#FFA9CB') + S.at(0, -8, .5, S.heart) + S.pearl(-14, -6, 2.400, '#FFFFFF') + S.pearl(14, -6, 2.400, '#FFFFFF');
+  S.rainbow = ['#FF7FB2', '#FFB45E', '#FFE066', '#7FDDB3', '#7FC4FA', '#B794F4'].map(function (c, i) { var r = 34 - i * 4.500; return '<path d="M' + -r + ' 4a' + r + ' ' + r + ' 0 0 1 ' + r * 2 + ' 0" fill="none" stroke="' + c + '" stroke-width="5"/>'; }).join('') +
+    '<path d="M-36.500 4a36.500 36.500 0 0 1 73 0M-9 4a9 9 0 0 1 18 0" fill="none" ' + T + '/>' + S.at(-25, 4, .72, S.cloud) + S.at(25, 4, .72, S.cloud);
+  S.flowers = S.at(-20, -17, .95, S.tulip('#FF8CB8', '#FFC0D8'), -20) + S.at(20, -17, .95, S.tulip('#FFD23F', '#FFEDA8'), 20) + S.at(0, -25, 1.050, S.tulip('#A66BE0', '#CDB0F5')) +
+    S.at(-22, 1, 1, S.leaf, -65) + S.at(22, 1, 1, S.leaf, 70) + S.at(-12, -4, 1, S.whiteRose) + S.at(12, -4, 1, S.pinkRose) + S.at(0, 4, 1.100, S.redRose) + S.at(-22, 5, .62, S.daisy) + S.at(22, 5, .62, S.daisy);
+  S.swirl = function (color, dark) { // a peak of piped cream
+    return '<path d="M-10 3q-3 -8 5 -9q-1 -6 5 -7q0 -4 3 -5q1.500 3 0 5q5.500 1 4 7q7 1 4 9q-10 5 -21 0z" fill="' + color + '" ' + T + '/><path d="M-5 -6q5 2.500 9.500 .5M-7 -.5q6.500 3 14 .3" fill="none" stroke="' + dark + '" stroke-width="1.500" stroke-linecap="round"/>';
+  };
+  S.twinkle = 'M0 -9Q1.200 -1.200 9 0Q1.200 1.200 0 9Q-1.200 1.200 -9 0Q-1.200 -1.200 0 -9z'; // a sparkle
+  return S;
+})();
+
+function townCakeBit(kind) {
+  var S = TOWN_SWEETS, T = TOWN_INK;
+  switch (kind) {
+    case 'bow': return S.at(0, -2, .62, S.pinkBow);
+    case 'butterfly': return S.at(0, 0, .7, S.butterfly);
+    case 'gem': return S.at(0, -1, .8, S.gem);
+    case 'heart': return S.at(0, 0, .78, S.heart);
+    case 'star': return S.at(0, 0, .85, S.star);
+    case 'moon': return S.at(0, 0, .78, S.moon);
+    case 'cloud': return S.at(0, 1.500, .7, S.cloud);
+    case 'lolly': return S.at(1, -4, .6, S.lolly, 12);
+    case 'candy': return S.at(0, 0, .8, S.candy, -18);
+    case 'rose': return S.at(0, 0, 1, S.pinkRose);
+    case 'tulip': return S.at(0, -4, .62, S.tulip('#A66BE0', '#CDB0F5'));
+    case 'daisy': return S.at(0, 0, .85, S.daisy);
+    case 'leaf': return S.at(-2, 8, 1, S.leaf, 28);
+    default: return '<g class="adv-abs" transform="rotate(28)"><path d="M-5.500 -4h11l1 13q-6.500 2 -13 0z" fill="#E4F4FF" ' + T + '/><path d="M-4 1l2 2M1 0l3 1M-2 6l3 -1M3 7l1 -3" stroke="#FF5C9E" stroke-width="1.700" stroke-linecap="round"/><path d="M-4.500 5v2M0 2l1 1" stroke="#FFB200" stroke-width="1.700" stroke-linecap="round"/><path d="M-5.500 -4q0 -5.500 5.500 -5.500t5.500 5.500z" fill="#FF8CB8" ' + T + '/></g>'; // the sprinkle shaker
+  }
+}
+
+function townCakeTop(kind, lit) { // stands on y = 0
+  var S = TOWN_SWEETS, T = TOWN_INK;
+  switch (kind) {
+    case 'crown': return S.at(0, 1, .95, S.crown);
+    case 'rainbow': return S.at(0, 1, 1, S.rainbow);
+    case 'flowers': return S.at(0, 0, 1, S.flowers);
+    case 'bow': return S.at(0, -12, 1.250, S.pinkBow);
+    case 'candles': return [[-22, 1, '#5FAEF5'], [0, 5, '#FF6FA8'], [22, 1, '#A66BE0']].map(function (c) {
+      return '<g class="adv-abs" transform="translate(' + c[0] + ' ' + c[1] + ')"><rect x="-3.600" y="-27" width="7.200" height="28" rx="2" fill="#FFFFFF" ' + T + '/><rect x="-10" y="-50" width="20" height="52" fill="#FFFFFF" opacity="0"/><path d="M-3 -18l6 -5M-3 -10l6 -5M-3 -2l6 -5" stroke="' + c[2] + '" stroke-width="2.600"/><path d="M0 -27v-4" stroke="#514168" stroke-width="1.300"/>' +
+        (lit === false ? '<path d="M0 -34q-3 -4 0 -7t0 -7" fill="none" stroke="#C9BEDA" stroke-width="1.600" stroke-linecap="round"/>' : '<circle cy="-38" r="11" fill="#FFE680" opacity=".45"/><g class="cake-flame"><path d="M0 -47q7.500 9 0 16q-7.500 -7 0 -16z" fill="#FF9A3D" ' + T + '/><path d="M0 -40q3 4.500 0 8q-3 -3.500 0 -8z" fill="#FFE680"/></g>') + '</g>';
+    }).join('');
+    default: return '';
+  }
+}
+
+// The soft light on the layers and the shapes that hold the patterns in. Kept once on the page, so every little cake can use them.
+function townCakeDefs() {
+  if (document.getElementById('town-cake-defs')) return;
+  var svg = svgFrom('<defs>' + Object.keys(TOWN_CAKE_FLAVORS).map(function (id) {
+    return '<linearGradient id="cake-side-' + id + '"><stop offset="0" stop-color="#7B4FC0" stop-opacity=".12"/><stop offset=".1" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".22" stop-color="#FFFFFF" stop-opacity=".55"/><stop offset=".45" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#6A3FB5" stop-opacity=".27"/></linearGradient>';
+  }).join('') + TOWN_CAKE_TIERS.map(function (w, i) { return '<clipPath id="cake-clip-' + i + '"><path d="' + townTierShape(w / 2) + '"/></clipPath>'; }).join('') + '</defs>');
+  document.body.appendChild(svg);
+  function svgFrom(inner) {
+    var el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    el.setAttribute('id', 'town-cake-defs');
+    el.setAttribute('aria-hidden', 'true');
+    el.setAttribute('width', '0');
+    el.setAttribute('height', '0');
+    el.style.position = 'absolute';
+    el.innerHTML = inner;
+    return el;
+  }
+}
+function townTierShape(r) { var ry = r * .18, top = -TOWN_CAKE_LAYER; return 'M' + -r + ' ' + top + 'V0A' + r + ' ' + ry + ' 0 0 0 ' + r + ' 0V' + top + 'A' + r + ' ' + ry + ' 0 0 1 ' + -r + ' ' + top + 'z'; }
+
+// One layer, standing on (0, 0). i: which layer it is (0 is the bottom)
+function townCakeTier(layer, i) {
+  townCakeDefs();
+  var S = TOWN_SWEETS, r = TOWN_CAKE_TIERS[i] / 2, ry = r * .18, H = TOWN_CAKE_LAYER, top = -H, k, x;
+  var flavor = TOWN_CAKE_FLAVORS[layer.flavor], icing = TOWN_CAKE_ICINGS[layer.icing], pattern = flavor[2];
+  var T = 'stroke="#514168" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
+  function front(x) { return ry * Math.sqrt(Math.max(0, 1 - (x / r) * (x / r))); } // the round front edge
+  function around(count, y, make) { // things standing around the front, the middle ones last
+    var spots = [];
+    for (var n = 0; n <= count; n++) spots.push([r * Math.cos(Math.PI * n / count), y + ry * Math.sin(Math.PI * n / count)]);
+    return spots.sort(function (p, q) { return p[1] - q[1]; }).map(function (p) { return make(p[0], p[1]); }).join('');
+  }
+  var out = '<path d="' + townTierShape(r) + '" fill="' + flavor[1] + '"/><g clip-path="url(#cake-clip-' + i + ')">';
+  if (pattern === 'quilt') {
+    for (k = -9; k <= 9; k++) out += '<path d="M' + (k * 18 - 40) + ' ' + (top - 10) + 'l80 80M' + (k * 18 + 40) + ' ' + (top - 10) + 'l-80 80" stroke="#FFFFFF" stroke-width="1.500" opacity=".85"/>';
+  } else if (pattern === 'stripes') {
+    for (k = 0; k < 13; k++) { var a = -r * Math.cos(Math.PI * k / 13), b = -r * Math.cos(Math.PI * (k + .5) / 13); out += '<path d="M' + a + ' ' + top + 'V' + (front(a) + 1) + 'L' + b + ' ' + (front(b) + 1) + 'V' + top + 'z" fill="#FFFFFF" opacity=".6"/>'; }
+  } else if (pattern === 'frills') {
+    for (k = 3; k >= 0; k--) {
+      var y = top + 11 + k * 12, n = Math.round(r / 6), d = 'M' + r + ' ' + (y - 20) + 'V' + y;
+      for (var q = n; q > 0; q--) { var x1 = -r + 2 * r * (q - 1) / n, x0 = -r + 2 * r * q / n; d += 'Q' + (x0 + x1) / 2 + ' ' + (y + front((x0 + x1) / 2) + 9) + ' ' + x1 + ' ' + (y + front(x1)); }
+      out += '<path d="' + d + 'V' + (y - 20) + 'z" fill="' + (k % 2 ? flavor[1] : '#D3F5E4') + '" stroke="#514168" stroke-width="1.100" stroke-linejoin="round"/>';
+    }
+  } else if (pattern === 'dots') {
+    for (k = 0; k < 3; k++) for (q = 0; q < 12; q++) { x = -r * Math.cos(Math.PI * (q + (k % 2 ? .5 : 0)) / 11); out += '<ellipse cx="' + x.toFixed(1) + '" cy="' + (top + 11 + k * 15 + front(x)).toFixed(1) + '" rx="' + (3.300 * Math.max(.35, front(x) / ry)).toFixed(1) + '" ry="3.300" fill="#FFFFFF"/>'; }
+  } else if (pattern === 'clouds') {
+    out += [[-.62, -26, .42], [-.12, -12, .5], [.42, -25, .46], [.8, -10, .36], [-.9, -7, .34]].map(function (c) { return '<g opacity=".9">' + S.at(c[0] * r, c[1] + front(c[0] * r), c[2], '<path d="M-17 7q-7 -1 -6 -7q1 -5 7 -5q2 -9 11 -8q7 0 9 6q9 -3 13 3q6 0 6 6q0 5 -6 5z" fill="#FFFFFF"/>') + '</g>'; }).join('') +
+      [[-.36, -30], [.14, -31], [.62, -6], [-.42, -5]].map(function (c) { return '<path class="adv-abs" transform="translate(' + c[0] * r + ' ' + (c[1] + front(c[0] * r)) + ') scale(.5)" d="' + S.twinkle + '" fill="#FFF0A8"/>'; }).join('');
+  }
+  out += '</g><path d="' + townTierShape(r) + '" fill="url(#cake-side-' + layer.flavor + ')" ' + T + '/>';
+  if (pattern === 'swag') { // strings of pearls with little bows
+    var count = i === 2 ? 3 : i === 1 ? 4 : 5, start = top + (icing ? 19 : 11);
+    for (k = 0; k < count; k++) for (q = 0; q <= 7; q++) { x = r * (Math.cos(Math.PI * (1 - k / count)) * (1 - q / 7) + Math.cos(Math.PI * (1 - (k + 1) / count)) * q / 7); out += S.pearl(x, start + front(x) + Math.sin(Math.PI * q / 7) * 11, 2.300, '#FFD978'); }
+    for (k = 1; k < count; k++) { x = r * Math.cos(Math.PI * k / count); out += S.at(x, start + front(x), .46, S.pinkBow); }
+  }
+  if (!icing) return out + '<ellipse cx="0" cy="' + top + '" rx="' + r + '" ry="' + ry + '" fill="' + flavor[1] + '" ' + T + '/><ellipse cx="0" cy="' + top + '" rx="' + (r - 1) + '" ry="' + (ry - 1) + '" fill="#FFFFFF" opacity=".5"/>';
+  // icing that runs down in round drops
+  var LONG = [9, 18, 7, 13, 21, 8, 15, 6, 12], drops = Math.round(2 * r / 17), step = 2 * r / drops, wide = step * .29, gap = step / 2 - wide;
+  var line = 'M' + -r + ' ' + top, shine = '';
+  for (k = 0; k < drops; k++) {
+    var l = -r + k * step + gap, e = l + wide * 2, y0 = top + front((l + e) / 2), low = y0 + 5 + LONG[(k + i * 2) % LONG.length];
+    line += (k ? 'Q' + (l - gap) + ' ' + (top + front(l - gap) + 3) + ' ' : 'L') + l + ' ' + (y0 + 7) + 'V' + low + 'A' + wide + ' ' + wide + ' 0 0 0 ' + e + ' ' + low + 'V' + (y0 + 7);
+    if (low - y0 > 12) shine += 'M' + (l + wide * .65) + ' ' + (y0 + 6) + 'V' + (low - 1);
+  }
+  out += '<g class="cake-icing"><path d="' + line + 'L' + r + ' ' + top + 'A' + r + ' ' + ry + ' 0 0 0 ' + -r + ' ' + top + 'z" fill="' + icing[1] + '" ' + T + '/><path d="' + shine + '" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".7"/></g>' +
+    '<ellipse cx="0" cy="' + (top + .5) + '" rx="' + (r - 6) + '" ry="' + (ry - 2.500) + '" fill="#FFFFFF" opacity=".28"/>';
+  // pearls or piped cream all around the bottom
+  var trim = icing[2];
+  if (trim === 'gold' || trim === 'white') return out + around(Math.round(Math.PI * r / 9), .5, function (x, y) { return S.pearl(x, y, 4, trim === 'gold' ? '#FFD978' : '#FFFFFF'); });
+  return out + around(Math.round(Math.PI * r / 16), 1.500, function (x, y) { return S.at(x, y, .66, trim === 'pink' ? S.swirl('#FFA9CB', '#D9558A') : S.swirl('#FFFFFF', '#C9B2F2')); });
+}
+function townCakeBitArt(b, n) {
+  if (b.kind === 'dot') return '<path class="adv-abs cake-dot" transform="translate(' + b.x + ' ' + b.y + ') rotate(' + b.turn + ')" d="M-2.200 0h4.400" stroke="#514168" stroke-width="3.400" stroke-linecap="round"/><path class="adv-abs" transform="translate(' + b.x + ' ' + b.y + ') rotate(' + b.turn + ')" d="M-2.200 0h4.400" stroke="' + b.color + '" stroke-width="2.500" stroke-linecap="round"/>';
+  return '<g class="adv-abs cake-bit" data-bit="' + n + '" transform="translate(' + b.x + ' ' + b.y + ') scale(1.100)"><circle r="13" fill="#FFFFFF" opacity="0"/>' + townCakeBit(b.kind) + '</g>';
+}
+function townCakeBitsArt(layer) { return (layer.bits || []).map(townCakeBitArt).join(''); }
+
+// The whole cake, standing on (0, 0)
+function townCakeArt(cake) {
+  var n = cake.layers.length;
+  function each(make) { return cake.layers.map(function (layer, i) { return '<g class="adv-abs" transform="translate(0 ' + -i * TOWN_CAKE_LAYER + ')">' + make(layer, i) + '</g>'; }).join(''); }
+  if (!n) return '';
+  return each(function (layer, i) { return '<g class="cake-tier" data-tier="' + i + '">' + townCakeTier(layer, i) + '</g>'; }) +
+    '<g class="adv-abs" transform="translate(0 ' + -n * TOWN_CAKE_LAYER + ')"><g class="cake-top" data-top="1">' + townCakeTop(cake.top, cake.lit) + '</g></g>' +
+    each(function (layer, i) { return '<g class="cake-tier" data-tier="' + i + '" data-bits="1">' + townCakeBitsArt(layer) + '</g>'; }); // the decorations are in front
+}
+
+// The cake box, standing on (0, 0): a pink box with a big window, so you can see your cake inside
+function townCakeBoxSize(cake) { return { w: 216, h: cake.layers.length * TOWN_CAKE_LAYER + (cake.top ? 70 : 38) }; }
+function townCakeBoxArt(cake) {
+  var b = townCakeBoxSize(cake), x = b.w / 2, y = -b.h + 18, L = 'stroke="#514168" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+  return '<path fill-rule="evenodd" d="M' + -x + ' ' + y + 'H' + x + 'V18H' + -x + 'zM' + (-x + 14) + ' ' + (y + 12) + 'V' + 2 + 'q0 6 6 6H' + (x - 20) + 'q6 0 6 -6V' + (y + 12) + 'z" fill="#FF9CC2" ' + L + '/>' +
+    '<path d="M' + (-x + 24) + ' ' + (y + 62) + 'l34 -40M' + (-x + 24) + ' ' + (y + 84) + 'l50 -60" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".55"/>' +
+    '<path d="M' + (-x - 7) + ' ' + (y - 20) + 'H' + (x + 7) + 'V' + y + advRepeat(10, function () { return 'q' + -(b.w + 14) / 20 + ' 14 ' + -(b.w + 14) / 10 + ' 0'; }) + 'z" fill="#FFFFFF" ' + L + '/><path d="M' + (-x - 7) + ' ' + (y - 11) + 'H' + (x + 7) + '" stroke="#A66BE0" stroke-width="7"/><path d="M' + (-x - 7) + ' ' + (y - 20) + 'H' + (x + 7) + 'V' + y + 'M' + (-x - 7) + ' ' + (y - 20) + 'V' + y + '" fill="none" ' + L + '/>' +
+    '<g class="adv-abs" transform="translate(0 ' + (y - 14) + ') scale(1.350)"><g class="cake-box-bow">' + TOWN_SWEETS.at(0, -9, 1.250, TOWN_SWEETS.bow('#B682F0', '#8E63D6', '#E0CCF9')) + '</g></g>';
+}
+function townBoxedCakeArt(cake) { // the closed box with the cake in it
+  var b = townCakeBoxSize(cake);
+  return '<rect x="' + -b.w / 2 + '" y="' + (-b.h + 18) + '" width="' + b.w + '" height="' + b.h + '" fill="#FFF1F7"/>' + townCakeArt(cake) + townCakeBoxArt(cake);
+}
+// the box your animal carries
+function townCarriedCakeSvg() {
+  var b = townCakeBoxSize(townBag.cake);
+  return '<svg viewBox="-120 ' + (-b.h - 46) + ' 240 ' + (b.h + 68) + '" aria-hidden="true">' + townBoxedCakeArt(townBag.cake) + '</svg>';
+}
+
+// The cake kitchen: striped wallpaper, a window, a shelf of jars, and the cake stand on a lace tablecloth
+function townCakeSceneArt() {
+  var L = ADV_LINE;
+  function jar(x, color, dots) {
+    return '<g transform="translate(' + x + ' 128)"><rect x="-13" y="-32" width="26" height="32" rx="6" fill="#FFFFFF" ' + L + '/><path d="M-11.500 -20h23v13q0 5.500 -5 5.500h-13q-5 0 -5 -5.500z" fill="' + color + '"/>' + (dots ? '<path d="M-6 -14h.1M1 -10h.1M7 -15h.1M-4 -6h.1M5 -5h.1" stroke="' + dots + '" stroke-width="4" stroke-linecap="round"/>' : '') + '<rect x="-15" y="-39" width="30" height="9" rx="3.500" fill="#FF9CC2" ' + L + '/></g>';
+  }
+  var pearls = advRepeat(27, function (i) {
+    var a = Math.PI * (0.02 + 0.96 * i / 26);
+    return '<circle cx="' + (320 - 142 * Math.cos(a)).toFixed(1) + '" cy="' + (300 + 25 * Math.sin(a)).toFixed(1) + '" r="5" fill="#FFFFFF" stroke="#514168" stroke-width="1.500"/>';
+  });
+  return '<rect width="640" height="390" fill="#FFF0DC"/>' + advRepeat(10, function (i) { return '<rect x="' + (i * 64) + '" width="32" height="390" fill="#FFDCE9"/>'; }) +
+    townLights(-4, 4, 214, 4, 18, 14, TOWN_LIGHT_LOOKS.bakery) + townLights(214, 4, 428, 4, 18, 14, TOWN_LIGHT_LOOKS.bakery) + townLights(428, 4, 644, 4, 18, 14, TOWN_LIGHT_LOOKS.bakery) +
+    // an arched window with pink curtains
+    '<clipPath id="cake-window"><path d="M52 172V104a48 48 0 0 1 96 0v68z"/></clipPath><g clip-path="url(#cake-window)"><rect x="50" y="50" width="100" height="126" fill="#A9DDFF"/><circle cx="126" cy="84" r="10" fill="#FFE066"/><path d="M62 104q0 -9 10 -9q4 -8 13 -5q8 -2 10 6q8 1 8 8z" fill="#FFFFFF"/><path d="M50 152q26 -20 52 -4t50 -6v36H50z" fill="#8FD37C"/></g>' +
+    '<path d="M100 56v116M52 118h96" stroke="#FFFFFF" stroke-width="5"/><path d="M52 172V104a48 48 0 0 1 96 0v68z" fill="none" ' + L + '/>' +
+    '<path d="M44 60q30 -14 50 -8q-6 46 -44 66q-10 -30 -6 -58zM156 60q-30 -14 -50 -8q6 46 44 66q10 -30 6 -58z" fill="#FF9CC2" ' + L + '/><path d="M58 60q0 24 -4 44M72 57q-2 22 -12 36M142 60q0 24 4 44M128 57q2 22 12 36" fill="none" stroke="#E46B9C" stroke-width="1.600" stroke-linecap="round"/><path d="M38 54h124" stroke="#514168" stroke-width="7" stroke-linecap="round"/><path d="M38 54h124" stroke="#FFD28F" stroke-width="3" stroke-linecap="round"/><rect x="42" y="170" width="116" height="9" rx="3" fill="#FFFFFF" ' + L + '/>' +
+    // a shelf of sweet things
+    '<path d="M500 134v16M600 134v16" stroke="#514168" stroke-width="4" stroke-linecap="round"/><rect x="478" y="127" width="144" height="9" rx="3" fill="#C98B5A" ' + L + '/>' + jar(500, '#FFD6E6', '#FF5C9E') + jar(536, '#C6A5F7', '#8E63D6') + jar(572, '#E3F1FF', '#5FAEF5') +
+    '<g transform="translate(604 118) scale(1.100)">' + townCakeBit('rose') + '</g>' +
+    // the table with a lace cloth
+    '<rect x="-6" y="304" width="652" height="94" fill="#C9ABF0" ' + L + '/><path d="M-6 304h652v20' + advRepeat(17, function () { return 'q-19.200 22 -38.400 0'; }) + 'z" fill="#FFFFFF" ' + L + '/>' + advRepeat(17, function (i) { return '<circle cx="' + (i * 38.4 + 13.2) + '" cy="325" r="2.600" fill="#D9C2F7"/>'; }) +
+    // sparkles in the air around the cake
+    [[196, 96, 1, '#FFD23F'], [232, 150, .7, '#FFFFFF'], [186, 214, .8, '#FFFFFF'], [438, 100, .8, '#FFFFFF'], [468, 170, .6, '#FFD23F'], [414, 146, 1.100, '#FFD23F'], [452, 226, .9, '#FFFFFF'], [222, 262, .6, '#FFD23F'], [286, 82, .6, '#FFFFFF']].map(function (p, i) { return '<path class="adv-abs cake-twinkle" style="animation-delay: -' + i * .37 + 's" transform="translate(' + p[0] + ' ' + p[1] + ') scale(' + p[2] + ')" d="' + TOWN_SWEETS.twinkle + '" fill="' + p[3] + '"/>'; }).join('') +
+    // the stand
+    '<ellipse cx="320" cy="360" rx="78" ry="12" fill="#514168" opacity=".16"/><path d="M302 316h36q0 20 26 38q-44 11 -88 0q26 -18 26 -38z" fill="#FF8CB8" ' + L + '/><path d="M310 326q0 16 -14 28" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".5"/>' +
+    '<ellipse cx="320" cy="302" rx="144" ry="27" fill="#FF8CB8" ' + L + '/>' + pearls + '<ellipse cx="320" cy="296" rx="140" ry="25" fill="#FFFFFF" ' + L + '/><ellipse cx="320" cy="296" rx="128" ry="21" fill="#FFE8F1"/>' +
+    // the price card
+    '<g class="cake-price"><path d="M512 338l8 -46h82l8 46z" fill="#514168" opacity=".12" transform="translate(5 5)"/><rect x="516" y="272" width="88" height="62" rx="9" fill="#FFFFFF" ' + L + '/><rect x="522" y="278" width="76" height="50" rx="6" fill="none" stroke="#FF9CC2" stroke-width="2" stroke-dasharray="4 4"/><circle cx="543" cy="303" r="14" fill="#FFD23F" ' + L + '/><circle cx="543" cy="303" r="9" fill="none" stroke="#F2A93B" stroke-width="2"/><text class="cake-price-text" x="579" y="313" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="28" fill="#514168">0</text></g>' +
+    '<g class="adv-abs" transform="translate(320 292) scale(1.220)"><g class="cake-all"><g class="cake-art"></g><g class="cake-pour"></g><g class="cake-box-in"></g></g></g>';
+}
+
+function townCakeJug(color) { // a jug of icing, pouring to the left when it is tipped
+  return '<path d="M15 -9q15 -2 13 11q-2 11 -14 9" fill="none" stroke="#514168" stroke-width="7.500" stroke-linecap="round"/><path d="M15 -9q15 -2 13 11q-2 11 -14 9" fill="none" stroke="#FFFFFF" stroke-width="3.500" stroke-linecap="round"/>' +
+    '<path d="M-24 -20q6 4 9 9q-6 12 -3 27q17 6 34 0q4 -20 0 -36z" fill="#FFFFFF" ' + ADV_LINE + '/><path d="M-19 -15q3 2.500 4 5q-2 4 -2.800 8q16 -5 33.700 0q-.4 -8 -1.400 -13z" fill="' + color + '"/><path d="M-17.800 -2v7a3 3 0 0 0 6 0v-6.500q4 -1.200 7 -1.500v12a3.300 3.300 0 0 0 6.600 0v-11.800q3 .2 6 .8v5.500a3 3 0 0 0 6 0v-4z" fill="' + color + '" stroke="#514168" stroke-width="1.200"/>';
+}
+
+// The puffy baker's hat your animal wears in the cake kitchen
+var TOWN_CHEF_HAT = '<svg class="cake-hat" viewBox="0 0 80 62" aria-hidden="true">' +
+  '<path d="M19 46V36C5 35 1 18 14 13C18 11 22 12 24 14C26 0 54 0 56 14C58 12 62 11 66 13C79 18 75 35 61 36V46z" fill="#FFFFFF" stroke="#514168" stroke-width="2.600" stroke-linejoin="round"/>' +
+  '<path d="M24 14q0 4 2.500 7M56 14q0 4 -2.500 7M30 42V31M40 43V29M50 42V31" fill="none" stroke="#514168" stroke-width="1.900" stroke-linecap="round" opacity=".45"/>' +
+  '<path d="M18 43Q40 48 62 43V55Q40 61 18 55z" fill="#FF8CB8" stroke="#514168" stroke-width="2.600" stroke-linejoin="round"/>' +
+  '<path d="M40 57c-7 -4.600 -6.500 -9.500 -3 -9.500q2.200 0 3 2.200q.8 -2.200 3 -2.200c3.500 0 4 4.900 -3 9.500z" fill="#FFFFFF" stroke="#514168" stroke-width="1.300" stroke-linejoin="round"/></svg>';
+
+// The little pictures on the buttons under the cake
+var TOWN_CAKE_ICONS = (function () {
+  var T = 'stroke="#514168" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
+  function icon(art) { return '<svg viewBox="0 0 48 44" aria-hidden="true">' + art + '</svg>'; }
+  function shine(d) { return '<path d="' + d + '" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".8"/>'; }
+  return {
+    // three sponges stacked up
+    layers: icon('<path d="M5 29v7q0 5 19 5t19 -5v-7z" fill="#B28CF0" ' + T + '/><ellipse cx="24" cy="29" rx="19" ry="5" fill="#D6C2F8" ' + T + '/><path d="M10 17v8q0 4.500 14 4.500t14 -4.500v-8z" fill="#FF8CB8" ' + T + '/><ellipse cx="24" cy="17" rx="14" ry="4" fill="#FFB3D1" ' + T + '/><path d="M15 7v7q0 3.500 9 3.500t9 -3.500v-7z" fill="#FFD978" ' + T + '/><ellipse cx="24" cy="7" rx="9" ry="3.200" fill="#FFECB8" ' + T + '/>' + shine('M9 33v3M14 22v3M18.500 11v2.500')),
+    // a piping bag squeezing out a swirl of cream
+    icing: icon('<path d="M7 41q-3 -6 4 -7.500q-2 -5 4 -6q0 -3.500 3.500 -5q2.500 2.500 1.500 5q6 1 4 6q7 1.500 4 7.500z" fill="#FFF7E6" ' + T + '/><path d="M12.500 33.800q5 2 9.500 -.2M9 38.500q9 2.500 17 0" fill="none" stroke="#D9BFA6" stroke-width="1.600" stroke-linecap="round"/><path d="M19 20l5.500 4.500 3 -4.500 -4.500 -4z" fill="#CFC6E0" ' + T + '/><path d="M22 16.500q3 -11 14 -14l9 8.500q-3 9 -17 9.500z" fill="#B68AF2" ' + T + '/><path d="M36 2.500q1 -1.500 3 -1l7 7q.2 2 -1 2.500z" fill="#FF8CB8" ' + T + '/><path d="M28 19q8 -3 11.500 -13" fill="none" stroke="#7B4FD6" stroke-width="1.600" stroke-linecap="round" opacity=".6"/>' + shine('M26 14q2.500 -5 7 -7.500')),
+    // a rose, a butterfly and a star
+    bit: icon(TOWN_SWEETS.at(35, 12, .8, TOWN_SWEETS.star, 10) + TOWN_SWEETS.at(33, 32, .82, TOWN_SWEETS.butterfly, 8) + TOWN_SWEETS.at(9, 34, 1, TOWN_SWEETS.leaf, -50) + TOWN_SWEETS.at(14, 21, 1.250, TOWN_SWEETS.pinkRose)),
+    // a golden crown
+    top: icon(TOWN_SWEETS.at(24, 35, .64, TOWN_SWEETS.crown)),
+    // a cake box tied with a bow
+    box: icon('<path d="M7 20h34v18q0 3 -3 3H10q-3 0 -3 -3z" fill="#FF8CB8" ' + T + '/><path d="M20.500 20h7v21h-7z" fill="#FFFFFF" ' + T + '/><rect x="4" y="14" width="40" height="8" rx="2.500" fill="#FFB3D1" ' + T + '/><path d="M20.500 14h7v8h-7z" fill="#FFFFFF" ' + T + '/><path d="M24 13C19 3 9 2 9.500 8C10 14 19 14 24 13zM24 13C29 3 39 2 38.500 8C38 14 29 14 24 13z" fill="#B68AF2" ' + T + '/><circle cx="24" cy="12.500" r="3.300" fill="#D3B4F5" ' + T + '/>' + shine('M11.500 26v8'))
+  };
+})();
+
+// Opens the cake kitchen in place of the bakery picture. done(cake) runs with the finished cake, or done(null) if it is closed.
+function openTownCakeMaker(panel, avatar, done) {
+  var cake = townNewCake(), step = 'layers', past = [], locked = false, drag = null, dragged = false, SCALE = 1.22;
+  function pic(art, x, y, w, h) { return '<svg viewBox="' + x + ' ' + y + ' ' + w + ' ' + h + '" aria-hidden="true">' + art + '</svg>'; }
+  var STEPS = {
+    layers: { word: 'Layers', tip: 'Stack your layers!', list: TOWN_CAKE_FLAVORS, look: function (id) { return pic(townCakeTier({ flavor: id }, 1), -70, -64, 140, 82); } },
+    icing: { word: 'Icing', tip: 'Pour the icing!', list: TOWN_CAKE_ICINGS, look: function (id) { return pic(townCakeJug(TOWN_CAKE_ICINGS[id][1]), -35, -26, 74, 48); } },
+    bit: { word: 'Decorate', tip: 'Drag them onto your cake!', list: TOWN_CAKE_BITS, look: function (id) { return pic(townCakeBit(id), -19, -12, 38, 24); } },
+    top: { word: 'Top', tip: 'What goes on top?', list: TOWN_CAKE_TOPS, look: function (id) { return pic(townCakeTop(id), -42, { bow: -36, crown: -44, rainbow: -44, flowers: -41, candles: -50 }[id], 84, 58); } }
+  };
+  var box = document.createElement('div');
+  box.className = 'cake-maker';
+  box.setAttribute('role', 'group');
+  box.setAttribute('aria-label', 'Make your cake');
+  box.innerHTML =
+    '<div class="cake-card"><div class="cake-scene"><svg class="cake-big adv-art" viewBox="0 0 640 390" role="img" aria-label="Your cake">' + townCakeSceneArt() + '</svg>' +
+    '<div class="cake-helper">' + avatarImage(avatar, '') + '' + TOWN_CHEF_HAT + '</div>' +
+    '<p class="cake-tip" aria-live="polite"></p>' +
+    '<button type="button" class="cake-round cake-close" data-cake-do="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+    '<button type="button" class="cake-round cake-undo" data-cake-do="undo" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h9a6 6 0 0 1 0 11H9"/></svg></button></div>' +
+    '<div class="cake-tray"></div></div>' +
+    '<div class="cake-steps">' + Object.keys(STEPS).map(function (id) { return '<button type="button" class="cake-step" data-cake-step="' + id + '">' + TOWN_CAKE_ICONS[id] + '<span>' + STEPS[id].word + '</span></button>'; }).join('') +
+    '<button type="button" class="cake-done" data-cake-do="take">' + TOWN_CAKE_ICONS.box + '<span>Box it!</span></button></div>';
+  function find(q) { return box.querySelector(q); }
+  var svg = find('.cake-big'), art = find('.cake-art'), helper = find('.cake-helper'), tray = find('.cake-tray');
+
+  function later(ms, fn) { setTimeout(function () { if (document.body.contains(box)) fn(); }, ms); }
+  function tip(text) { find('.cake-tip').textContent = text; }
+  function again(el, name) { if (!el) return; el.classList.remove(name); void el.getBoundingClientRect(); el.classList.add(name); }
+  function draw() {
+    var n = cake.layers.length, r = TOWN_CAKE_TIERS[n] / 2;
+    art.innerHTML = townCakeArt(cake) + (step === 'layers' && n < 3 && !locked ? // where the next layer goes
+      '<g class="adv-abs" transform="translate(0 ' + -n * TOWN_CAKE_LAYER + ')"><path class="cake-next" d="M' + -r + ' ' + -TOWN_CAKE_LAYER + 'V0A' + r + ' ' + r * .2 + ' 0 0 0 ' + r + ' 0V' + -TOWN_CAKE_LAYER + 'A' + r + ' ' + r * .2 + ' 0 0 0 ' + -r + ' ' + -TOWN_CAKE_LAYER + 'A' + r + ' ' + r * .2 + ' 0 0 1 ' + r + ' ' + -TOWN_CAKE_LAYER + '"/></g>' : '');
+    find('.cake-price-text').textContent = townCakePrice(cake);
+    find('.cake-undo').hidden = !past.length;
+    find('.cake-done').disabled = !n;
+    svg.setAttribute('data-step', step);
+    Array.prototype.forEach.call(box.querySelectorAll('[data-cake-step]'), function (b) {
+      var on = b.getAttribute('data-cake-step') === step;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.disabled = !n && b.getAttribute('data-cake-step') !== 'layers';
+    });
+  }
+  function openStep(id) {
+    step = id;
+    tray.innerHTML = Object.keys(STEPS[id].list).map(function (key) {
+      var label = [].concat(STEPS[id].list[key])[0];
+      return '<button type="button" class="cake-choice" data-value="' + key + '" aria-label="' + label + '" title="' + label + '">' + STEPS[id].look(key) + '</button>';
+    }).join('');
+    tray.className = 'cake-tray is-' + id;
+    tip(STEPS[id].tip);
+    draw();
+  }
+  function remember() { past.push(JSON.stringify(cake)); if (past.length > 60) past.shift(); }
+  function cheer(sound) { playHootSound(sound); again(helper, 'is-new'); }
+  function tierEl(i) { return art.querySelector('[data-tier="' + i + '"]'); }
+  function bitsEl(i) { return art.querySelector('[data-bits][data-tier="' + i + '"]'); }
+  function bounce(i) { again(tierEl(i), 'is-bouncing'); again(bitsEl(i), 'is-bouncing'); }
+  function count(kind) { return cake.layers.reduce(function (sum, l) { return sum + l.bits.filter(function (b) { return (b.kind === 'dot') === (kind === 'sprinkles'); }).length; }, 0); }
+  // where a point on the screen is on the cake: { tier, x, y }, or null when it is not on the cake
+  function onCake(px, py) {
+    var b = svg.getBoundingClientRect(), x = ((px - b.left) / b.width * 640 - 320) / SCALE, y = ((py - b.top) / b.height * 390 - 292) / SCALE;
+    var n = cake.layers.length, tier = Math.max(0, Math.min(n - 1, Math.floor(-(y - 8) / TOWN_CAKE_LAYER)));
+    if (!n || Math.abs(x) > TOWN_CAKE_TIERS[tier] / 2 + 10 || y > 26 || y < -n * TOWN_CAKE_LAYER - 34) return null;
+    return keepOn(tier, x, y + tier * TOWN_CAKE_LAYER);
+  }
+  function keepOn(tier, x, y) { // never hanging off the edge
+    var side = TOWN_CAKE_TIERS[tier] / 2 - 9, last = tier === cake.layers.length - 1;
+    return { tier: tier, x: Math.round(Math.max(-side, Math.min(side, x)) * 10) / 10, y: Math.round(Math.max(-TOWN_CAKE_LAYER - (last ? 8 : -9), Math.min(12, y)) * 10) / 10 };
+  }
+
+  // --- layers ---
+  function addLayer(flavor, tier) {
+    var n = cake.layers.length;
+    if (tier === undefined && n >= 3) { cheer('wobble'); again(art, 'is-wobbling'); tip('That is as tall as it goes!'); return; }
+    remember();
+    if (tier !== undefined && tier < n) cake.layers[tier].flavor = flavor; // dropped on a layer: change that one
+    else { tier = n; cake.layers.push({ flavor: flavor, icing: '', bits: [] }); }
+    cheer(tier === n ? 'stack' : 'hop');
+    draw();
+    if (tier === n) again(tierEl(tier), 'is-falling'); else bounce(tier);
+  }
+  function takeLayer(tier) {
+    remember();
+    cake.layers.splice(tier, 1);
+    cake.layers.forEach(function (l, i) { l.bits.forEach(function (b) { var s = keepOn(i, b.x, b.y); b.x = s.x; b.y = s.y; }); });
+    if (!cake.layers.length) cake.top = '';
+    cheer('slide');
+    draw();
+  }
+  // --- icing: the jug tips, and the icing runs down the cake ---
+  function pour(icing, only) {
+    if (locked) return;
+    remember();
+    var tiers = only === undefined ? cake.layers.map(function (l, i) { return i; }).reverse() : [only];
+    var y = -(tiers[0] + 1) * TOWN_CAKE_LAYER, color = TOWN_CAKE_ICINGS[icing][1], holder = find('.cake-pour');
+    locked = true;
+    holder.innerHTML = '<g class="adv-abs" transform="translate(34 ' + (y - 46) + ')"><path class="cake-stream" d="M-34 -4q-3 20 -1 50" fill="none" stroke="#514168" stroke-width="9" stroke-linecap="round"/><path class="cake-stream" d="M-34 -4q-3 20 -1 50" fill="none" stroke="' + color + '" stroke-width="5.500" stroke-linecap="round"/><g class="cake-jug">' + townCakeJug(color) + '</g></g>';
+    cheer('slide');
+    tiers.forEach(function (t, k) { later(420 + k * 230, function () { cake.layers[t].icing = icing; draw(); again(tierEl(t).querySelector('.cake-icing'), 'is-pouring'); playHootSound('hop'); }); });
+    later(900 + tiers.length * 230, function () { holder.innerHTML = ''; locked = false; cheer('sparkle'); });
+  }
+  // --- decorations ---
+  function freeSpot() { // a spot away from the decorations already there
+    var best = null, bestGap = -1;
+    for (var i = 0; i < 24; i++) {
+      var t = Math.floor(Math.random() * cake.layers.length), s = keepOn(t, (Math.random() - .5) * TOWN_CAKE_TIERS[t], -10 - Math.random() * 14);
+      var gap = cake.layers[t].bits.reduce(function (m, b) { return b.kind === 'dot' ? m : Math.min(m, Math.abs(b.x - s.x) + Math.abs(b.y - s.y)); }, 999);
+      if (gap > bestGap) { best = s; bestGap = gap; }
+    }
+    return best;
+  }
+  function addBit(kind, spot) {
+    if (count(kind) >= TOWN_CAKE_MAX_BITS) { cheer('wobble'); return; }
+    remember();
+    cake.layers[spot.tier].bits.push({ kind: kind, x: spot.x, y: spot.y });
+    cheer('sparkle');
+    draw();
+    var all = bitsEl(spot.tier).querySelectorAll('.cake-bit');
+    again(all[all.length - 1], 'is-landing');
+  }
+  function shake(spot, many) { // a few sprinkles fall here
+    for (var i = 0; i < many && count('sprinkles') < TOWN_CAKE_MAX_SPRINKLES; i++) {
+      var s = keepOn(spot.tier, spot.x + (Math.random() - .5) * 26, spot.y + (Math.random() - .5) * 16);
+      var b = { kind: 'dot', x: s.x, y: s.y, turn: Math.round(Math.random() * 180), color: TOWN_SPRINKLES[Math.floor(Math.random() * TOWN_SPRINKLES.length)] };
+      cake.layers[s.tier].bits.unshift(b);
+    }
+    draw();
+  }
+  function useIt(value) { // a tap on something on the table
+    if (step === 'layers') addLayer(value);
+    else if (step === 'icing') pour(value);
+    else if (step === 'top') setTop(value);
+    else if (value === 'sprinkles') { remember(); for (var i = 0; i < 6; i++) shake(freeSpot(), 3); cheer('rustle-1'); }
+    else addBit(value, freeSpot());
+  }
+  function setTop(value) {
+    remember();
+    cake.top = cake.top === value ? '' : value; // tap it again to take it off
+    cake.lit = true;
+    cheer('hop');
+    tip(value === 'candles' && cake.top ? 'Tap the candles to blow them out!' : STEPS.top.tip);
+    draw();
+    again(art.querySelector('.cake-top'), 'is-falling');
+  }
+
+  // --- dragging: things from the table onto the cake, and decorations already on the cake ---
+  function ghostAt(event) {
+    var b = box.getBoundingClientRect();
+    drag.ghost.style.left = (event.clientX - b.left) + 'px';
+    drag.ghost.style.top = (event.clientY - b.top) + 'px';
+  }
+  box.onpointerdown = function (event) {
+    dragged = false;
+    if (locked || event.button) return;
+    var choice = event.target.closest('.cake-choice'), bit = step === 'bit' && event.target.closest('.cake-bit');
+    if (!choice && !bit) return;
+    var tier = bit && Number(bit.closest('[data-tier]').getAttribute('data-tier')), index = bit && Number(bit.getAttribute('data-bit'));
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, value: choice ? choice.getAttribute('data-value') : cake.layers[tier].bits[index].kind, tier: tier, index: index, bit: bit, choice: choice };
+    if (event.pointerType !== 'mouse') event.target.releasePointerCapture && event.target.hasPointerCapture && event.target.hasPointerCapture(event.pointerId) && event.target.releasePointerCapture(event.pointerId);
+  };
+  function onMove(event) {
+    if (!document.body.contains(box)) { stopDrag(); return; }
+    if (!drag || event.pointerId !== drag.id) return;
+    if (!drag.ghost) {
+      if (Math.abs(event.clientX - drag.x) + Math.abs(event.clientY - drag.y) < 7) return;
+      dragged = true;
+      drag.ghost = document.createElement('div');
+      drag.ghost.className = 'cake-ghost is-' + step;
+      drag.ghost.innerHTML = STEPS[step].look(drag.value);
+      box.appendChild(drag.ghost);
+      if (drag.choice) { drag.choice.classList.add('is-away'); if (drag.value === 'sprinkles') remember(); }
+      else { remember(); cake.layers[drag.tier].bits.splice(drag.index, 1); draw(); } // it comes off the cake
+      playHootSound('tap');
+    }
+    ghostAt(event);
+    if (drag.value === 'sprinkles') { // shake, shake, shake
+      var spot = onCake(event.clientX, event.clientY + 18);
+      if (spot && (!drag.last || Math.abs(drag.last[0] - event.clientX) + Math.abs(drag.last[1] - event.clientY) > 14)) {
+        drag.last = [event.clientX, event.clientY];
+        shake(spot, 3);
+        playHootSound('rustle-' + (1 + Math.floor(Math.random() * 4)));
+      }
+    }
+  }
+  function onUp(event) {
+    if (!drag || event.pointerId !== drag.id) return;
+    var d = drag;
+    drag = null;
+    if (d.choice) d.choice.classList.remove('is-away');
+    if (!d.ghost) return;
+    d.ghost.remove();
+    if (event.type === 'pointercancel') { draw(); return; }
+    var spot = onCake(event.clientX, event.clientY);
+    var r = svg.getBoundingClientRect(), overScene = event.clientX > r.left && event.clientX < r.right && event.clientY > r.top && event.clientY < r.bottom;
+    if (d.value === 'sprinkles') return;
+    if (step === 'bit') {
+      if (!spot) { playHootSound('slide'); draw(); return; } // dropped off the cake: gone
+      if (!d.choice) past.pop(); // (moving it is one change, not two)
+      if (!d.choice) { var now = JSON.stringify(cake); addBit(d.value, spot); past.pop(); past.push(now); } else addBit(d.value, spot);
+    }
+    else if (step === 'layers' && overScene) addLayer(d.value, cake.layers.length >= 3 && spot ? spot.tier : undefined);
+    else if (step === 'icing' && spot) pour(d.value, spot.tier); // just the layer you pour it on
+    else if (step === 'top' && overScene && cake.top !== d.value) setTop(d.value);
+  }
+  function stopDrag() {
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onUp);
+  }
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onUp);
+
+  function close(result) {
+    stopDrag();
+    box.remove();
+    panel.classList.remove('is-caking');
+    done(result);
+  }
+  function boxIt() { // the box comes down over the cake, and the ribbon is tied
+    locked = true;
+    step = 'boxed';
+    draw();
+    box.classList.add('is-boxing');
+    find('.cake-box-in').innerHTML = '<g class="cake-box">' + townCakeBoxArt(cake) + '</g>';
+    playHootSound('slide');
+    later(620, function () { cheer('land'); });
+    later(950, function () { playHootSound('sparkle'); });
+    later(2000, function () { close(cake); });
+  }
+  box.onclick = function (event) {
+    if (dragged) { dragged = false; return; }
+    var act = (event.target.closest('[data-cake-do]') || box).getAttribute('data-cake-do');
+    if (act === 'close') { if (step !== 'boxed') close(null); return; }
+    if (locked) return;
+    var choice = event.target.closest('.cake-choice'), go = event.target.closest('[data-cake-step]');
+    if (choice) useIt(choice.getAttribute('data-value'));
+    else if (go) { playHootSound('tap'); openStep(go.getAttribute('data-cake-step')); }
+    else if (act === 'undo' && past.length) { cake = JSON.parse(past.pop()); cheer('tap'); if (!cake.layers.length && step !== 'layers') openStep('layers'); else draw(); }
+    else if (act === 'take' && cake.layers.length) boxIt();
+    else if (event.target.closest('.cake-top') && cake.top === 'candles') { cake.lit = !cake.lit; playHootSound(cake.lit ? 'sparkle' : 'slide'); draw(); }
+    else if (event.target.closest('.cake-tier')) { // tap a layer: take it off, or make it wiggle
+      var tier = Number(event.target.closest('.cake-tier').getAttribute('data-tier'));
+      if (step === 'layers') takeLayer(tier);
+      else { playHootSound('squeak'); bounce(tier); }
+    }
+  };
+  panel.classList.add('is-caking'); // the bakery picture waits behind it
+  panel.appendChild(box);
+  openStep('layers');
+  box.scrollIntoView({ block: 'nearest' });
+}
+
 function drawTownBakeryArt() {
   var L = ADV_LINE;
   var top = [['cupcake', 214], ['donut', 256], ['croissant', 300], ['cookie', 420], ['cake', 462], ['muffin', 500]];
@@ -657,14 +1183,60 @@ function townItemArt(kind) {
 }
 
 // The bicycle (an HTML piece, so it can roll along with your animal)
-var TOWN_BIKE_SVG = '<svg viewBox="0 0 60 40" aria-hidden="true">' +
-  '<g class="bike-wheel"><circle cx="12" cy="29" r="9.5" fill="none" stroke="#514168" stroke-width="2.4"/><path d="M12 19.5v19M2.5 29h19" stroke="#9C90C9" stroke-width="1.2"/></g>' +
-  '<g class="bike-wheel"><circle cx="48" cy="29" r="9.5" fill="none" stroke="#514168" stroke-width="2.4"/><path d="M48 19.5v19M38.5 29h19" stroke="#9C90C9" stroke-width="1.2"/></g>' +
-  '<path d="M12 29L22 15h18L48 29M22 15l8 14l10-14M30 29H12" fill="none" stroke="#FF7B7B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
-  '<path d="M22 15l-2 -5M16 9h8" stroke="#514168" stroke-width="2.6" stroke-linecap="round"/>' +
-  '<path d="M40 15l3 -8h5" fill="none" stroke="#514168" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
-  '<path d="M44 10h10l-2 8h-7z" fill="#FFE066" stroke="#514168" stroke-width="1.6" stroke-linejoin="round"/>' +
-  '<circle cx="30" cy="29" r="2.4" fill="#514168"/></svg>';
+// A low, slim, bright pink bicycle with a swan-neck frame, dark tyres and a little basket of roses and tulips
+var TOWN_BIKE_SVG = (function () {
+  var INK = '#514168';
+  function tube(d, color, width) { // a coloured line with a thin outline
+    return '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="' + (width + 1.5) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + width + '" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+  function wheel(x) {
+    var spokes = '';
+    for (var a = 0; a < 180; a += 22.5) {
+      var c = 15 * Math.cos(a * Math.PI / 180), s = 15 * Math.sin(a * Math.PI / 180);
+      spokes += 'M' + (x - c).toFixed(1) + ' ' + (60 - s).toFixed(1) + 'L' + (x + c).toFixed(1) + ' ' + (60 + s).toFixed(1);
+    }
+    return '<g class="bike-wheel"><circle cx="' + x + '" cy="60" r="16" fill="#FFFFFF" opacity=".75"/><path d="' + spokes + '" stroke="#B98AD0" stroke-width=".8"/><circle cx="' + x + '" cy="60" r="17.500" fill="none" stroke="' + INK + '" stroke-width="3.600"/>' +
+      '<circle cx="' + x + '" cy="60" r="15" fill="none" stroke="#FF5C9E" stroke-width="1.900"/><circle cx="' + x + '" cy="60" r="2.200" fill="#FFF4F8" stroke="' + INK + '" stroke-width="1.200"/></g>';
+  }
+  function rose(x, y, size, dark, mid, light) { // outer petals, then smaller ones curling into the middle
+    var line = '" stroke="' + INK + '" stroke-width=".8" stroke-linejoin="round"/>';
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + size + ')">' +
+      '<path d="M-1 -5.500C-5 -6.500 -7.500 -3 -6 0C-7.500 3 -4.500 6.500 -1 5.500C2 7.500 6.500 5 6 1.500C8 -1.500 5.500 -5.500 2.500 -5C1.500 -6.500 0 -6.300 -1 -5.500z" fill="' + mid + line +
+      '<path d="M-4.300 -1.500C-4 -4.800 3.500 -5.500 4.300 -1.500C4.500 2 1.500 4 -.3 4C-2.500 4 -4.600 1.500 -4.300 -1.500z" fill="' + light + '"/>' +
+      '<path d="M-5.600 .3C-3.500 1 -3 4.500 .5 4.300C3.500 4 3.500 1.500 6 1.300M-4 -1.300C-3.500 -4.300 3 -4.800 4 -1.500C4.200 1 2 2.700 0 2.600C-1.800 2.400 -2.400 .5 -1.600 -.8C-.6 -2.200 1.600 -1.700 1.500 -.2" fill="none" stroke="' + dark + '" stroke-width="1" stroke-linecap="round"/></g>';
+  }
+  function tulip(x, y, turn, color, light) { // a stem and a cup of three petals
+    return '<g transform="translate(' + x + ' ' + y + ') rotate(' + turn + ')"><path d="M0 5V20" stroke="#3F9A58" stroke-width="1.500"/>' +
+      '<path d="M-4 -5.500Q-1.500 -3 0 -7.500Q1.500 -3 4 -5.500Q6 3.500 0 5.500Q-6 3.500 -4 -5.500z" fill="' + color + '" stroke="' + INK + '" stroke-width=".8" stroke-linejoin="round"/>' +
+      '<path d="M0 -6Q-3.500 0 0 4.600Q3.500 0 0 -6z" fill="' + light + '"/><path d="M-3.300 -3.500Q-3.600 1 -1.500 3.500" fill="none" stroke="#FFFFFF" stroke-width=".8" stroke-linecap="round" opacity=".8"/></g>';
+  }
+  function leaf(x, y, turn) { return '<path transform="translate(' + x + ' ' + y + ') rotate(' + turn + ')" d="M0 0q-3.400 -4.500 0 -9.500q3.400 5 0 9.500z" fill="#5FBF73" stroke="' + INK + '" stroke-width=".8"/>'; }
+  return '<svg viewBox="0 0 120 80" overflow="visible" aria-hidden="true">' + wheel(24) + wheel(96) +
+    // slim mudguards
+    tube('M3 55.500A21.500 21.500 0 0 1 40 45.700', '#FF8CB8', 1.6) + tube('M81 44.500A21.500 21.500 0 0 1 117 55.500', '#FF8CB8', 1.6) +
+    '<g transform="translate(0 12) scale(1 .8)">' + // (the frame is a little lower than it is drawn)
+    // the frame: two long swan-neck curves
+    tube('M24 60L48 37M24 60H57', '#FF4F93', 1.8) + tube('M45 27L57 60', '#FF4F93', 2.3) +
+    tube('M83.500 32C80 47 69 51 52 46', '#FF4F93', 1.8) + tube('M84.500 35C82 54 71 60 57 60', '#FF4F93', 2.3) +
+    tube('M81.500 17L85.500 38Q87.500 51 96 60', '#FF4F93', 2.3) +
+    // pedal
+    '<circle cx="57" cy="60" r="3.800" fill="#FFF4F8" stroke="' + INK + '" stroke-width="1.300"/><path d="M57 60l4 9.500M57 70h8" stroke="' + INK + '" stroke-width="1.500" stroke-linecap="round"/>' +
+    // the seat
+    '<path d="M33 24.500q-.5 -5.500 6 -5q7 .8 14.500 .3q3 1.500 .5 3.500q-6 1.200 -9.500 4q-10.500 2 -11.500 -2.800z" fill="#A66BE0" stroke="' + INK + '" stroke-width="1.400" stroke-linejoin="round"/><path d="M36.500 23q3 -1.500 7 -.8" fill="none" stroke="#FFFFFF" stroke-width="1.600" stroke-linecap="round"/>' +
+    // a long curved handlebar
+    tube('M82 18Q81 9 72 10.500Q66 12 64.500 17', '#FFF4F8', .900) + '<path d="M66.500 12.800Q64.700 14.500 64 18" fill="none" stroke="' + INK + '" stroke-width="3.800" stroke-linecap="round"/><path d="M66.500 12.800Q64.700 14.500 64 18" fill="none" stroke="#A66BE0" stroke-width="2.300" stroke-linecap="round"/>' +
+    // the flowers, then the basket in front of them
+    '</g><g transform="translate(12 11) scale(.88)">' +
+    leaf(90, 17, -58) + leaf(97, 6, -22) + leaf(107, 6, 20) + leaf(113, 17, 58) +
+    tulip(89, 6, -24, '#FF6FA8', '#FF9CC2') + tulip(101.500, -1, 0, '#A66BE0', '#C79BF2') + tulip(114, 6, 24, '#FF8A5C', '#FFB08C') +
+    rose(96, 7, .85, '#E0608F', '#FFD0E0', '#FFF0F5') + rose(107.500, 7, .85, '#D9558A', '#FF9CC2', '#FFB9D3') +
+    rose(92, 15, .85, '#D9558A', '#FF8CB8', '#FFB0CE') + rose(111.500, 15, .85, '#E0608F', '#FFD0E0', '#FFF0F5') + rose(101.700, 13.500, 1.050, '#C93F73', '#F76C9C', '#FF92B8') +
+    '<path d="M87 19h29q-.5 11 -4.500 17.500q-10 2.500 -20 0q-4 -6.500 -4.500 -17.500z" fill="#F2B872" stroke="' + INK + '" stroke-width="1.100" stroke-linejoin="round"/>' +
+    '<path d="M88.500 24.500h26M89.500 30h24M94 20l2 17M101.500 20v18M109 20l-2 17" stroke="#B87B45" stroke-width="1"/>' +
+    '<path d="M87 19h29" stroke="' + INK + '" stroke-width="3.200" stroke-linecap="round"/><path d="M87 19h29" stroke="#FFD28F" stroke-width="1.800" stroke-linecap="round"/>' +
+    '</g></svg>';
+})();
 
 // The shopping cart (an HTML piece too): a big basket with a green handle. The food you took sits in it, big enough to see.
 function townCartSvg(items) {
@@ -855,8 +1427,8 @@ function drawTownLibraryArt() {
     '<rect x="96" y="20" width="140" height="18" rx="6" fill="#FFFFFF" ' + L + '/>' +
     '<text x="166" y="33" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="10" fill="#4A6FB5">Pick a book!</text>' +
     // a big round window
-    '<circle cx="330" cy="70" r="36" fill="#9DDAFF" ' + L + '/><path d="M296 82q34-16 68 0v8a36 36 0 0 1-68 0z" fill="#8FCF6E"/><circle cx="346" cy="52" r="6" fill="#FFE066"/>' +
-    '<path d="M330 34v72M294 70h72" stroke="#FFFFFF" stroke-width="3"/>' +
+    '<circle cx="330" cy="64" r="32" fill="#9DDAFF"/><circle cx="344" cy="49" r="6" fill="#FFE066"/><path d="M299.500 74Q315 62 330 70T360.500 74A32 32 0 0 1 299.500 74z" fill="#8FCF6E"/>' +
+    '<path d="M330 32v64M298 64h64" stroke="#FFFFFF" stroke-width="3"/><circle cx="330" cy="64" r="32" fill="none" ' + L + '/>' +
     // the librarian at the desk, with a desk lamp
     townPerson(330, 190, 1.8, { skin: '#F6D2B8', shirt: '#7A9FE0', hair: '#B5651D', cls: 'town-librarian' }) +
     '<rect x="276" y="160" width="108" height="68" rx="3" fill="#C98B5A" ' + L + '/><path d="M276 172h108" stroke="#9C6B4B" stroke-width="2"/>' +
