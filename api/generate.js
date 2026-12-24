@@ -306,7 +306,9 @@ async function askGroqSafetyCheck(rules, textToCheck, groqKey) {
     return { safe: false, serviceError: true };
   }
 
-  return { safe: hasSafe, serviceError: false };
+  // Only a reason from our own list is ever used
+  var reason = UNSAFE_REASONS.filter(function (item) { return rawAnswer.indexOf(item.toUpperCase()) !== -1; })[0] || 'no reason given';
+  return { safe: hasSafe, serviceError: false, reason: reason };
 }
 
 // Helper 7: Check if the child's input is safe and has no private info
@@ -323,11 +325,15 @@ async function isInputSafe(userText, groqKey) {
   return await askGroqSafetyCheck(rules, userText, groqKey);
 }
 
+// The reasons Groq can give when it rejects the AI's reply (shown in Vercel's logs)
+var UNSAFE_REASONS = ['bad words', 'scary or violent', 'risky activity', 'dangerous item', 'choking hazard', 'adult topic', 'personal info'];
+
 // Helper 8: Check if the AI's reply is safe for children aged 6 to 12
 async function isOutputSafe(aiText, groqKey) {
   var rules =
     'You are a strict child safety checker for a kids website (ages 6 to 12). ' +
-    'Look at the AI reply below. Reply with ONLY one word: SAFE or UNSAFE. ' +
+    'Look at the AI reply below. Reply with ONLY the word SAFE, or the word UNSAFE followed by one reason from this list: ' +
+    UNSAFE_REASONS.join(', ') + '. ' +
     'Reply UNSAFE if it contains: bad words, scary or violent ideas, unsafe activities, ' +
     'dangerous household items (sharp knives, fire, bleach, medicine, chemicals, choking hazards), ' +
     'adult topics, or instructions asking a child to share personal info. ' +
@@ -335,6 +341,87 @@ async function isOutputSafe(aiText, groqKey) {
     'Otherwise reply SAFE.';
 
   return await askGroqSafetyCheck(rules, compactTextForSafetyCheck(aiText), groqKey);
+}
+
+// Helper 9: Ask Gemini to write the game or mission.
+// Returns { text } or, if it did not work, { status, reply } to send back
+async function askGemini(parts, reqTemp, geminiKey) {
+  var geminiBody = {
+    contents: [{ role: 'user', parts: parts }],
+    safetySettings: [
+      { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_LOW_AND_ABOVE' },
+      { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_LOW_AND_ABOVE' },
+      { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_LOW_AND_ABOVE' },
+      { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_LOW_AND_ABOVE' }
+    ],
+    generationConfig: {
+      temperature: reqTemp,
+      responseMimeType: 'application/json'
+    }
+  };
+
+  var primaryModel = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+  var fallbackModel = process.env.GEMINI_FALLBACK_MODEL || 'gemini-2.5-flash-lite';
+  var modelsToTry = fallbackModel && fallbackModel !== primaryModel ? [primaryModel, fallbackModel] : [primaryModel];
+  var geminiResponse = null;
+
+  for (var mIdx = 0; mIdx < modelsToTry.length; mIdx++) {
+    var modelName = modelsToTry[mIdx];
+    var geminiUrl =
+      'https://generativelanguage.googleapis.com/v1beta/models/' +
+      encodeURIComponent(modelName) +
+      ':generateContent?key=' +
+      encodeURIComponent(geminiKey);
+
+    geminiResponse = await fetchWithRetry(
+      geminiUrl,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(geminiBody)
+      },
+      'Gemini(' + modelName + ')',
+      1
+    );
+
+    if (geminiResponse && geminiResponse.ok) break;
+    var status = geminiResponse ? geminiResponse.status : 0;
+    var canFallback = status === 0 || status === 404 || status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
+    if (!canFallback || mIdx === modelsToTry.length - 1) break;
+    var firstErr = geminiResponse ? await readSafeUpstreamError(geminiResponse) : 'timeout';
+    console.error('[api/generate] Gemini(' + modelName + ') failed with status:', status, firstErr, '— trying fallback', modelsToTry[mIdx + 1]);
+  }
+
+  if (!geminiResponse || !geminiResponse.ok) {
+    var finalErr = geminiResponse ? await readSafeUpstreamError(geminiResponse) : 'timeout';
+    console.error('[api/generate] Gemini request failed with status:', geminiResponse ? geminiResponse.status : 'timeout', finalErr);
+    return { status: 502, reply: {
+      ok: false,
+      error: 'Hoot is taking a quick nap. Please try again in a moment!'
+    } };
+  }
+
+  var geminiData;
+  try {
+    geminiData = await geminiResponse.json();
+  } catch (geminiJsonErr) {
+    console.error('[api/generate] Gemini returned invalid JSON:', geminiJsonErr && geminiJsonErr.message ? geminiJsonErr.message : geminiJsonErr);
+    return { status: 502, reply: {
+      ok: false,
+      error: 'Hoot is taking a quick nap. Please try again in a moment!'
+    } };
+  }
+  var aiText = extractAiText(geminiData);
+
+  if (!aiText) {
+    return { status: 400, reply: {
+      ok: false,
+      blocked: true,
+      error: 'Let us try a different kid-friendly idea or photo!'
+    } };
+  }
+
+  return { text: aiText };
 }
 
 module.exports = async function handler(req, res) {
@@ -455,80 +542,9 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    var geminiBody = {
-      contents: [{ role: 'user', parts: parts }],
-      safetySettings: [
-        { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_LOW_AND_ABOVE' },
-        { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_LOW_AND_ABOVE' },
-        { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_LOW_AND_ABOVE' },
-        { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_LOW_AND_ABOVE' }
-      ],
-      generationConfig: {
-        temperature: reqTemp,
-        responseMimeType: 'application/json'
-      }
-    };
-
-    var primaryModel = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-    var fallbackModel = process.env.GEMINI_FALLBACK_MODEL || 'gemini-2.5-flash-lite';
-    var modelsToTry = fallbackModel && fallbackModel !== primaryModel ? [primaryModel, fallbackModel] : [primaryModel];
-    var geminiResponse = null;
-
-    for (var mIdx = 0; mIdx < modelsToTry.length; mIdx++) {
-      var modelName = modelsToTry[mIdx];
-      var geminiUrl =
-        'https://generativelanguage.googleapis.com/v1beta/models/' +
-        encodeURIComponent(modelName) +
-        ':generateContent?key=' +
-        encodeURIComponent(geminiKey);
-
-      geminiResponse = await fetchWithRetry(
-        geminiUrl,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(geminiBody)
-        },
-        'Gemini(' + modelName + ')',
-        1
-      );
-
-      if (geminiResponse && geminiResponse.ok) break;
-      var status = geminiResponse ? geminiResponse.status : 0;
-      var canFallback = status === 0 || status === 404 || status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
-      if (!canFallback || mIdx === modelsToTry.length - 1) break;
-      var firstErr = geminiResponse ? await readSafeUpstreamError(geminiResponse) : 'timeout';
-      console.error('[api/generate] Gemini(' + modelName + ') failed with status:', status, firstErr, '— trying fallback', modelsToTry[mIdx + 1]);
-    }
-
-    if (!geminiResponse || !geminiResponse.ok) {
-      var finalErr = geminiResponse ? await readSafeUpstreamError(geminiResponse) : 'timeout';
-      console.error('[api/generate] Gemini request failed with status:', geminiResponse ? geminiResponse.status : 'timeout', finalErr);
-      return res.status(502).json({
-        ok: false,
-        error: 'Hoot is taking a quick nap. Please try again in a moment!'
-      });
-    }
-
-    var geminiData;
-    try {
-      geminiData = await geminiResponse.json();
-    } catch (geminiJsonErr) {
-      console.error('[api/generate] Gemini returned invalid JSON:', geminiJsonErr && geminiJsonErr.message ? geminiJsonErr.message : geminiJsonErr);
-      return res.status(502).json({
-        ok: false,
-        error: 'Hoot is taking a quick nap. Please try again in a moment!'
-      });
-    }
-    var aiText = extractAiText(geminiData);
-
-    if (!aiText) {
-      return res.status(400).json({
-        ok: false,
-        blocked: true,
-        error: 'Let us try a different kid-friendly idea or photo!'
-      });
-    }
+    var written = await askGemini(parts, reqTemp, geminiKey);
+    if (!written.text) return res.status(written.status).json(written.reply);
+    var aiText = written.text;
 
     // 3. Check AI output with Groq before returning it to the child
     errStage = 'output-check';
@@ -539,12 +555,28 @@ module.exports = async function handler(req, res) {
         error: 'Our safety helper is busy right now. Please try again in a moment!'
       });
     }
+
+    // Rejected: throw it away, ask for one new, safer version, and check that one just as strictly
     if (!outputCheck.safe) {
-      return res.status(400).json({
-        ok: false,
-        blocked: true,
-        error: 'That idea did not pass our safety check. Please try again with a different idea!'
-      });
+      console.error('[api/generate] Safety check rejected the AI reply (' + outputCheck.reason + '), writing a new one');
+      errStage = 'second-try';
+      var saferParts = parts.concat([{
+        text: 'IMPORTANT: your last answer was rejected by our child safety check (' + outputCheck.reason + '). ' +
+          'Write a completely new one in exactly the same JSON format. Keep it gentle and clearly safe for ages 6 to 12: ' +
+          'soft or light objects, feet on the floor, no climbing, no throwing at people, nothing in the mouth, ' +
+          'nothing sharp, hot, tiny or breakable, and no scary words.'
+      }]);
+      var second = await askGemini(saferParts, reqTemp, geminiKey);
+      var secondCheck = second.text ? await isOutputSafe(second.text, groqKey) : { safe: false, reason: 'no new version' };
+      if (!secondCheck.safe) {
+        console.error('[api/generate] Second try did not pass either (' + (secondCheck.reason || 'safety helper busy') + ')');
+        return res.status(400).json({
+          ok: false,
+          blocked: true,
+          error: 'Hoot\'s idea did not pass our safety check this time. Press Try Again for a new one!'
+        });
+      }
+      aiText = second.text;
     }
 
     // 4. Sign Hoot's lines so api/voice.js will only read text that passed the checks above
