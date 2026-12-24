@@ -238,77 +238,123 @@ function stripNumericShapeCoords(value) {
   return out;
 }
 
+// Every different word, sentence and number is still checked, but only once each and without the JSON
+// brackets and repeated names, because Groq only allows a certain amount of text per minute
+function listEveryText(value, found) {
+  if (Array.isArray(value)) {
+    value.forEach(function (item) { listEveryText(item, found); });
+  } else if (value && typeof value === 'object') {
+    Object.keys(value).forEach(function (key) {
+      found.keys[key] = true;
+      listEveryText(value[key], found);
+    });
+  } else if (value !== null && String(value).trim()) {
+    found.texts[' ' + String(value)] = true; // the space keeps numbers in reading order
+  }
+  return found;
+}
+
 function compactTextForSafetyCheck(rawText) {
   try {
-    return JSON.stringify(stripNumericShapeCoords(JSON.parse(rawText)));
+    var found = listEveryText(stripNumericShapeCoords(JSON.parse(rawText)), { keys: {}, texts: {} });
+    return Object.keys(found.texts).map(function (text) { return text.slice(1); }).join('\n') +
+      '\n(labels: ' + Object.keys(found.keys).join(', ') + ')';
   } catch (err) {
     return rawText;
   }
 }
 
-// Helper 6: Ask Groq to check text (returns { safe: true } ONLY if Groq clearly says SAFE)
+// Helper 6: Ask Groq to check text (returns { safe: true } ONLY if Groq clearly says SAFE).
+// Each model has its own limit, so if one is busy the other checks with exactly the same rules.
+var SAFETY_MODELS = ['openai/gpt-oss-20b', 'openai/gpt-oss-120b'];
+var SAFETY_MAX_WAIT_MS = 25000;
+var safetyModelRestsUntil = {}; // model -> when to try it again (remembered while this server is awake)
+
 async function askGroqSafetyCheck(rules, textToCheck, groqKey) {
   if (!groqKey) {
     return { safe: false, serviceError: true };
   }
 
-  var groqBody = {
-    model: 'openai/gpt-oss-20b',
-    reasoning_effort: 'low',
-    temperature: 0,
-    max_completion_tokens: 512,
-    messages: [
-      { role: 'system', content: rules },
-      { role: 'user', content: textToCheck }
-    ]
-  };
+  var startedAt = Date.now();
+  var dailyLimit = {};
+  for (var round = 1; round <= 3; round++) {
+    for (var i = 0; i < SAFETY_MODELS.length; i++) {
+      var model = SAFETY_MODELS[i];
+      if (safetyModelRestsUntil[model] > Date.now()) continue;
+      var answer = await askOneSafetyModel(model, rules, textToCheck, groqKey);
+      if (answer.verdict) {
+        return { safe: answer.verdict === 'SAFE', serviceError: false, reason: answer.reason };
+      }
+      dailyLimit[model] = answer.dailyLimit;
+      safetyModelRestsUntil[model] = Date.now() + answer.restMs;
+    }
 
-  var groqResponse = await fetchWithRetry(
+    // Both are resting: wait for the first one if that is soon, otherwise stop
+    var nextAt = Math.min.apply(null, SAFETY_MODELS.map(function (name) { return safetyModelRestsUntil[name] || 0; }));
+    var waitMs = Math.max(0, nextAt - Date.now()) + 200;
+    if (round === 3 || Date.now() - startedAt + waitMs > SAFETY_MAX_WAIT_MS) break;
+    await new Promise(function (resolve) { setTimeout(resolve, waitMs); });
+  }
+
+  var longRest = SAFETY_MODELS.every(function (name) { return safetyModelRestsUntil[name] - Date.now() > 5 * 60 * 1000; });
+  return { safe: false, serviceError: true, longRest: longRest || SAFETY_MODELS.every(function (name) { return dailyLimit[name]; }) };
+}
+
+// Returns { verdict: 'SAFE' or 'UNSAFE', reason } or, if there was no clear answer, { restMs, dailyLimit }
+async function askOneSafetyModel(model, rules, textToCheck, groqKey) {
+  var response = await fetchWithRetry(
     'https://api.groq.com/openai/v1/chat/completions',
     {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: 'Bearer ' + groqKey
-      },
-      body: JSON.stringify(groqBody)
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + groqKey },
+      body: JSON.stringify({
+        model: model,
+        reasoning_effort: 'low',
+        temperature: 0,
+        max_completion_tokens: 512,
+        messages: [
+          { role: 'system', content: rules },
+          { role: 'user', content: textToCheck }
+        ]
+      })
     },
-    'Groq',
-    2
+    'Groq(' + model + ')',
+    0
   );
 
-  if (!groqResponse || !groqResponse.ok) {
-    var groqErr = groqResponse ? await readSafeUpstreamError(groqResponse) : 'no response';
-    console.error('[api/generate] Groq safety check failed:', groqResponse ? groqResponse.status : 'timeout', groqErr);
-    return { safe: false, serviceError: true };
+  if (!response || !response.ok) {
+    var problem = response ? await readSafeUpstreamError(response) : 'no response';
+    var seconds = response && response.headers ? Number(response.headers.get('retry-after')) : 0;
+    console.error('[api/generate] Groq safety check failed (' + model + '):', response ? response.status : 'timeout', 'retry after', seconds || 0, 's', problem);
+    return {
+      restMs: seconds > 0 ? Math.min(seconds * 1000, 10 * 60 * 1000) : 1500,
+      dailyLimit: Boolean(response && response.status === 429 && /per day|\b[TR]PD\b/i.test(problem))
+    };
   }
 
-  var groqData;
+  var data = null;
   try {
-    groqData = await groqResponse.json();
-  } catch (groqJsonErr) {
-    console.error('[api/generate] Groq returned invalid JSON:', groqJsonErr && groqJsonErr.message ? groqJsonErr.message : groqJsonErr);
-    return { safe: false, serviceError: true };
-  }
-  var rawAnswer = '';
-  if (groqData && groqData.choices && groqData.choices.length > 0) {
-    rawAnswer = String((groqData.choices[0].message && groqData.choices[0].message.content) || '')
-      .trim()
-      .toUpperCase();
-  }
+    data = await response.json();
+  } catch (err) {}
+  var choice = data && data.choices && data.choices[0] ? data.choices[0] : {};
+  var rawAnswer = String((choice.message && choice.message.content) || '').trim().toUpperCase();
   var cleanAnswer = rawAnswer.replace(/[^A-Z]/g, '');
   var hasUnsafe = /\bUNSAFE\b/.test(rawAnswer) || cleanAnswer.indexOf('UNSAFE') === 0;
   var hasSafe = !hasUnsafe && (/\bSAFE\b/.test(rawAnswer) || cleanAnswer.indexOf('SAFE') === 0);
-
   if (!hasSafe && !hasUnsafe) {
-    var finish = groqData && groqData.choices && groqData.choices[0] ? groqData.choices[0].finish_reason : '';
-    console.error('[api/generate] Groq returned unexpected safety token length:', cleanAnswer.length, 'finish:', finish);
-    return { safe: false, serviceError: true };
+    console.error('[api/generate] Groq gave no clear answer (' + model + '), length:', cleanAnswer.length, 'finish:', choice.finish_reason || '');
+    return { restMs: 500, dailyLimit: false };
   }
 
   // Only a reason from our own list is ever used
   var reason = UNSAFE_REASONS.filter(function (item) { return rawAnswer.indexOf(item.toUpperCase()) !== -1; })[0] || 'no reason given';
-  return { safe: hasSafe, serviceError: false, reason: reason };
+  return { verdict: hasSafe ? 'SAFE' : 'UNSAFE', reason: reason };
+}
+
+function safetyBusyMessage(check) {
+  return check.longRest
+    ? 'Hoot has checked lots of ideas today and needs a longer rest. Please come back and try again later!'
+    : 'Our safety helper is busy right now. Please try again in a moment!';
 }
 
 // Helper 7: Check if the child's input is safe and has no private info
@@ -518,7 +564,7 @@ module.exports = async function handler(req, res) {
       if (inputCheck.serviceError) {
         return res.status(502).json({
           ok: false,
-          error: 'Our safety helper is busy right now. Please try again in a moment!'
+          error: safetyBusyMessage(inputCheck)
         });
       }
       if (!inputCheck.safe) {
@@ -552,7 +598,7 @@ module.exports = async function handler(req, res) {
     if (outputCheck.serviceError) {
       return res.status(502).json({
         ok: false,
-        error: 'Our safety helper is busy right now. Please try again in a moment!'
+        error: safetyBusyMessage(outputCheck)
       });
     }
 
