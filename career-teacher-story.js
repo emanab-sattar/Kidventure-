@@ -405,7 +405,7 @@
     'math-corner': {
       '6-8': ['Adam has 6 apples and 2 baskets. Both baskets need the same number of apples.', 'He put 4 in one and 2 in the other. He used all the apples, so he can’t see what is wrong.', 'Make both baskets the same, so Adam can see how.'],
       '9-10': ['Adam has a question: which slice is bigger, 1/2 of a pizza or 1/3 of a pizza?', 'He says 1/3, because 3 is bigger than 2. Really it’s 1/2. But Adam is sure, and he wants to go out and play.', 'Cut one pizza into 2 slices and the other into 3, so Adam can see which slice is bigger.'],
-      '11-12': ['Adam has a puzzle. The bag and 3 apples weigh the same as 8 apples. So how many apples are in the bag?', 'The answer is 5, but Adam says 8. He forgot about the 3 apples. The rest of your class is next door. They have finished, and they are waiting for you.', 'Show Adam how to find out what’s in the bag. Take one apple off each side, so the scale stays level. Then stop and let him try, or show him more.']
+      '11-12': ['Adam has a puzzle. The bag and 3 apples weigh the same as 8 apples. So how many apples are in the bag?', 'The answer is 5, but Adam says 8. He forgot about the 3 apples. The rest of your class is next door. They have finished, and they are waiting for you.', 'Show Adam how to find out what’s in the bag. Drag one apple from each side into the box, so the scale stays level. Then stop and let him try, or show him more.']
     },
     'group-table': {
       '6-8': ['Adam, Zuri, Mika and Ravi are making one poster. They have only one red marker.', 'Adam has the marker and will not share it. The others are waiting.', 'Choose who colors each part. Tap a child, then tap a part.'],

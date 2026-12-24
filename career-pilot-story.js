@@ -271,15 +271,15 @@
                 ['smile', 'Sure! We’ll walk slowly. That takes 15 minutes.', [['Thank you, Mara!', -1]]],
                 ['worried', 'He can’t run, Captain. I’ll walk with him. That takes 15 minutes.', [['That’s better. Thank you, Mara!', -1]]]] },
               then: ['grandpa:smile|Thank you for sending Mara, Captain! We’re walking together now.'], next: 'wait', show: 'help', helped: 8, well: 'You listened to everyone and understood that Walter had mixed up Gate 4 and Gate 14.' },
-            { say: 'At the café', sure: ['You want to call Pia at the café.', 'Yes, call Pia'],
+            { say: 'At the café', sure: ['You want to look for Walter at the café. Pia works there, so you can call her and ask.', 'Yes, look at the café'],
               call: { who: 'cafe', name: 'Pia', at: 'The café', talk: [
                 ['smile', 'Hello, this is Pia from the café!', [['Is Walter there with you?', 1], ['Do you know where Walter went?', 2]]],
                 ['thinking', 'A man with a cane? He was here, but he left 10 minutes ago.', [['Do you know where he went?', 2], ['Okay. Thank you, Pia!', -1]]],
                 ['thinking', 'He bought water, and then he looked for his gate. I didn’t see where he went.', [['Okay. Thank you, Pia!', -1]]]] },
               then: ['teacher:thinking|So Walter isn’t at the café anymore. Who talked to him after that?'], next: 'again', hurt: 2, tricky: 'You called the café, but Tomas had told you that Walter wasn’t there anymore.', tip: 'Think about who saw him last, and start there.' },
-            { say: 'On the plane', sure: ['You want to call Nia on the plane.', 'Yes, call Nia'],
+            { say: 'On the plane', sure: ['You want to look for Walter on the plane. Nia works there, so you can call her and ask.', 'Yes, look on the plane'],
               call: { who: 'hostessNia', name: 'Nia', at: 'On the plane', talk: [
-                ['smile', 'Hello, Captain! This is Nia. I’m on the plane.', [['Is Walter in his seat?', 1], ['Can you look for Walter, please?', 2]]],
+                ['smile', 'Hello, Captain! This is Nia. I’m on the plane, getting it ready.', [['Is Walter in his seat?', 1], ['Can you look for Walter, please?', 2]]],
                 ['thinking', 'No, Captain. His seat is empty.', [['Can you look at the other seats too?', 2], ['Okay. Thank you, Nia!', -1]]],
                 ['thinking', 'I looked everywhere. Nobody is on the plane yet.', [['Thank you for looking, Nia!', -1]]]] },
               then: ['teacher:thinking|So Walter isn’t on the plane. Who saw him last?'], next: 'again', hurt: 2, tricky: 'You called the plane, but nobody had seen Walter there.', tip: 'Think about who saw him last, and start there.' }] },
@@ -705,7 +705,7 @@
         onSteps: function (steps) { me.steps = steps; if (me.phase === 'act') show(); },
         onSay: function (words, mood, who, more) {
           var list = [{ who: who, mood: mood, words: [words] }].concat((more || []).map(function (l) { return { who: l[0], mood: l[2], words: [l[1]] }; }));
-          if (me.phase === 'watch' || me.phase === 'call') return; if (me.busy && !me.inside) return; // nothing to tap there
+          if (me.phase === 'watch' || me.phase === 'call') return; me.aside = null; if (me.busy && !me.inside) return; // nothing to tap there
           if (me.phase === 'act') { hush(); me.line = list; show(); return; }
           if ($('[data-back]')) { $('.story-talk').outerHTML = talk(list); return; }
           hush();
@@ -738,7 +738,7 @@
     }
     // One step: what somebody says, and then the next question
     // The other jobs that the child does with the hands come in the middle of the story
-    function startJob(me, id) { hush(); me.steps = me.chat = null; me.line = []; me.phase = 'act'; me.job = id; me.result = null; root.scrollTo({ top: 0, behavior: 'instant' }); scene.act('task', P(me).words.acts[id]); if (me.made) { me.handsOn = true; ahead(me); } }
+    function startJob(me, id) { hush(); me.aside = null; me.steps = me.chat = null; me.line = []; me.phase = 'act'; me.job = id; me.result = null; root.scrollTo({ top: 0, behavior: 'instant' }); scene.act('task', P(me).words.acts[id]); if (me.made) { me.handsOn = true; ahead(me); } }
     function endJob(me) { var id = me.job; hush(); me.steps = me.chat = null; me.did[id] = true; me.phase = 'story'; scene.close('task'); enterStep(me, [P(me).words.acts[id].after], id, 'smile'); root.scrollTo({ top: 0, behavior: 'instant' }); }
     function enterStep(me, lines, next, owl, tried) {
       if (next === 'again') { next = me.at; } else me.gone = [];
@@ -786,12 +786,27 @@
     // The second click of a double click must not press the next button too
     function twice(e) { if (e.detail > 1 && e.target.closest('.story-side button')) { e.preventDefault(); e.stopPropagation(); } }
     box.addEventListener('click', twice, true);
+    // The child helps somebody in the picture. Until that is done, this side is only about that, and then the story goes on
+    function owlSays(e) {
+      var me = game; if (!me || me.busy || me.chat || me.phase === 'call') return;
+      hush(); me.aside = e.detail; if (me.phase === 'act' && me.aside.step === 'thanks') me.aside.text = 'You found all three things! Finish your job first. Then tap ' + me.aside.who + ' for a sticker.'; show(); // nobody else can be tapped during a job
+    }
+    function aside(me, side) {
+      var a = me.aside, list = [{ who: 'teacher', mood: a.mood, words: [a.text] }], over = a.step === 'over', look = a.step === 'look';
+      a.steps.capsule = true;
+      side.innerHTML = talk(list) + (look ? '<div class="story-job"><b>Your job</b><h1>' + safe(a.job) + '</h1>' + capsule(a.steps) + '</div>' : '') + (over ? '<button type="button" class="button button-yellow" data-story>Back to the story</button>' : '') +
+        tools((root.speechSynthesis ? READ : '') + (over ? '' : '<button type="button" class="button button-white button-small" data-story>Back to the story</button>'));
+      $('[data-story]').onclick = function () { hush(); me.aside = null; var shut = $('.story-stage [data-fun=close]'); if (shut) shut.dispatchEvent(new MouseEvent('click', { bubbles: true })); show(); };
+      if ($('[data-read]')) $('[data-read]').onclick = function () { say(read(list).concat(look ? a.job : [])); };
+    }
+    box.addEventListener('owl-says', owlSays);
     function show() {
       var me = game, side = $('.story-side'); if (!me || !side) return;
       side.classList.remove('can-hover');
       if (me.busy) { busy(me, side); return; }
       if (me.stuck) { stuck(me, side); return; }
       if (me.phase === 'call') return; // the phone has its own pages
+      if (me.aside) { aside(me, side); return; }
       if (me.phase === 'act') { activity(me, side); return; }
       if (me.phase === 'show') { intro(me, side); return; }
       if (me.inside) return;

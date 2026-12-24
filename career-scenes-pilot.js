@@ -1287,7 +1287,7 @@
   function quest(svg) { return svg.__quest || (svg.__quest = { on: false, got: {}, n: 0, pick: '' }); }
   function lookFor(q, age, big) { return many(LOST[age], function (l, i) { var ok = q.got[l[0]]; return at(540 + i * 210, big, 0, dot(0, 0, 82, ok ? '#D5F1E1' : '#E9EFF8', 4) + '<g transform="scale(1.12)">' + prop(l[0]) + '</g>' + (ok ? at(58, -56, 0, dot(0, 0, 24, '#8ED3AC') + line('M-10 1L-3 9L11 -8', 7, WHITE)) : '')) + words(540 + i * 210, big + 122, 28, l[1].charAt(0).toUpperCase() + l[1].slice(1)); }); }
   function guard(wet, age, svg) {
-    var q = quest(svg), all = q.n === 3, t = q.pick ? 'Thank you for helping me!|Your sticker is on your desk.|You can change it here.' : all ? 'You found all three things!|Thank you so much for helping me.|Now pick a sticker!' : q.on ? (q.n === 2 ? 'One thing is still lost.' : 3 - q.n + ' things are still lost.') + '|Is it too hard? Tap “Hint”.' : 'People lost three things in here.|Can you help me find them?', L = [''];
+    var q = quest(svg), all = q.n === 3, t = q.pick ? 'Thank you for helping me!|Your sticker is on your desk.|You can change it here.' : all ? 'You found all three things!|Thank you so much for helping me.|Now pick a sticker!' : q.on ? (q.n === 2 ? 'One thing is still lost.' : 3 - q.n + ' things are still lost.') + '|Is it too hard? Tap “Hint”.' : 'Hi! I’m ' + called(guardOf(svg)) + ' from security.|People lost three things in here.|Can you help me find them?', L = [''];
     L = t.split('|');
     return '<clipPath id="qs-c"><rect x="68" y="122" width="1064" height="710" rx="34"/></clipPath><g clip-path="url(#qs-c)"><rect x="68" y="122" width="352" height="710" fill="#DCE7F8"/>' + at(244, 470, 0, '<g class="qs-jon">' + kid(guardOf(svg), all ? 'happy' : 'smile', all ? 'raise' : 'hips') + '</g>', 1.36) + '</g>' + words(244, 800, 34, called(guardOf(svg))) +
       box(452, 156, 640, L.length * 44 + 48, 30, '#EFE4FC', 4) + many(L, function (l, i) { return words(772, 208 + i * 44, 34, l); }) +
@@ -1296,11 +1296,13 @@
   function playGuard(g) {
     var svg = g.ownerSVGElement, q = quest(svg);
     return function (id, e) {
-      if (id === 'go') { q.on = true; svg.classList.add('has-quest'); return 'close'; }
-      if (id.indexOf('st-')) return; q.pick = id.slice(3); g.querySelectorAll('.fun-hit').forEach(function (h) { h.classList.toggle('is-on', h === e); }); badge(svg);
+      if (id === 'go') { q.on = true; svg.classList.add('has-quest'); owl(svg, 'Look around the room for the lost things. When you see one, tap it!', 'smile', 'look'); return 'close'; }
+      if (id.indexOf('st-')) return; if (!q.pick) owl(svg, 'What a nice sticker! It’s on your desk now.', 'happy', 'over'); q.pick = id.slice(3); g.querySelectorAll('.fun-hit').forEach(function (h) { h.classList.toggle('is-on', h === e); }); badge(svg);
       g.querySelector('.st-note').innerHTML = words(772, 798, 30, 'Great choice! It’s on your desk now.');
     };
   }
+  // Captain Eva says it on the right side, next to the picture
+  function owl(svg, text, mood, step) { var q = quest(svg); svg.dispatchEvent(new CustomEvent('owl-says', { bubbles: true, detail: { text: text, mood: mood, step: step, who: called(guardOf(svg)), job: 'Help ' + called(guardOf(svg)) + ' find the lost things.', steps: (q.list || []).map(function (l) { return { text: l.name.charAt(0).toUpperCase() + l.name.slice(1), done: !!q.got[l.id] }; }) } })); }
   function badge(svg) { var c = svg.querySelector('.lost-count'); if (c) c.innerHTML = ''; var q = quest(svg), s = svg.querySelector('.gt-badge'); root.PilotFun.sticker = q.pick || root.PilotFun.sticker; if (q.pick) svg.classList.add('quest-over'); if (s) s.innerHTML = root.PilotFun.sticker ? at(62, 786, -8, sticker(root.PilotFun.sticker), .54) : ''; }
   // The lost things in the room. They are only there after the child says yes.
   function hide(svg, age) {
@@ -1311,12 +1313,12 @@
       var how = 'translate(' + x + ' ' + y + ') rotate(' + l[5] + ') scale(' + l[4] + ')', a = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       a.setAttribute('class', 'gt-lost'); a.setAttribute('pointer-events', 'none'); a.innerHTML = '<g class="lost-art" data-art="' + l[0] + '" transform="' + how + '">' + prop(l[0]) + '</g>'; if (back) back.parentNode.insertBefore(a, back);
       return { id: l[0], name: l[1], x: x, y: y, how: how };
-    });
+    }); q.list = list;
     g.innerHTML = many(list, function (l) { return '<g class="lost" data-lost="' + l.id + '" tabindex="0" role="button" aria-label="A lost thing: ' + l.name + '"><circle cx="' + l.x + '" cy="' + l.y + '" r="54" fill="transparent"/><g class="lost-found" transform="' + l.how + '">' + prop(l.id) + '</g></g>'; }) + '<g class="lost-light" pointer-events="none"></g><g class="lost-count"></g>';
     top.parentNode.insertBefore(g, top); var b = document.createElementNS('http://www.w3.org/2000/svg', 'g'); b.setAttribute('class', 'gt-badge'); b.setAttribute('pointer-events', 'none'); top.parentNode.insertBefore(b, top);
     badge(svg);
     function count() {
-      g.querySelector('.lost-count').innerHTML = q.pick ? '' : q.n === 3 ? box(1012, 838, 184, 46, 16, '#A5E3C1', 4) + words(1104, 870, 26, 'Tap ' + called(guardOf(svg)) + '!') :
+      g.querySelector('.lost-count').innerHTML = q.pick ? '' : q.n === 3 ? '<g class="lost-glow"><circle cx="1104" cy="632" r="86" fill="none" stroke="' + INK + '" stroke-width="13"/><circle cx="1104" cy="632" r="86" fill="none" stroke="#FFC93C" stroke-width="7"/></g>' + A.name(1104, 852, called(guardOf(svg))) :
         '<g class="lost-hint" data-lost-hint="1" tabindex="0" role="button" aria-label="Hint: light up a hiding place"><rect x="908" y="826" width="134" height="70" fill="transparent"/>' + box(914, 838, 120, 46, 23, YELLOW, 4) + at(940, 858, 0, shape('M-6 9V5Q-13 0 -13 -7A13 13 0 0 1 13 -7Q13 0 6 5V9Z', WHITE, 3.4) + line('M-5 14H5', 4), .92) + words(988, 870, 26, 'Hint') + '</g>' + box(1042, 838, 154, 46, 16, WHITE, 4) + words(1119, 869, 23, q.n + ' of 3 found');
     } count();
     var dark = 0, turn = 0;
@@ -1330,7 +1332,7 @@
       if (e.target.closest('[data-lost-hint]')) { e.preventDefault(); e.stopPropagation(); if (q.on && !svg.parentNode.querySelector('.scene-light')) hint(); return; }
       var t = e.target.closest('[data-lost]'); if (!t) return; e.preventDefault(); e.stopPropagation(); var id = t.dataset.lost; if (q.got[id] || !q.on || svg.parentNode.querySelector('.scene-light')) return;
       var l = list.filter(function (x) { return x.id === id; })[0], art = svg.querySelector('[data-art="' + id + '"]'); q.got[id] = true; q.n++; if (art) art.remove(); g.querySelector('.lost-light').innerHTML = ''; clearTimeout(dark);
-      t.style.transform = 'translate(' + (1104 - l.x) + 'px,' + (720 - l.y) + 'px)'; t.classList.add('is-got'); t.setAttribute('tabindex', '-1'); count(); if (q.n === 3) svg.classList.add('quest-done');
+      t.style.transform = 'translate(' + (1104 - l.x) + 'px,' + (720 - l.y) + 'px)'; t.classList.add('is-got'); t.setAttribute('tabindex', '-1'); count(); if (q.n === 3) { svg.classList.add('quest-done'); owl(svg, 'You found all three things! Now tap ' + called(guardOf(svg)) + '. There’s a sticker for you!', 'happy', 'thanks'); } else owl(svg, 'You found the ' + l.name + '! ' + (q.n === 2 ? 'One thing is' : 'Two things are') + ' still lost.', 'happy', 'look');
     }
     svg.addEventListener('click', take); svg.addEventListener('keydown', take);
   }

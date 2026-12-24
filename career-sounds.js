@@ -23,10 +23,10 @@
   // The sounds are in four files: one that all jobs share, and one for each job. In a file they come one after the other.
   // name: [where it starts, how long it is, how long before it can start again], in seconds
   var CLIPS = {
-    shared: { cheer: [0.1, 1.15, 1.09], click: [1.39, 0.11, 0.05], done: [1.638, 0.93, 0.87], door: [2.708, 0.43, 0.37], end: [3.277, 0.99, 0.93], enginedown: [4.406, 1.66, 1.6], engineup: [6.206, 1.66, 1.6], hangup: [8.006, 0.54, 0.48], heartbeat: [8.684, 1.9, 1.84], helicopter: [10.724, 1.76, 1.7], injection: [12.624, 1.03, 0.97], miss: [13.794, 1.11, 0.6], oops: [15.042, 0.74, 0.68], pickup: [15.918, 0.43, 0.37], pop: [16.487, 0.17, 0.11], radio: [16.801, 0.71, 0.65], rain: [17.647, 1.72, 1.66], ring: [19.507, 1.36, 1.3], siren: [21.007, 2.06, 2.0], turbulence: [23.207, 1.86, 1.8] },
-    teacher: { tApple: [0.1, 0.33, 0.27], tBook: [0.57, 0.62, 0.56], tCoin: [1.33, 0.43, 0.37], tCoinBack: [1.905, 0.33, 0.27], tColor: [2.38, 0.57, 0.51], tCut: [3.09, 0.73, 0.67], tDraw: [3.96, 0.41, 0.35], tFlip: [4.51, 0.46, 0.4], tGlobe: [5.11, 0.76, 0.7], tGrow: [6.011, 0.76, 0.7], tHand: [6.911, 0.34, 0.28], tLevel: [7.391, 0.96, 0.9], tLine1: [8.493, 0.52, 0.4], tLine2: [9.154, 0.47, 0.4], tLine3: [9.766, 0.44, 0.4], tLine4: [10.348, 0.41, 0.4], tMarker: [10.9, 0.33, 0.27], tPage: [11.37, 0.36, 0.3], tPin: [11.87, 0.36, 0.3], tPlate: [12.37, 0.46, 0.4], tTip: [12.974, 0.44, 0.38], tWater: [13.554, 1.32, 1.26], tWipe: [15.014, 0.51, 0.45] },
-    doctor: { bead: [0.1, 0.3, 0.24], blow: [0.54, 0.96, 0.9], bones: [1.637, 1.38, 1.32], bottle: [3.157, 0.65, 0.59], breathe: [3.947, 1.16, 1.1], bubble: [5.247, 0.38, 0.32], cast: [5.767, 0.69, 0.63], clock: [6.597, 2.02, 1.96], cloth: [8.757, 0.5, 0.44], cotton: [9.397, 0.98, 0.92], crab: [10.517, 0.38, 0.32], 'd-ambulance': [11.037, 2.97, 2.91], 'd-baby': [14.147, 1.56, 1.5], dial: [15.847, 0.34, 0.28], feed: [16.327, 0.39, 0.33], feelgood: [16.854, 0.48, 0.42], fingers: [17.474, 0.62, 0.56], fluff: [18.234, 0.82, 0.76], found: [19.194, 0.57, 0.51], knot: [19.905, 0.62, 0.56], label: [20.665, 0.32, 0.26], machine: [21.125, 1.28, 1.22], magnet: [22.544, 0.22, 0.16], mask: [22.909, 0.58, 0.52], ouch: [23.629, 0.52, 0.46], plaster: [24.289, 0.54, 0.48], pour: [24.969, 0.59, 0.53], pourback: [25.699, 0.39, 0.33], power: [26.229, 1.13, 1.07], roll: [27.499, 1.03, 0.97], rope: [28.669, 0.82, 0.76], sticker: [29.629, 0.53, 0.47], 'switch': [30.299, 0.22, 0.16], thermo: [30.659, 1.37, 1.31], tickle: [32.169, 0.43, 0.37], torch: [32.744, 0.94, 0.88], touchdown: [33.824, 1.08, 1.02], water: [35.044, 1.41, 1.35], week: [36.594, 0.31, 0.25], wrap: [37.044, 0.55, 0.49], write: [37.734, 0.5, 0.44] },
-    pilot: { 'p-air': [0.1, 0.72, 0.66], 'p-bags': [0.96, 3.27, 3.21], 'p-belts': [4.37, 1.26, 1.2], 'p-blink': [5.769, 1.45, 1.39], 'p-boarding': [7.359, 1.04, 0.98], 'p-bulb': [8.539, 0.88, 0.82], 'p-car1': [9.559, 1.35, 1.29], 'p-car2': [11.049, 1.53, 1.47], 'p-car3': [12.719, 1.7, 1.64], 'p-check': [14.559, 0.73, 0.67], 'p-cover': [15.429, 1.3, 1.24], 'p-fan': [16.869, 1.16, 1.1], 'p-flapdown': [18.169, 1.18, 1.12], 'p-flaps': [19.489, 0.59, 0.53], 'p-flapup': [20.219, 0.6, 0.54], 'p-flip': [20.959, 0.53, 0.47], 'p-food': [21.629, 3.07, 3.01], 'p-found': [24.839, 0.47, 0.4], 'p-fuel': [25.444, 3.43, 3.37], 'p-gauge': [29.014, 0.36, 0.3], 'p-knock': [29.514, 0.91, 0.85], 'p-landing': [30.564, 1.69, 1.63], 'p-lost': [32.393, 0.58, 0.52], 'p-marshal': [33.113, 0.52, 0.46], 'p-nope': [33.773, 0.84, 0.78], 'p-paint1': [34.753, 0.46, 0.4], 'p-paint2': [35.353, 0.46, 0.4], 'p-paint3': [35.953, 0.46, 0.4], 'p-paint4': [36.553, 0.46, 0.4], 'p-part': [37.153, 0.56, 0.5], 'p-past-cloud': [37.853, 0.49, 0.45], 'p-photo': [38.478, 0.51, 0.45], 'p-sign': [39.128, 0.84, 0.78], 'p-spray': [40.108, 0.6, 0.54], 'p-sticker': [40.848, 0.45, 0.39], 'p-storm': [41.438, 1.72, 1.66], 'p-suitcase': [43.298, 0.59, 0.53], 'p-suitcase-off': [44.028, 0.45, 0.39], 'p-switch': [44.618, 0.26, 0.2], 'p-tail': [45.018, 2.46, 2.4], 'p-tool': [47.618, 0.49, 0.43], 'p-torch': [48.248, 0.37, 0.31], 'p-walk': [48.758, 0.94, 0.88], 'p-wheels': [49.838, 1.42, 1.36], 'p-wind': [51.398, 1.46, 1.4], 'p-wipers': [52.998, 1.17, 1.11] }
+    shared: { cheer: [0.1, 0.8, 0.74], click: [1.044, 0.09, 0.03], done: [1.278, 0.8, 0.74], door: [2.222, 0.38, 0.32], end: [2.739, 0.93, 0.87], enginedown: [3.811, 1.6, 1.54], engineup: [5.552, 1.62, 1.56], hangup: [7.313, 0.44, 0.38], heartbeat: [7.893, 1.9, 1.84], helicopter: [9.933, 1.68, 1.62], injection: [11.748, 0.13, 0.07], miss: [12.015, 1.07, 0.6], oops: [13.221, 0.64, 0.58], pickup: [14.004, 0.4, 0.34], pop: [14.544, 0.14, 0.08], radio: [14.826, 0.67, 0.61], rain: [15.639, 1.59, 1.53], ring: [17.372, 1.28, 1.22], siren: [18.796, 2.66, 2.6], turbulence: [21.601, 1.79, 1.73] },
+    teacher: { tApple: [0.1, 0.32, 0.26], tBook: [0.565, 0.83, 0.77], tCoin: [1.535, 0.29, 0.23], tCoinBack: [1.968, 0.2, 0.14], tColor: [2.306, 1.16, 1.1], tCut: [3.61, 0.55, 0.49], tDraw: [4.299, 0.64, 0.58], tFlip: [5.083, 0.45, 0.39], tGlobe: [5.676, 1.36, 1.3], tGrow: [7.177, 0.72, 0.66], tHand: [8.042, 0.44, 0.38], tLevel: [8.623, 0.8, 0.74], tLine1: [9.567, 0.46, 0.4], tLine2: [10.162, 0.42, 0.36], tLine3: [10.717, 0.39, 0.33], tLine4: [11.246, 0.35, 0.29], tMarker: [11.736, 0.4, 0.34], tPage: [12.275, 0.83, 0.77], tPin: [13.245, 0.22, 0.16], tPlate: [13.603, 0.41, 0.35], tTip: [14.148, 0.58, 0.52], tWater: [14.866, 1.2, 1.14], tWipe: [16.21, 0.72, 0.66] },
+    doctor: { bead: [0.1, 0.57, 0.51], blow: [0.808, 0.91, 0.85], bones: [1.861, 1.36, 1.3], bottle: [3.362, 0.32, 0.26], breathe: [3.819, 1.1, 1.04], bubble: [5.059, 0.16, 0.1], cast: [5.36, 0.58, 0.52], clock: [6.076, 2.09, 2.03], cloth: [8.308, 0.66, 0.6], cotton: [9.106, 0.6, 0.54], crab: [9.847, 0.42, 0.36], 'd-ambulance': [10.411, 2.66, 2.6], 'd-arrive': [13.215, 3.92, 3.86], 'd-baby': [17.273, 1.85, 1.79], dial: [19.267, 0.17, 0.11], feed: [19.578, 0.34, 0.28], feelgood: [20.059, 0.8, 0.74], fingers: [21.003, 0.71, 0.65], fluff: [21.851, 0.55, 0.49], found: [22.545, 0.8, 0.74], knot: [23.489, 0.66, 0.6], label: [24.287, 0.26, 0.2], machine: [24.684, 1.24, 1.18], magnet: [26.065, 0.18, 0.12], mask: [26.387, 0.61, 0.55], ouch: [27.137, 1.36, 1.3], plaster: [28.634, 0.39, 0.33], pour: [29.163, 1.05, 0.99], pourback: [30.357, 1.05, 0.99], power: [31.55, 1.08, 1.02], roll: [32.769, 0.84, 0.78], rope: [33.744, 0.9, 0.84], sticker: [34.786, 0.59, 0.53], 'switch': [35.517, 0.28, 0.22], thermo: [35.937, 1.04, 0.98], tickle: [37.115, 0.43, 0.37], torch: [37.69, 0.37, 0.31], touchdown: [38.198, 0.56, 0.5], water: [38.9, 1.2, 1.14], week: [40.244, 0.47, 0.41], wrap: [40.852, 0.63, 0.57], write: [41.621, 0.82, 0.76] },
+    pilot: { 'p-air': [0.1, 0.85, 0.79], 'p-bags': [1.087, 3.11, 3.05], 'p-belts': [4.333, 1.11, 1.05], 'p-blink': [5.586, 1.09, 1.03], 'p-boarding': [6.82, 1.43, 1.37], 'p-bulb': [8.391, 0.7, 0.64], 'p-car1': [9.229, 1.11, 1.05], 'p-car2': [10.476, 1.21, 1.15], 'p-car3': [11.825, 1.06, 1.0], 'p-check': [13.025, 0.29, 0.23], 'p-cover': [13.455, 1.3, 1.24], 'p-fan': [14.895, 1.11, 1.05], 'p-flaps': [16.142, 0.88, 0.82], 'p-flip': [17.16, 0.59, 0.53], 'p-food': [17.887, 0.96, 0.9], 'p-found': [18.99, 0.8, 0.74], 'p-fuel': [19.933, 2.74, 2.68], 'p-gauge': [22.818, 0.21, 0.15], 'p-knock': [23.17, 0.5, 0.44], 'p-landing': [23.809, 3.06, 3.0], 'p-lost': [27.013, 0.67, 0.61], 'p-marshal': [27.821, 0.49, 0.43], 'p-nope': [28.446, 1.36, 1.3], 'p-paint1': [29.943, 0.78, 0.72], 'p-paint2': [30.865, 0.78, 0.72], 'p-paint3': [31.787, 0.78, 0.72], 'p-paint4': [32.709, 0.78, 0.72], 'p-part': [33.63, 0.79, 0.73], 'p-past-cloud': [34.561, 0.41, 0.35], 'p-photo': [35.114, 0.86, 0.8], 'p-sign': [36.117, 1.26, 1.2], 'p-spray': [37.518, 0.78, 0.72], 'p-steer': [38.44, 1.66, 1.6], 'p-sticker': [40.244, 0.51, 0.45], 'p-storm': [40.893, 1.62, 1.56], 'p-suitcase': [42.658, 0.61, 0.55], 'p-suitcase-off': [43.403, 0.49, 0.43], 'p-switch': [44.036, 0.09, 0.03], 'p-tool': [44.271, 0.23, 0.17], 'p-torch': [44.638, 0.3, 0.24], 'p-walk': [45.079, 0.91, 0.85], 'p-wheels': [46.132, 0.85, 0.79], 'p-wind': [47.124, 1.39, 1.33], 'p-wipers': [48.658, 1.08, 1.02] }
   };
   var WHERE = {}; Object.keys(CLIPS).forEach(function (g) { Object.keys(CLIPS[g]).forEach(function (n) { WHERE[n] = g; }); });
   function load(g) {
@@ -42,7 +42,7 @@
   function clip(name) {
     var g = WHERE[name], c = CLIPS[g][name], asked = Date.now();
     if (ringing && /^(pickup|hangup)$/.test(name)) { try { ringing.stop(); } catch (e) { /* it is over */ } ringing = null; }
-    load(g).then(function (b) { if (!b || !on || Date.now() - asked > 400) return; var s = box.c.createBufferSource(); s.buffer = b; s.connect(box.out); s.start(0, c[0], c[1]); if (name === 'ring') ringing = s; if (/^p-(bags|fuel|food)$/.test(name)) { hush(); busyCar = s; } });
+    load(g).then(function (b) { if (!b || !on || Date.now() - asked > 400) return; var s = box.c.createBufferSource(); s.buffer = b; s.connect(box.out); s.start(0, c[0], c[1]); if (name === 'ring') ringing = s; if (/^p-(bags|fuel|food|steer|landing)$/.test(name)) { hush(); busyCar = s; } });
   }
 
   var heard = [];
@@ -73,7 +73,7 @@
   function seen(f) { var g = function () { return true; }; g.see = f; return g; } // keeps how it looked before
   function beam() { var l = find('.zoom-stuff > path:nth-of-type(2)'); return l ? l.getAttribute('d') : ''; } // the bar of the balance
   function apple(i) { var a = find('[data-apple="' + i + '"]'); return a ? a.getAttribute('aria-label') : ''; }
-  function scaled(before) { var b = beam(); return b === before ? 'tApple' : b.indexOf('L880 190') >= 0 ? 'tLevel' : 'tTip'; }
+  function scaled() { return right() ? '' : 'tApple'; } // level again: only the happy sound
   function onScale() { var l = find('.zoom-stuff[data-scale]'); return l ? l.getAttribute('data-scale') : ''; }
   function moved(i) { var was = apple(i); setTimeout(function () { if (apple(i) !== was) play('tApple'); }, 30); }
   var grown = new root.WeakMap(); // how many pictures of the plant are on the cards
@@ -96,7 +96,7 @@
     ['[data-pen=wipe]', 'tWipe', sees(count('.board-ink > *'))],
     // --- Doctor: rooms and toys
     ['[data-tap=ambulance]', 'siren'], ['[data-tap=skeleton]', 'bones'], ['[data-tap=door]', 'door', function (e, was) { return !find('.gt') || flipped(e, was); }],
-    ['[data-part]', function () { var e = find('[data-part][aria-pressed="true"]'), side = root.document.querySelector('.story-side'); return e && /hurts|worried/.test(e.getAttribute('aria-label')) ? 'ouch' : /tickles/.test(side ? side.textContent : '') ? 'tickle' : 'feelgood'; }, function (e) { return !find('[data-note][aria-pressed="true"]') && find('[data-part][aria-pressed="true"]'); }],
+    ['[data-part]', function () { var e = find('[data-part][aria-pressed="true"]'); return e && /hurts|worried/.test(e.getAttribute('aria-label')) ? 'ouch' : 'feelgood'; }, function (e) { return !find('[data-note][aria-pressed="true"]') && find('[data-part][aria-pressed="true"]'); }],
     ['[data-hear=teddy]', 'fluff'], ['[data-hear=grandma], [data-tool=heart]', 'heartbeat'], ['[data-hear=clock]', 'clock'], ['[data-tool=eyes]', 'torch', newly], ['[data-tool=heat]', 'thermo', newly],
     ['[data-wand]', 'blow', sees(count('.air-bubble'))], ['.air-bubble', 'bubble', function (e) { return !e.isConnected; }],
     ['[data-go], [data-sky]', 'helicopter', function () { return !find('.rope > *') && !find('.wheel-big'); }], // it doesn't fly while somebody gets in or out
@@ -171,6 +171,14 @@
   doc.addEventListener('pointercancel', function () { held = pull = pen = null; shot = false; }, true);
   doc.addEventListener('pointerup', function (e) { setTimeout(function () { flaps(); knob = null; }, 40); if (pull !== null) { engines(pull); pull = null; } if (shot) { shot = false; play('p-photo'); } pen = null; if (held !== null) moved(held); held = null; }, true);
 
+  // Pilot: the wheel that steers the plane. It must really turn
+  var steer = null;
+  function wheelAt() { var y = find('.ck-yoke'); return y ? y.getAttribute('transform') || '' : ''; }
+  doc.addEventListener('pointerdown', function (e) { steer = game(e) && e.target.closest('[data-yoke], [data-tap=yoke]') ? [e.clientX, e.clientY, wheelAt()] : null; }, true);
+  doc.addEventListener('pointermove', function (e) { if (!steer || Math.hypot(e.clientX - steer[0], e.clientY - steer[1]) < 12) return; var s = [e.clientX, e.clientY, wheelAt()]; if (s[2] !== steer[2]) { steer = s; play('p-steer'); } }, true);
+  ['pointerup', 'pointercancel'].forEach(function (n) { doc.addEventListener(n, function () { steer = null; }, true); });
+  doc.addEventListener('keydown', function (e) { if (!game(e) || !/^Arrow/.test(e.key) || !e.target.closest('[data-yoke], [data-tap=yoke]')) return; var was = wheelAt(); setTimeout(function () { if (wheelAt() !== was) play('p-steer'); }, 160); }, true);
+
   // Doctor: the clock hand can be turned and the bone slider pulled with a finger. A sound for every new place
   var stop = null, slid = 0, notch = null;
   function stopNow() { var s = find('[data-stop][aria-pressed="true"]'); return s ? s.dataset.stop : null; }
@@ -187,7 +195,7 @@
   var shook = 0, call = '';
   function working() { return Boolean(root.document.querySelector('.cq-screen [data-done]')); }
   function rough(rest) { if (!working()) return; if (Date.now() - shook > rest) { shook = Date.now(); later('turbulence'); } }
-  var CUE = { lights: 'p-blink', covers: 'p-cover', flaps: 'p-flapdown', up: 'p-flapup', door: 'p-knock', tail: 'p-tail', yes: 'p-check', no: 'p-nope' };
+  var CUE = { lights: 'p-blink', covers: 'p-cover', flaps: 'p-flaps', up: 'p-flaps', door: 'p-knock', tail: 'p-flaps', yes: 'p-check', no: 'p-nope' };
   // Pilot: what one changed class means. was = the classes before
   function plane(e, was) {
     function starts(q, c) { return e.matches(q) && e.classList.contains(c) && (' ' + was + ' ').indexOf(' ' + c + ' ') < 0; }
@@ -231,7 +239,7 @@
         if (n.nodeType !== 1) return;
         function got(q) { return n.matches(q) || n.querySelector(q); }
         if (got('.fun-window') && n.closest('.is-stormy')) play('p-storm'); // the window opens: a storm
-        if (got('.drive-in') && find('.rain')) play('d-ambulance');
+        if (got('.drive-in') && find('.rain')) play(find('.come-out') ? 'd-arrive' : 'd-ambulance');
         if (got('.shake-off, .is-no')) no();
         if (n.closest('.drops') && got('.drop') && !m.removedNodes.length) play('tWater'); // the can begins to pour
         var cards = n.closest('.zoom-stuff > .cards'); if (cards) { var k = cards.querySelectorAll('text').length; if (grown.has(cards) && k > grown.get(cards)) play('tGrow'); grown.set(cards, k); } // the plant grew
@@ -249,7 +257,7 @@
     fetchAll(); button();
   }
   function right() { var d = doc.querySelector('.cq-screen [data-done]'); return d && d.getAttribute('data-done') !== 'sad' && !(d.disabled || d.getAttribute('aria-disabled') === 'true'); }
-  function success(name) { clearTimeout(nice); nice = setTimeout(function () { if (right()) play(name); }, Math.max(260, Math.min(1400, busyUntil - Date.now() + 60))); }
+  function success(name) { clearTimeout(nice); nice = setTimeout(function () { if (right() && !(name === 'done' && find('[data-pot]'))) play(name); }, Math.max(260, Math.min(find('svg.ck.is-bump') ? 3600 : 1400, busyUntil - Date.now() + 60))); }
   function no() { if (Date.now() - wrong > 600) { wrong = Date.now(); play(find('.tl-tool.is-no') ? 'p-nope' : 'miss'); } }
 
   // ---- sound on / off, next to the ages ----
