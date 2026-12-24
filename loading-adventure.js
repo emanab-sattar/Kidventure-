@@ -486,6 +486,8 @@ function startLoadingAdventure(panel, worldName, opts) {
   var bikeEl = stage.querySelector('.adv-bike');
   var cartEl = stage.querySelector('.adv-cart');
   var busEl = stage.querySelector('.adv-bus');
+  function newRiders() { busEl.querySelector('.bus-people').innerHTML = townBusPeople(); } // different people every time the bus comes
+  if (busEl) newRiders();
   var bookEl = stage.querySelector('.adv-book');
   var hintEl = stage.querySelector('.adv-hint');
   var bakeBagEl = stage.querySelector('.adv-bakebag');
@@ -1513,6 +1515,7 @@ function startLoadingAdventure(panel, worldName, opts) {
       if (bus.x > 116) { bus.phase = 'away'; bus.t = 0; }
     } else if (bus.t > (bus.rider ? 2.5 : 5)) {
       bus.x = -16;
+      newRiders();
       bus.phase = 'arrive';
     }
     busEl.style.left = bus.x + '%';
