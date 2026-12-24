@@ -308,17 +308,14 @@
         how: how || (old.goal && old.goal.how) || 'a great turn'
       };
 
-      // Warm-up wiggles: the AI writes several that match the game; every show uses a different one.
-      // Hoot's backup wiggles fill the list up to at least 6.
-      var warmUps = [];
-      var rawWarmUps = Array.isArray(raw.warmUps) ? raw.warmUps : (raw.warmUp ? [raw.warmUp] : []);
-      rawWarmUps.forEach(function (w) {
-        if (w && isHootLineSafe(w.say) && warmUps.length < 8) {
-          warmUps.push({ say: w.say.trim(), praise: isHootLineSafe(w.praise) ? w.praise.trim() : hootWarmups()[0].praise });
-        }
-      });
-      if (!warmUps.length && old.warmUps) warmUps = old.warmUps.slice();
-      for (var b = 0; b < hootWarmups().length && warmUps.length < 6; b++) warmUps.push(hootWarmups()[b]);
+      // Warm-up wiggles: Hoot's own ready-made ones, in a mixed order. Leda's recordings of these are saved,
+      // so they never use up Google's limit.
+      var warmUps = hootWarmups().slice();
+      for (var b = warmUps.length - 1; b > 0; b--) {
+        var other = Math.floor(Math.random() * (b + 1)), keepWarmUp = warmUps[b];
+        warmUps[b] = warmUps[other];
+        warmUps[other] = keepWarmUp;
+      }
 
       // A turn timer, only for games that are a race against time
       var seconds = Math.round(Number(raw.timer));
@@ -1150,10 +1147,10 @@
         add(peekHootLine(levelLineKey()));
         add(peekWarmUp().say);
         add(peekWarmUp().praise);
-        plan.setup.forEach(function (s) { add(s.hoot.say || s.text); add(s.hoot.ask); add(s.hoot.praise); });
+        plan.setup.forEach(function (s, i) { stepLines('setup', i).forEach(add); if (!i) add(peekHootLine('stepPraise')); });
         add(peekHootLine('practice'));
         label = show.players.length > 1 ? peekGroupName() : show.soloName; // the practice round talks to everyone
-        plan.turn.forEach(function (s) { add(s.hoot.say || s.text); add(s.hoot.ask); add(s.hoot.praise); });
+        plan.turn.forEach(function (s, i) { stepLines('turn', i).forEach(add); });
         add(peekHootLine('practiceDone'));
         label = playerLabel(playerIndex);
       }
@@ -1166,7 +1163,25 @@
       add(peekHootLine('yay'));
       add(peekHootLine('winner'));
       if (plan.timer) add(peekHootLine('timeUp'));
+      add(plan.finale);
+      add(peekHootLine(show.players.length > 1 ? 'awards' : 'awardsSolo'));
+      add(peekHootLine('tryNext'));
       preloadHootVoice(items);
+    }
+
+    // The words Hoot says for one step. The step and its question are one recording when the server signed them
+    // together: that is quicker, and uses less of Google's limit. Otherwise they are two.
+    function stepLines(group, index) {
+      var plan = gameState.gamePlan;
+      var step = plan[group][index];
+      var rawSay = step.hoot.say || step.text;
+      var solo = show && show.players.length === 1;
+      var say = solo && group === 'turn' && plan.soloTurn && plan.soloTurn[index]
+        ? plan.soloTurn[index]
+        : (solo ? soloizeHootLine(rawSay) : rawSay);
+      if (!step.hoot.ask) return [say];
+      var together = say + ' ' + step.hoot.ask;
+      return tokenFor(together) ? [together] : [say, step.hoot.ask];
     }
 
     function levelLineKey() {
@@ -1187,28 +1202,28 @@
           ? 'Get ready · step ' + (index + 1) + ' of ' + list.length
           : (show.practice ? 'Practice' : playerName(playerIndex)) + ' · step ' + (index + 1) + ' of ' + list.length;
 
-        var rawSay = step.hoot.say || step.text;
-        var solo = show && show.players.length === 1;
-        var sayText = solo && group === 'turn' && gameState.gamePlan.soloTurn && gameState.gamePlan.soloTurn[index]
-          ? gameState.gamePlan.soloTurn[index]
-          : (solo ? soloizeHootLine(rawSay) : rawSay);
+        var lines = stepLines(group, index);
+        var sayText = lines[0];
         setCaption(chip, sayText);
         await Promise.all([
           gameAnimation ? gameAnimation.play(group, index, playerIndex) : null,
           sayLine(sayText, playerIndex)
         ]);
         if (isAlive() && step.hoot.ask) {
-          setCaption(chip, step.hoot.ask);
-          await sayLine(step.hoot.ask, playerIndex);
+          if (lines[1]) {
+            setCaption(chip, lines[1]);
+            await sayLine(lines[1], playerIndex);
+          }
           if (isAlive()) {
             setListening(true);
             await waitWhile(step.hoot.pause * 1000, isAlive);
             setListening(false);
           }
         }
-        if (isAlive() && step.hoot.praise) {
-          setCaption(chip, step.hoot.praise);
-          await sayLine(step.hoot.praise, playerIndex);
+        if (isAlive()) {
+          var praiseLine = nextHootLine('stepPraise');
+          setCaption(chip, praiseLine);
+          await sayLine(praiseLine, playerIndex);
         }
         setListening(false);
 
@@ -1369,7 +1384,6 @@
       var myRun = show.runId;
       show.current = playerIndex;
       show.phase = 'playing';
-      if (show.players.length === 1) show.soloName = nextSoloName(); // a new kind name each turn
       show.riskActive = false;
       setOfflineTurn(true);
       resetTurnTimer();
@@ -2023,9 +2037,9 @@
       var plan = d.gamePlan;
       if (!plan.title || !Array.isArray(plan.turn) || !plan.turn.length) return null;
       var tokenAgeMs = d.savedAt ? (Date.now() - Number(d.savedAt)) : Infinity;
-      plan.voiceTokens = (tokenAgeMs >= 0 && tokenAgeMs < 25 * 60 * 1000 && plan.voiceTokens && typeof plan.voiceTokens === 'object')
+      plan.voiceTokens = (tokenAgeMs >= 0 && tokenAgeMs < 7 * 24 * 60 * 60 * 1000 && plan.voiceTokens && typeof plan.voiceTokens === 'object')
         ? plan.voiceTokens
-        : {}; // voice tokens expire after 30 minutes
+        : {}; // voice tokens expire after 7 days
       var count = Math.max(1, Math.min(MAX_SHOW_PLAYERS, Math.round(Number(d.playerCount)) || 1));
       var avatars = (Array.isArray(d.playerAvatars) ? d.playerAvatars : []).slice(0, MAX_SHOW_PLAYERS).map(function (a) {
         return ANIMATION_AVATARS.indexOf(a) !== -1 ? a : 'owl';
@@ -2256,7 +2270,6 @@
         'Count out loud together, repeat key words, and invite small movements like flapping wings or standing up. ' +
         'Every Hoot line is under 20 words. Never mention TV shows, cartoon characters, or their catchphrases. ' +
         '"goal": the first player to 3 points wins, so "points" is always 3; "how" says what earns one point. ' +
-        '"warmUps" is a list of 6 different 5-second warm-up wiggles that match the game, done standing in place. Each has "say" (Hoot invites one small, safe movement, like "Flap your owl wings three times!" or "Tiptoe in place like a sneaky owl!"; no running, no jumping off things) and "praise". Make all 6 different from each other. ' +
         '"timer" is how many seconds a player gets on their turn (10 to 60) ONLY if the game is a race against time, like "find it before time runs out". Otherwise "timer" is 0. If there is a timer, the turn steps must say how long it is. ' +
         '"makeItHarder" is one short twist the child can change or invent. "finale" is Hoot\'s short celebration when someone wins. ';
 
@@ -2328,7 +2341,6 @@
       // The JSON shape shared by "create" and "modify" (uses neutral placeholders so the AI never copies example objects)
       var showJsonShape =
         '"goal": {"points": 3, "how": "short phrase saying what earns one point"}, ' +
-        '"warmUps": [{"say": "Warm-up time! Flap your owl wings three times!", "praise": "Awesome wings!"}, {"say": "Warm-up time! Tiptoe in place like a quiet owl!", "praise": "So quiet!"}, 4 more], ' +
         '"timer": 0, ' +
         '"cartoonItems": [{"id": "item1", "look": "drawing", "drawing": "exact ready drawing name if matched, otherwise omit this item", "name": "exact name of recognized object"}], ' +
         '"setup": [{"text": "Place your first object in the middle of the floor.", "hoot": {"say": "Hoo-hoo! Let\'s set up your game!", "ask": "Ready to place it?", "pause": 3, "praise": "Awesome setup!"}, "scene": [{"do": "appear", "actor": "item1"}, {"do": "point", "actor": "player", "target": "item1"}]}], ' +
@@ -3209,7 +3221,13 @@
           setHootLanguage(gameState.gamePlan.lang || 'en'); // Hoot speaks the game's language
           gameState.step = 'players';
           drawGamePage();
-          hootSay(nextHootLine('whoPlays'), '', 'Superstar');
+          var whoLine = nextHootLine('whoPlays');
+          // Get the first lines of the show ready while the kids pick their players
+          var firstLines = [whoLine, peekHootLine('getReady'), peekWarmUp().say, peekWarmUp().praise];
+          gameState.gamePlan.setup.forEach(function (s, i) { firstLines = firstLines.concat(stepLines('setup', i)); });
+          preloadHootVoice(firstLines.map(function (text) { return { text: text, token: tokenFor(text), player: 'Superstar' }; }));
+          hootSay(whoLine, '', 'Superstar');
+          warmHootLines([].concat(hootLineSet().riskOn1, hootLineSet().riskOn2, hootLineSet().riskOn3, hootLineSet().riskOff, hootLineSet().miss, hootLineSet().stepPraise));
         };
         var readRulesBtn = document.getElementById('read-rules-btn');
         if (readRulesBtn) {
