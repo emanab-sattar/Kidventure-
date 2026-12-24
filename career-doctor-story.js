@@ -479,7 +479,7 @@
   // NEW STORIES. The room, its toys, all people and all elements are already drawn. Gemini only writes what happens.
   // ---------------------------------------------------------------
   var MAKE_MS = 20000;
-  var HE = ['kai', 'ravi', 'malik', 'finn', 'diego', 'bao', 'tama', 'dad', 'dadBald', 'dadBeard', 'grandpa', 'nurseBen'], ROOM = { 'check-up': 'the check-up room', treatment: 'the ward, where patients have a bed', waiting: 'the waiting room' };
+  var HE = ['kai', 'ravi', 'malik', 'finn', 'diego', 'bao', 'tama', 'dad', 'dadBald', 'dadBeard', 'grandpa', 'nurseBen', 'copilot', 'copilotNoah', 'mechanicEli', 'control', 'controlTheo', 'pilotBen', 'steward', 'marshal', 'loader', 'securityJon', 'traveler1', 'traveler5'], ROOM = { 'check-up': 'the check-up room', treatment: 'the ward, where patients have a bed', waiting: 'the waiting room' };
   // What the child can do with the hands. [name, for whom, the job, what it is for]
   var CAN = {
     sling: ['care', 'Put the sling on {P}’s arm.', 'an arm that is hurt but not broken. The doctor puts it in a sling so that it can rest'],
@@ -588,6 +588,10 @@
   var PATIENT = /\byou(’re|'re| are) (ill|sick|hurt|a patient|the patient|my patient)\b|\byour (own )?(fever|illness|mom|mum|dad|parents?|teacher)\b/i;
   // What this job is about. Everything else, the safety check too, comes from career-story-base.js, which every job uses.
   var BASE = root.CareerStoryBase.create({
+    // One finished story, so Gemini sees how the parts fit together. It never takes over what happens in it
+    example: { start: {"title":"The Itchy Neck","facts":"Malik put on a new sweater at breakfast. Its label scratches his neck, and he rubbed it until it was red. He wants to be back at school for lunch.","truth":"The label in his new sweater scratches his neck.","issue":"Malik’s neck itches so much that he can’t sit still.","part":"The cool cloth calms the red skin.","left":"Malik wants to go back to school, but the itch will start again as long as nobody knows where it comes from.","patient":"My neck itches so much. I can’t sit still anymore.","after":"That’s nice and cool. But what if it starts again?","goals":["Find out what makes the neck itch.","Do something about the label, so that it can’t scratch anymore.","Malik goes back to school and knows what to do next time."]},
+      rest: {"plan":"The doctor finds out that the label in the new sweater scratches. So the itch comes back as long as the label touches his skin. The doctor makes sure that it can’t touch him anymore. Malik goes back to school and knows what to look for.","q1ask":"Malik’s skin is calm now. How do you find out what made it itch?","q1good1":{"say":"Look closely at the red spot","who":"Malik","mood":"surprised","line":"It’s right under my collar? That’s where the label of my new sweater scratches me!","you":"You looked closely at Malik’s neck. That’s how you both found the scratchy label."},"q1good2":{"say":"Ask what was new this morning","who":"Malik","mood":"thinking","line":"Only my sweater. The label has been scratching me since breakfast.","you":"You asked a good question. It showed Malik where the itch came from."},"q1wrong":{"say":"Cool the skin a bit longer","who":"Malik","mood":"worried","line":"That feels good. But now it’s starting to itch again.","you":"You cooled Malik’s neck again. The itch came back, because you didn’t know the reason yet.","tip":"When a problem comes back, look for what is causing it."},"q1fixAsk":"Malik’s neck itches again. What do you do?","q1fix1":{"say":"Check what touches his neck","who":"Malik","mood":"surprised","line":"Ouch, that’s it! It’s the label in my new sweater.","you":"You checked what touches Malik’s neck, and you found the label."},"q1fix2":{"say":"Ask when the itch started","who":"Malik","mood":"thinking","line":"At breakfast, when I put on my new sweater. The label is so scratchy!","you":"You asked when it began. So Malik remembered the new sweater."},"q2ask":"The label scratches Malik’s neck. What do you do about it?","q2good1":{"say":"Cut the label out carefully","who":"Malik","mood":"happy","line":"I can’t feel it anymore! And I can keep my new sweater on.","you":"You took away what scratched Malik. Now his neck can heal."},"q2good2":{"say":"Put a soft cloth under it","who":"Malik","mood":"smile","line":"That’s soft. Now the label can’t reach my skin.","you":"You put something soft between the label and Malik’s neck, and the itch stopped."},"q2wrong":{"say":"Tell him not to scratch","who":"Malik","mood":"worried","line":"I’m trying! But the label is still there, and it’s all I can think about.","you":"You told Malik not to scratch. That was hard for him, because the label was still there.","tip":"Take away what causes the problem first. Then the rest gets easier."},"q2fixAsk":"Malik still feels the label. What do you do?","q2fix1":{"say":"Take the label out","who":"Malik","mood":"smile","line":"It’s gone! Now I don’t even want to scratch.","you":"You took the label out, and Malik’s neck could rest."},"q2fix2":{"say":"Cover the label with soft tape","who":"Malik","mood":"surprised","line":"Oh, now it’s smooth! It doesn’t scratch at all.","you":"You covered the label, so it couldn’t scratch Malik anymore."},"q3ask":"The itch has stopped, and Malik wants to go to school. What do you do before he goes?","q3good1":{"say":"Look at his neck once more","who":"Malik","mood":"happy","line":"Is it less red? Good! Then I’ll be back in time for lunch.","you":"You checked Malik’s neck again before he left. So you knew that he was fine."},"q3good2":{"say":"Tell him what to check next time","who":"Malik","mood":"proud","line":"First I look at what I’m wearing. I can do that by myself!","you":"You explained what to look for. Now Malik can help himself next time."},"q3wrong":{"say":"Send him off right away","who":"Malik","mood":"confused","line":"Okay, bye! Oh, wait. What do I do if my other sweater scratches too?","you":"You let Malik go quickly, and he still had a question.","tip":"Before someone leaves, ask if they still have a question."},"q3fixAsk":"Malik stops at the door with a question. What do you do?","q3fix1":{"say":"Show him how to find a label","who":"Malik","mood":"smile","line":"There it is! Next time I’ll check before I put it on.","you":"You took a moment to show Malik where a label is. Now he knows it."},"q3fix2":{"say":"Ask what he would try first","who":"Malik","mood":"proud","line":"I’d look for the label first. That’s easy!","you":"You let Malik find the answer by himself, and he was proud."},"more":"When something bothers you, look for what started it."} },
+    stake: 'It is about the body, the rest or the care of the patient, and people who wait never take over the story. ',
     who: 'doctor', owl: 'Dr. Samira', names: NAMES, people: 'clinic|doctor|patient|nurse',
     our: 'our patients', here: 'in our clinic', doNext: 'What will you do for the patient?', last: 'before the patient goes', one: 'a patient', One: 'The patient', them: 'this patient',
     act: 'CARE. The reason is known, and the doctor acts on it. The patient begins to do their part.', arePeople: 'PATIENTS ARE PEOPLE, NOT REACTIONS',
@@ -648,7 +652,7 @@
     var pics = { sling: ['slingCloth', 'xRay'], cast: partOf(limb) === 'leg' ? ['crutches', 'brokenBoneXRay'] : ['armCast', 'xRay'], mask: ['breathingMask', 'breathingMachine'], palm: ['plaster', 'cottonBalls'], measure: ['stethoscope', 'thermometer'], needs: ['form', 'bodyChart'] }[s.can];
     var lines = start.map(function (l) { return [l[0], fill(l[2]), l[1]]; }), set = skillSet(place, age);
     return {
-      title: s.title, main: s.issue ? fill(s.issue) : '', truth: fill(s.truth), facts: fill(s.facts || lines.filter(function (l) { return l[0] !== 'teacher'; }).map(function (l) { return NAMES[l[0]] + ' says: ' + l[1]; }).join(' ')), did: s.did, goals: s.goals || ['Find out what is really going on with ' + NAMES[P] + '.', 'Give the care that fits.', 'Think about what happens after today.'], cast: cast, own: s.options ? 'q1' : '', askFirst: ask1,
+      title: s.title, main: s.issue ? fill(s.issue) : '', left: s.left ? fill(s.left) : '', truth: fill(s.truth), facts: fill(s.facts || lines.filter(function (l) { return l[0] !== 'teacher'; }).map(function (l) { return NAMES[l[0]] + ' says: ' + l[1]; }).join(' ')), did: s.did, goals: s.goals || ['Find out what is really going on with ' + NAMES[P] + '.', 'Give the care that fits.', 'Think about what happens after today.'], cast: cast, own: s.options ? 'q1' : '', askFirst: ask1,
       words: { start: lines, job: fill(can[1]), after: [P + ':' + s.after[0] + '|' + fill(s.after[1])], first: 'q1', acts: ask1 ? { job: { title: TITLE[s.can], job: fill(can[1]), owl: fill(OWL[s.can]), after: P + ':' + s.after[0] + '|' + fill(s.after[1]), task: task } } : {}, close: 'teacher:smile|Let’s look at what you did.', more: 'Ask one more question before you decide. It helps outside the clinic too.',
         q: { q1: { ask: s.ask ? fill(s.ask) : '', options: (s.options || []).map(function (o) { var c = { say: fill(o[0]), then: [line(o[1])], next: 'ai' }; if (o[3]) { c.tricky = fill(o[2]); c.tip = fill(o[3]); c.hurt = o[4]; } else { c.well = fill(o[2]); c.helped = 4; } return c; }) } } },
       stage: { act: 'task', task: task, keys: [], dress: dress, people: cast, beats: lines.map(function (l, i) { return { light: l[0] === 'teacher' ? (i ? 'case' : P) : l[0], mood: l[2], people: i ? undefined : moods }; }) },
@@ -656,12 +660,16 @@
     };
   }
   // Our own start, made the same way as the ones from Gemini
+  // Our own start, in the form of a start by Gemini, so the rest can be written for it too
+  function begunBy(made, prompt, age) {
+    return { prompt: prompt, age: age, cast: made.cast, waits: Boolean(made.askFirst), data: { title: made.title, facts: made.facts, truth: made.truth, left: 'What is still open is the reason behind it, and what is good from now on.', start: made.words.start.map(function (l) { return (NAMES[l[0]] || 'The owl') + ': ' + l[1]; }), after: made.words.after[0].split('|')[1] } };
+  }
   function ownStart(place, age) {
     var fresh = OWN[place].filter(function (s) { return used.every(function (u) { return u.split('|')[0] !== s.title; }); });
     if (!fresh.length) fresh = OWN[place].slice().sort(function (a, b) { return used.map(function (u) { return u.split('|')[0]; }).lastIndexOf(a.title) - used.map(function (u) { return u.split('|')[0]; }).lastIndexOf(b.title); }).slice(0, 2);
     var other = fresh.filter(function (s) { return s.can !== lastCan(); }), s = Object.assign({}, pickOne(other.length ? other : fresh));
     remember(s.title, s.can);
-    return toPart(s, place, age, newCast(place, s.kid));
+    var made = toPart(s, place, age, newCast(place, s.kid)); made.begun = begunBy(made, startPrompt(place, age, { can: s.can, limb: s.limb || (s.can === 'cast' ? limbOf(s.leg) : ''), cast: made.cast }), age); return made;
   }
 
   // ---------------------------------------------------------------
@@ -685,23 +693,28 @@
       'title: 2 to 4 words.\n' +
       'facts: 2 or 3 sentences for yourself. What really happened: what is wrong, how it began, and what each person wants today. There is one cause behind it all, and it could really happen. The doctor finds this step by step.\n' +
       'truth: that one cause, in one sentence. It is a small, human reason that nobody has said yet. It changes what the doctor should do, and the child can find it out by using the main skill.\n' +
-      'issue: the problem as everyone in the room can see it, in one plain sentence of ' + most + ' words at most. A child who hears only this sentence can say what the problem is and who needs help. It does not tell the cause.\n' +
+      'issue: the problem as everyone in the room can see it, in one plain sentence of ' + most + ' words at most. A child who hears only this sentence can say what the problem is and who needs help. It does not tell the cause.\n' + BASE.LEFT +
       'patient: what ' + P + ' says to the doctor first. It says the issue in ' + P + '\'s own words, so that a child knows at once what is wrong.\npatientMood: one of worried, sad, thinking, bored, confused. Someone with a problem never smiles.\n' +
       (plot.cast.length > 1 ? 'other: what ' + NAMES[plot.cast[1]] + ' says then. One thing that the doctor did not know, or what ' + NAMES[plot.cast[1]] + ' needs.\n' : '') +
       (plot.can === 'measure' ? 'found: what the three tools show. It fits the facts. heart is good or fast. eyes is good, tired or red. heat is fine, high or low. says = what ' + P + ' says during that check, 7 words at most.\n' : '') +
-      (plot.can === 'needs' ? 'needs: 3 things that ' + P + ' needs right now. note = the need, as a doctor writes it down, 3 words and 15 letters at most. item = the one thing from the list that clearly helps with it, and three different things. says = Dr. Samira says why it helps, 9 words at most.\nLIST: ' + helpful().join(', ') + '\n' : '') +
-      'after: what ' + P + ' says when the job is done. It helped, and it opens the next thing that the doctor has to find out, explain or decide. It mentions nothing that was not said in the start.\nafterMood: smile, thinking, worried or surprised.\n' +
-      'goals: 3 short steps that the doctor should reach, in order: find something out, help with it, then think about what comes after today. The first needs the main skill, the others need the mini skills.\n' +
-      '\n' + CLEAR + 'LANGUAGE: ' + LANGUAGE[age] + '\nEach line is at most ' + most + ' words, and the line of one person never repeats what somebody else said. No emojis. No exclamation marks unless someone is really excited. Nobody has to say "doctor" to the player: they say "you".\n' +
-      '\nReturn only JSON in this form:\n{"title":"","facts":"","truth":"","issue":"","patient":"","patientMood":"",' + (plot.cast.length > 1 ? '"other":"",' : '') + (plot.can === 'measure' ? '"found":{"heart":{"is":"","says":""},"eyes":{"is":"","says":""},"heat":{"is":"","says":""}},' : '') + (plot.can === 'needs' ? '"needs":[{"note":"","item":"","says":""},{"note":"","item":"","says":""},{"note":"","item":"","says":""}],' : '') + '"after":"","afterMood":"","goals":["","",""]}';
+      (plot.can === 'needs' ? 'needs: 3 things that ' + P + ' needs right now. note = the need, as a doctor writes it down, 3 words and 15 letters at most. item = the one thing from LIST that clearly helps with it, and three different things. Copy its name exactly. When a thing is not in LIST, choose another need. says = Dr. Samira says why it helps, 9 words at most.\nLIST: ' + helpful().join(', ') + '\n' : '') +
+      'after: what ' + P + ' says when the job is done. It shows that "part" is over and leads to "left". ' + (plot.can === 'measure' ? 'The three tools only find something out, so nothing feels better because of them: the line says what is known now.' : '') + ' It mentions nothing that was not said in the start.\nafterMood: smile, thinking, worried or surprised.\n' +
+      'goals: 3 short steps towards "left" that the doctor should reach after the work with the hands. None of them does that work again. In order: what gets found out about it, what gets decided or done about it, and what shows that it is solved. After each one the story is in a new place. The first needs the main skill, the others need the mini skills.\n' +
+      BASE.EXAMPLE + '\n' + BASE.WHOLE + CLEAR + 'LANGUAGE: ' + LANGUAGE[age] + '\nEach line is at most ' + most + ' words, and the line of one person never repeats what somebody else said. No emojis. No exclamation marks unless someone is really excited. Nobody has to say "doctor" to the player: they say "you".\n' +
+      '\nReturn only JSON in this form:\n{"title":"","facts":"","truth":"","issue":"","part":"","left":"","patient":"","patientMood":"",' + (plot.cast.length > 1 ? '"other":"",' : '') + (plot.can === 'measure' ? '"found":{"heart":{"is":"","says":""},"eyes":{"is":"","says":""},"heat":{"is":"","says":""}},' : '') + (plot.can === 'needs' ? '"needs":[{"note":"","item":"","says":""},{"note":"","item":"","says":""},{"note":"","item":"","says":""}],' : '') + '"after":"","afterMood":"","goals":["","",""]}';
   }
   function stranger(text, cast) { return Object.keys(NAMES).some(function (id) { return cast.every(function (c) { return NAMES[c] !== NAMES[id]; }) && !/^(Mom|Dad|Grandma|Grandpa|Nurse)$/.test(NAMES[id]) && new RegExp('\\b' + NAMES[id] + '\\b').test(text); }); }
   // The words name the other limb, or a side that the picture doesn't show
   function againstPicture(t, part) { return (part === 'leg' ? /\b(arm|elbow|wrist)\b/i : /\b(leg|knee|ankle)\b/i).test(t) || /\b(left|right) (arm|elbow|wrist|hand|leg|knee|ankle|foot)\b/i.test(t); }
+  // Gemini sometimes writes "socks" for "sock": the nearest name in the list counts
+  function near(id, list) {
+    function plain(x) { return String(x || '').toLowerCase().replace(/[^a-z]/g, '').replace(/s$/, ''); }
+    return list.indexOf(id) >= 0 ? id : list.filter(function (x) { return plain(x) === plain(id); })[0] || id;
+  }
   // Gives back a story that can be played, or null
   function checkStart(d, place, age, plot) {
     if (!d || typeof d !== 'object') return null;
-    var F = root.CareerProps || {}, long = age === '6-8' ? 110 : 170, s = { can: plot.can, limb: plot.limb, title: clean(d.title, 40).replace(/[."“”]/g, ''), facts: clean(d.facts, 500), truth: clean(d.truth, 240), issue: clean(d.issue, 190), goals: (Array.isArray(d.goals) ? d.goals : []).map(function (g) { return clean(g, 160); }).filter(Boolean).slice(0, 3) }, bad = false;
+    var F = root.CareerProps || {}, long = age === '6-8' ? 110 : 170, s = { can: plot.can, limb: plot.limb, title: clean(d.title, 40).replace(/[."“”]/g, ''), facts: clean(d.facts, 500), truth: clean(d.truth, 240), left: clean(d.left, 220), issue: clean(d.issue, 190), goals: (Array.isArray(d.goals) ? d.goals : []).map(function (g) { return clean(g, 160); }).filter(Boolean).slice(0, 3) }, bad = false;
     function say(x, most) { var t = clean(x, most || long).replace(/^["“”']+|["“”']+$/g, ''); if (!t || /…$/.test(t) || /[{}]/.test(t) || stranger(t, plot.cast) || (plot.limb && againstPicture(t, partOf(plot.limb)))) bad = true; return t; }
     function one(x, list, or) { x = String(x || '').toLowerCase().trim(); return list.indexOf(x) >= 0 ? x : or; }
     var hurt = say(d.patient), start = [['teacher', 'smile', NAMES[plot.cast[0]] + ' needs your help today. Tap ' + NAMES[plot.cast[0]] + '!'], [plot.cast[0], one(d.patientMood, ['worried', 'sad', 'thinking', 'bored', 'confused'], 'worried'), hurt]];
@@ -710,7 +723,7 @@
     s.after = [one(d.afterMood, ['smile', 'thinking', 'worried', 'surprised', 'happy'], 'thinking'), say(d.after)];
     if (plot.can === 'measure') { s.found = {}; Object.keys(FOUND).forEach(function (k) { var f = (d.found || {})[k] || {}, is = one(f.is, Object.keys(FOUND[k]), ''); if (!is) bad = true; s.found[k] = [is, say(f.says, 70)]; }); }
     if (plot.can === 'needs') {
-      var ok = helpful(), seen = {}; s.needs = (Array.isArray(d.needs) ? d.needs : []).slice(0, 3).map(function (n) { n = n || {}; var note = clean(n.note, 40).replace(/[.!]$/, ''); if (!note || note.length > 18 || ok.indexOf(n.item) < 0 || seen[n.item]) bad = true; seen[n.item] = true; return [note, n.item, say(n.says, 90)]; });
+      var ok = helpful(), seen = {}; s.needs = (Array.isArray(d.needs) ? d.needs : []).slice(0, 3).map(function (n) { n = Object.assign({}, n); n.item = near(n.item, ok); var note = clean(n.note, 40).replace(/[.!]$/, ''); if (!note || note.length > 18 || ok.indexOf(n.item) < 0 || seen[n.item]) bad = true; seen[n.item] = true; return [note, n.item, say(n.says, 90)]; });
       if (s.needs.length < 3) bad = true;
     }
     if (plot.limb && againstPicture(s.issue, partOf(plot.limb))) bad = true;
@@ -812,13 +825,13 @@
 
     // Some patients are asked first, before the doctor treats them
     function askFirst(me) {
-      me.phase = 'story'; scene.close('case');
+      me.phase = 'story'; scene.close('case'); inTime(me);
       if (me.made.own) { me.now = { list: [] }; enterStep(me, [me.made.words.start[1][0] + ':' + me.made.words.start[1][2] + '|' + me.made.words.start[1][1]], 'q1', 'thinking'); } else { me.now = { ask: '', options: [] }; onward(me); }
     }
     // The child is done with the activity. What they did there decides how the story starts.
     function begin(me) {
       var p = P(me), line = p.words.after[Math.max(0, p.stage.keys.indexOf(me.result.key))];
-      hush(); me.phase = 'story';
+      hush(); me.phase = 'story'; inTime(me);
       Object.keys(p.stage.given || {}).forEach(function (k) { if (String(me.result.note).split('Off:')[0].indexOf(k) >= 0) Object.assign(me.dress, p.stage.given[k]); }); // what somebody got in the activity stays on
       scene.close(p.stage.act);
       me.plan = ((p.words.begin || {})[me.result.key] || [p.words.first]).slice(); // who still needs help comes first
@@ -884,6 +897,7 @@
       var s = me.now;
       if (s.done) { ending(me, side); return; }
       if (s.lead) { nextPage(me, side, s.list, function () { if (s.view) watch(me); else lead(me); }); return; }
+      if (s.next && me.writing && me.whole !== null) { onward(me); return; } // the question comes right with this line
       if (s.next) { nextPage(me, side, s.list, function () { onward(me); }); return; }
       if (s.job) {
         side.innerHTML = talk(s.list) + '<button type="button" class="button button-yellow" data-job>' + safe(P(me).words.acts[s.job].title) + '</button>' + tools((root.speechSynthesis ? READ : '') + (mayStop(me) ? '<button type="button" class="button button-white button-small" data-end>End story</button>' : ''));
@@ -926,6 +940,7 @@
     var READ = '<button type="button" class="button button-white button-small" data-read>' + icon('sound') + 'Read to me</button>';
     // Before the story: everybody says what they want, one part at a time
     function intro(me, side) {
+      writeRest(me);
       if (me.made && me.made.askFirst && !me.made.own && !me.ahead) ahead(me); // the first question is written while the child is reading
       var p = P(me), plan = p.stage, at = me.shown || 0, line = p.words.start[at], beat = plan.beats[at], last = at === plan.beats.length - 1, list = [{ who: line[0], mood: beat.mood || 'smile', words: [line[1]] }];
       function go(n) {
@@ -975,14 +990,25 @@
         truth: 'These are the questions of this story, in order. What they say about the patients is true: ' + main.map(function (k) { return p.words.q[k].ask; }).join(' '), goals: ['Find out what each patient needs.', 'Give the care that fits.', 'Think about what happens after today.'] };
     }
     function tale(me) { return { age: age, place: me.place, info: info(me), log: me.log, known: me.known, now: me.now || { ask: '' }, offers: me.now && !me.now.free ? me.now.options : [], offered: me.offered }; }
+    // The whole story is written while the child looks at the start and does the work with the hands
+    function writeRest(me) { if (me.writing || !me.made || !me.made.begun || o.noAI) return; var mine = me.writing = BASE.writeWhole(me.made.begun).then(function (w) { if (me.writing === mine) me.whole = w; return w; }); }
+    // Our own start has a first question already. The written story takes its place only when it is there in time.
+    function inTime(me) { if (!me.made || !me.made.own || !me.writing) return; if (me.whole) me.made.own = ''; else { me.writing = null; me.whole = null; } }
+    function firstLine(me) { // the question follows right after this line
+      var p = me.made.words, l = me.made.askFirst && !me.did.job ? [p.start[1][0] + ':' + p.start[1][2] + '|' + p.start[1][1]] : me.made.askFirst ? [p.acts.job.after] : [p.after[Math.max(0, me.made.stage.keys.indexOf((me.result || {}).key))]], one = spoken(l)[0];
+      return { who: one.who, mood: one.mood, line: one.words.join(' ') };
+    }
     function getStep(me, answer, last) {
+      if (me.writing && me.whole === undefined) return me.writing.then(function () { return getStep(me, answer, last); });
+      var w = me.whole, told = w && BASE.wholeStep(w, answer, last ? { full: me.log.filter(function (l) { return !l.off; }).length >= MOST_TURNS - 1 } : null, answer ? null : firstLine(me));
+      if (told) return Promise.resolve({ step: checkStep(told, tale(me), answer, last), why: '' });
       if (answer && answer.typed && BASE.ownCheck(answer.text)) return Promise.resolve({ step: checkStep({ answer: BASE.ownCheck(answer.text) }, tale(me), answer, false) }); // our own check, Gemini is not asked
-      var g = tale(me), prompt = storyPrompt(g, answer, last);
+      var g = tale(me), prompt; if (w && answer && w.q[w.at] && answer.typed) g.offers = w.q[w.at].list.filter(function (c) { return me.now.options.some(function (x) { return x.say === c.say; }); }).map(function (c) { return { say: c.say }; }); prompt = storyPrompt(g, answer, last) + (w && answer ? BASE.wholeHint(w, last) : '');
       function one(again, why, first) {
         return ask(prompt + (why ? '\n\nYOUR FIRST TRY WAS NOT GOOD ENOUGH: ' + why : ''), answer && answer.typed ? answer.text : '').then(function (r) {
-          var step = r.ok ? checkStep(r.data, g, answer, last) : null, weak = '';
+          var step = r.ok ? checkStep(w && answer && !(+(r.data || {}).same >= 1) ? BASE.wholeTyped(w, r.data, last, answer.typed && BASE.newWords(answer.text, g)) : r.data, g, answer, last) : null, weak = '';
           if (r.ok && !step && again) return one(false, 'Fields were missing, or somebody was named who is not in the story. Fill in every field.');
-          if (step && again) weak = dull(step, g);
+          if (step && again && !w) weak = dull(step, g);
           if (step && again && step.kind === 'unkind' && step.who === 'teacher') weak = 'After something unkind, the person it touches speaks, not Dr. Samira.';
           if (weak) return one(false, weak, step);
           return { step: step || first || null, why: r.ok ? '' : String(r.error || '') };
@@ -1003,12 +1029,13 @@
       $('[data-finish]').onclick = function () { me.stuck = null; endHere(me); };
     }
     // An idea of the child, or a choice that Gemini wrote
-    function idea(me, text, typed) {
+    function idea(me, text, typed, end) {
       hush(); quiet(); me.busy = 'Let’s see what happens.'; me.problem = ''; me.draft = ''; show(); root.scrollTo({ top: 0, behavior: 'instant' });
-      var full = me.log.filter(function (l) { return !l.off; }).length >= MOST_TURNS - 1, last = Boolean(me.now.solved) || full;
+      var full = me.log.filter(function (l) { return !l.off; }).length >= MOST_TURNS - 1, last = full || Boolean(end) || (Boolean(me.now.solved) && !(typed && me.whole));
       getStep(me, { text: text, typed: typed }, last).then(function (r) {
         if (!alive || game !== me) return;
         var s = r.step; if (!s) { lost(me, r.why, function () { idea(me, text, typed); }, text); return; }
+        if (typed && !last && me.whole && me.whole.finish) { me.whole.finish = false; idea(me, text, typed, true); return; }
         me.busy = '';
         if (s.same && s.same.then) { answer(s.same, true); return; } // the same as one of the ready answers: the ready story goes on
         if (s.same) { idea(me, s.same.say, false); return; }
@@ -1052,7 +1079,7 @@
     function goOn(me, s) {
       if (s.fact) me.known.push(s.fact);
       me.offered = me.offered.concat(s.choices); me.page = 0; me.problem = ''; me.draft = '';
-      me.now = { free: true, who: s.who, solved: s.solved, kind: s.kind, list: [{ who: s.who, mood: s.mood, words: [s.says] }], ask: s.ask, options: mix(s.choices.map(function (c) { return { say: c }; })), done: false };
+      me.now = { free: true, who: s.who, solved: s.solved, kind: s.kind, list: [{ who: s.who, mood: s.mood, words: [s.says] }], ask: s.ask, stands: s.stands, options: mix(s.choices.map(function (c) { return { say: c }; })), done: false };
       faces(me, s); show();
     }
     function faces(me, s) {
@@ -1065,7 +1092,7 @@
       faces(me, s); show();
     }
     // Somebody has just said something. Gemini writes the next question while the child reads it.
-    function ahead(me) { me.ahead = getStep(me, null, false); }
+    function ahead(me) { if (me.writing && me.whole !== null && me.phase !== 'story') return; me.ahead = getStep(me, null, false); }
     function onward(me) {
       hush(); me.busy = 'Let’s see what happens.'; show(); root.scrollTo({ top: 0, behavior: 'instant' });
       if (!me.ahead) ahead(me);
@@ -1096,14 +1123,14 @@
         function one(again) {
           return ask(startPrompt(id, age, plot), '').then(function (r) {
             var s = r.ok ? checkStart(r.data, id, age, plot) : null;
-            if (!s && again && !late && !/log in/i.test(r.error || '')) return one(false);
-            return { start: s, why: String(r.error || '') };
+            if ((!s || BASE.told(r.data, plot.cast)) && again && !late && !/log in/i.test(r.error || '')) return one(false).then(function (second) { return second.start || !s ? second : { start: s, data: r.data, why: '' }; });
+            return { start: s, data: r.data, why: String(r.error || '') };
           });
         }
         Promise.race([one(true), new Promise(function (done) { setTimeout(function () { late = true; done({ why: '' }); }, MAKE_MS); })]).then(function (r) {
           if (!alive || game !== me) return;
           if (/log in/i.test(r.why)) { me.busy = ''; me.stuck = { words: r.why, again: write }; show(); return; }
-          if (r.start) { remember(r.start.title, r.start.can); play(toPart(r.start, id, age, plot.cast)); } else play(ownStart(id, age));
+          if (r.start) { remember(r.start.title, r.start.can); var made = toPart(r.start, id, age, plot.cast); made.begun = { prompt: startPrompt(id, age, plot), data: r.data, age: age, cast: made.cast, waits: Boolean(made.askFirst) }; play(made); } else play(ownStart(id, age));
         });
       }
       function play(made) {
@@ -1190,5 +1217,5 @@
     if (o.at === 'rooms') pick(); else door();
   }
 
-  root.DoctorStory = { start: start, stop: stop, part: part, lookBack: lookBack, skills: skillSet, own: OWN, make: { plot: newPlot, start: startPrompt, check: checkStart, part: toPart, next: storyPrompt, step: checkStep } };
+  root.DoctorStory = { start: start, stop: stop, part: part, lookBack: lookBack, skills: skillSet, own: OWN, make: { plot: newPlot, start: startPrompt, check: checkStart, part: toPart, next: storyPrompt, step: checkStep, rest: BASE.restPrompt, told: BASE.told, whole: BASE.checkWhole } };
 })(typeof window !== 'undefined' ? window : this);

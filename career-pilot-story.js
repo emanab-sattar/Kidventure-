@@ -400,12 +400,16 @@
   function mix(list) { for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = list[i]; list[i] = list[j]; list[j] = x; } return list; }
   var THINGS = { cockpit: 'a steering wheel, three switches for the lights, the wipers and the belts light, a lever for the speed, a lever for the wheels, a radar and a radio', hangar: 'the plane, a flashlight, a tool that measures the air in the tires, and a red tool cart', gate: 'a big window with a view of the plane, a flight board, a desk with a microphone, blue seats, a scale for suitcases and a door' };
   var HEADER = 'You write a short, warm story for a children\'s website. The child who plays is the captain of a passenger plane today. Captain Eva, a kind owl, is the helper and talks to the child. Write in American English, with the words and the spelling that children in the United States use.\nTHE CHILD WHO PLAYS IS ALWAYS THE CAPTAIN, NEVER A PASSENGER. Never ask the child to solve school work, and never test what they know about planes. Every question is about what the captain does for the flight and the people in it.\n\n';
-  var CAPTAIN = 'WHAT THE STORY IS ABOUT: the work of a real captain. Checking the plane, working with the crew, finding out what is ahead, deciding what is safe, changing the plan in time, and telling people what is going on. Being kind is how the captain does the job, never the job itself. The captain does not do the work of others: no checking of tickets or boarding passes, no opening of suitcases, no serving of food, no repairs. The captain asks the person whose job it is. No quarrels at home, no secrets, no problems with friends that need solving.\n' +
+  var CAPTAIN = 'WHAT THE STORY IS ABOUT: the work of a real captain. Checking the plane, working with the crew, finding out what is ahead, deciding what is safe, changing the plan in time, and telling people what is going on. Being kind is how the captain does the job, never the job itself. The captain does not do the work of others: no checking of tickets or boarding passes, no opening of suitcases, no serving of food, no repairs, no lifting or carrying. The captain finds out, decides and explains, and asks the person whose job it is to do the rest. No quarrels at home, no secrets, no problems with friends that need solving.\n' +
     'IT MUST BE SAFE: every flight ends well. No crash, no fire, no falling, no broken engine in the air, nobody is hurt, ill or in real danger, no child is lost, and no bad people. Nothing scary. The captain never does something that a real captain is not allowed to do. Never promise something that a captain cannot know. No religion, politics, brands, film or game characters.\n';
   // The child who plays is the captain. A story that turns them into a passenger is thrown away.
   var PASSENGER = /\byou(’re|'re| are) (a passenger|the passenger|ill|sick|hurt)\b|\byour (own )?(mom|mum|dad|parents?|teacher|seat number)\b/i;
   // What this job is about. Everything else, the safety check too, comes from career-story-base.js, which every job uses.
   var BASE = root.CareerStoryBase.create({
+    // One finished story, so Gemini sees how the parts fit together. It never takes over what happens in it
+    example: { start: {"title":"The Man on the Wing","facts":"The plane is safe and ready. Eli changed a small lamp on the wing, and the passengers saw him there with a wrench. They want to fly, but they don’t dare to get on.","truth":"The passengers saw Eli on the wing with a wrench and think that the wing is broken.","issue":"The plane is ready, but the passengers don’t want to get on.","part":"The checklist shows that everything on the plane is fine.","left":"The passengers still stay in their seats at the gate, although the plane is safe and has to leave soon.","first":"The plane is ready, Captain. But nobody is getting on.","other":"I called the passengers, but they stay in their seats.","after":"So the plane is safe. But they still don’t want to get on.","goals":["Find out why the passengers stay at the gate.","Tell them the truth about the wing.","Everybody sits in the plane, and it can leave."]},
+      rest: {"plan":"The captain finds out that the passengers saw Eli on the wing. So they are not in the mood to hurry, they are afraid. The captain tells them what Eli really did, because then they can decide with good reason. They get on, and the plane leaves when everybody sits.","q1ask":"The plane is fine, but the passengers stay at the gate. How do you find out why?","q1good1":{"say":"Ask Nia what they talk about","who":"Nia","mood":"thinking","line":"They saw Eli on the wing with a wrench. They think that it’s broken.","you":"You asked Nia, because she was with the passengers. So you found out what they were afraid of."},"q1good2":{"say":"Go over and ask them","who":"Nia","mood":"surprised","line":"Good that you came! They saw Eli working on the wing, and now they think that it’s broken.","you":"You went to the passengers and listened to them. That showed you the real reason."},"q1wrong":{"say":"Call them one more time","who":"Nia","mood":"worried","line":"They heard you. But they just look at the wing and stay where they are.","you":"You called the passengers again. Nobody came, because you didn’t know the reason yet.","tip":"When people don’t do what you ask, find out why."},"q1fixAsk":"Nobody gets up, and they all look at the wing. What do you do?","q1fix1":{"say":"Ask what they saw there","who":"Nia","mood":"thinking","line":"Eli with a wrench. So they think that the wing is broken.","you":"You asked what the passengers saw. Then it was clear why they stayed."},"q1fix2":{"say":"Ask Eli what he did there","who":"Eli","mood":"surprised","line":"I only changed a small lamp. Do they think that the wing is broken?","you":"You asked Eli, and that explained why the passengers were afraid."},"q2ask":"The passengers think that the wing is broken. What do you do about it?","q2good1":{"say":"Tell them what Eli really did","who":"Nia","mood":"smile","line":"You told them about the new lamp, and they nodded. The first ones are getting up!","you":"You told the passengers what really happened. So they weren’t afraid anymore."},"q2good2":{"say":"Ask Eli to show them the lamp","who":"Eli","mood":"happy","line":"I showed them the old lamp, and they laughed. Now they’re getting up!","you":"You let Eli show the lamp. The passengers could see that it was something small."},"q2wrong":{"say":"Say that everything is fine","who":"Nia","mood":"thinking","line":"They heard that. But they still ask me what Eli did up there.","you":"You said that all was fine, but not what had happened. So the passengers still wondered.","tip":"Don’t only say that it’s okay. Tell people what happened."},"q2fixAsk":"They still want to know what happened on the wing. What do you do?","q2fix1":{"say":"Explain the new lamp","who":"Nia","mood":"smile","line":"A new lamp, that’s all! Now they understand, and they’re getting up.","you":"You explained the lamp, and then the passengers trusted you."},"q2fix2":{"say":"Let them ask you questions","who":"Nia","mood":"happy","line":"They asked about the wing, and you told them about the lamp. Now they’re getting up!","you":"You took time for the questions of the passengers. That made them calm."},"q3ask":"The passengers are getting on now. What do you do before the plane leaves?","q3good1":{"say":"Go through the checklist again","who":"Eli","mood":"proud","line":"Everything is okay, and the new lamp works too. Have a good flight!","you":"You checked everything again, although you were in a hurry. That keeps everybody safe."},"q3good2":{"say":"Ask Nia if everybody is sitting","who":"Nia","mood":"happy","line":"Yes, and all the belts are closed. We can go!","you":"You asked Nia before you left. So you knew that everybody was safe."},"q3wrong":{"say":"Start rolling to save time","who":"Nia","mood":"worried","line":"Wait, please! Two people are still standing.","you":"You wanted to save time. But two passengers were still standing, and they nearly fell.","tip":"First make sure that everybody is ready. Then go."},"q3fixAsk":"You stopped, and two passengers are still standing. What do you do?","q3fix1":{"say":"Wait until they sit","who":"Nia","mood":"smile","line":"Thank you. Now everybody is sitting, and we can go.","you":"You waited for the last two passengers. Then all of them were safe."},"q3fix2":{"say":"Ask Nia to help them","who":"Nia","mood":"smile","line":"I showed them their seats. Their belts are closed, so we can go!","you":"You asked Nia for help, and soon everybody was sitting."},"more":"When people are worried, tell them what really happened."} },
+    stake: 'It is about this flight: if it is safe, when it can go, or what the people have to know about it. ',
     who: 'captain', owl: 'Captain Eva', names: NAMES, people: 'crew|passengers?|pilot|captain',
     our: 'our flight', here: 'on our flight', doNext: 'What will you do as the captain?', last: 'for this flight', one: 'a person', One: 'The person', them: 'these people',
     act: 'ACTION. The reason is known, and the captain acts on it. The others begin to do their part.',
@@ -561,7 +565,7 @@
     if (s.about) facts.push(plot.cast.map(function (id, i) { return NAMES[id] + '’s suitcase is ' + plot.kilos[i] + ' kilos. ' + NAMES[id] + ' says about it: ' + fill(s.about[i]); }).join(' '));
     var did = fill(can.did) + (s.clue ? ' ' + plot.cast.map(function (id, i) { return NAMES[id] + ' said: ' + fill(s.clue[i]); }).join(' ') : '') + (s.radio ? ' The captain heard at least two of these answers, maybe not all three: ' + s.radio.map(function (r) { return fill(r[0]) + ' ' + fill(r[1]); }).join(' ') : '');
     return {
-      title: s.title, can: plot.can, keyed: keyed, main: s.issue ? fill(s.issue) : '', truth: fill(s.truth), facts: facts.join(' '), did: did, goals: s.goals || ['Find out what is really going on.', 'Decide what is safe and fair.', 'Tell the people whom it touches what happens next.'], cast: plot.cast, own: s.options ? 'q1' : '', askFirst: false,
+      title: s.title, can: plot.can, keyed: keyed, main: s.issue ? fill(s.issue) : '', left: s.left ? fill(s.left) : '', truth: fill(s.truth), facts: facts.join(' '), did: did, goals: s.goals || ['Find out what is really going on.', 'Decide what is safe and fair.', 'Tell the people whom it touches what happens next.'], cast: plot.cast, own: s.options ? 'q1' : '', askFirst: false,
       words: { start: lines.map(function (l) { return [l[0], l[1]]; }), job: fill(can.job), after: after, first: 'q1', acts: {}, close: 'teacher:smile|Let’s look at what you did.', more: 'Before you decide, ask one more question. It helps at home and at school too.',
         q: { q1: { ask: s.ask ? fill(s.ask) : '', options: (s.options || []).map(function (o) { var c = { say: fill(o[0]), then: [line(o[1])], next: 'ai' }; if (o[3]) { c.tricky = fill(o[2]); c.tip = fill(o[3]); c.hurt = o[4]; } else { c.well = fill(o[2]); c.helped = 4; } return c; }) } } },
       stage: { act: can.act, task: task, keys: keyed ? plot.cast.slice() : ['all'], dress: {}, people: plot.cast, beats: lines.map(function (l, i) { return { light: l[0] === 'teacher' ? (i ? can.light : P) : l[0], mood: l[2], people: i ? undefined : moods }; }) },
@@ -574,12 +578,16 @@
     Object.assign(made, JSON.parse(t)); made.words.after = made.words.after.filter(function (l) { return l.indexOf(key + ':') === 0; }); made.stage.keys = [key];
   }
   // Our own start, made the same way as the ones from Gemini
+  // Our own start, in the form of a start by Gemini, so the rest can be written for it too
+  function begunBy(made, prompt, age) {
+    return { prompt: prompt, age: age, cast: made.cast, waits: Boolean(made.askFirst), data: { title: made.title, facts: made.facts, truth: made.truth, left: 'What is still open is the reason behind it, and what is good from now on.', start: made.words.start.map(function (l) { return (NAMES[l[0]] || 'The owl') + ': ' + l[1]; }), after: made.words.after[0].split('|')[1] } };
+  }
   function ownStart(place, age) {
     function name(u) { return u.split('|')[0]; }
     var fresh = OWN[place].filter(function (s) { return used.every(function (u) { return name(u) !== s.title; }); });
     if (!fresh.length) fresh = OWN[place].slice().sort(function (a, b) { return used.map(name).lastIndexOf(a.title) - used.map(name).lastIndexOf(b.title); }).slice(0, 2);
     var other = fresh.filter(function (s) { return s.can !== lastCan(); }), s = pickOne(other.length ? other : fresh);
-    remember(s.title, s.can); return toPart(s, place, age, newPlot(place, s.can, s.crew));
+    remember(s.title, s.can); var plot = newPlot(place, s.can, s.crew), made = toPart(s, place, age, plot); if (!made.keyed) made.begun = begunBy(made, startPrompt(place, age, plot), age); return made;
   }
 
   // ---------------------------------------------------------------
@@ -597,21 +605,21 @@
       'title: 2 to 4 words.\n' +
       'facts: 2 or 3 sentences for yourself. What really happened: what is wrong, how it began, and what each person wants today. It includes what is fixed. What is fixed stays the cause of what is fixed. One small reason explains what the people do about it or need because of it, and it could really happen. The captain finds this step by step.\n' +
       'truth: that small reason, in one sentence. It is why a person here does, needs or believes something. It is not a secret: nobody has asked about it yet. It is never one of the fixed things. It changes what the captain should do, and the child can find it out by using the main skill.\n' +
-      'issue: the problem as everyone can see it, in one plain sentence, as short as LANGUAGE says. A child who hears only this sentence can say what the problem is and whom it touches. It does not tell the cause, and it does not tell what the child will find in the activity.\n' +
+      'issue: the problem as everyone can see it, in one plain sentence, as short as LANGUAGE says. A child who hears only this sentence can say what the problem is and whom it touches. It does not tell the cause, and it does not tell what the child will find in the activity.\n' + BASE.LEFT +
       'first: what ' + P + ' says to the captain first. It says the issue in ' + P + '\'s own words, so that a child knows at once what is going on.\nfirstMood: one of worried, thinking, confused, surprised, sad. Someone with a problem never smiles.\n' +
       'other: what ' + C + ' says then. One thing that the captain did not know, or what ' + C + ' needs.' + (away ? ' ' + C + ' is not in this room and talks on the phone. The name is said already, so begin with the message.' : '') + '\n' +
       (plot.can === 'omar' ? 'radio: 3 things that the captain can ask ' + NAMES[plot.tower[0]] + ', and the answers. ask = a short question about the issue, 7 words at most. answer = what flight control sees or knows about it, in one or two short sentences. Every answer helps to decide, and together they do not say what to do. The child may ask only two of the three, in any order, so every answer makes sense on its own.\n' : '') +
       (plot.can === 'ask' ? 'clues: what each person knows, one short line for each, in this order: ' + names.join(', ') + '. Each one knows another small part. All three together show what is going on. The child can tap the people in any order, so every line makes sense on its own and does not answer another line.\n' : '') +
       (keyed ? 'suitcases: what each person says about their suitcase, one or two short sentences for each, in this order: ' + names.map(function (n, i) { return n + ' (' + plot.kilos[i] + ' kilos)'; }).join(', ') + '. It tells what is inside and exactly when it is needed. The three times are different, so that a child can compare them. Nothing alive, nothing dangerous and no medicine is inside. The child chooses which suitcase waits. So facts, truth and goals are true for each of the three, and every suitcase can still come in time when it flies tomorrow at 8 in the morning.\n' : '') +
-      (keyed ? '' : 'after: what ' + P + ' says when the job is done. It says in plain words what is known now, and it opens the next thing that the captain has to find out, explain or decide.' + (plot.can === 'omar' ? ' It says again, in short, what everyone must know from the radio, because the child may not have asked it.' : '') + '\nafterMood: smile, thinking, worried or surprised.\n') +
-      'goals: 3 short steps that the captain should reach, in order: find something out, decide what is safe or fair, then think about what comes after it. The first needs the main skill, the others need the mini skills.\n' +
-      '\n' + CLEAR + 'LANGUAGE: ' + LANGUAGE[age] + '\nEach line is at most ' + most + ' words' + (plot.can === 'omar' ? ', only "after" may have ' + (most + 6) : '') + ', and the line of one person never repeats what somebody else said. Words that only people at an airport know are explained or left out. No emojis. No exclamation marks unless someone is really excited. Nobody has to say "captain" to the player: they say "you".\n' +
-      '\nReturn only JSON in this form:\n{"title":"","facts":"","truth":"","issue":"","first":"","firstMood":"","other":"",' + (plot.can === 'omar' ? '"radio":[{"ask":"","answer":""},{"ask":"","answer":""},{"ask":"","answer":""}],' : '') + (plot.can === 'ask' ? '"clues":["","",""],' : '') + (keyed ? '"suitcases":["","",""],' : '"after":"","afterMood":"",') + '"goals":["","",""]}';
+      (keyed ? '' : 'after: what ' + P + ' says when the job is done. It says in plain words what is known now. What the child just found is only found, not fixed yet, unless it is written that it is fixed. The line leads to "left".' + (plot.can === 'omar' ? ' It says again, in short, what everyone must know from the radio, because the child may not have asked it.' : '') + '\nafterMood: smile, thinking, worried or surprised.\n') +
+      'goals: 3 short steps towards "left" that the captain should reach after the work with the hands. None of them does that work again. In order: what gets found out about it, what gets decided or done about it, and what shows that it is solved. After each one the story is in a new place. The first needs the main skill, the others need the mini skills.\n' +
+      BASE.EXAMPLE + '\n' + BASE.WHOLE + CLEAR + 'LANGUAGE: ' + LANGUAGE[age] + '\nEach line is at most ' + most + ' words' + (plot.can === 'omar' ? ', only "after" may have ' + (most + 6) : '') + ', and the line of one person never repeats what somebody else said. Words that only people at an airport know are explained or left out. No emojis. No exclamation marks unless someone is really excited. Nobody has to say "captain" to the player: they say "you".\n' +
+      '\nReturn only JSON in this form:\n{"title":"","facts":"","truth":"","issue":"","part":"","left":"","first":"","firstMood":"","other":"",' + (plot.can === 'omar' ? '"radio":[{"ask":"","answer":""},{"ask":"","answer":""},{"ask":"","answer":""}],' : '') + (plot.can === 'ask' ? '"clues":["","",""],' : '') + (keyed ? '"suitcases":["","",""],' : '"after":"","afterMood":"",') + '"goals":["","",""]}';
   }
   // Gives back a story that can be played, or null
   function checkStart(d, place, age, plot) {
     if (!d || typeof d !== 'object') return null;
-    var long = age === '6-8' ? 110 : 170, s = { title: clean(d.title, 40).replace(/[."“”]/g, ''), facts: clean(d.facts, 500), truth: clean(d.truth, 240), issue: clean(d.issue, 190), goals: (Array.isArray(d.goals) ? d.goals : []).map(function (g) { return clean(g, 160); }).filter(Boolean).slice(0, 3) }, bad = false;
+    var long = age === '6-8' ? 110 : 170, s = { title: clean(d.title, 40).replace(/[."“”]/g, ''), facts: clean(d.facts, 500), truth: clean(d.truth, 240), left: clean(d.left, 220), issue: clean(d.issue, 190), goals: (Array.isArray(d.goals) ? d.goals : []).map(function (g) { return clean(g, 160); }).filter(Boolean).slice(0, 3) }, bad = false;
     function say(x, most) { var t = clean(x, most || long).replace(/^["“”']+|["“”']+$/g, ''); if (!t || /…$/.test(t) || /[{}]/.test(t) || stranger(t, plot.cast) || PASSENGER.test(t)) bad = true; return t; }
     function one(x, list, or) { x = String(x || '').toLowerCase().trim(); return list.indexOf(x) >= 0 ? x : or; }
     function three(list, each) { list = Array.isArray(list) ? list.slice(0, 3) : []; if (list.length < 3) bad = true; return list.map(each); }
@@ -719,13 +727,14 @@
 
     // Some people are asked first, before the captain treats them
     function askFirst(me) {
+      inTime(me);
       me.phase = 'story'; scene.close('case');
       if (me.made.own) { me.now = { list: [] }; enterStep(me, [me.made.words.start[1][0] + ':' + me.made.words.start[1][2] + '|' + me.made.words.start[1][1]], 'q1', 'thinking'); } else { me.now = { ask: '', options: [] }; onward(me); }
     }
     // The child is done with the activity. What they did there decides how the story starts.
     function begin(me) {
-      me.key = me.result.key; if (me.made && me.made.keyed) chosen(me.made, me.key); var p = P(me), line = p.words.after[Math.max(0, p.stage.keys.indexOf(me.result.key))];
-      hush(); me.phase = 'story'; me.steps = me.chat = null;
+      me.key = me.result.key; if (me.made && me.made.keyed) { chosen(me.made, me.key); if (me.made.begun) { me.made.begun.data = Object.assign({}, me.made.begun.data, { decided: 'The child decided that the suitcase of ' + NAMES[me.key] + ' stays here today.', truth: me.made.truth, after: me.made.words.after[0].split('|')[1] }); writeRest(me); } } var p = P(me), line = p.words.after[Math.max(0, p.stage.keys.indexOf(me.result.key))];
+      hush(); me.phase = 'story'; me.steps = me.chat = null; inTime(me);
       Object.keys(p.stage.given || {}).forEach(function (k) { if (String(me.result.note).split('Off:')[0].indexOf(k) >= 0) Object.assign(me.dress, p.stage.given[k]); }); // what somebody got in the activity stays on
       scene.close(p.stage.act);
       me.plan = ((p.words.begin || {})[me.result.key] || [p.words.first]).slice(); // who still needs help comes first
@@ -813,6 +822,7 @@
       var s = me.now;
       if (s.done) { ending(me, side); return; }
       if (s.lead) { nextPage(me, side, s.list, function () { if (s.view) watch(me); else lead(me); }); return; }
+      if (s.next && me.writing && me.whole !== null) { onward(me); return; } // the question comes right with this line
       if (s.next) { nextPage(me, side, s.list, function () { onward(me); }); return; }
       if (s.job) {
         side.innerHTML = talk(s.list) + '<button type="button" class="button button-yellow" data-job>' + safe(P(me).words.acts[s.job].title) + '</button>' + tools((root.speechSynthesis ? READ : '') + (mayStop(me) ? '<button type="button" class="button button-white button-small" data-end>End story</button>' : ''));
@@ -885,6 +895,7 @@
     var READ = '<button type="button" class="button button-white button-small" data-read>' + icon('sound') + 'Read to me</button>';
     // Before the story: everybody says what they want, one part at a time
     function intro(me, side) {
+      writeRest(me);
       if (me.made && me.made.askFirst && !me.made.own && !me.ahead) ahead(me); // the first question is written while the child is reading
       var p = P(me), plan = p.stage, at = me.shown || 0, line = p.words.start[at], beat = plan.beats[at], last = at === plan.beats.length - 1, list = [{ who: line[0], mood: beat.mood || 'smile', words: [line[1]] }];
       function go(n) {
@@ -952,14 +963,25 @@
         truth: 'These are the questions of this story, in order: ' + main.map(function (k) { return p.words.q[k].ask; }).join(' '), goals: ['Find out what is really going on.', 'Decide what is safe and fair.', 'Tell the people whom it touches what happens next.'] };
     }
     function tale(me) { return { age: age, place: me.place, info: info(me), log: me.log, known: me.known, now: me.now || { ask: '' }, offers: me.now && !me.now.free ? me.now.options : [], offered: me.offered }; }
+    // The whole story is written while the child looks at the start and does the work with the hands
+    function writeRest(me) { if (me.writing || !me.made || !me.made.begun || o.noAI || me.made.keyed && !me.key) return; var mine = me.writing = BASE.writeWhole(me.made.begun).then(function (w) { if (me.writing === mine) me.whole = w; return w; }); }
+    // Our own start has a first question already. The written story takes its place only when it is there in time.
+    function inTime(me) { if (!me.made || !me.made.own || !me.writing) return; if (me.whole) me.made.own = ''; else { me.writing = null; me.whole = null; } }
+    function firstLine(me) { // the question follows right after this line
+      var p = me.made.words, l = me.made.askFirst && !me.did.job ? [p.start[1][0] + ':' + p.start[1][2] + '|' + p.start[1][1]] : me.made.askFirst ? [p.acts.job.after] : [p.after[Math.max(0, me.made.stage.keys.indexOf((me.result || {}).key))]], one = spoken(l)[0];
+      return { who: one.who, mood: one.mood, line: one.words.join(' ') };
+    }
     function getStep(me, answer, last) {
+      if (me.writing && me.whole === undefined) return me.writing.then(function () { return getStep(me, answer, last); });
+      var w = me.whole, told = w && BASE.wholeStep(w, answer, last ? { full: me.log.filter(function (l) { return !l.off; }).length >= MOST_TURNS - 1 } : null, answer ? null : firstLine(me));
+      if (told) return Promise.resolve({ step: checkStep(told, tale(me), answer, last), why: '' });
       if (answer && answer.typed && BASE.ownCheck(answer.text)) return Promise.resolve({ step: checkStep({ answer: BASE.ownCheck(answer.text) }, tale(me), answer, false) }); // our own check, Gemini is not asked
-      var g = tale(me), prompt = storyPrompt(g, answer, last);
+      var g = tale(me), prompt; if (w && answer && w.q[w.at] && answer.typed) g.offers = w.q[w.at].list.filter(function (c) { return me.now.options.some(function (x) { return x.say === c.say; }); }).map(function (c) { return { say: c.say }; }); prompt = storyPrompt(g, answer, last) + (w && answer ? BASE.wholeHint(w, last) : '');
       function one(again, why, first) {
         return ask(prompt + (why ? '\n\nYOUR FIRST TRY WAS NOT GOOD ENOUGH: ' + why : ''), answer && answer.typed ? answer.text : '').then(function (r) {
-          var step = r.ok ? checkStep(r.data, g, answer, last) : null, weak = '';
+          var step = r.ok ? checkStep(w && answer && !(+(r.data || {}).same >= 1) ? BASE.wholeTyped(w, r.data, last, answer.typed && BASE.newWords(answer.text, g)) : r.data, g, answer, last) : null, weak = '';
           if (r.ok && !step && again) return one(false, 'Fields were missing, or somebody was named who is not in the story. Fill in every field.');
-          if (step && again) weak = dull(step, g);
+          if (step && again && !w) weak = dull(step, g);
           if (step && again && step.kind === 'unkind' && step.who === 'teacher') weak = 'After something unkind, the person it touches speaks, not Captain Eva.';
           if (weak) return one(false, weak, step);
           return { step: step || first || null, why: r.ok ? '' : String(r.error || '') };
@@ -980,12 +1002,13 @@
       $('[data-finish]').onclick = function () { me.stuck = null; endHere(me); };
     }
     // An idea of the child, or a choice that Gemini wrote
-    function idea(me, text, typed) {
+    function idea(me, text, typed, end) {
       hush(); quiet(); me.busy = 'Let’s see what happens.'; me.problem = ''; me.draft = ''; show(); root.scrollTo({ top: 0, behavior: 'instant' });
-      var full = me.log.filter(function (l) { return !l.off; }).length >= MOST_TURNS - 1, last = Boolean(me.now.solved) || full;
+      var full = me.log.filter(function (l) { return !l.off; }).length >= MOST_TURNS - 1, last = full || Boolean(end) || (Boolean(me.now.solved) && !(typed && me.whole));
       getStep(me, { text: text, typed: typed }, last).then(function (r) {
         if (!alive || game !== me) return;
         var s = r.step; if (!s) { lost(me, r.why, function () { idea(me, text, typed); }, text); return; }
+        if (typed && !last && me.whole && me.whole.finish) { me.whole.finish = false; idea(me, text, typed, true); return; }
         me.busy = '';
         if (s.same && s.same.then) { answer(s.same, true); return; } // the same as one of the ready answers: the ready story goes on
         if (s.same) { idea(me, s.same.say, false); return; }
@@ -1029,7 +1052,7 @@
     function goOn(me, s) {
       if (s.fact) me.known.push(s.fact);
       me.offered = me.offered.concat(s.choices); me.page = 0; me.problem = ''; me.draft = '';
-      me.now = { free: true, who: s.who, solved: s.solved, kind: s.kind, list: [{ who: s.who, mood: s.mood, words: [s.says] }], ask: s.ask, options: mix(s.choices.map(function (c) { return { say: c }; })), done: false };
+      me.now = { free: true, who: s.who, solved: s.solved, kind: s.kind, list: [{ who: s.who, mood: s.mood, words: [s.says] }], ask: s.ask, stands: s.stands, options: mix(s.choices.map(function (c) { return { say: c }; })), done: false };
       faces(me, s); show();
     }
     function faces(me, s) {
@@ -1042,7 +1065,7 @@
       faces(me, s); show();
     }
     // Somebody has just said something. Gemini writes the next question while the child reads it.
-    function ahead(me) { me.ahead = getStep(me, null, false); }
+    function ahead(me) { if (me.writing && me.whole !== null && me.phase !== 'story') return; me.ahead = getStep(me, null, false); }
     function onward(me) {
       hush(); me.busy = 'Let’s see what happens.'; show(); root.scrollTo({ top: 0, behavior: 'instant' });
       if (!me.ahead) ahead(me);
@@ -1073,14 +1096,14 @@
         function one(again) {
           return ask(startPrompt(id, age, plot), '').then(function (r) {
             var s = r.ok ? checkStart(r.data, id, age, plot) : null;
-            if (!s && again && !late && !/log in/i.test(r.error || '')) return one(false);
-            return { start: s, why: String(r.error || '') };
+            if ((!s || BASE.told(r.data, plot.cast)) && again && !late && !/log in/i.test(r.error || '')) return one(false).then(function (second) { return second.start || !s ? second : { start: s, data: r.data, why: '' }; });
+            return { start: s, data: r.data, why: String(r.error || '') };
           });
         }
         Promise.race([one(true), new Promise(function (done) { setTimeout(function () { late = true; done({ why: '' }); }, MAKE_MS); })]).then(function (r) {
           if (!alive || game !== me) return;
           if (/log in/i.test(r.why)) { me.busy = ''; me.stuck = { words: r.why, again: write }; show(); return; }
-          if (r.start) { remember(r.start.title, plot.can); play(toPart(r.start, id, age, plot)); } else play(ownStart(id, age));
+          if (r.start) { remember(r.start.title, plot.can); var made = toPart(r.start, id, age, plot); made.begun = { prompt: startPrompt(id, age, plot), data: r.data, age: age, cast: made.cast, waits: Boolean(made.askFirst) }; play(made); } else play(ownStart(id, age));
         });
       }
       function play(made) {
@@ -1167,5 +1190,5 @@
     if (o.at === 'rooms') pick(); else door();
   }
 
-  root.PilotStory = { start: start, stop: stop, part: part, lookBack: lookBack, skills: skillSet, own: OWN, make: { plot: newPlot, start: startPrompt, check: checkStart, part: toPart, next: storyPrompt, step: checkStep } };
+  root.PilotStory = { start: start, stop: stop, part: part, lookBack: lookBack, skills: skillSet, own: OWN, make: { plot: newPlot, start: startPrompt, check: checkStart, part: toPart, next: storyPrompt, step: checkStep, rest: BASE.restPrompt, told: BASE.told, whole: BASE.checkWhole } };
 })(typeof window !== 'undefined' ? window : this);
