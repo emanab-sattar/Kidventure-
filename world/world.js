@@ -1,5 +1,5 @@
 // Kidventure World: a home with three moving pictures. Tap one to go in:
-//   Hoot's Dream Lift: Hoot dreams of a job, the lift goes there, and the child does it. One job a day, then Hoot sleeps for 24 hours
+//   Hoot's Dream Lift: Hoot dreams of a job, the lift goes there, and the child does it. After every job Hoot sleeps for 12 hours
 //   Kidventure Town: the coins of every job are spent here
 //   Hoot's Big Lab: brain games. No coins are made or spent there
 // startWorld(box, cloud) draws it inside any page box. cloud is optional (world-account.js): it keeps everything in the child's account.
@@ -20,9 +20,9 @@ function startWorld(box, cloud) {
   // ----- the child's account: one packet with the purse, the stars, the clock and every job. The newest packet wins -----
   var AT = PREFIX + 'at', PARTS = ['purse', 'street'].concat(NAMES.map(function (n) { return n.toLowerCase().replace(' ', '-'); }), NAMES.map(function (n) { return 'mission-' + n; })), later = 0, synced = false, sending = false;
   function at0() { try { return Number(localStorage.getItem(AT)) || 0; } catch (err) { return 0; } }
-  function changed() { if (!cloud) return; try { localStorage.setItem(AT, Date.now()); } catch (err) {} clearTimeout(later); later = setTimeout(send, 1200); }
+  function changed() { if (!cloud) return; seen = Date.now(); try { localStorage.setItem(AT, seen); } catch (err) {} clearTimeout(later); later = setTimeout(send, 1200); }
   function pack() { var o = { at: at0(), parts: {} }; PARTS.forEach(function (k) { try { var v = localStorage.getItem(PREFIX + k); if (v) o.parts[k] = JSON.parse(v); } catch (err) {} }); return o; }
-  function unpack(o) { PARTS.forEach(function (k) { try { if (o.parts[k]) localStorage.setItem(PREFIX + k, JSON.stringify(o.parts[k])); else localStorage.removeItem(PREFIX + k); } catch (err) {} }); try { localStorage.setItem(AT, o.at); } catch (err) {} read(); }
+  function unpack(o) { PARTS.forEach(function (k) { try { if (o.parts[k]) localStorage.setItem(PREFIX + k, JSON.stringify(o.parts[k])); else localStorage.removeItem(PREFIX + k); } catch (err) {} }); seen = o.at; try { localStorage.setItem(AT, o.at); } catch (err) {} read(); }
   // looks in the account. True when it was newer than this device
   async function fetchNew(before) { var o = await cloud.load(); synced = true; if (o && o.at > before && o.parts) { unpack(o); return true; } return false; }
   async function send() {
@@ -32,21 +32,52 @@ function startWorld(box, cloud) {
     finally { sending = false; }
   }
   if (cloud) document.addEventListener('visibilitychange', async function () { // another device may have played, so look again
-    if (document.hidden) { if (later) send(); return; } if (later || sending) return; try { if (await fetchNew(at0())) refresh(); } catch (err) {}
+    if (document.hidden) { if (later) send(); return; } look(); if (later || sending) return; try { if (await fetchNew(at0())) refresh(); } catch (err) {}
   });
-  read(); var began = at0();
+  read(); var began = at0(), seen = began;
+  // the same child also shopped in the town of the loading screen (another page): count those coins here
+  function look() { if (!cloud || at0() <= seen) return; seen = at0(); read(); refresh(); }
+  window.addEventListener('pageshow', function (ev) { if (ev.persisted) look(); });
+
+  // ----- music: every place has its own song. The town and the lab play what they play on the loading screens -----
+  // The Musician and the Astronaut have none: there the child listens to the sounds of the taps.
+  var SONGS = { home: 'world-map-1', lift: 'world-lift-1', sleep: 'world-sleep-1', Baker: 'world-baker-1', Florist: 'world-florist-1', Teacher: 'world-teacher-1', Doctor: 'world-doctor-1', 'Fashion Designer': 'world-fashion-1', Architect: 'world-architect-1', Engineer: 'world-engineer-1', Musician: '', Scientist: 'world-scientist-1', Astronaut: '' }, job = '';
+  function music() {
+    var song = place === 'town' ? loadingMusicTrack() : place === 'lab' ? 'lab-hq-' + (lab ? lab.room() : 'hall') : SONGS[place === 'game' ? job : place];
+    if (!song || !hootMusicOn) { stopHootMusic(); return; }
+    if (HOOT_MUSIC_TRACK !== song) setHootMusicTrack(song);
+    startHootMusic();
+  }
+  window.onLoadingWorldChange = function () { if (place === 'town') music(); }; // each shop in town has its own song
+  // browsers only play music after a tap
+  ['pointerdown', 'click'].forEach(function (kind) { document.addEventListener(kind, function (ev) { if (hootMusicOn && !ev.target.closest('.kw-mix') && (!hootMusicSource || hootMusicSource.paused)) music(); }, true); });
+  // the same Music and Sounds buttons as in the other adventures
+  function volume(kind, label) {
+    var on = kind === 'music' ? hootMusicOn : hootSoundOn, level = Math.round(hootVolume[kind] * 100);
+    return '<div class="mix-control' + (on ? '' : ' is-off') + '" data-mix="' + kind + '"><button type="button" class="mix-toggle" aria-pressed="' + on + '">' + (kind === 'music' ? '<span class="mix-eq" aria-hidden="true"><i></i><i></i><i></i></span>' : '') + '<span class="mix-label">' + label + ': ' + (on ? 'On' : 'Off') + '</span></button><input type="range" class="mix-slider" min="0" max="100" step="5" value="' + level + '" aria-label="' + label + ' volume" style="--level: ' + level + '%" /></div>';
+  }
+  function setMix(mix, on) {
+    var kind = mix.dataset.mix, slide = mix.querySelector('.mix-slider');
+    if (kind === 'music') { hootMusicOn = on; music(); } else hootSoundOn = on;
+    if (on && !hootVolume[kind]) setHootVolume(kind, .5); // on, but silent: go to half way
+    slide.value = Math.round(hootVolume[kind] * 100); slide.style.setProperty('--level', slide.value + '%');
+    mix.classList.toggle('is-off', !on); mix.querySelector('.mix-toggle').setAttribute('aria-pressed', on); mix.querySelector('.mix-label').textContent = (kind === 'music' ? 'Music: ' : 'Sounds: ') + (on ? 'On' : 'Off');
+  }
 
   box.className = 'kw';
-  box.innerHTML = '<div class="kw-top"><b class="kw-stars" role="img"></b><b class="kw-purse" aria-live="polite"></b><button type="button" class="kw-place"><svg viewBox="0 0 24 24" width="22" aria-hidden="true"><path d="M14 5 L7 12 L14 19" fill="none" stroke="#514168" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button></div><div class="kw-room"></div>';
+  box.innerHTML = '<div class="kw-top"><b class="kw-stars" role="img"></b><b class="kw-purse" aria-live="polite"></b><div class="kw-mix sound-mixer" role="group" aria-label="Sound controls">' + volume('music', 'Music') + volume('sounds', 'Sounds') + '</div><button type="button" class="kw-place"><svg viewBox="0 0 24 24" width="22" aria-hidden="true"><path d="M14 5 L7 12 L14 19" fill="none" stroke="#514168" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button></div><div class="kw-room"></div>';
   var q = function (x) { return box.querySelector(x); }, room = q('.kw-room'), clock = 0, place = '', game = null, lab = null;
   JOB.world = { prefix: PREFIX, changed: changed, coins: function () { return w.coins; }, keep: function (n) { if (place !== 'game') return; if (n === w.coins) changed(); else { w.coins = n; save(); } }, sleep: function () { if (place === 'game') sleep(); } };
   window.townPurse = { coins: function () { return w.coins; }, spend: function (n) { w.coins = Math.max(0, w.coins - n); save(); top(); var b = q('.kw-purse'); b.classList.remove('is-new'); void b.offsetWidth; b.classList.add('is-new'); } };
+  q('.kw-mix').onclick = function (ev) { var b = ev.target.closest('.mix-toggle'); if (b) setMix(b.parentNode, b.getAttribute('aria-pressed') !== 'true'); };
+  q('.kw-mix').oninput = function (ev) { var mix = ev.target.closest('.mix-control'), level = Number(ev.target.value); setHootVolume(mix.dataset.mix, level / 100); setMix(mix, level > 0); };
+  q('.kw-mix').onchange = function (ev) { if (ev.target.closest('[data-mix=sounds]')) playHootSound('tap'); }; // a little sample
   function starArt(size, f) { return '<svg viewBox="-11 -11 22 22" width="' + size + '" aria-hidden="true">' + p(A.star, f || '#FFC63D', M) + '</svg>'; }
   function top() {
     q('.kw-stars').innerHTML = starArt(24) + w.done.length + ' of 10'; q('.kw-stars').setAttribute('aria-label', w.done.length + ' of 10 jobs done'); q('.kw-purse').innerHTML = JOB.coin(24) + '<span>' + w.coins + '</span>';
     q('.kw-place').hidden = place === 'home' || place === 'wait'; q('.kw-stars').hidden = q('.kw-purse').hidden = place === 'game' || place === 'lab'; // a job shows its own purse, and the lab has no coins
   }
-  function show(name) { if (lab) { lab.stop(); lab = null; } if (typeof loadingAdventure !== 'undefined' && loadingAdventure) loadingAdventure.stop(); if (typeof stopHootMusic === 'function') stopHootMusic(); clearInterval(clock); place = name; game = null; room.className = 'kw-room kw-' + name; room.innerHTML = ''; room.onclick = null; box.classList.toggle('is-home', name === 'home'); top(); }
+  function show(name) { if (lab) { lab.stop(); lab = null; } if (typeof loadingAdventure !== 'undefined' && loadingAdventure) loadingAdventure.stop(); clearInterval(clock); place = name; game = null; room.className = 'kw-room kw-' + name; room.innerHTML = ''; room.onclick = null; box.classList.toggle('is-home', name === 'home'); top(); }
 
   // the job that is closed now, if there is one. Its star is counted even when the page was shut
   function closed() { var n = NAMES.filter(function (x) { return JOB.waiting(x); })[0]; if (n && w.done.indexOf(n) < 0) { w.done.push(n); w.job = ''; save(); } return n; }
@@ -71,6 +102,7 @@ function startWorld(box, cloud) {
     room.innerHTML = '<h1 class="kw-title">Kidventure World</h1><p class="kw-ask">Where do you want to go?</p><div class="kw-doors">' + Object.keys(PLACES).map(function (k) {
       return '<button type="button" class="kw-door" data-go="' + k + '"><span class="kw-pic" aria-hidden="true">' + art[k] + '</span><b>' + PLACES[k][0] + '</b><small>' + PLACES[k][1] + '</small></button>'; }).join('') + '</div>';
     room.onclick = function (ev) { var b = ev.target.closest('[data-go]'); if (!b) return; JOB.wake(); JOB.tone(JOB.SOUND.pop); PLACES[b.dataset.go][2](); scrollTo(0, 0); };
+    music();
     // the lift picture: a new dream every few seconds
     var pic = q('.kw-lift-pic'), strip = pic.querySelector('[data-strip]'), sign = pic.querySelector('[data-plate]'), dream = pic.querySelector('[data-dream]'), f = Math.floor(Math.random() * 10), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     pic.querySelector('[data-hoot]').setAttribute('transform', 'translate(384 192)'); pic.querySelector('[data-owl]').innerHTML = LIFT.hoot('', true); pic.querySelector('[data-owl]').setAttribute('transform', 'scale(1)');
@@ -88,19 +120,19 @@ function startWorld(box, cloud) {
       var free = NAMES.filter(function (n) { return w.done.indexOf(n) < 0; }), other = free.filter(function (n) { return n !== w.last; }); if (other.length) free = other;
       w.dream = free[Math.floor(Math.random() * free.length)]; save();
     }
-    bar.innerHTML = '<p>Hoot is dreaming...</p>'; var here = q('.kw-elevator');
+    music(); bar.innerHTML = '<p>Hoot is dreaming...</p>'; var here = q('.kw-elevator');
     startElevator(here, { done: w.done, dream: w.dream, onArrive: function (n) {
       if (!here.isConnected) return; var an = /^[AE]/.test(n) ? 'an ' : 'a ';
       bar.innerHTML = '<p>Be ' + an + n.toLowerCase() + ' today?</p><button type="button" class="jk-go">Start!</button>'; bar.querySelector('button').onclick = function () { w.job = w.last = n; w.dream = ''; save(); JOB.wake(); play(n); };
     } });
   }
-  function play(n) { show('game'); var b = document.createElement('div'); room.appendChild(b); game = START[n](b); scrollTo(0, 0); }
+  function play(n) { show('game'); job = n; music(); var b = document.createElement('div'); room.appendChild(b); game = START[n](b); scrollTo(0, 0); }
 
   // ----- Hoot's Big Lab: only for fun, no coins -----
-  function brain() { show('lab'); room.innerHTML = '<div class="room-play-area hq-panel"></div>'; lab = startLabHQ(room.firstChild, { avatar: (typeof getLoadingAvatar === 'function' && getLoadingAvatar()) || 'owl' }); }
+  function brain() { show('lab'); room.innerHTML = '<div class="room-play-area hq-panel"></div>'; lab = startLabHQ(room.firstChild, { avatar: (typeof getLoadingAvatar === 'function' && getLoadingAvatar()) || 'owl', onRoom: function () { if (lab) music(); } }); music(); }
 
   // ----- the town: open all the time, shopping costs real coins -----
-  function town() { show('town'); room.innerHTML = '<div class="kw-card"><div class="room-play-area adv-panel town-offer-panel"></div></div>'; var panel = room.querySelector('.adv-panel'); panel.addEventListener('click', function (ev) { var b = ev.target.closest('[data-adv-world]'); if (b) startLoadingAdventure(panel, b.dataset.advWorld); }); startLoadingAdventure(panel, 'town'); }
+  function town() { show('town'); room.innerHTML = '<div class="kw-card"><div class="room-play-area adv-panel town-offer-panel"></div></div>'; var panel = room.querySelector('.adv-panel'); panel.addEventListener('click', function (ev) { var b = ev.target.closest('[data-adv-world]'); if (b) startLoadingAdventure(panel, b.dataset.advWorld); }); startLoadingAdventure(panel, 'town'); music(); }
   q('.kw-place').onclick = function () { JOB.wake(); JOB.tone(JOB.SOUND.pop); home(); scrollTo(0, 0); };
 
   // ----- Hoot's bedroom: 640 x 316. Every job that is done lights a picture on the wall -----
@@ -120,7 +152,7 @@ function startWorld(box, cloud) {
       p('M190 300 V152 C190 122 236 128 262 118 C296 104 344 104 378 118 C404 128 450 122 450 152 V300 Z', '#E4B07C', S) + p('M206 290 V160 C206 140 244 142 268 133 C300 121 340 121 372 133 C396 142 434 140 434 160 V290 Z', '#F6D3A6', M) + at(320, 124, 1.5, p('M0 4 C-2 -4 -12 -3 -9 5 C-7 9 -2 12 0 14 C2 12 7 9 9 5 C12 -3 2 -4 0 4 Z', '#FA9E88', M.replace('"2"', '"1.4"'))) + X.map(function (x) { return r(x - 7, 160, 14, 150, 5, '#D79C66', S) + c(x, 154, 11, '#FFD98A', S); }).join('') +
       p('M226 236 C214 196 222 174 246 176 C290 166 350 166 394 176 C418 174 426 196 414 236 Z', '#fff', S) + p('M238 190 C246 184 256 184 262 186 M402 190 C394 184 384 184 378 186', 'none', 'stroke="#CBD3EE" stroke-width="3" stroke-linecap="round"') +
       '<g class="' + (asleep ? 'kw-breath' : '') + '">' + at(232, 114, 1.1, LIFT.hoot('', asleep) + (asleep ? p('M46 44 C46 8 88 -6 118 14 C134 24 140 40 134 52 C128 44 122 40 114 42 C92 32 68 32 46 44 Z', '#8DB6F4', S) + p('M62 24 L70 36 M82 12 L88 33 M106 10 L106 37', 'none', 'stroke="#fff" stroke-width="4" stroke-linecap="round"') + p('M44 46 C66 32 94 32 116 46 V37 C94 24 66 24 44 37 Z', '#fff', S) + c(134, 56, 8, '#fff', S) : '')) + '</g>' +
-      p(quilt, asleep ? '#9DB4F0' : '#AFC5F6', S) + '<clipPath id="kwq"><path d="' + quilt + '"/></clipPath><g clip-path="url(#kwq)">' + many(16, function (i) { var a = i % 6, b = Math.floor(i / 6); return sprig(196 + a * 52 + (b % 2) * 24, 256 + b * 25, .85, ['#F4766F', '#FFE3D6', '#FFB59E'][i % 3]); }) + '</g>' + p('M166 236 C200 214 236 224 264 218 C300 210 340 210 376 218 C404 224 440 214 474 236 C470 246 440 232 404 238 C376 230 300 226 264 236 C236 236 200 232 172 246 C168 244 166 240 166 236 Z', '#FFFDF8', S) +
+      p(quilt, asleep ? '#9DB4F0' : '#AFC5F6', S) + '<clipPath id="kwq"><path d="' + quilt + '"/></clipPath><g clip-path="url(#kwq)">' + many(17, function (i) { var b = i < 6 ? 0 : i < 11 ? 1 : 2, a = i - [0, 6, 11][b]; return sprig(190 + a * 52 + (b % 2) * 26, 252 + b * 23, .85, ['#F4766F', '#FFE3D6', '#FFB59E'][i % 3]); }) + '</g>' + p('M166 236 C200 214 236 224 264 218 C300 210 340 210 376 218 C404 224 440 214 474 236 C470 246 440 232 404 238 C376 230 300 226 264 236 C236 236 200 232 172 246 C168 244 166 240 166 236 Z', '#FFFDF8', S) +
       (asleep ? '' : p('M250 224 c-3 -11 18 -13 19 -1 Z M371 224 c1 -12 22 -10 19 1 Z', '#D8C2FC', S)) +
       // the little table with the lamp
       A.shade(560, 306, 50, 6) + r(516, 236, 88, 68, 5, '#F6D3A6', S) + r(526, 248, 68, 22, 4, '#FFE9CC', M) + r(526, 276, 68, 20, 4, '#FFE9CC', M) + c(560, 259, 3, '#FA9E88', M) + c(560, 286, 3, '#FA9E88', M) + r(508, 228, 104, 10, 5, '#E4B07C', S) + (asleep ? A.glow('kwl', 542, 184, 66, '#FFE9A8', .9) : '') + ln('M542 226 V192', K, 6) + ln('M542 226 V192', '#FFD98A', 2.8) + e(542, 226, 15, 5, '#FFD98A', S) + p('M526 164 H558 L570 194 H514 Z', asleep ? '#FFE7A0' : '#FFD3C2', S) +
@@ -128,11 +160,11 @@ function startWorld(box, cloud) {
       (asleep ? '<g class="kw-zzz" fill="#6F6BB0" font-family="Fredoka,sans-serif" font-weight="700"><text x="398" y="178" font-size="24">z</text><text x="418" y="156" font-size="30">z</text><text x="442" y="130" font-size="38">Z</text></g>' : '') + '</svg>';
   }
   function sleep() {
-    var n = closed(); if (!n) { jobs(); return; } show('sleep'); w.job = ''; save();
+    var n = closed(); if (!n) { jobs(); return; } show('sleep'); music(); w.job = ''; save();
     var m = JOB.load(n), list = JOB.MISSIONS[n], all = w.done.length >= NAMES.length;
     function draw() {
       var q0 = list[m.i], open = Date.now() >= m.until;
-      room.innerHTML = '<div class="kw-card kw-night">' + bedroom(!open) + '<div class="kw-note">' + (open ? '<h3>' + (all ? 'You did all ten jobs!' : 'Good morning! Hoot is awake.') + '</h3><p class="kw-say">' + (all ? 'Every floor is open again. Now you can earn even more!' : 'He had a new dream. Where will it take you?') + '</p><button type="button" class="jk-go" data-next>See the dream</button>' :
+      room.innerHTML = '<div class="kw-card kw-night">' + bedroom(!open) + '<div class="kw-note">' + (open ? '<h3>' + (all ? 'You did all ten jobs!' : 'Hoot is awake!') + '</h3><p class="kw-say">' + (all ? 'Every floor is open again. Now you can earn even more!' : 'He had a new dream. Where will it take you?') + '</p><button type="button" class="jk-go" data-next>See the dream</button>' :
         '<h3>Good night, Hoot!</h3><p class="kw-say">You learned it here. Now try it in real life!</p><div class="jk-paper"><svg viewBox="-36 -36 72 68" width="104" aria-hidden="true">' + JOB.ART_FOR[q0[0]]() + '</svg><p>' + q0[1] + '</p></div><button type="button" class="jk-other" data-other>Another idea</button>' +
         '<p class="jk-clock">' + JOB.clock + 'Hoot wakes up in <b></b></p>' + (JOB.preview ? '<button type="button" class="jk-skip" data-skip>Preview only: skip the wait</button>' : '')) + '</div></div>'; tick();
     }

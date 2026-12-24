@@ -47,6 +47,7 @@
   <script src="./lab-worlds.js"></script>
   <script src="./town.js"></script>
   <script src="./loading-adventure.js"></script>
+  <script src="./world/world-account.js"></script>
   <script>
     var user = null;
     var root = document.getElementById('game-inventor-root');
@@ -3655,6 +3656,7 @@
       user = await requireSignedInUser('game-inventor');
       if (user) {
         gameState.resume = loadGameResume();
+        startTownPurse(worldAccount(user)); // the town on the loading screen uses the child's real coins
         drawHeader();
         drawGamePage();
       }

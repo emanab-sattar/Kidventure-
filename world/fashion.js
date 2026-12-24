@@ -1,5 +1,5 @@
 // Hoot's Design Studio: design an outfit that suits the place, do one sewing step, mend something loved, then watch the fashion show.
-// One short day of 5 customers, then it is closed for 24 hours (jobkit.js).
+// One short day of 5 customers, then it is closed for 12 hours (jobkit.js).
 function startFashion(box) {
   var A = ART, C = CLOTHES, K = A.K, T = A.T, M = C.M, S = C.S, p = A.p, r = A.r, c = A.c, e = A.e, at = A.at, ln = A.ln, many = A.many, any = JOB.any, shuffle = JOB.shuffle, SOUND = JOB.SOUND, tone = JOB.tone;
   var FONT = 'font-family="Fredoka,sans-serif" font-weight="600"', keys = Object.keys;

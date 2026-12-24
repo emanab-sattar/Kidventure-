@@ -96,7 +96,7 @@ var TOWN_HELP = {
 var TOWN_MAX_SUM = 40;
 
 // What you have collected in town (kept while you go in and out of places)
-var townBag = { bakeSpent: 0, treats: 0, groceries: 0, books: 0, waves: 0, rides: 0, treatList: [], groceryList: [], cake: null }; // what is in your bakery bag and your grocery bag
+var townBag = { bakeSpent: 0, treats: 0, groceries: 0, books: 0, waves: 0, rides: 0, treatList: [], groceryList: [], cakes: [] }; // what is in your bakery bag and your grocery bag, and the cakes you made
 
 // ----- Small drawing helpers -----
 var TOWN_LINE = 'stroke="#514168" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"';
@@ -683,9 +683,15 @@ function townBoxedCakeArt(cake) { // the closed box with the cake in it
   return '<rect x="' + -b.w / 2 + '" y="' + (-b.h + 18) + '" width="' + b.w + '" height="' + b.h + '" fill="#FFF1F7"/>' + townCakeArt(cake) + townCakeBoxArt(cake);
 }
 // the box your animal carries
+// Every cake you made, one box on top of the other. The newest three show; with more than that, a little number says how many.
 function townCarriedCakeSvg() {
-  var b = townCakeBoxSize(townBag.cake);
-  return '<svg viewBox="-120 ' + (-b.h - 46) + ' 240 ' + (b.h + 68) + '" aria-hidden="true">' + townBoxedCakeArt(townBag.cake) + '</svg>';
+  var all = townBag.cakes, y = 0, boxes = '';
+  all.slice(-3).forEach(function (cake) {
+    boxes += '<g class="adv-abs" transform="translate(0 ' + -y + ')">' + townBoxedCakeArt(cake) + '</g>';
+    y += townCakeBoxSize(cake).h - 4;
+  });
+  if (all.length > 3) boxes += '<circle cx="82" cy="-14" r="34" fill="#FFE066" stroke="#514168" stroke-width="7"/><text x="82" y="1" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="42" fill="#514168">' + all.length + '</text>';
+  return '<svg viewBox="-120 ' + (-y - 50) + ' 240 ' + (y + 72) + '" aria-hidden="true">' + boxes + '</svg>';
 }
 
 // The cake kitchen: striped wallpaper, a window, a shelf of jars, and the cake stand on a lace tablecloth
@@ -1040,6 +1046,7 @@ function drawTownBakeryArt() {
     '<g class="town-baker-walk">' + townPerson(372, 196, 2.1, { skin: '#A86B45', shirt: '#FFFFFF', chef: true, apron: true, cls: 'town-baker' }) + '</g>' +
     // the big cake on the counter
     townTap('bigcake', '', 236, 150,
+      '<rect x="-27" y="-44" width="54" height="44" fill="#FFFFFF" opacity="0"/>' + // easy to tap, even on a phone
       '<rect x="-20" y="-10" width="40" height="10" rx="2" fill="#FFB7C9" ' + L + '/><rect x="-15" y="-20" width="30" height="10" rx="2" fill="#FFF6E8" ' + L + '/><rect x="-10" y="-30" width="20" height="10" rx="2" fill="#FFB7C9" ' + L + '/>' +
       '<circle cx="0" cy="-33" r="3" fill="#FF6B6B" ' + L + '/><path d="M-20 -4h40M-15 -14h30" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="3 3"/>') +
     // the glass counter full of treats

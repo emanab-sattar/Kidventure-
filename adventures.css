@@ -5687,6 +5687,9 @@
 .adv-hint:active { transform: translateX(-50%) translateY(2px); box-shadow: none; }
 .adv-hint-arrow { font-size: 7px; }
 @keyframes adv-hint-in { from { opacity: 0; margin-bottom: -2px; } to { opacity: 1; margin-bottom: 4px; } }
+/* in the bakery it is smaller and sits on the floor under your animal, so it never covers the cake or the treats */
+.adv-hero.is-shopping .adv-hint { top: 100%; bottom: auto; margin: 2px 0 0; padding: 0 5px; gap: 2px; border-width: 1.5px; border-radius: 8px; font-size: 9px; box-shadow: none; animation: none; }
+.adv-hero.is-shopping .adv-hint-arrow { font-size: 5px; }
 /* the hint stays the right way round when your animal faces left */
 .adv-actor.is-facing-left .adv-hint { transform: translateX(-50%); }
 
@@ -5731,6 +5734,9 @@
 
 /* ===== Kidventure Town, round 4: the bakery ===== */
 /* your bakery bag rides behind your animal */
+/* your coins in the town of the loading screen */
+.adv-purse { position: absolute; z-index: 4; top: 4%; right: 2.5%; display: flex; align-items: center; gap: 5px; padding: 2px 10px 2px 4px; border: 2px solid #514168; border-radius: 999px; background: #FFFDF8; color: #514168; font: 700 clamp(12px, 1.8vw, 16px)/1.2 "Fredoka", "Nunito", sans-serif; pointer-events: none; }
+.adv-purse svg { width: 1.3em; height: 1.3em; }
 .adv-bakebag, .adv-grocerybag, .adv-mycake {
   position: absolute;
   z-index: 3;

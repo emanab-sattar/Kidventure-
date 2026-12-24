@@ -20,7 +20,7 @@ Screens are part of children's lives, but a lot of screen time leads nowhere. Ki
 * **AI Young Inventors Lab:** kids get a mission from an animal client, then plan, build, test, show and improve an invention. They earn badges, and two teams can play Build Battle.
 * **Career Quest:** a short interactive story as a Doctor, Engineer, Astronaut or Scientist.
 * **Kidventure World:** an island map with three places.
-  * **Hoot's Dream Lift:** Hoot dreams of one of 10 jobs. Kids do the job, earn coins, and get an idea to try in real life. The next job opens after 24 hours.
+  * **Hoot's Dream Lift:** Hoot dreams of one of 10 jobs. Kids do the job, earn coins, and get an idea to try in real life. The next job opens after 12 hours.
   * **Kidventure Town:** kids spend their coins.
   * **Hoot's Big Lab:** brain games, just for fun.
 * **Waiting games:** kids explore Kidventure Town or play Hoot's Adventure while the AI works.
@@ -30,7 +30,7 @@ Screens are part of children's lives, but a lot of screen time leads nowhere. Ki
 ## Safety and Privacy
 
 * People in photos are covered on the device before a photo is sent to the AI. If the check can't run, the photo is blocked.
-* Groq checks what children type and what the AI writes.
+* Groq checks what children type and what the AI writes. If it is busy, Cloudflare checks with the same rules.
 * Hoot's AI voice can only read safety-checked game lines or our own fixed lines.
 * Photos and voice recordings are never saved.
 
@@ -39,7 +39,7 @@ Screens are part of children's lives, but a lot of screen time leads nowhere. Ki
 * HTML, CSS and plain JavaScript
 * Vercel Serverless Functions
 * Supabase (accounts, progress, coins and Hoot's saved voice lines)
-* Google Gemini (games and Hoot's voice) and Groq (safety checks)
+* Google Gemini (games and Hoot's voice), Groq (safety checks) and Cloudflare Workers AI (backup for games and safety checks)
 * Google MediaPipe (covers people in photos)
 
 ## How to Run
@@ -56,6 +56,8 @@ Opening `index.html` from a folder shows the pages, but the AI features only wor
 | Name | What it is for |
 |---|---|
 | `GEMINI_API_KEY` | Games and Hoot's voice |
+| `CLOUDFLARE_ACCOUNT_ID` | Backup for games and safety checks when Gemini or Groq is busy (optional) |
+| `CLOUDFLARE_API_TOKEN` | The key for that backup (optional) |
 | `GROQ_API_KEY` | Safety checks |
 | `SUPABASE_URL` | Supabase project address |
 | `SUPABASE_SECRET_KEY` | Checks logins on the server |

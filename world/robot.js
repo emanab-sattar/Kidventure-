@@ -1,5 +1,5 @@
 // Hoot's Robot Lab: write the steps, find the bug, test a throw, then make the robot dance.
-// One short day of 5 customers, then it is closed for 24 hours (jobkit.js).
+// One short day of 5 customers, then it is closed for 12 hours (jobkit.js).
 function startSoftware(box) {
   var A = ART, K = A.K, p = A.p, r = A.r, c = A.c, e = A.e, at = A.at, ln = A.ln, many = A.many, mix = A.mix, any = JOB.any, shuffle = JOB.shuffle, SOUND = JOB.SOUND, tone = JOB.tone, keys = Object.keys;
   var M = 'stroke="' + K + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"', S = M.replace('"2"', '"2.8"');

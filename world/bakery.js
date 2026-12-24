@@ -1,4 +1,4 @@
-// Hoot's Bakery: bake, serve and set your own prices. One short day of 5 customers, then it is closed for 24 hours (jobkit.js).
+// Hoot's Bakery: bake, serve and set your own prices. One short day of 5 customers, then it is closed for 12 hours (jobkit.js).
 // startBakery(box) draws the game inside any page box. No AI is used. Everything is our own drawing.
 var BAKERY = (function () {
   var A = ART, K = A.K, T = A.T, p = A.p, r = A.r, c = A.c, e = A.e, at = A.at, many = A.many, ln = A.ln, mix = A.mix;
@@ -131,8 +131,8 @@ function startBakery(box) {
 
   // ----- sounds -----
   function tone(list) {
-    if (!sound) return;
-    list.forEach(function (n) { var t = sound.currentTime + (n[1] || 0), o = sound.createOscillator(), g = sound.createGain(); o.type = n[3] || 'sine'; o.frequency.value = n[0]; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(n[4] || .1, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + (n[2] || .3)); o.connect(g); g.connect(sound.destination); o.start(t); o.stop(t + (n[2] || .3) + .05); });
+    var l = JOB.loud(); if (!sound || !l) return;
+    list.forEach(function (n) { var t = sound.currentTime + (n[1] || 0), o = sound.createOscillator(), g = sound.createGain(); o.type = n[3] || 'sine'; o.frequency.value = n[0]; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime((n[4] || .1) * l, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + (n[2] || .3)); o.connect(g); g.connect(sound.destination); o.start(t); o.stop(t + (n[2] || .3) + .05); });
   }
   var SOUND = { bell: [[1568, 0, .5], [1175, .16, .7]], pop: [[520, 0, .12], [760, .05, .12]], ding: [[1319, 0, .6], [1760, .1, .6]], coins: [[988, 0, .12], [1319, .08, .4], [1568, .18, .4]], oops: [[330, 0, .2, 'triangle'], [262, .16, .3, 'triangle']], day: [[523, 0, .3], [659, .14, .3], [784, .28, .3], [1047, .42, .7]] };
   box.addEventListener('pointerdown', JOB.wake); box.addEventListener('pointerdown', function () { try { sound = sound || new (window.AudioContext || window.webkitAudioContext)(); sound.resume(); } catch (err) {} });
@@ -299,7 +299,7 @@ function startBakery(box) {
     };
   }
 
-  // closed for 24 hours, with a real-life mission from Hoot
+  // closed for 12 hours, with a real-life mission from Hoot
   async function closed() { paused = true; await JOB.mission(over, 'Baker', 'The bakery', s.day); paused = false; drawShelf(); nextGuest(); }
 
   // ----- taps -----

@@ -1,5 +1,5 @@
 // Hoot's Science Lab: guess and test what floats and what a magnet pulls, measure water, make shadows, then get a volcano ready.
-// A wrong guess is never lost: scientists guess, test, and look again. One short day of 5 customers, then closed for 24 hours (jobkit.js).
+// A wrong guess is never lost: scientists guess, test, and look again. One short day of 5 customers, then closed for 12 hours (jobkit.js).
 function startScientist(box) {
   var A = ART, K = A.K, p = A.p, r = A.r, c = A.c, e = A.e, at = A.at, ln = A.ln, many = A.many, mix = A.mix, any = JOB.any, shuffle = JOB.shuffle, SOUND = JOB.SOUND, tone = JOB.tone, keys = Object.keys;
   var M = 'stroke="' + K + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"', S = M.replace('"2"', '"2.8"');

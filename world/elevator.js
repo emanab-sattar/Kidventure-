@@ -417,10 +417,10 @@ function startElevator(box, o) {
     return new Promise(function (ok) { var t = setTimeout(done, ms); function done() { clearTimeout(t); talk.onclick = null; ok(); } talk.onclick = done; });
   }
   function ding() {
-    if (!sound || !box.isConnected) return;
+    var l = JOB.loud(); if (!l || !sound || !box.isConnected) return;
     [1175, 880].forEach(function (hz, i) {
       var t = sound.currentTime + i * 0.22, o = sound.createOscillator(), g = sound.createGain();
-      o.frequency.value = hz; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.12, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + 0.8);
+      o.frequency.value = hz; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.12 * l, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + 0.8);
       o.connect(g); g.connect(sound.destination); o.start(t); o.stop(t + 0.85);
     });
   }

@@ -449,10 +449,11 @@ function startLoadingAdventure(panel, worldName, opts) {
     (worldName === 'town-library' ? '<div class="adv-book" aria-hidden="true"></div>' : '') +
     (worldName === 'town-market' ? '<div class="adv-cart">' + townCartSvg([]) + '</div>' : '') +
     (inTown ? '<div class="adv-bakebag" hidden></div><div class="adv-grocerybag" hidden></div><div class="adv-mycake" hidden></div>' : '') +
+    (inTown && typeof townPurse !== 'undefined' && townPurse && townPurse.show ? '<b class="adv-purse" aria-live="polite"></b>' : '') + // your coins, on pages without their own purse
     // the adding-up question at the bakery and the checkout
     ((worldName === 'town-bakery' || worldName === 'town-market') ? '<div class="town-quiz" hidden><p class="town-quiz-q"></p><div class="town-quiz-row"></div></div>' : '') + // the bags you carry: bakery and groceries
     '<div class="adv-actor adv-cat" data-tap="cat">' + TREE_CAT_SVG + '<span class="adv-meow" aria-hidden="true">Meow!</span></div>' +
-    '<div class="adv-actor adv-hero">' + avatarImage(avatar, 'adv-hero-img') +
+    '<div class="adv-actor adv-hero' + (worldName === 'town-bakery' ? ' is-shopping' : '') + '">' + avatarImage(avatar, 'adv-hero-img') +
     '<button type="button" class="adv-hint" hidden><span class="adv-hint-arrow" aria-hidden="true">&#9650;</span><span class="adv-hint-word"></span></button></div>' +
     '<p class="adv-bubble" aria-live="polite"></p>' +
     '</div>' +
@@ -493,6 +494,9 @@ function startLoadingAdventure(panel, worldName, opts) {
   var bakeBagEl = stage.querySelector('.adv-bakebag');
   var groceryBagEl = stage.querySelector('.adv-grocerybag');
   var myCakeEl = stage.querySelector('.adv-mycake');
+  var purseEl = stage.querySelector('.adv-purse');
+  function drawPurse() { purseEl.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFC93F" stroke="#514168" stroke-width="2.2"/><circle cx="12" cy="12" r="6.6" fill="#FFE08A"/><path d="M12 7.4 L13.4 10.4 L16.6 10.7 L14.2 12.8 L15 16 L12 14.3 L9 16 L9.8 12.8 L7.4 10.7 L10.6 10.4 Z" fill="#F0A23A"/></svg><span>' + townPurse.coins() + '</span>'; }
+  if (purseEl) { drawPurse(); townPurse.changed = drawPurse; }
   // the card's title follows the place you are in
   var cardTitle = panel.closest('.discovery-card') && panel.closest('.discovery-card').querySelector('.room-header .panel-title');
   if (cardTitle) cardTitle.textContent = world.title;
@@ -1037,8 +1041,8 @@ function startLoadingAdventure(panel, worldName, opts) {
       groceryBagEl.innerHTML = townGroceryBagSvg(townBag.groceryList);
     }
     if (myCakeEl) {
-      myCakeEl.hidden = !townBag.cake;
-      myCakeEl.innerHTML = townBag.cake ? townCarriedCakeSvg() : '';
+      myCakeEl.hidden = !townBag.cakes.length;
+      myCakeEl.innerHTML = townBag.cakes.length ? townCarriedCakeSvg() : '';
     }
   }
   // ----- the big cake: tap it to make your own. Your animal carries the finished cake -----
@@ -1105,7 +1109,7 @@ function startLoadingAdventure(panel, worldName, opts) {
         piece.remove();
         register.classList.remove('is-ringing');
         stage.classList.remove('is-serving');
-        townBag.cake = cake;
+        townBag.cakes.push(cake); // on top of the ones you already have
         renderBakeBag();
         pop(myCakeEl);
         pop(hero);
@@ -1182,6 +1186,7 @@ function startLoadingAdventure(panel, worldName, opts) {
         if (!stage.querySelector('.town-quiz:not([hidden])')) say('Yum, a ' + (TOWN_TREATS[treat] || 'treat') + '!');
         state.mode = 'walk';
         state.busy = false;
+        if (state.wantCake) { state.wantCake = false; goThenDo(BIG_CAKE_X, makeCake); } // you tapped the big cake while the baker was busy
       });
     }
   }
@@ -1190,7 +1195,7 @@ function startLoadingAdventure(panel, worldName, opts) {
     if (typeof townPurse === 'undefined' || !townPurse || townPurse.coins() >= n) return true;
     var more = n - townPurse.coins();
     playHootSound('wobble');
-    say('You need ' + more + ' more ' + (more === 1 ? 'coin' : 'coins') + '. Do a job to earn some!');
+    say('You need ' + more + ' more ' + (more === 1 ? 'coin' : 'coins') + '. Do a job' + (townPurse.show ? ' in Kidventure World' : '') + ' to earn some!');
     return false;
   }
   function spend(n) { if (typeof townPurse !== 'undefined' && townPurse) townPurse.spend(n); }
@@ -1479,6 +1484,7 @@ function startLoadingAdventure(panel, worldName, opts) {
       if (state.mode === 'read') stopReading(''); else standUp();
       if (kind === 'hammock' || kind === 'sofa') return true;
     }
+    if (kind === 'bigcake' && state.mode === 'shop') { flash(thing, 900); state.wantCake = true; return true; } // the baker is busy: the cake is next
     if (state.mode !== 'walk' && state.mode !== 'demo') return true;
     if (doorEl && (!thing || doorEl.contains(thing) || thing.contains(doorEl))) {
       var id = doorEl.getAttribute('data-door');
@@ -1614,6 +1620,15 @@ function startLoadingAdventure(panel, worldName, opts) {
     if (text) say(text);
   }
 
+  // how high the floor is at x: flat, then up the stairs in the house
+  function floorAt(x) {
+    var way = world.path;
+    if (world.noClimb || x <= way[0][0]) return base[1];
+    for (var i = 1; i < way.length; i++) {
+      if (x <= way[i][0]) return way[i - 1][1] + (way[i][1] - way[i - 1][1]) * (x - way[i - 1][0]) / (way[i][0] - way[i - 1][0]);
+    }
+    return way[way.length - 1][1];
+  }
   // the bike rolls under your animal; the cart rolls in front of it
   function placeTownThings(moving) {
     var left = hero.classList.contains('is-facing-left');
@@ -1631,21 +1646,23 @@ function startLoadingAdventure(panel, worldName, opts) {
       bookEl.style.bottom = (reading ? 30 : base[1] + 4) + '%';
     }
     // the bags ride behind your animal: the bakery bag first, the grocery bag behind it
-    var hideBag = state.mode === 'bus' || state.mode === 'read' || state.mode === 'sit' || state.p > 0.0001;
+    var hideBag = state.mode === 'bus' || state.mode === 'read' || state.mode === 'sit';
     var back = left ? 1 : -1, gap = 3;
+    var at = state.p > 0.0001 ? pointOn(world.path, pathLengths, state.p)[0] : state.groundX; // on the stairs everything climbs with you
     var cakeRides = state.biking && myCakeEl && !myCakeEl.hidden; // on the bicycle the cake sits behind you, not on the flowers
     if (cakeRides) gap = 8.5;
     [bakeBagEl, groceryBagEl].forEach(function (bagEl) {
       if (!bagEl || bagEl.hidden) return;
       bagEl.style.visibility = hideBag ? 'hidden' : '';
-      bagEl.style.left = (state.groundX + back * gap) + '%';
-      bagEl.style.bottom = (base[1] + (state.biking ? 5.8 : 1)) + '%';
+      bagEl.style.left = (at + back * gap) + '%';
+      bagEl.style.bottom = (floorAt(at + back * gap) + (state.biking ? 5.8 : 1)) + '%';
       gap = gap + 3.2;
     });
     if (myCakeEl && !myCakeEl.hidden) { // your cake is in front of your animal
       myCakeEl.style.visibility = hideBag ? 'hidden' : '';
-      myCakeEl.style.left = (state.groundX - back * (cakeRides ? -4.2 : 4)) + '%';
-      myCakeEl.style.bottom = (base[1] + (cakeRides ? 8.6 : 1)) + '%';
+      var cakeX = at - back * (cakeRides ? -4.2 : 4);
+      myCakeEl.style.left = cakeX + '%';
+      myCakeEl.style.bottom = (floorAt(cakeX) + (cakeRides ? 8.6 : 1)) + '%';
     }
     if (cartEl) {
       cartEl.style.left = (state.cartParked !== false ? state.cartParked : Math.max(4, Math.min(92, state.groundX + (left ? -9.5 : 9.5)))) + '%'; // in front of your animal (or parked at the checkout)

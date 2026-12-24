@@ -1,5 +1,5 @@
 // Hoot's Music Room: copy a tune, fill the beats, find the right sound for a mood, hear high and low, then write a song for the concert.
-// Everything you hear can also be seen, so it works without sound. One short day of 5 customers, then closed for 24 hours (jobkit.js).
+// Everything you hear can also be seen, so it works without sound. One short day of 5 customers, then closed for 12 hours (jobkit.js).
 function startMusician(box) {
   var A = ART, K = A.K, p = A.p, r = A.r, c = A.c, e = A.e, at = A.at, ln = A.ln, many = A.many, mix = A.mix, any = JOB.any, shuffle = JOB.shuffle, SOUND = JOB.SOUND, tone = JOB.tone, keys = Object.keys;
   var M = 'stroke="' + K + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"', S = M.replace('"2"', '"2.8"');

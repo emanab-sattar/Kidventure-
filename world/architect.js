@@ -1,5 +1,5 @@
 // Hoot's Building Yard: read the drawing, design the house, then build and test something for the whole town. In the evening the little street lights up.
-// One short day of 5 customers, then it is closed for 24 hours (jobkit.js).
+// One short day of 5 customers, then it is closed for 12 hours (jobkit.js).
 function startArchitect(box) {
   var A = ART, H = HOUSES, K = A.K, T = A.T, M = H.M, S = H.S, p = A.p, r = A.r, c = A.c, e = A.e, at = A.at, ln = A.ln, many = A.many, any = JOB.any, shuffle = JOB.shuffle, SOUND = JOB.SOUND, tone = JOB.tone, keys = Object.keys;
   var FONT = 'font-family="Fredoka,sans-serif" font-weight="600"', STREET = JOB.world ? JOB.world.prefix + 'street' : 'kidventure-architect-street';

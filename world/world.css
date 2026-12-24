@@ -5,6 +5,14 @@
 .kw [hidden]{display:none!important}
 .kw-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .kw-top>*{display:flex;align-items:center;gap:7px;box-sizing:border-box;height:44px;padding:0 14px;border:2.5px solid #514168;border-radius:22px;background:#FFFDF8;font:600 19px/1 Fredoka,"Trebuchet MS",sans-serif;color:inherit}
+.kw-top{flex-wrap:wrap}
+.kw-top>.kw-mix{flex-wrap:nowrap;justify-content:flex-end;width:auto;margin-left:auto;padding:0;border:0;border-radius:0;background:none}
+.kw-mix .mix-control{box-sizing:border-box;height:44px;padding-right:9px}
+.kw-mix .mix-toggle{min-width:0;padding:7px 11px;font-size:14px;white-space:nowrap}
+.kw-mix .mix-slider{width:58px;margin:0}
+.kw-mix+.kw-place{margin-left:0}
+@media (max-width:760px){.kw-top>.kw-mix{order:9;width:100%;justify-content:center}.kw-mix+.kw-place{margin-left:auto}}
+@media (max-width:370px){.kw-mix .mix-slider{width:40px}}
 .kw-purse.is-new{animation:kw-pop .5s ease-out}
 @keyframes kw-pop{40%{transform:scale(1.12);background:#FFE9A6}}
 .kw-place{margin-left:auto;background:#CDEBD9;box-shadow:0 4px 0 #8CBFA3;cursor:pointer;touch-action:manipulation}

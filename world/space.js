@@ -1,5 +1,5 @@
-// Hoot's Space Station: join the stars, fill the rocket, find the planet, read a secret message, then build a rocket and fly.
-// One short day of 5 customers, then it is closed for 24 hours (jobkit.js).
+// Hoot's Space Station: go on a space walk, land on the moon, find the planet, catch messages with the dish, then build a rocket and fly.
+// One short day of 5 customers, then it is closed for 12 hours (jobkit.js).
 function startAstronaut(box) {
   var A = ART, K = A.K, p = A.p, r = A.r, c = A.c, e = A.e, at = A.at, ln = A.ln, many = A.many, mix = A.mix, any = JOB.any, shuffle = JOB.shuffle, SOUND = JOB.SOUND, tone = JOB.tone, keys = Object.keys;
   var M = 'stroke="' + K + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"', S = M.replace('"2"', '"2.8"'), FONT = 'font-family="Fredoka,sans-serif" font-weight="700"', id = 0;
@@ -49,61 +49,144 @@ function startAstronaut(box) {
   // a clear helmet for every visitor
   function suit(art) { return art + p('M-30 22 C-18 32 18 32 30 22', 'none', 'stroke="' + K + '" stroke-width="13" stroke-linecap="round"') + p('M-30 22 C-18 32 18 32 30 22', 'none', 'stroke="#fff" stroke-width="7.4" stroke-linecap="round"') + '<ellipse cx="0" cy="-46" rx="64" ry="72" fill="#DDF1FF" fill-opacity=".22" stroke="' + K + '" stroke-width="3"/>' + p('M-50 -68 C-44 -92 -30 -104 -16 -108', 'none', 'stroke="#fff" stroke-width="6" stroke-linecap="round"') + p('M46 -14 C42 -4 36 4 30 8', 'none', 'stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"'); }
 
-  // ----- star pictures, points in the order they are joined -----
-  var SHAPES = {
-    kite: [[150, 14], [206, 62], [178, 104], [150, 152], [122, 104], [94, 62]], house: [[92, 152], [92, 78], [150, 22], [208, 78], [208, 152], [150, 152]], boat: [[60, 104], [150, 104], [150, 18], [214, 80], [256, 114], [212, 154], [92, 150]], crown: [[72, 146], [62, 44], [112, 92], [150, 26], [188, 92], [238, 44], [228, 146]],
-    fish: [[50, 40], [96, 82], [150, 36], [222, 58], [248, 88], [218, 122], [150, 138], [50, 134]], heart: [[150, 154], [78, 96], [70, 48], [104, 22], [150, 52], [196, 22], [230, 48], [222, 96]], star: [[150, 12], [172, 62], [226, 66], [184, 100], [200, 152], [150, 122], [100, 152], [116, 100], [74, 66], [128, 62]]
+  // ----- things that float away. About 24 wide, the middle is 0,0. kind: food or tool -----
+  var GEAR = {
+    apple: ['food', function () { return p('M0 -5 C-5 -10 -12 -6 -11 2 C-10 9 -5 12 0 10 C5 12 10 9 11 2 C12 -6 5 -10 0 -5 Z', '#EF6A6A', M) + p('M1 -6 C2 -12 7 -13 10 -11 C8 -7 4 -5 1 -6 Z', '#8CC892', M); }],
+    cookie: ['food', function () { return c(0, 0, 11, '#E5B478', M) + [[-4, -4], [4, -2], [-2, 5], [6, 5]].map(function (q) { return c(q[0], q[1], 2, '#8A5A44', ''); }).join(''); }],
+    carrot: ['food', function () { return '<g transform="rotate(35)">' + p('M-3 -8 C-8 -14 -4 -17 -1 -10 C-1 -18 4 -18 2 -10 C6 -16 9 -12 4 -8 Z', '#8CC892', M) + p('M-6 -8 H6 C7 0 3 9 0 14 C-3 9 -7 0 -6 -8 Z', '#FBA85C', M) + '</g>'; }],
+    cheese: ['food', function () { return p('M-13 6 L9 -9 C13 -6 13 -2 13 6 Z', '#FFD25E', M) + r(-13, 5, 26, 7, 1.5, '#FFE08A', M) + c(4, 1, 2.2, '#F2B53A', '') + c(-4, 8.6, 1.6, '#F2B53A', ''); }],
+    wrench: ['tool', function () { return '<g transform="rotate(40)">' + r(-3.4, -5, 6.8, 19, 3, '#A9B4C6', M) + p('M-8 -13 V-7 C-8 -1 8 -1 8 -7 V-13 L3.4 -15 V-8 H-3.4 V-15 Z', '#A9B4C6', M) + '</g>'; }],
+    hammer: ['tool', function () { return '<g transform="rotate(-30)">' + r(-2.8, -6, 5.6, 21, 2, '#DDA37A', M) + r(-11, -14, 22, 9, 2.6, '#8E98B8', M) + '</g>'; }],
+    driver: ['tool', function () { return '<g transform="rotate(35)">' + r(-1.8, -14, 3.6, 14, 1, '#C3CCDA', M) + r(-5, -1, 10, 15, 4, '#F4766F', M) + ln('M0 3 V10', '#fff', 1.8) + '</g>'; }],
+    tape: ['tool', function () { return p('M0 11 H14 V6 H8', '#8DB6F4', M) + c(0, 0, 11, '#8DB6F4', M) + c(0, 0, 5, '#fff', M); }]
   };
-  var SIGN = ['M-8 -8 H8 V8 H-8 Z', 'M0 -10 L10 8 H-10 Z', A.star, 'M0 -10 L10 0 L0 10 L-10 0 Z', 'M6 -9 C-8 -9 -11 4 -4 9 C2 12 8 9 10 6 C2 6 -2 -2 6 -9 Z', 'M-3 -10 H3 V-3 H10 V3 H3 V10 H-3 V3 H-10 V-3 H-3 Z', 'M-9 -5 L0 -10 L9 -5 V5 L0 10 L-9 5 Z', 'M-10 -4 H10 L5 8 H-5 Z'], SF = ['#F4766F', '#FFD25E', '#8DB6F4', '#8CCFA0', '#B7A2F0', '#FBA85C', '#7FD3CB', '#F3A6C8'];
-  function sign(i, w) { return '<svg viewBox="-13 -13 26 26" width="' + w + '" aria-hidden="true">' + p(SIGN[i], SF[i], M) + '</svg>'; }
+  function gear(k) { return GEAR[k][1](); }
+  // an animal out in space: a jetpack, arms and boots. The middle is about 0,-20
+  function floater(who) {
+    return r(-48, -4, 96, 58, 18, '#C3CCDA', S) + ln('M-26 44 L-50 60 M26 44 L52 24', K, 23) + ln('M-26 44 L-50 60 M26 44 L52 24', '#fff', 17) + c(-55, 63, 10, '#F6A08E', S) + c(57, 20, 10, '#F6A08E', S) + r(-24, 56, 20, 32, 9, '#fff', S) + r(4, 56, 20, 32, 9, '#fff', S) + r(-27, 78, 25, 13, 6, '#F6A08E', S) + r(2, 78, 25, 13, 6, '#F6A08E', S) + suit(ANIMALS.draw(who)) + p('M-30 58 C-30 70 30 70 30 58 Z', '#fff', S);
+  }
+  // the moon lander stands on 0,0 and is about 62 tall
+  function lander(who, fire) {
+    var z = 'ld' + id++;
+    return (fire ? '<g class="sp-fire"><g transform="translate(0 -10) scale(1 ' + (fire > 1 ? 1.5 : .8) + ') translate(0 10)">' + p('M-8 -14 C-13 4 -4 10 0 24 C4 10 13 4 8 -14 Z', '#FBA85C', M) + p('M-4 -14 C-6 -2 -2 2 0 10 C2 2 6 -2 4 -14 Z', '#FFE58F', '') + '</g></g>' : '') + ln('M-17 -22 L-29 -2 M17 -22 L29 -2', K, 5) + ln('M-17 -22 L-29 -2 M17 -22 L29 -2', '#FFCF5C', 2) + r(-36, -4, 14, 5, 2.4, '#FFCF5C', M) + r(22, -4, 14, 5, 2.4, '#FFCF5C', M) +
+      p('M-8 -18 H8 L11 -9 H-11 Z', '#8E98B8', M) + r(-22, -29, 44, 14, 4, '#F6A08E', S) + p('M-19 -29 C-26 -44 -15 -62 0 -62 C15 -62 26 -44 19 -29 Z', '#fff', S) + '<clipPath id="' + z + '">' + c(0, -44, 11, '#000', '') + '</clipPath>' + c(0, -44, 11, '#CDEBFA', M) + (who === undefined ? '' : '<g clip-path="url(#' + z + ')">' + at(0, -34.6, .235, ANIMALS.draw(who, true)) + '</g>') + c(0, -44, 11, 'none', M) + ln('M0 -62 V-70', K, 2.4) + c(0, -71, 2.6, '#F4766F', M);
+  }
+  // the dish looks straight up when it is not turned. It turns around 0,0
+  function dish(on) {
+    return r(-6, -4, 12, 16, 3, '#8E98B8', M) + p('M-46 -26 C-42 8 42 8 46 -26 Z', '#fff', S) + p('M-30 -7 C-16 2 16 2 30 -7', 'none', 'stroke="#C3CCEB" stroke-width="3.4" stroke-linecap="round"') + e(0, -26, 46, 9, '#DCE4FA', S) + e(0, -25, 26, 4.4, '#C3CCEB', '') + ln('M-26 -24 L0 -54 L26 -24', K, 2.6) + ln('M0 -28 V-52', K, 3) + c(0, -56, 6.4, '#F4766F', M) + c(-2, -58, 1.8, '#fff', '') +
+      many(3, function (i) { var w = 10 + i * 8, y = -68 - i * 9; return p('M' + -w + ' ' + (y + w * .3) + ' Q0 ' + (y - w * .45) + ' ' + w + ' ' + (y + w * .3), 'none', 'class="sp-wave" stroke="#F2B53A" stroke-width="4" stroke-linecap="round" opacity="' + (on > i ? 1 : .22) + '"'); });
+  }
+  function mast(h) { return p('M-24 0 L-9 ' + -h * .55 + ' H9 L24 0 Z', '#FFCF5C', S) + r(-5.5, -h, 11, h * .5, 3, '#8E98B8', M) + r(-31, -5, 62, 10, 5, '#F6A08E', S); }
+  // who sends a message
+  var PEN = {
+    rover: ['The Mars rover says beep, beep!', function () { return r(-15, -2, 30, 10, 3, '#fff', M) + ln('M-6 -2 V-11', K, 3) + r(-12, -17, 13, 8, 2.4, '#8DB6F4', M) + c(-6, -13, 2, '#fff', '') + [-11, 0, 11].map(function (x) { return c(x, 10, 5, '#8E98B8', M); }).join(''); }],
+    alien: ['A space friend says hello!', function () { return ln('M-5 -10 L-9 -18 M5 -10 L9 -18', K, 2.4) + c(-9, -18, 2.6, '#FFD25E', M) + c(9, -18, 2.6, '#FFD25E', M) + p('M0 -13 C-17 -13 -16 10 0 12 C16 10 17 -13 0 -13 Z', '#A6DFC2', M) + c(-5.4, -2, 3.4, K, '') + c(5.4, -2, 3.4, K, '') + c(-4.4, -3, 1.1, '#fff', '') + c(6.4, -3, 1.1, '#fff', '') + p('M-4 5 Q0 8.6 4 5', 'none', M); }],
+    robot: ['A robot sends you a star!', function () { return r(-12, -12, 24, 18, 5, '#C6B2F3', M) + r(-8, -8, 16, 9, 3, '#fff', M) + c(-3.6, -3.6, 1.8, K, '') + c(3.6, -3.6, 1.8, K, '') + r(-8, 6, 16, 8, 2, '#8DB6F4', M) + ln('M0 -12 V-17', K, 2.4) + at(0, -18, .42, p(A.star, '#FFD25E', M)); }],
+    ship: ['A spaceship says we see you!', function () { return p('M-9 -3 C-9 -17 9 -17 9 -3 Z', '#CDEBFA', M) + e(0, 2, 19, 7, '#F98F7C', M) + [-10, 0, 10].map(function (x) { return c(x, 3, 2, '#FFE08A', ''); }).join(''); }],
+    comet: ['A comet zooms by. Whoosh!', function () { return p('M-2 -8 C8 -18 16 -18 22 -20 C18 -12 18 -6 8 4 Z', '#BFE3FB', M) + c(-3, 2, 10, '#8DB6F4', M) + c(-6, 1, 1.6, K, '') + c(0, 1, 1.6, K, '') + p('M-6 5 Q-3 8 0 5', 'none', M); }]
+  };
 
   function day(d) {
-    var easy = d < 2 ? ['kite', 'house'] : d < 4 ? ['boat', 'crown', 'kite', 'house'] : ['fish', 'heart', 'star', 'crown', 'boat'], sh = easy[any(easy.length)], by = d < 2 ? 1 : d < 3 ? 2 : [2, 5, 10, 3][any(d < 5 ? 3 : 4)];
-    var top = d < 3 ? 3 : 5, use = d < 3 ? 2 : 3, cans, goal; do { cans = Array.from({ length: d < 3 ? 4 : 5 }, function () { return 1 + any(top + 2); }); goal = cans.slice(0, use).reduce(function (a, b) { return a + b; }, 0); } while (cans.indexOf(goal) >= 0 || new Set(cans).size < 3); 
+    var want = d < 2 ? '' : any(2) ? 'food' : 'tool', all = shuffle(keys(GEAR)), good = want ? all.filter(function (k) { return GEAR[k][0] === want; }) : all.slice(0, 5), rest = want ? all.filter(function (k) { return GEAR[k][0] !== want; }).slice(0, 3) : [];
     var who = shuffle(keys(ASK).filter(function (k) { return ASK[k][0] <= d; }))[0]; if (d === 2 || d === 3) who = shuffle(keys(ASK).filter(function (k) { return ASK[k][0] === d; }))[0];
-    var words = d < 2 ? ['MOON', 'STAR'] : d < 4 ? ['HOME', 'MARS', 'HELLO'] : ['EARTH', 'SPACE', 'HELLO', 'PLANET'], w = words[any(words.length)], back = d > 3, L = w.split('').filter(function (x, i, l) { return l.indexOf(x) === i; }), extra = shuffle('BCDFGIKUWY'.split('')).slice(0, back ? 7 - Math.min(6, L.length) : 6 - Math.min(5, L.length)), key = shuffle(L.concat(extra));
+    var turns = shuffle([-52, -18, 20, 54]).slice(0, d < 2 ? 2 : d < 4 ? 3 : 4).map(function (a) { return a + any(13) - 6; }), pens = shuffle(keys(PEN)).slice(0, turns.length);
     return shuffle([
-      { kind: 'stars', shape: sh, by: by, text: 'My favorite stars look like a ' + sh + '. Can you find them?', bye: 'There it is! So pretty!' },
-      { kind: 'fuel', cans: shuffle(cans), goal: goal, text: 'My rocket is empty! It needs exactly ' + goal + ' liters.', bye: 'A full tank! Off I go!' },
+      { kind: 'walk', good: good, items: shuffle(good.concat(rest)), text: want === 'food' ? 'My snacks floated away! Can you catch all the food?' : want ? 'My toolbox opened! Can you catch all the tools?' : 'Oh no, my things floated away! Can you catch them?', bye: 'You got them all! Thank you!' },
+      { kind: 'land', green: d < 2 ? [55, 100] : d < 4 ? [56, 84] : [60, 82], text: 'I want to land on the moon. Softly, please!', bye: 'What a soft landing!' },
       { kind: 'planet', who: who, text: ASK[who][1], bye: 'Yes! Let us go there!' },
-      { kind: 'code', word: w, keys: key, back: back, text: 'I got a secret message from space! Can you read it?', bye: 'It says ' + w + '! You did it!' }
+      { kind: 'dish', turns: turns, pens: pens, text: 'Someone in space is calling us! Who is it?', bye: 'We found them all! Hello, space!' }
     ]).concat({ kind: 'rocket', text: 'We all want to fly tonight! Can you build our rocket?', bye: 'It is perfect! All aboard!' });
   }
 
+  // runs a moving game on the desk until that job is over. t is in seconds
+  function every(mine, fn) {
+    var last = performance.now(), t = 0; requestAnimationFrame(function tick(now) { if (!mine() || !box.isConnected) return; var dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now; t += dt; fn(dt, t); requestAnimationFrame(tick); });
+  }
+  // a hand shows where to press first, until the child touches the game
+  function hand(api, el) {
+    var d = api.work.firstChild, b = el.getBoundingClientRect(), o = d.getBoundingClientRect(), h = document.createElement('div'); h.className = 'sp-hand'; h.style.left = b.left - o.left + b.width / 2 + 'px'; h.style.top = b.top - o.top + b.height * .62 + 'px';
+    h.innerHTML = '<svg viewBox="0 0 40 48" width="44" aria-hidden="true">' + p('M13 4 C10 4 9 6 9 9 V26 L6 23 C2 21 0 25 3 28 L12 40 C14 44 18 45 22 45 H26 C33 45 36 40 36 34 V24 C36 20 31 19 30 23 C30 18 24 18 24 22 C24 17 17 17 17 21 V9 C17 6 16 4 13 4 Z', '#fff', S) + '</svg>'; d.appendChild(h);
+    d.addEventListener('pointerdown', function () { h.remove(); }, { once: true }); d.addEventListener('keydown', function () { h.remove(); }, { once: true });
+  }
   var PLAY = {
-    stars: function (q, api) {
-      var P = SHAPES[q.shape], n = P.length, got = 0;
-      function num(i) { return (i + 1) * q.by; }
-      api.desk('<svg class="sp-sky" viewBox="0 0 300 176" role="group" aria-label="The night sky"></svg>', q.by > 1 ? 'Count by ' + q.by + 's: ' + num(0) + ', ' + num(1) + ', ' + num(2) + '... Tap the stars in order.' : 'Tap the stars in order: 1, 2, 3...');
-      function draw() {
-        api.work.querySelector('.sp-sky').innerHTML = A.grad('sks', '#4F5AA8', '#8F80CC') + r(2, 2, 296, 172, 16, 'url(#sks)', S) + '<g opacity=".55">' + at(6, 6, 1, stars(26, 288, 160, 12)) + '</g>' + (got === n ? p('M' + P.map(function (a) { return a.join(' '); }).join(' L') + ' Z', 'rgba(255,224,138,.35)', '') : '') + ln('M' + P.slice(0, Math.max(1, got)).concat(got === n ? [P[0]] : []).map(function (a) { return a.join(' '); }).join(' L'), '#FFF1B8', 3.4) +
-          P.map(function (a, i) { var on = i < got; return '<g role="button" tabindex="' + (on ? -1 : 0) + '" data-i="' + i + '" aria-label="Star ' + num(i) + '">' + c(a[0], a[1], 17, 'rgba(255,255,255,0)', '') + at(a[0], a[1], q.by > 1 ? 1.95 : 1.55, p(A.star, on ? '#FFD25E' : '#fff', 'stroke="' + K + '" stroke-width="1.4" stroke-linejoin="round"')) + (got === n ? '' : '<text x="' + a[0] + '" y="' + (a[1] + 4.4) + '" text-anchor="middle" font-size="' + (num(i) > 9 ? 11.5 : 12.5) + '" fill="' + K + '" ' + FONT + '>' + num(i) + '</text>') + '</g>'; }).join('');
-      }
-      draw();
-      api.onTap(async function (b) { var i = Number(b.dataset.i); if (i < got) return; if (i !== got) { api.oops(got ? 'What comes after ' + num(got - 1) + '?' : 'Start with ' + num(0) + '.'); return; } got++; tone([[523 * Math.pow(1.0905, got), 0, .3], [1046 * Math.pow(1.0905, got), .05, .2, 'sine']]); draw(); if (got === n) { api.busy(true); await api.kit.wait(500); api.busy(false); api.win(q.bye); } });
-    },
-    fuel: function (q, api) {
-      var on = [];
-      function sum() { return on.reduce(function (a, i) { return a + q.cans[i]; }, 0); }
-      api.desk('<svg class="sp-tank" viewBox="0 0 420 74" role="img" aria-label="The fuel tank"></svg><div class="sp-cans">' + q.cans.map(function (n, i) { return '<button type="button" data-i="' + i + '" aria-label="' + n + ' liters"><svg viewBox="-26 -30 52 58" width="56" aria-hidden="true">' + p('M-19 -14 H4 L18 -4 V22 Q18 26 14 26 H-15 Q-19 26 -19 22 Z', '#F6A08E', S) + p('M-12 -14 V-22 H-1 V-14', 'none', 'stroke="' + K + '" stroke-width="4" stroke-linejoin="round"') + ln('M9 -11 L18 -20', K, 6) + ln('M9 -11 L18 -20', '#FFCF5C', 2.6) + r(-13, -4, 24, 24, 5, '#fff', M) + '<text x="-1" y="14.6" text-anchor="middle" font-size="19" fill="' + K + '" ' + FONT + '>' + n + '</text></svg></button>'; }).join('') + '</div><button type="button" class="jg-btn" data-go>Fill it up</button>', 'Pick cans that make exactly ' + q.goal + '.');
-      function draw() { var t = sum(), w = 380 / q.goal, over = t > q.goal; api.work.querySelector('.sp-tank').innerHTML = r(16, 10, 388, 34, 17, '#fff', S) + '<clipPath id="ft">' + r(18, 12, 384, 30, 15, '#000', '') + '</clipPath><g clip-path="url(#ft)">' + r(18, 12, Math.min(384, 4 + t * w), 30, 0, over ? '#F4877C' : '#8CCFA0', '') + ln('M22 19 H' + Math.max(23, Math.min(396, t * w)), t ? 'rgba(255,255,255,.6)' : 'none', 4) + '</g>' + many(q.goal - 1, function (i) { return ln('M' + (20 + (i + 1) * w) + ' 34 V43', K, 1.6); }) + '<text x="210" y="66" text-anchor="middle" font-size="18" fill="' + K + '" ' + FONT + '>' + (on.length ? on.map(function (i) { return q.cans[i]; }).join(' + ') + ' = ' + t : 'Empty') + '</text>'; api.work.querySelectorAll('[data-i]').forEach(function (b) { var x = on.indexOf(Number(b.dataset.i)) >= 0; b.classList.toggle('is-on', x); b.setAttribute('aria-pressed', x); }); api.work.querySelector('[data-go]').disabled = !on.length; }
-      draw();
+    // tap a thing, and the animal flies there and takes it. In space there is no floor, so everything floats
+    walk: function (q, api) {
+      var x = 58, y = 96, vx = 0, vy = 0, goal = -1, got = [], mine = api.mine();
+      api.desk('<svg class="sp-sky sp-play" viewBox="0 0 320 190" role="group" aria-label="Space">' + A.grad('swk', '#4F5AA8', '#8F80CC') + '<clipPath id="swc">' + r(2, 2, 316, 186, 16, '#000', '') + '</clipPath><g clip-path="url(#swc)">' + r(0, 0, 320, 190, 0, 'url(#swk)', '') + '<g opacity=".7">' + at(4, 4, 1, stars(34, 310, 176, 12)) + '</g>' + at(286, 176, 2.1, PLANET.Earth[1]()) +
+        '<g class="sp-line"></g><g class="sp-me">' + at(0, 6, .33, floater(api.s.cast[api.s.done.length])) + '</g><g class="sp-bits">' + q.items.map(function (k, i) { return '<g data-i="' + i + '" role="button" tabindex="0" aria-label="' + k + '">' + c(0, 0, 21, 'rgba(255,255,255,.24)', 'stroke="#fff" stroke-width="1.6" stroke-dasharray="4 4" class="sp-ring"') + at(0, 0, 1.25, gear(k)) + '</g>'; }).join('') + '</g>' +
+        // the way home
+        p('M-10 60 H12 C24 60 24 132 12 132 H-10 Z', '#F7F9FF', S) + c(4, 96, 9, '#FFCF5C', M) + '</g>' + r(2, 2, 316, 186, 16, 'none', S) + '</svg><div class="sp-bag" aria-live="polite"></div>', 'Tap one to catch it.');
+      var sky = api.work.querySelector('.sp-sky'), me = sky.querySelector('.sp-me'), cord = sky.querySelector('.sp-line'), bits = [].slice.call(sky.querySelectorAll('[data-i]'));
+      var spots = shuffle([[112, 36], [188, 34], [264, 40], [138, 98], [210, 94], [284, 104], [106, 154], [182, 152]]);
+      function place(i, t) { return [spots[i][0] + Math.sin(t * .7 + i * 2) * 6, spots[i][1] + Math.cos(t * .9 + i) * 5]; }
+      function bag() { api.work.querySelector('.sp-bag').innerHTML = q.good.map(function (k) { return '<i class="' + (got.indexOf(k) >= 0 ? 'is-in' : '') + '"><svg viewBox="-17 -19 34 38" width="38" role="img" aria-label="' + k + '">' + gear(k) + '</svg></i>'; }).join(''); }
+      bag(); bits.forEach(function (b, i) { b.setAttribute('transform', 'translate(' + place(i, 0).join(' ') + ')'); }); hand(api, bits[q.items.indexOf(q.good[0])]);
       api.onTap(function (b) {
-        if (b.dataset.i) { var i = Number(b.dataset.i), k = on.indexOf(i); if (k >= 0) on.splice(k, 1); else on.push(i); tone([[260 + sum() * 30, 0, .2, 'sine']]); draw(); return; }
-        var t = sum(); if (t === q.goal) { api.thing(look(q, 1)); api.win(q.bye); } else api.oops(t > q.goal ? 'Too much! Take ' + (t - q.goal) + ' away.' : 'Not full yet. It needs ' + (q.goal - t) + ' more.');
+        var i = Number(b.dataset.i); if (bits[i].done) return;
+        if (q.good.indexOf(q.items[i]) < 0) { api.oops(GEAR[q.items[i]][0] === 'food' ? 'That is food. Tap the tools!' : 'That is a tool. Tap the food!'); return; }
+        goal = i; bits.forEach(function (e, j) { e.classList.toggle('is-goal', j === i); }); tone([[262, 0, .16, 'sine'], [392, .07, .18, 'sine']]);
+      });
+      every(mine, function (dt, t) {
+        var a = goal < 0 ? [x, y] : place(goal, t), dx = a[0] - x, dy = a[1] - y, far = Math.hypot(dx, dy), go = goal < 0 ? 0 : Math.min(190, 40 + far * 2.6), k = Math.min(1, dt * 5);
+        vx += ((far ? dx / far * go : 0) - vx) * k; vy += ((far ? dy / far * go : 0) - vy) * k; x += vx * dt; y += vy * dt;
+        me.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + (y + Math.sin(t * 1.6) * 2.4).toFixed(1) + ') rotate(' + (vx * .12).toFixed(1) + ')');
+        cord.innerHTML = p('M10 96 Q' + (x * .5).toFixed(1) + ' ' + (Math.max(96, y) + 34 - Math.min(30, x * .1)).toFixed(1) + ' ' + (x - 8).toFixed(1) + ' ' + (y + 12).toFixed(1), 'none', 'stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".85"');
+        bits.forEach(function (b, i) { if (b.done) return; var a = place(i, t); b.setAttribute('transform', 'translate(' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + ')'); });
+        if (goal < 0 || api.busy() || far > 20) return;
+        var b = bits[goal]; b.done = true; b.remove(); got.push(q.items[goal]); goal = -1; bag(); tone([[523 + got.length * 90, 0, .16], [784 + got.length * 110, .08, .26]]);
+        var n = q.good.length - got.length; api.kit.hint(n ? n + ' more to catch!' : 'You got them all!'); if (!n) { api.busy(true); setTimeout(function () { if (mine()) { api.busy(false); api.win(q.bye); } }, 600); }
+      });
+    },
+    // hold to push, let go in the green. The ship waits until the child has let go, so nobody has to hurry
+    land: function (q, api) {
+      var G = q.green || [55, 100], power = 0, on = false, state = 'wait', h = 100, clock = 0, size = '', puff = 0, mine = api.mine(), who = api.s.cast[api.s.done.length], TIP = 'Hold the button. Let go in the green!';
+      api.desk('<svg class="sp-sky sp-moon" viewBox="0 0 320 166" role="img" aria-label="The moon">' + A.grad('sld', '#4F5AA8', '#A593DC') + '<clipPath id="slc">' + r(2, 2, 316, 162, 16, '#000', '') + '</clipPath><g clip-path="url(#slc)">' + r(0, 0, 320, 166, 0, 'url(#sld)', '') + '<g opacity=".8">' + at(4, 4, 1, stars(30, 310, 110, 17)) + '</g>' + at(268, 38, .82, PLANET.Earth[1]()) + p('M0 134 C50 122 100 132 160 128 C220 124 270 134 320 126 V170 H0 Z', '#EDE9F2', S) + [[40, 150, 15], [262, 148, 18], [96, 158, 9], [206, 159, 8]].map(function (a) { return e(a[0], a[1], a[2], a[2] * .32, '#CFC7DB', ''); }).join('') +
+        '<g class="sp-dust" opacity="0">' + many(7, function (i) { return c(118 + i * 14, 141 - mix(i, 3) * 6, 8 + mix(i, 5) * 5, '#fff', 'stroke="#CFC7DB" stroke-width="1.6"'); }) + '</g><g class="sp-ship"></g></g>' + r(2, 2, 316, 162, 16, 'none', S) + '</svg><div class="sp-fuel" aria-hidden="true"><i style="left:' + G[0] + '%;width:' + (G[1] - G[0]) + '%"></i><u></u></div><button type="button" class="jg-btn sp-push" data-push>Hold</button>', TIP);
+      var ship = api.work.querySelector('.sp-ship'), bar = api.work.querySelector('.sp-fuel'), fill = bar.querySelector('u'), dust = api.work.querySelector('.sp-dust'), push = api.work.querySelector('[data-push]');
+      function good() { return power >= G[0] && power <= G[1]; }
+      function hold(ev) { if (ev) ev.preventDefault(); if (state !== 'wait' || api.busy()) return; on = true; power = 0; push.classList.add('is-down'); }
+      function free() { if (!on) return; on = false; push.classList.remove('is-down'); push.textContent = 'Hold'; push.classList.remove('is-now'); if (power < 6) { power = 0; api.kit.hint('Keep holding the button!'); return; } state = good() ? 'soft' : power < G[0] ? 'bump' : 'up'; clock = 0; }
+      push.addEventListener('pointerdown', function (ev) { try { push.setPointerCapture(ev.pointerId); } catch (err) {} hold(ev); }); push.addEventListener('contextmenu', function (ev) { ev.preventDefault(); }); ['pointerup', 'pointercancel', 'blur'].forEach(function (n) { push.addEventListener(n, free); });
+      push.addEventListener('keydown', function (ev) { if (ev.key === ' ' || ev.key === 'Enter') { if (ev.repeat) ev.preventDefault(); else hold(ev); } }); push.addEventListener('keyup', free);
+      function again() { state = 'wait'; h = 100; power = 0; dust.setAttribute('opacity', 0); api.kit.hint(TIP); }
+      function down() { h = 0; clock = 0; dust.setAttribute('opacity', .9); }
+      hand(api, push);
+      every(mine, function (dt, t) {
+        clock += dt;
+        if (on) { power = Math.min(100, power + 30 * dt); push.textContent = good() ? 'Let go!' : power > G[1] ? 'Let go!' : 'Keep holding...'; push.classList.toggle('is-now', good()); if (t > puff) { puff = t + .13; tone([[good() ? 392 : 110 + power * 1.6, 0, .14, 'triangle', .08]]); } }
+        else if (state === 'soft') { h -= Math.max(14, h * .95) * dt; if (h <= 0) { down(); state = 'done'; api.win(q.bye, 'The moon pulls you down. The engine pushes you up!'); } }
+        else if (state === 'bump') { h -= (60 + clock * 130) * dt; if (h <= 0) { down(); state = 'hurt'; tone([[110, 0, .3, 'sine', .16]]); api.oops('Bump! Too little. Hold longer.'); } }
+        else if (state === 'up') { h += 55 * dt; if (h > 175) { state = 'hurt'; clock = 0; api.oops('Whoops, too much! Let go sooner.'); } }
+        else if (state === 'hurt' && clock > 1.9) again();
+        var f = on || state === 'soft' ? 1 : state === 'up' ? 1 : 0; f = f && (power > 66 ? 2 : 1); if (size !== f) { size = f; ship.innerHTML = lander(who, f); }
+        var shake = on ? Math.sin(t * 50) * .8 : 0; ship.setAttribute('transform', 'translate(' + (160 + shake).toFixed(1) + ' ' + (140 - h * .66 + (state === 'wait' ? Math.sin(t * 2) * 2 : 0)).toFixed(1) + ')'); fill.style.width = power + '%'; bar.classList.toggle('is-good', good()); bar.dataset.p = power.toFixed(0);
+      });
+    },
+    // someone hides behind every question mark. Turn the dish until its light touches one
+    dish: function (q, api) {
+      var a = 0, to = null, turn = 0, got = [], lock = 0, beep = 0, shown = -1, mine = api.mine(), arrow = function (d) { return '<button type="button" class="sp-turn" data-turn="' + d + '" aria-label="Turn ' + (d < 0 ? 'left' : 'right') + '"><svg viewBox="-13 -13 26 26" width="30" aria-hidden="true">' + p('M' + -7 * d + ' -9 L' + 8 * d + ' 0 L' + -7 * d + ' 9 Z', '#fff', S) + '</svg></button>'; };
+      function spot(i) { var z = q.turns[i] * Math.PI / 180; return [160 + Math.sin(z) * 112, 158 - Math.cos(z) * 112]; }
+      api.desk('<div class="sp-dish">' + arrow(-1) + '<svg class="sp-sky sp-play" viewBox="0 0 320 190" role="img" aria-label="The night sky">' + A.grad('sds', '#4F5AA8', '#8F80CC') + '<clipPath id="sdc">' + r(2, 2, 316, 186, 16, '#000', '') + '</clipPath><g clip-path="url(#sdc)">' + r(0, 0, 320, 190, 0, 'url(#sds)', '') + '<g opacity=".7">' + at(4, 4, 1, stars(40, 310, 150, 23)) + '</g>' + p('M0 180 C80 168 240 168 320 180 V190 H0 Z', '#C9D2EE', S) + '<g class="sp-beam">' + p('M0 -40 L-17 -190 H17 Z', 'rgba(255,240,170,.42)', '') + '</g>' + q.turns.map(function (z, i) { var o = spot(i); return '<g data-who="' + i + '">' + at(o[0].toFixed(1), o[1].toFixed(1), 1.35, '<g class="sp-ask">' + c(0, 0, 14, '#fff', S) + '<text y="7.4" text-anchor="middle" font-size="21" fill="' + K + '" ' + FONT + '>?</text></g>') + '</g>'; }).join('') + at(160, 184, .72, mast(38)) + '<g class="sp-big"></g></g>' + r(2, 2, 316, 186, 16, 'none', S) + '</svg>' + arrow(1) + '</div>', 'Turn the dish to a question mark.');
+      var sky = api.work.querySelector('.sp-sky'), big = sky.querySelector('.sp-big'), beam = sky.querySelector('.sp-beam'), small = api.kit.q('.sp-small');
+      [].forEach.call(api.work.querySelectorAll('[data-turn]'), function (b) { var d = Number(b.dataset.turn); b.addEventListener('pointerdown', function () { if (!api.busy()) { turn = d; to = null; } }); ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach(function (n) { b.addEventListener(n, function () { if (turn === d) turn = 0; }); }); b.addEventListener('contextmenu', function (ev) { ev.preventDefault(); }); b.addEventListener('keydown', function (ev) { if ((ev.key === 'Enter' || ev.key === ' ') && !api.busy()) { ev.preventDefault(); to = Math.max(-66, Math.min(66, a + d * 6)); } }); });
+      function aim(ev) { if (api.busy()) return; var b = sky.getBoundingClientRect(), px = (ev.clientX - b.left) / b.width * 320 - 160, py = 158 - (ev.clientY - b.top) / b.height * 190; to = Math.max(-66, Math.min(66, Math.atan2(px, Math.max(8, py)) * 180 / Math.PI)); }
+      sky.addEventListener('pointerdown', function (ev) { try { sky.setPointerCapture(ev.pointerId); } catch (err) {} aim(ev); }); sky.addEventListener('pointermove', function (ev) { if (ev.buttons) aim(ev); });
+      var first = q.turns[0] < 0 ? -1 : 1; hand(api, api.work.querySelector('[data-turn="' + first + '"]'));
+      every(mine, function (dt, t) {
+        if (turn) a += turn * 42 * dt; else if (to !== null) { var d = to - a; a += Math.sign(d) * Math.min(Math.abs(d), 75 * dt); } a = Math.max(-66, Math.min(66, a));
+        var near = 99, who = -1; q.turns.forEach(function (z, i) { if (got.indexOf(i) < 0 && Math.abs(z - a) < near) { near = Math.abs(z - a); who = i; } });
+        var hit = near < 9, s = hit ? 3 : 1; if (s !== shown) { shown = s; big.innerHTML = dish(s); if (small) small.innerHTML = dish(s); }
+        big.setAttribute('transform', 'translate(160 158) rotate(' + a.toFixed(1) + ') scale(.72)'); beam.setAttribute('transform', 'translate(160 158) rotate(' + a.toFixed(1) + ')'); if (small) small.setAttribute('transform', 'rotate(' + (a * .5).toFixed(1) + ')');
+        if (api.busy() || who < 0) return;
+        if (hit && t > beep) { beep = t + .14; tone([[784, 0, .08, 'sine', .11]]); }
+        lock = hit ? lock + dt : 0; if (lock < .2) return;
+        lock = 0; got.push(who); turn = 0; to = q.turns[who]; var o = spot(who), k = q.pens[who]; sky.querySelector('[data-who="' + who + '"]').innerHTML = at(o[0].toFixed(1), o[1].toFixed(1), 1.35, '<g class="sp-pop">' + c(0, -2, 23, 'rgba(255,255,255,.24)', '') + PEN[k][1]() + '</g>'); tone([[784, 0, .16], [988, .12, .16], [1319, .24, .4]]); api.kit.hint(PEN[k][0] + (got.length < q.turns.length ? ' Now find the next one.' : ''));
+        if (got.length === q.turns.length) { api.busy(true); setTimeout(function () { if (mine()) { api.busy(false); api.win(q.bye, PEN[k][0]); } }, 1300); }
       });
     },
     planet: function (q, api) {
       api.desk('<div class="sp-all">' + keys(PLANET).map(function (k) { return '<button type="button" data-k="' + k + '"><svg viewBox="-44 -40 88 80" aria-hidden="true">' + at(0, 0, k === 'Saturn' ? 1 : .55 + PLANET[k][0] * .55, PLANET[k][1]()) + '</svg><span>' + k + '</span></button>'; }).join('') + '</div><p class="sp-fact">They are in order, starting from the sun.</p>', 'Tap the right planet.');
       api.onTap(function (b) { var k = b.dataset.k; api.work.querySelector('.sp-fact').textContent = PLANET[k][2]; if (k === q.who) { b.classList.add('is-yes'); api.thing(look(q, 1)); api.win(q.bye, PLANET[k][2]); } else { b.disabled = true; api.oops('Good guess! That is ' + k + '. Try another.'); } });
-    },
-    code: function (q, api) {
-      var got = 0, w = q.word.split(''), tip = q.back ? 'Every letter moved one step. Go one letter back: B means A.' : 'Every shape is a letter. Find its match below.';
-      function up(x) { return String.fromCharCode(x.charCodeAt(0) + 1); }
-      api.desk('<div class="sp-code"></div><div class="sp-keys">' + q.keys.map(function (x, i) { return '<button type="button" data-l="' + x + '" aria-label="' + x + '">' + (q.back ? '' : sign(i, 25)) + x + '</button>'; }).join('') + '</div>', tip);
-      function draw() { api.work.querySelector('.sp-code').innerHTML = w.map(function (x, i) { return '<div><i class="is-sign">' + (q.back ? up(x) : sign(q.keys.indexOf(x), 30)) + '</i><i class="' + (i === got ? 'is-now' : '') + '">' + (i < got ? x : '') + '</i></div>'; }).join(''); }
-      draw();
-      api.onTap(async function (b) { if (b.dataset.l !== w[got]) { api.oops(q.back ? 'Which letter comes just before ' + up(w[got]) + '?' : 'Look at the shape again. Find the same one.'); return; } got++; tone([[659 + got * 60, 0, .12, 'square', .04], [659 + got * 60, .14, .12, 'square', .04]]); draw(); api.kit.hint(tip); if (got === w.length) { api.busy(true); await api.kit.wait(500); api.busy(false); api.win(q.bye); } });
     },
     rocket: function (q, api) {
       var m = q.made || (q.made = {}), on = 0, STEP = [['body', 'Body', 'Pick a color for your rocket.'], ['fins', 'Wings', 'Pick a color for the wings.'], ['mark', 'Picture', 'Pick a picture for the side.'], ['to', 'Trip', 'Where will you fly tonight?']];
@@ -119,11 +202,12 @@ function startAstronaut(box) {
   // what stands on the rug
   function look(q, done) {
     if (q.kind === 'rocket') return A.shade(312, 247, 46, 5) + at(312, 240, .92, rocket(q.made));
-    if (q.kind === 'fuel') return A.shade(312, 247, 46, 5) + at(312, done ? 232 : 240, .92, rocket({ body: 'white', fins: 'sky' }, { fire: done }));
+    if (q.kind === 'land') return A.shade(312, 247, 46, 5) + at(312, 244, 1.75, lander());
+    if (q.kind === 'dish') return A.shade(312, 247, 46, 5) + at(312, 244, 1, mast(62)) + '<g transform="translate(312 182)"><g class="sp-small">' + dish(3) + '</g></g>';
     var stand = A.shade(312, 247, 40, 5) + p('M288 244 L300 204 H324 L336 244 Z', '#FFCF5C', S);
     if (q.kind === 'planet') return stand + ln('M312 206 V196', K, 5) + at(312, 158, 1.5, done ? PLANET[q.who][1]() : c(0, 0, 26, '#fff', S) + '<text y="11" text-anchor="middle" font-size="32" fill="' + K + '" ' + FONT + '>?</text>');
-    if (q.kind === 'code') return stand + ln('M312 206 V186', K, 6) + '<g transform="translate(312 170) rotate(-28)">' + p('M-42 -6 C-38 30 38 30 42 -6 Z', '#fff', S) + e(0, -6, 42, 10, '#DCE4FA', S) + ln('M0 -8 V-34', K, 3.4) + c(0, -37, 6, '#F4766F', M) + '</g>' + [0, 1].map(function (i) { return p('M' + (346 + i * 12) + ' ' + (116 - i * 6) + ' q' + (12 + i * 4) + ' 10 ' + (8 + i * 4) + ' ' + (24 + i * 8), 'none', 'stroke="#F2B53A" stroke-width="4" stroke-linecap="round"'); }).join('');
-    return stand + r(268, 130, 88, 70, 8, '#fff', S) + r(275, 137, 74, 56, 4, '#5D68B5', M) + ln('M286 180 L298 156 L316 164 L334 146', '#FFF1B8', 2.4) + star(286, 180, .8) + star(298, 156, .8) + star(316, 164, .8) + star(334, 146, .9);
+    // an open toolbox, and its things float out
+    return A.shade(312, 247, 46, 5) + at(276, 176, 1.25, '<g class="sp-bob">' + gear('wrench') + '</g>') + at(348, 168, 1.25, '<g class="sp-bob" style="animation-delay:-1.1s">' + gear('apple') + '</g>') + at(312, 146, 1.25, '<g class="sp-bob" style="animation-delay:-.6s">' + gear('cookie') + '</g>') + p('M270 206 L262 184 H362 L354 206 Z', '#F9B9A9', S) + r(264, 204, 96, 40, 6, '#F6A08E', S) + r(264, 204, 96, 11, 4, '#FFCF5C', S) + r(302, 209, 20, 13, 4, '#fff', M);
   }
 
   // ----- the evening: count down, fly, and land together -----
@@ -141,7 +225,7 @@ function startAstronaut(box) {
   }
 
   var api = deskGame(box, { job: 'Astronaut', name: 'astronaut', place: 'The space station', save: 'kidventure-astronaut-preview', scene: SCENE, front: FRONT, wide: [0, -30, 640, 292], phone: [240, -46, 360, 308], pay: [470, 84], say: [432, -6, 196], guest: [507, 158, .74], suit: suit, praise: 'What a great astronaut you are!', day: day, play: PLAY, show: trip, look: look,
-    news: function (d) { return { 2: [[2, 4, 6].map(function (n, i) { return at(-20 + i * 20, i % 2 ? -8 : 8, 1.5, p(A.star, '#FFE08A', M.replace('"2"', '"1.4"'))) + '<text x="' + (-20 + i * 20) + '" y="' + (i % 2 ? -3 : 13) + '" text-anchor="middle" font-size="12" fill="' + K + '" ' + FONT + '>' + n + '</text>'; }).join(''), 'Stars that count by twos'], 3: [at(-10, -6, .66, PLANET.Venus[1]()) + at(14, 10, .6, PLANET.Uranus[1]()), 'Two more planets'], 4: ['<text y="8" text-anchor="middle" font-size="24" fill="' + K + '" ' + FONT + '>B = A</text>', 'A harder secret code'] }[d]; } });
+    news: function (d) { return { 2: [at(0, 24, .78, lander()), 'A trickier moon landing'], 3: [at(-10, -6, .66, PLANET.Venus[1]()) + at(14, 10, .6, PLANET.Uranus[1]()), 'Two more planets'], 4: [at(0, 0, 1.4, PEN.ship[1]()), 'More friends in space'] }[d]; } });
   api.start();
-  return { state: api.s, isReady: function () { return api.kit.ready && !api.busy(); }, ask: api.ask, SHAPES: SHAPES };
+  return { state: api.s, isReady: function () { return api.kit.ready && !api.busy(); }, ask: api.ask, GEAR: GEAR };
 }

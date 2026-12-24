@@ -1,13 +1,14 @@
 // Shared by every job game: coins, soft sounds, and the real-life mission at the end of a day.
-// Kidventure makes screen time count, so every job can be played for one short day, and then it is closed for 24 hours.
+// Kidventure makes screen time count, so every job can be played for one short day, and then it is closed for 12 hours.
 // While it is closed, Hoot has a mission to use the same skill in real life.
 var JOB = (function () {
-  var K = '#514168', M = 'stroke="' + K + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"', CLOSED = 24 * 60 * 60 * 1000, sound = null;
+  var K = '#514168', M = 'stroke="' + K + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"', CLOSED = 12 * 60 * 60 * 1000, sound = null;
   function any(n) { return Math.floor(Math.random() * n); }
   function shuffle(l) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { var j = any(i + 1), t = l[i]; l[i] = l[j]; l[j] = t; } return l; }
   function coin(w) { return '<svg viewBox="0 0 24 24" width="' + w + '" height="' + w + '" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFC93F" stroke="' + K + '" stroke-width="2.2"/><circle cx="12" cy="12" r="6.6" fill="#FFE08A"/><path d="M12 7.4 L13.4 10.4 L16.6 10.7 L14.2 12.8 L15 16 L12 14.3 L9 16 L9.8 12.8 L7.4 10.7 L10.6 10.4 Z" fill="#F0A23A"/></svg>'; }
   function wake() { try { sound = sound || new (window.AudioContext || window.webkitAudioContext)(); sound.resume(); } catch (err) {} }
-  function tone(list) { if (!sound || sound.state !== 'running') return; list.forEach(function (n) { var o = sound.createOscillator(), g = sound.createGain(), t = sound.currentTime + n[1]; o.type = n[3] || 'triangle'; o.frequency.value = n[0]; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(n[4] || .1, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + n[2]); o.connect(g); g.connect(sound.destination); o.start(t); o.stop(t + n[2] + .02); }); }
+  function loud() { return typeof hootVolume === 'undefined' ? 1 : hootSoundOn ? hootVolume.sounds * 1.6 : 0; } // the Sounds button and its slider
+  function tone(list) { var l = loud(); if (!l || !sound || sound.state !== 'running') return; list.forEach(function (n) { var o = sound.createOscillator(), g = sound.createGain(), t = sound.currentTime + n[1]; o.type = n[3] || 'triangle'; o.frequency.value = n[0]; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime((n[4] || .1) * l, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + n[2]); o.connect(g); g.connect(sound.destination); o.start(t); o.stop(t + n[2] + .02); }); }
   var SOUND = { bell: [[1319, 0, .5], [1760, .14, .7]], pop: [[587, 0, .12], [784, .05, .14]], good: [[784, 0, .25], [988, .1, .25], [1319, .2, .5]], coins: [[988, 0, .12], [1319, .08, .4], [1568, .18, .4]], oops: [[330, 0, .2], [262, .16, .3]], day: [[523, 0, .3], [659, .14, .3], [784, .28, .3], [1047, .42, .7]] };
 
   // ----- small pictures for the missions, about 60 wide, the middle is 0,0 -----
@@ -76,10 +77,10 @@ var JOB = (function () {
   MISSIONS.Scientist = [['volcano', 'Make a volcano with vinegar and baking soda. Do it with a grown-up!'], ['float', 'Fill a bowl with water. Guess first: which things float?'], ['ice', 'Put one ice cube in the sun and one in the shade. Which melts first?'], ['shadow', 'Make a shadow with a lamp and your hand. How does it get bigger?'], ['look', 'Find 3 tiny things outside. What do you notice?'], ['leaves', 'Drop a leaf and a spoon. Which one lands first? Why?']];
   MISSIONS.Astronaut = [['moon', 'Look at the moon tonight. Draw the shape you see.'], ['rocket', 'Build a rocket from boxes and cushions. Count down from 10!'], ['jump', 'Do 10 star jumps. Astronauts exercise every day!'], ['snack', 'Pack 5 things you would take to space. Why those?'], ['stars', 'Find a star shape in the sky, or make one with buttons.'], ['talk', 'Ask someone: would you go to the moon? Why?']];
   function key(job) { return (JOB.world ? JOB.world.prefix + 'mission-' : 'kidventure-mission-') + job; }
-  function load(job) { try { var o = JSON.parse(localStorage.getItem(key(job))); return o && MISSIONS[job][o.i] ? o : null; } catch (err) { return null; } }
+  function load(job) { try { var o = JSON.parse(localStorage.getItem(key(job))); if (o && o.until > Date.now() + CLOSED) { o.until = Date.now() + CLOSED; localStorage.setItem(key(job), JSON.stringify(o)); } return o && MISSIONS[job][o.i] ? o : null; } catch (err) { return null; } }
   function store(job, o) { try { if (o) localStorage.setItem(key(job), JSON.stringify(o)); else localStorage.removeItem(key(job)); } catch (err) {} if (JOB.world) JOB.world.changed(); }
 
-  // the day is over: the 24 hours start now, even if the page is closed or opened again
+  // the day is over: the 12 hours start now, even if the page is closed or opened again
   function close(job, day) { var m = load(job); if (!m) { m = { i: (day - 1) % MISSIONS[job].length, until: Date.now() + CLOSED }; store(job, m); } return m; }
   function left(ms) { var t = Math.max(0, Math.ceil(ms / 1000)), two = function (n) { return (n < 10 ? '0' : '') + n; }; return two(Math.floor(t / 3600)) + ':' + two(Math.floor(t / 60) % 60) + ':' + two(t % 60); }
   var clock = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#fff" stroke="' + K + '" stroke-width="2.4"/><path d="M12 6.4 V12 L15.6 14.4" fill="none" stroke="' + K + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -93,7 +94,7 @@ var JOB = (function () {
       function hoot(w) { return '<svg viewBox="18 -18 124 170" width="' + w + '" aria-hidden="true">' + ART.hoot(job) + '</svg>'; }
       function draw() {
         var q = list[m.i], open = Date.now() >= m.until;
-        over.innerHTML = '<div class="jk-card" role="dialog" aria-label="' + place + '"><h3>' + (open ? place + ' is open again!' : place + ' is closed until tomorrow') + '</h3>' +
+        over.innerHTML = '<div class="jk-card" role="dialog" aria-label="' + place + '"><h3>' + (open ? place + ' is open again!' : place + ' is closed for a little while') + '</h3>' +
           (open ? '<div class="jk-hoot is-big">' + hoot(130) + '</div><button type="button" class="jk-go" data-next>Open day ' + day + '</button>' :
           '<div class="jk-paper"><svg viewBox="-36 -36 72 68" width="118" aria-hidden="true">' + ART_FOR[q[0]]() + '</svg><p>' + q[1] + '</p></div><div class="jk-hoot">' + hoot(84) + '<p class="jk-words">You learned it here. Now try it in real life!</p></div><button type="button" class="jk-other" data-other>Another idea</button>' +
           '<p class="jk-clock">' + clock + 'Opens again in <b></b></p>' + (JOB.preview ? '<button type="button" class="jk-skip" data-skip>Preview only: skip the wait</button>' : '')) + '</div>';
@@ -138,7 +139,7 @@ var JOB = (function () {
       pay: function (who, n) { s.coins += n; s.today += n; s.done.push(who); kit.save(); kit.top(); tone(SOUND.coins); var p = q('.jg-pay'); p.innerHTML = coin(30) + '<b>+' + n + '</b>'; p.classList.remove('is-up'); void p.offsetWidth; p.classList.add('is-up'); },
       endDay: function () {
         var was = s.day, made = s.today, news = o.news(was + 1); s.day++; s.done = []; s.today = 0; s.cast = []; s.ask = []; kit.save(); close(o.job, was); kit.ready = false; tone(SOUND.day); over.hidden = false;
-        over.innerHTML = '<div class="jk-card jg-end" role="dialog" aria-label="Day ' + was + ' is done"><h3>Day ' + was + ' is done!</h3><p class="jk-bonus">You made ' + coin(28) + '<b>' + made + '</b></p>' + (news ? '<div class="jg-new"><svg viewBox="-32 -32 64 64" width="74" aria-hidden="true">' + news[0] + '</svg><span>Tomorrow:<b>' + news[1] + '</b></span></div>' : '') + '<div><button type="button" class="jk-go" data-open>Close ' + o.place.toLowerCase() + '</button></div></div>';
+        over.innerHTML = '<div class="jk-card jg-end" role="dialog" aria-label="Day ' + was + ' is done"><h3>Day ' + was + ' is done!</h3><p class="jk-bonus">You made ' + coin(28) + '<b>' + made + '</b></p>' + (news ? '<div class="jg-new"><svg viewBox="-32 -32 64 64" width="74" aria-hidden="true">' + news[0] + '</svg><span>Next time:<b>' + news[1] + '</b></span></div>' : '') + '<div><button type="button" class="jk-go" data-open>Close ' + o.place.toLowerCase() + '</button></div></div>';
         over.querySelector('[data-open]').focus({ preventScroll: true }); over.onclick = function (ev) { if (ev.target.closest('[data-open]')) kit.closed(); };
       },
       closed: async function () { kit.ready = false; await mission(over, o.job, o.place, s.day); kit.begin(); },
@@ -151,5 +152,5 @@ var JOB = (function () {
     }
     phone.addEventListener('change', fit); fit(); return kit;
   }
-  return { saveName: saveName, purse: purse, keep: keep, load: load, store: store, left: left, clock: clock, any: any, shuffle: shuffle, coin: coin, wake: wake, tone: tone, SOUND: SOUND, run: run, close: close, mission: mission, waiting: function (job) { return !!load(job); }, MISSIONS: MISSIONS, ART_FOR: ART_FOR };
+  return { saveName: saveName, purse: purse, keep: keep, load: load, store: store, left: left, clock: clock, any: any, shuffle: shuffle, coin: coin, wake: wake, tone: tone, loud: loud, SOUND: SOUND, run: run, close: close, mission: mission, waiting: function (job) { return !!load(job); }, MISSIONS: MISSIONS, ART_FOR: ART_FOR };
 })();

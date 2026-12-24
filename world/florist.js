@@ -1,5 +1,5 @@
 // Hoot's Flower Shop: grow flowers, make bouquets, solve little order puzzles, and help story customers.
-// One short day of 5 customers, then it is closed for 24 hours (jobkit.js). startFlorist(box) draws it inside any page box. No AI is used.
+// One short day of 5 customers, then it is closed for 12 hours (jobkit.js). startFlorist(box) draws it inside any page box. No AI is used.
 function startFlorist(box) {
   var B = FLORIST, F = B.F, SAVE = JOB.saveName('Florist', 'kidventure-florist-preview'), PER_DAY = 5, STOCK_MAX = 12, MOST = 10, GROW = 2600, FRESH = 32000;
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -26,7 +26,7 @@ function startFlorist(box) {
 
   // ----- sounds: soft little bells -----
   var SOUND = { bell: [[1319, 0, .5], [1760, .14, .7]], pop: [[587, 0, .12], [784, .05, .14]], drip: [[880, 0, .08], [1175, .07, .08], [988, .14, .1]], open: [[784, 0, .3], [988, .1, .3], [1319, .2, .5]], coins: [[988, 0, .12], [1319, .08, .4], [1568, .18, .4]], oops: [[330, 0, .2], [262, .16, .3]], day: [[523, 0, .3], [659, .14, .3], [784, .28, .3], [1047, .42, .7]] };
-  function tone(list) { if (!sound || sound.state !== 'running') return; list.forEach(function (n) { var o = sound.createOscillator(), g = sound.createGain(), t = sound.currentTime + n[1]; o.type = 'triangle'; o.frequency.value = n[0]; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.1, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + n[2]); o.connect(g); g.connect(sound.destination); o.start(t); o.stop(t + n[2] + .02); }); }
+  function tone(list) { var l = JOB.loud(); if (!l || !sound || sound.state !== 'running') return; list.forEach(function (n) { var o = sound.createOscillator(), g = sound.createGain(), t = sound.currentTime + n[1]; o.type = 'triangle'; o.frequency.value = n[0]; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.1 * l, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + n[2]); o.connect(g); g.connect(sound.destination); o.start(t); o.stop(t + n[2] + .02); }); }
   box.addEventListener('pointerdown', JOB.wake); box.addEventListener('pointerdown', function () { try { sound = sound || new (window.AudioContext || window.webkitAudioContext)(); sound.resume(); } catch (err) {} });
 
   // ----- the page -----
@@ -199,7 +199,7 @@ function startFlorist(box) {
     over.querySelector('[data-open]').focus({ preventScroll: true });
     over.onclick = function (ev) { if (!ev.target.closest('[data-open]')) return; closed(); };
   }
-  // closed for 24 hours, with a real-life mission from Hoot
+  // closed for 12 hours, with a real-life mission from Hoot
   async function closed() { paused = true; await JOB.mission(over, 'Florist', 'The flower shop', s.day); paused = false; drawShelf(); nextGuest(); }
 
   phone.addEventListener('change', fit); fit(); setTool('w'); top(); drawShelf(); drawPots(); if (JOB.waiting('Florist')) closed(); else if (s.served >= PER_DAY) endDay(); else nextGuest();

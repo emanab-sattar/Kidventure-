@@ -4651,8 +4651,8 @@ try {
 } catch (err) { /* no saved volume */ }
 var HOOT_SOUND_FOLDER = './sounds/';
 var HOOT_MUSIC_TRACK = 'music-menu';
-var HOOT_MUSIC_VOLUME = 0.45;
-var HOOT_MUSIC_DUCKED = 0.14;
+var HOOT_MUSIC_VOLUME = 0.25; // always softer than the sounds
+var HOOT_MUSIC_DUCKED = 0.1;
 
 // Which file each sound uses, and how loud. A list means "take turns between these".
 var HOOT_SOUNDS = {
@@ -4669,14 +4669,14 @@ var HOOT_SOUNDS = {
   point: { file: 'point', volume: 0.6 },
   cheer: { file: 'cheer', volume: 0.7 },
   score: { file: 'score', volume: 0.7 },
-  sparkle: { file: 'sparkle', volume: 0.5 },
-  tap: { file: 'tap', volume: 0.35 },
+  sparkle: { file: 'sparkle', volume: 0.8 },
+  tap: { file: 'tap', volume: 1.4 },
   hop: { file: 'hop', volume: 0.6 },
   turn: { file: 'turn', volume: 0.8 },
   goPlay: { file: 'go-play', volume: 0.8 },
   warmUp: { file: 'warm-up', volume: 0.8 },
   practice: { file: 'practice', volume: 0.8 },
-  tick: { file: 'tick', volume: 0.5 },
+  tick: { file: 'tick', volume: 1.2 },
   timeUp: { file: 'time-up', volume: 0.9 },
   gotPoint: { file: ['point-jingle-1', 'point-jingle-2', 'point-jingle-3'], volume: 0.9 },
   miss: { file: ['miss-1', 'miss-2'], volume: 0.7 },
@@ -4685,7 +4685,7 @@ var HOOT_SOUNDS = {
   run: { file: ['run-1', 'run-2', 'run-3', 'run-4'], volume: 0.45 },
   rustle: { file: ['rustle-1', 'rustle-2', 'rustle-3', 'rustle-4'], volume: 0.5 },
   creak: { file: ['creak-1', 'creak-2', 'creak-3'], volume: 0.35 },
-  whoosh: { file: 'slide', volume: 0.12 },
+  whoosh: { file: 'slide', volume: 0.24 },
   land: { file: 'land', volume: 0.55 },
   crunch: { file: ['crunch-1', 'crunch-2', 'crunch-3', 'crunch-4'], volume: 0.45 },
   ladder: { file: ['ladder-1', 'ladder-2'], volume: 0.45 },
@@ -4694,7 +4694,7 @@ var HOOT_SOUNDS = {
   meow: { file: ['meow-1', 'meow-2'], volume: 0.6 },
   crackle: { file: 'crackle', volume: 0.7 },
   ouch: { file: 'ouch', volume: 0.6 },
-  hiss: { file: 'hiss', volume: 0.5 },
+  hiss: { file: 'hiss', volume: 1.4 },
   knock: { file: 'knock', volume: 0.7 },  // Kidventure Town: knock on the bakery door
   honk: { file: 'honk', volume: 0.3 },    // a friendly car beep
   ding: { file: 'ding', volume: 0.4 },    // a shop bell
