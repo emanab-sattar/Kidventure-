@@ -1656,6 +1656,15 @@ function getAgeCriteria(ageGroup) {
 // Hoot falls back to the friendliest voice built into the browser, so the game never waits.
 var KIDVENTURE_VOICE_URL = KIDVENTURE_API_URL.replace(/\/generate$/, '/voice');
 var HOOT_VOICE_WAIT_MS = 15000;
+// Google only allows a few voice clips per minute and per day, so we ask for them carefully
+var HOOT_VOICE_AHEAD = 4;                      // how many of the next lines to get ready early
+var HOOT_VOICE_AT_ONCE = 2;                    // how many of those to download at the same time
+var HOOT_VOICE_TRIES = 3;                      // tries for each clip when Google is busy
+var HOOT_VOICE_REQUEST_MS = 30000;             // give up on one download after this long
+var HOOT_VOICE_LONG_PAUSE_MS = 10 * 60 * 1000; // the daily limit is used up: check again after this long
+var HOOT_VOICE_MAX_SILENCE_MS = 5000;          // Leda is paused for longer than this: use the browser voice right away
+var HOOT_VOICE_CACHE = 'kidventure-hoot-voice-v1'; // change v1 if Hoot's voice, style or model changes
+var HOOT_VOICE_CACHE_MAX = 150;
 
 // Hoot's fixed show lines (no AI needed, so they need no signature).
 // Keep these exactly the same as FIXED_LINES in lib/voice-signing.js.
@@ -2131,20 +2140,14 @@ function loadHootClip(text, token, playerLabel) {
   }
 
   hootVoiceClips[clipKey] = (async function () {
+    var fixed = isHootFixedLine(text);
     try {
-      var accessToken = typeof getAccessToken === 'function' ? await getAccessToken() : '';
-      if (!accessToken) return '';
-      var response = await fetch(KIDVENTURE_VOICE_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + accessToken },
-        body: JSON.stringify({ text: text, token: token || '', player: playerLabel || 'Superstar', voice: voice })
-      });
-      var type = response.headers.get('Content-Type') || '';
-      if (!response.ok || type.indexOf('audio/') !== 0) {
-        console.warn('[voice] Leda clip unavailable (' + response.status + ', ' + type + ') — falling back to browser voice.');
-        return '';
+      var blob = fixed ? await readSavedHootClip(clipKey) : null;
+      if (!blob) {
+        blob = await requestHootClip({ text: text, token: token || '', player: playerLabel || 'Superstar', voice: voice });
+        if (blob && fixed) saveHootClip(clipKey, blob);
       }
-      return URL.createObjectURL(await response.blob());
+      return blob ? URL.createObjectURL(blob) : '';
     } catch (err) {
       console.warn('[voice] Leda clip request failed — falling back to browser voice:', err && err.message ? err.message : err);
       return '';
@@ -2152,21 +2155,178 @@ function loadHootClip(text, token, playerLabel) {
   })();
 
   // Let a failed clip be tried again later
-  hootVoiceClips[clipKey].then(function (url) {
-    if (!url) delete hootVoiceClips[clipKey];
+  var thisClip = hootVoiceClips[clipKey];
+  thisClip.then(function (url) {
+    if (!url && hootVoiceClips[clipKey] === thisClip) delete hootVoiceClips[clipKey];
   });
-  return hootVoiceClips[clipKey];
+  return thisClip;
 }
 
-// Starts downloading lines: the first one right away, then the rest.
-// items: [{ text, token, player }]
+// ----- Asking the server for a clip, and trying again when Google is busy -----
+var hootVoicePausedUntil = 0; // Google said "too many": no new requests before this time
+var hootVoiceLimitHits = 0;   // how many times in a row Google said "too many"
+
+function hootWait(ms) {
+  return new Promise(function (resolve) { setTimeout(resolve, ms); });
+}
+
+async function askForSavedHootClip(body) {
+  try {
+    var accessToken = typeof getAccessToken === 'function' ? await getAccessToken() : '';
+    if (!accessToken) return null;
+    var response = await fetch(KIDVENTURE_VOICE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + accessToken },
+      body: JSON.stringify(Object.assign({ savedOnly: true }, body))
+    });
+    var type = response.headers.get('Content-Type') || '';
+    return response.ok && type.indexOf('audio/') === 0 ? await response.blob() : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+// Returns the audio, or null if Leda can't say this line right now
+async function requestHootClip(body) {
+  // Leda is resting, but the server may already have this fixed line saved
+  if (hootVoicePausedUntil > Date.now() && isHootFixedLine(body.text)) {
+    var savedClip = await askForSavedHootClip(body);
+    if (savedClip) return savedClip;
+  }
+  for (var attempt = 1; attempt <= HOOT_VOICE_TRIES; attempt++) {
+    // Wait for a short pause to end; don't wait for a long one
+    while (hootVoicePausedUntil > Date.now()) {
+      if (hootVoicePausedUntil - Date.now() > 60000) return null;
+      await hootWait(hootVoicePausedUntil - Date.now() + Math.random() * 400);
+    }
+
+    var accessToken = typeof getAccessToken === 'function' ? await getAccessToken() : '';
+    if (!accessToken) return null;
+
+    var status = 0;
+    var problem = {};
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = controller ? setTimeout(function (c) { c.abort(); }, HOOT_VOICE_REQUEST_MS, controller) : null;
+    try {
+      var response = await fetch(KIDVENTURE_VOICE_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + accessToken },
+        body: JSON.stringify(body),
+        signal: controller ? controller.signal : undefined
+      });
+      status = response.status;
+      var type = response.headers.get('Content-Type') || '';
+      if (response.ok && type.indexOf('audio/') === 0) {
+        var blob = await response.blob();
+        hootVoiceLimitHits = 0;
+        return blob;
+      }
+      problem = (await response.json().catch(function () { return null; })) || {};
+    } catch (err) {
+      problem = { reason: err && err.name === 'AbortError' ? 'too-slow' : 'network' };
+    } finally {
+      clearTimeout(timer);
+    }
+
+    console.warn('[voice] Leda clip unavailable (status ' + status + ', reason: ' + (problem.reason || problem.error || 'unknown') +
+      (problem.googleStatus ? ', Google said ' + problem.googleStatus : '') + '), try ' + attempt + ' of ' + HOOT_VOICE_TRIES + '.');
+
+    if (status === 429) {
+      hootVoiceLimitHits = hootVoiceLimitHits + 1;
+      // Wait as long as Google asks. If it doesn't say, or says no again, wait longer each time
+      var askedWait = Number(problem.retryAfterMs) || 0;
+      var ourWait = askedWait && hootVoiceLimitHits === 1 ? 0 : 10000 * Math.pow(2, hootVoiceLimitHits - 1);
+      var pause = problem.reason === 'daily-limit' ? HOOT_VOICE_LONG_PAUSE_MS
+        : Math.min(HOOT_VOICE_LONG_PAUSE_MS, Math.max(askedWait, ourWait));
+      hootVoicePausedUntil = Math.max(hootVoicePausedUntil, Date.now() + pause);
+    } else if (problem.reason === 'busy' || problem.reason === 'network' || status === 500 || status === 504) {
+      if (attempt < HOOT_VOICE_TRIES) await hootWait(attempt * 1000);
+    } else {
+      return null; // logged out, not allowed, not set up or too slow: asking again won't help
+    }
+  }
+  return null;
+}
+
+// Waits for a clip, but never leaves the kids in silence for long ('' = use the browser voice)
+function waitForHootClip(clip, maybeSaved) {
+  return new Promise(function (resolve) {
+    var startedAt = Date.now();
+    var timer = setInterval(function () {
+      var waited = Date.now() - startedAt;
+      var resting = hootVoicePausedUntil - Date.now() > HOOT_VOICE_MAX_SILENCE_MS;
+      if (waited >= HOOT_VOICE_WAIT_MS || (resting && (!maybeSaved || waited > 3000))) finish('');
+    }, 200);
+    function finish(url) {
+      clearInterval(timer);
+      resolve(url);
+    }
+    clip.then(finish);
+  });
+}
+
+// ----- Hoot's fixed lines are saved in this browser, so they don't use up Google's limit again -----
+// Only our own ready-made lines are saved, never lines made for a child's game.
+function hootClipAddress(clipKey) {
+  return window.location.origin + '/saved-hoot-voice/' + encodeURIComponent(clipKey);
+}
+
+async function readSavedHootClip(clipKey) {
+  try {
+    if (!('caches' in window)) return null;
+    var saved = await (await caches.open(HOOT_VOICE_CACHE)).match(hootClipAddress(clipKey));
+    return saved ? await saved.blob() : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+async function saveHootClip(clipKey, blob) {
+  try {
+    if (!('caches' in window)) return;
+    var cache = await caches.open(HOOT_VOICE_CACHE);
+    await cache.put(hootClipAddress(clipKey), new Response(blob, { headers: { 'Content-Type': blob.type || 'audio/wav' } }));
+    var saved = await cache.keys();
+    for (var i = 0; i < saved.length - HOOT_VOICE_CACHE_MAX; i++) await cache.delete(saved[i]); // the oldest go first
+  } catch (err) {}
+}
+
+// ----- Getting the next few lines ready -----
+var hootVoiceAhead = [];    // the lines still to come, in the order Hoot says them
+var hootVoiceAheadBusy = 0; // how many of them are downloading now
+
+// items: [{ text, token, player }] in the order Hoot will say them.
+// Only the next few are downloaded; the rest follow as Hoot gets to them.
 function preloadHootVoice(items) {
   if (!Array.isArray(items) || !items.length) return;
-  loadHootClip(items[0].text, items[0].token, items[0].player).then(function () {
-    for (var i = 1; i < items.length; i++) {
-      loadHootClip(items[i].text, items[i].token, items[i].player);
-    }
+  hootVoiceAhead = items.map(function (item) {
+    return { text: item.text, token: item.token, player: item.player, spoken: fillHootPlayer(item.text, item.player), asked: false };
   });
+  loadNextHootClips();
+}
+
+function loadNextHootClips() {
+  for (var i = 0; i < hootVoiceAhead.length && i < HOOT_VOICE_AHEAD && hootVoiceAheadBusy < HOOT_VOICE_AT_ONCE; i++) {
+    var item = hootVoiceAhead[i];
+    if (item.asked) continue;
+    item.asked = true;
+    hootVoiceAheadBusy = hootVoiceAheadBusy + 1;
+    loadHootClip(item.text, item.token, item.player).then(function () {
+      hootVoiceAheadBusy = hootVoiceAheadBusy - 1;
+      loadNextHootClips();
+    });
+  }
+}
+
+// Hoot got to this line: forget it and any skipped lines before it, and load the ones that come next
+function hootLineReached(spoken) {
+  for (var i = 0; i < hootVoiceAhead.length; i++) {
+    if (hootVoiceAhead[i].spoken === spoken) {
+      hootVoiceAhead = hootVoiceAhead.slice(i + 1);
+      break;
+    }
+  }
+  loadNextHootClips();
 }
 
 function pickFriendlyBrowserVoice() {
@@ -2235,10 +2395,9 @@ async function hootSayNow(text, token, playerLabel) {
 
   var url = '';
   if (token || isHootFixedLine(text)) {
-    url = await Promise.race([
-      loadHootClip(text, token, playerLabel),
-      new Promise(function (resolve) { setTimeout(function () { resolve(''); }, HOOT_VOICE_WAIT_MS); })
-    ]);
+    var clip = loadHootClip(text, token, playerLabel);
+    hootLineReached(spoken); // now get the lines after this one ready
+    url = await waitForHootClip(clip, isHootFixedLine(text));
   }
   if (myPlayId !== hootVoicePlayId) return;
 
@@ -2312,6 +2471,7 @@ function clearHootVoice() {
     });
   });
   hootVoiceClips = {};
+  hootVoiceAhead = [];
 }
 
 
