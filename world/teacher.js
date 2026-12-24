@@ -17,7 +17,11 @@ function startTeacher(box) {
     FROG: function () { return c(-11, -13, 7.6, '#8FD08F', M) + c(11, -13, 7.6, '#8FD08F', M) + e(0, 3, 24, 17, '#8FD08F', M) + c(-11, -14, 2.6, K, '') + c(11, -14, 2.6, K, '') + p('M-12 6 Q0 16 12 6', 'none', M); },
     FISH: function () { return p('M14 0 L28 -13 V13 Z', '#FA9E88', M) + p('M-26 0 C-14 -20 10 -18 18 0 C10 18 -14 20 -26 0 Z', '#FFB59C', M) + c(-14, -3, 2.4, K, '') + ln('M-3 -10 Q3 0 -3 10 M6 -8 Q11 0 6 8', '#fff', 3); },
     TREE: function () { return r(-4, 4, 8, 20, 1, '#B98055', M) + p('M0 -27 C12 -28 18 -18 15 -12 C25 -8 21 8 10 8 H-10 C-21 8 -25 -8 -15 -12 C-18 -18 -12 -28 0 -27 Z', '#7CC48F', M) + ln('M-8 -14 q4 -6 9 -5', '#CDEBCF', 3); },
-    BOOK: function () { return JOB.ART_FOR.read(); }
+    BOOK: function () { return JOB.ART_FOR.read(); },
+    MAP: function () { return JOB.ART_FOR.map(); }, HEART: function () { return at(0, -17, 2.5, p(A.heart, '#FF7F92', 'stroke="' + K + '" stroke-width=".9"')); }, CROWN: function () { return JOB.ART_FOR.crown(); }, SHIRT: function () { return JOB.ART_FOR.tee(); },
+    HOUSE: function () { return r(-20, -5, 40, 27, 2, '#FFF1D6', M) + p('M-27 -3 L0 -27 L27 -3 Z', '#FA9E88', M) + r(-5, 6, 11, 16, 1, '#B98055', M) + r(-16, 3, 8, 8, 1, '#CFEAF7', M) + r(10, 3, 8, 8, 1, '#CFEAF7', M); },
+    APPLE: function () { return p('M0 -10 C-8 -17 -24 -12 -22 5 C-20 20 -8 26 0 20 C8 26 20 20 22 5 C24 -12 8 -17 0 -10 Z', '#EF6A6A', M) + ln('M0 -10 Q0 -19 5 -24', '#8A5A44', 4) + p('M3 -17 C8 -27 18 -25 20 -21 C16 -14 8 -13 3 -17 Z', '#8CC892', M) + ln('M-14 -3 q-3 6 0 11', '#fff', 3); },
+    FLOWER: function () { return JOB.ART_FOR.flower(); }, ROCKET: function () { return at(0, 0, .92, JOB.ART_FOR.rocket()); }, BASKET: function () { return JOB.ART_FOR.basket(); }, WINDOW: function () { return JOB.ART_FOR.window(); }, BRIDGE: function () { return JOB.ART_FOR.bridge(); }
   };
   // a paw, for the pupils and the picture on the table
   function paw(f, k) { return at(0, 0, k || 1, p('M-9 8 C-13 1 -11 -5 -9 -8 C-8 -13 -3 -13 -2 -10 C-1 -14 5 -14 5 -9 C8 -13 13 -8 10 -3 C12 3 10 8 7 10 C2 13 -5 12 -9 8 Z', f, M) + e(0, 3.500, 4, 3.200, '#F2B0AE', '') + c(-5, -4, 1.7, '#F2B0AE', '') + c(1, -6, 1.7, '#F2B0AE', '') + c(6.4, -3.6, 1.6, '#F2B0AE', '')); }
@@ -51,43 +55,91 @@ function startTeacher(box) {
   var X = SEAT.map(function (q) { return q.x; });
 
   var kit = JOB.run(box, { job: 'Teacher', place: 'The classroom', count: 4, save: 'kidventure-teacher-preview', scene: SCENE, wide: [0, 0, 640, 262], phone: [122, 0, 396, 262], pay: [288, 64],
-    news: function (day) { return { 2: [r(-26, 4, 52, 8, 3, '#E9B66B', M) + [-16, 0, 16].map(function (x) { return c(x, -5, 8, '#F0C27A', M) + c(x - 2, -7, 1.6, '#8A5A44', '') + c(x + 3, -3, 1.6, '#8A5A44', ''); }).join(''), 'Sharing'], 3: [[[-20, 12], [0, 20], [20, 28]].map(function (q, i) { return r(q[0] - 8, 18 - q[1] * 1.3, 16, q[1] * 1.3, 2, ['#9CC4F4', '#FFD25E', '#FA9E88'][i], M); }).join(''), 'Smallest to biggest'], 4: [at(-14, 0, .5, PIC.CAT()) + at(15, 0, .5, PIC.HAT()), 'Words that rhyme'] }[day]; } });
+    news: function (day) { return { 2: [r(-26, 4, 52, 8, 3, '#E9B66B', M) + [-16, 0, 16].map(function (x) { return c(x, -5, 8, '#F0C27A', M) + c(x - 2, -7, 1.6, '#8A5A44', '') + c(x + 3, -3, 1.6, '#8A5A44', ''); }).join(''), 'Sharing and patterns'], 3: [[[-20, 12], [0, 20], [20, 28]].map(function (q, i) { return r(q[0] - 8, 18 - q[1] * 1.3, 16, q[1] * 1.3, 2, ['#9CC4F4', '#FFD25E', '#FA9E88'][i], M); }).join(''), 'Number order and rhymes'], 4: [at(0, 0, .56, pizza(4, [0])), 'Pizza parts and missing numbers'], 5: [at(-15, 0, .62, bag(2)) + at(15, 0, .62, bag(2)), 'Counting in groups'] }[day]; } });
   var s = kit.s, work = kit.work, kids = kit.q('.tc-kids'), say = kit.q('.jg-say'), now = -1, clean = true, busy = false;
   function name(i) { return ANIMALS.names[s.cast[i]]; }
 
-  // ----- the questions. They get a little harder every day -----
-  var WORDS = [['CAT', 'SUN', 'CUP', 'HAT', 'BUS', 'BEE'], ['STAR', 'MOON', 'CAKE', 'FROG', 'FISH', 'TREE', 'BOOK']];
-  var RHYMES = [['CAT', 'hat', 'dog', 'sun'], ['BEE', 'tree', 'cup', 'fish'], ['STAR', 'car', 'moon', 'bed'], ['MOON', 'spoon', 'star', 'milk'], ['CAKE', 'snake', 'bread', 'cup'], ['FROG', 'log', 'pond', 'green'], ['FISH', 'dish', 'swim', 'frog'], ['SUN', 'run', 'hot', 'sky'], ['BOOK', 'cook', 'read', 'page'], ['HAT', 'bat', 'head', 'sock']];
-  // [what they say, [kind words...], [words that would hurt]]
+  // ----- pictures for the patterns, the pizza and the bags -----
+  var SHAPE = [function (f) { return c(0, 0, 13, f, M); }, function (f) { return r(-12, -12, 24, 24, 3, f, M); }, function (f) { return p('M0 -14 L15 12 H-15 Z', f, M); }, function (f) { return at(0, 0, 1.6, p(A.star, f, 'stroke="' + K + '" stroke-width="1.3" stroke-linejoin="round"')); }, function (f) { return at(0, -10, 1.6, p(A.heart, f, 'stroke="' + K + '" stroke-width="1.3" stroke-linejoin="round"')); }];
+  var PAINT = ['#FA9E88', '#9CC4F4', '#FFD25E', '#8CC892', '#CDB9F2'];
+  function shape(x) { return '<svg viewBox="-19 -19 38 38" aria-hidden="true">' + SHAPE[x[0]](PAINT[x[1]]) + '</svg>'; }
+  function pizza(n, mine) { // "mine" are the slices that were picked
+    return many(n, function (i) {
+      var a = i / n * 2 * Math.PI, b = (i + 1) / n * 2 * Math.PI, m = (a + b) / 2, on = mine.indexOf(i) >= 0; function pt(k, w) { return (Math.sin(w) * k).toFixed(1) + ' ' + (-Math.cos(w) * k).toFixed(1); }
+      return '<g class="tc-slice" data-p="' + i + '" role="button" tabindex="0" aria-pressed="' + on + '" aria-label="Slice ' + (i + 1) + '" transform="translate(' + pt(on ? 7 : 1, m) + ')">' + p('M0 0 L' + pt(42, a) + ' A42 42 0 0 1 ' + pt(42, b) + ' Z', on ? '#F2A93C' : '#E9B66B', M) + p('M0 0 L' + pt(35, a) + ' A35 35 0 0 1 ' + pt(35, b) + ' Z', on ? '#FFC94F' : '#FFE3A0', '') + '<g transform="translate(' + pt(24, m) + ')">' + c(0, 0, 5.4, '#EF7A6A', 'stroke="#D9604F" stroke-width="1.2"') + '</g><g transform="translate(' + pt(29, a + (b - a) * .2) + ')">' + e(0, 0, 2.8, 1.8, '#7CC48F', '') + '</g><g transform="translate(' + pt(13, m) + ')">' + c(0, 0, 1.7, '#7CC48F', '') + '</g></g>';
+    });
+  }
+  function apple(x, y, k) { return at(x, y, k, c(0, 0, 7, '#EF6A6A', M) + ln('M0 -7 q0 -4 3 -5', '#6DBB92', 2.6)); }
+  function bag(n, shut) { // an open bag with apples, or a closed bag with a number
+    return p('M-10 -16 C-12 -30 12 -30 10 -16', 'none', 'stroke="' + K + '" stroke-width="3"') + p('M-22 -16 H22 L25 24 H-25 Z', '#FFF1D6', M) + (shut ? c(0, 5, 13, '#fff', M) + '<text x="0" y="11" text-anchor="middle" font-size="17" fill="' + K + '" ' + FONT + '>' + n + '</text>' : many(n, function (i) { var w = n > 4 ? 3 : 2, row = Math.floor(i / w), left = Math.min(w, n - row * w); return apple((i % w - (left - 1) / 2) * 15, 14 - row * 15, .92); }));
+  }
+
+  // ----- the questions. Every day is harder than the day before, and new kinds of questions come until day 5 -----
+  var NEW = { 1: ['sums', 'spell', 'clock'], 2: ['share', 'next'], 3: ['order', 'rhyme'], 4: ['pizza', 'gap'], 5: ['bags'] };
+  var WORDS = [['CAT', 'SUN', 'CUP', 'HAT', 'BUS', 'BEE', 'MAP'], ['STAR', 'MOON', 'CAKE', 'FROG', 'FISH', 'TREE', 'BOOK'], ['HEART', 'CROWN', 'SHIRT', 'HOUSE', 'APPLE'], ['FLOWER', 'ROCKET', 'BASKET', 'WINDOW', 'BRIDGE']];
+  // [the word, what rhymes, and three that do not. The last one starts the same, to make it harder]
+  var RHYMES = [['CAT', 'hat', 'dog', 'sun', 'cap'], ['BEE', 'tree', 'cup', 'fish', 'bed'], ['STAR', 'car', 'moon', 'bed', 'stop'], ['MOON', 'spoon', 'star', 'milk', 'moth'], ['CAKE', 'snake', 'bread', 'cup', 'cave'], ['FROG', 'log', 'pond', 'green', 'from'], ['FISH', 'dish', 'swim', 'frog', 'fin'], ['SUN', 'run', 'hot', 'sky', 'sum'], ['BOOK', 'cook', 'read', 'page', 'boot'], ['HAT', 'bat', 'head', 'sock', 'ham'], ['HOUSE', 'mouse', 'door', 'home', 'horse'], ['CROWN', 'town', 'king', 'gold', 'crow'], ['FLOWER', 'shower', 'plant', 'garden', 'floor'], ['ROCKET', 'pocket', 'moon', 'space', 'rock'], ['TREE', 'knee', 'leaf', 'wood', 'truck'], ['MAP', 'nap', 'road', 'way', 'mat']];
+  // [what they say, [kind words...], words that would hurt, words that do not help]
   var SAD = [
-    ['Nobody picked me for their team.', ['Come and play with us!', 'That feels bad. I am here with you.'], 'Stop being a baby.'],
-    ['I got my sums wrong again.', ['Mistakes help us learn. Let us try together.', 'You kept trying. That is brave!'], 'This is easy. Everyone knows it.'],
-    ['I miss my mom.', ['You will see her after school. Want to sit with me?', 'It is okay to miss someone.'], 'Do not think about it.'],
-    ['Someone laughed at my drawing.', ['I like how much work you put in.', 'That was not kind of them. Are you okay?'], 'Maybe you should not draw.'],
-    ['My best friend is moving away.', ['That is really hard. Do you want to talk?', 'We can make them a card together.'], 'Just find another friend.'],
-    ['I am scared to read out loud.', ['We can read it together first.', 'Lots of people feel that way. Take your time.'], 'Hurry up, we are waiting.']
+    ['Nobody picked me for their team.', ['Come and play with us!', 'That feels bad. I am here with you.'], 'Stop being a baby.', 'Maybe you are too slow.'],
+    ['I got my sums wrong again.', ['Mistakes help us learn. Let us try together.', 'You kept trying. That is brave!'], 'This is easy. Everyone knows it.', 'I got all of mine right.'],
+    ['I miss my mom.', ['You will see her after school. Want to sit with me?', 'It is okay to miss someone.'], 'Do not think about it.', 'Only little kids say that.'],
+    ['Someone laughed at my drawing.', ['I like how much work you put in.', 'That was not kind of them. Are you okay?'], 'Maybe you should not draw.', 'It was a little bit funny.'],
+    ['My best friend is moving away.', ['That is really hard. Do you want to talk?', 'We can make them a card together.'], 'Just find another friend.', 'You will forget them soon.'],
+    ['I am scared to read out loud.', ['We can read it together first.', 'Lots of people feel that way. Take your time.'], 'Hurry up, we are waiting.', 'There is nothing to be scared of.'],
+    ['I broke my favorite pencil.', ['Oh no! You can use one of mine.', 'That is sad. Shall we try to fix it?'], 'You always break things.', 'It is only a pencil.'],
+    ['It is my first day here.', ['Welcome! Do you want to sit with us?', 'I can show you around.'], 'Go and sit over there.', 'You will know it all by tomorrow.'],
+    ['My friend is angry with me.', ['Do you want to tell me what happened?', 'We can go and talk to them together.'], 'It must be your fault.', 'Then be angry with them too.'],
+    ['I lost the race today.', ['You did your best. I saw you try!', 'Losing feels hard. Do you want a hug?'], 'I knew you would lose.', 'It was only a silly race.'],
+    ['My cat is sick.', ['I hope your cat feels better soon.', 'You must be worried. Tell me about your cat.'], 'Cats get sick. So what?', 'My cat is never sick.'],
+    ['Nobody listens to my ideas.', ['I want to hear your idea!', 'That feels lonely. I am listening now.'], 'Your ideas are strange.', 'Then talk louder.']
   ];
+  var PARTS = [['half', 1, 2], ['one quarter', 1, 4], ['one third', 1, 3], ['three quarters', 3, 4], ['two thirds', 2, 3]];
+  function within(a, b) { return a + any(b - a + 1); }
+  // the right answer and others close to it, never one of "not"
+  function near(right, n, not) { var o = [right], x; while (o.length < n) { x = right - 5 + any(11); if (x >= 0 && o.indexOf(x) < 0 && (not || []).indexOf(x) < 0) o.push(x); } return shuffle(o); }
+  // one sum: [text, answer]
+  function sum(d) {
+    var top = [0, 10, 15, 20, 30, 50, 60, 80][d] || 100 + (d - 8) * 20, step = d < 4 ? 9 : d < 6 ? 12 : d < 8 ? 30 : 30 + (d - 8) * 8, kind = any(d < 2 ? 1 : d < 5 ? 2 : 3), a, b;
+    if (kind === 2) { a = d < 7 ? [2, 5, 10][any(3)] : within(2, 9); b = within(2, d < 7 ? 6 : d < 9 ? 9 : d + 1); return [b + ' &times; ' + a, a * b]; }
+    if (kind) { a = within(Math.ceil(top / 2), top); b = within(d < 4 ? 1 : 3, Math.min(step, a - 1)); return [a + ' &minus; ' + b, a - b]; }
+    b = within(d < 3 ? 1 : 3, Math.min(step, Math.floor(top / 2))); a = within(Math.max(1, Math.floor(top / 3) - 2), top - b); return [a + ' + ' + b, a + b];
+  }
   function make(kind) {
     var d = s.day, q = { kind: kind }, i, a, b;
     if (kind === 'sums') {
-      var top = Math.min(20, 8 + d * 2), used = {}; q.list = [];
-      while (q.list.length < (d < 3 ? 3 : 4)) { if (d > 1 && any(2)) { a = 4 + any(top - 4); b = 1 + any(a - 1); i = [a + ' &minus; ' + b, a - b]; } else { a = 1 + any(top - 2); b = 1 + any(top - a); i = [a + ' + ' + b, a + b]; } if (!used[i[0]]) { used[i[0]] = 1; q.list.push([i[0], i[1], i[1]]); } }
-      q.bad = any(q.list.length); var right = q.list[q.bad][1]; q.list[q.bad][2] = right + (right > 2 && any(2) ? -1 : 1) * (1 + any(2)); if (q.list[q.bad][2] < 0) q.list[q.bad][2] = right + 1;
-      var o = [right, q.list[q.bad][2]]; while (o.length < 3) { a = Math.max(0, right - 3 + any(7)); if (o.indexOf(a) < 0) o.push(a); } o.splice(1, 1); while (o.length < 3) { a = Math.max(0, right - 3 + any(7)); if (o.indexOf(a) < 0 && a !== q.list[q.bad][2]) o.push(a); } q.opts = shuffle(o);
-      q.text = 'I did my sums. Can you check them?';
+      var used = {}; q.list = []; while (q.list.length < (d < 3 ? 3 : 4)) { i = sum(d); if (!used[i[0]]) { used[i[0]] = 1; q.list.push([i[0], i[1], i[1]]); } }
+      q.bad = any(q.list.length); a = q.list[q.bad][1]; b = d > 4 && a > 20 && any(2) ? 10 : 1 + any(2); q.list[q.bad][2] = a > b && any(2) ? a - b : a + b; q.opts = near(a, d < 6 ? 3 : 4, [q.list[q.bad][2]]); q.text = 'I did my sums. Can you check them?';
     } else if (kind === 'spell') {
-      a = WORDS[d < 3 ? 0 : any(3) ? 1 : 0]; q.word = a[any(a.length)]; b = q.word.split(''); while (b.length < q.word.length + Math.min(3, d)) { i = 'ABDEGHILMNOPRSTW'[any(16)]; if (b.indexOf(i) < 0) b.push(i); } q.tiles = shuffle(b); q.text = 'How do I spell this word?';
+      a = WORDS[d < 2 ? 0 : d < 4 ? 1 : d < 6 ? 2 : 2 + any(2)]; q.word = a[any(a.length)]; b = q.word.split(''); while (b.length < q.word.length + (d < 3 ? d : d < 6 ? 3 : 4)) { i = 'ABDEGHILMNOPRSTUW'[any(17)]; if (b.indexOf(i) < 0) b.push(i); } q.tiles = shuffle(b); q.text = 'How do I spell this word?';
     } else if (kind === 'clock') {
-      q.h = 1 + any(12); q.m = d < 2 ? 0 : d < 5 ? any(2) * 30 : any(4) * 15; do { q.sh = 1 + any(12); } while (q.sh === q.h); q.text = 'What does the clock look like at ' + words(q.h, q.m) + '?';
+      q.step = d < 3 ? 30 : d < 5 ? 15 : 5; q.h = 1 + any(12); q.m = d < 2 ? 0 : d < 3 ? 30 : q.step * (1 + any(60 / q.step - 1)); q.sm = q.m === 0 ? 30 : 0;
+      if (d > 3 && any(2)) { q.later = 1 + any(Math.min(5, d - 2)); q.sh = q.h; q.sm = q.m; q.h = (q.sh + q.later - 1) % 12 + 1; q.text = 'It is ' + words(q.sh, q.m) + '. What time is it in ' + (q.later === 1 ? 'one hour' : q.later + ' hours') + '?'; }
+      else { do { q.sh = 1 + any(12); } while (q.sh === q.h); q.text = 'What does the clock look like at ' + words(q.h, q.m) + '?'; }
     } else if (kind === 'share') {
-      q.k = 2 + any(d < 4 ? 2 : 3); q.each = Math.min(5, 2 + Math.floor(d / 3)) + (d > 1 ? any(2) : 0); if (q.k * q.each > 16) q.each = Math.floor(16 / q.k); q.text = 'How do we share ' + q.k * q.each + ' cookies so it is fair?';
+      q.k = d < 3 ? 2 + any(2) : d < 5 ? 3 : 3 + any(2); q.each = d < 3 ? 2 + any(2) : d < 5 ? 3 + any(2) : 4 + any(2); q.text = 'How do we share ' + q.k * q.each + ' cookies so it is fair?';
+    } else if (kind === 'next') {
+      var U = d < 3 ? ['01', '001', '011'] : d < 5 ? ['012', '001', '0112'] : ['0121', '0122', '0012', '0123'], forms = shuffle([0, 1, 2, 3, 4]), paints = shuffle([0, 1, 2, 3, 4]), one = d > 5 && any(2);
+      a = U[any(U.length)]; q.parts = [0, 1, 2, 3].map(function (n) { return [forms[one ? n % 2 : n], paints[n]]; }); q.row = many(d < 3 ? 6 : 7, function (n) { return a[n % a.length]; }).split('').map(Number); q.hole = d < 4 ? q.row.length - 1 : a.length + any(q.row.length - a.length); q.opts = shuffle([0, 1, 2, 3].slice(0, d < 3 ? 3 : 4)); q.text = d < 4 ? 'What comes next in my pattern?' : 'What is missing in my pattern?';
     } else if (kind === 'order') {
-      q.nums = []; a = Math.min(100, 12 + d * 6); while (q.nums.length < (d < 6 ? 4 : 5)) { i = 1 + any(a); if (q.nums.indexOf(i) < 0) q.nums.push(i); } q.text = 'Can you help me put these in order?';
-    } else if (kind === 'rhyme') { a = RHYMES[any(RHYMES.length)]; q.word = a[0]; q.right = a[1]; q.opts = shuffle(a.slice(1)); q.text = 'Which word rhymes with ' + q.word.toLowerCase() + '?'; }
-    else { q.i = (d - 1 + any(2)) % SAD.length; a = SAD[q.i]; q.opts = shuffle([a[1][0], a[1][1], a[2]]); q.text = a[0]; }
+      q.nums = []; a = d < 4 ? 30 : d < 5 ? 50 : 99; b = d < 6 ? 0 : d < 9 ? any(70) : any(60 + (d - 8) * 60); while (q.nums.length < (d < 5 ? 4 : 5)) { i = d < 6 ? 1 + any(a) : 10 + b + any(20); if (q.nums.indexOf(i) < 0) q.nums.push(i); } q.down = d > 3 && !!any(2); do { q.nums = shuffle(q.nums); } while (q.nums.every(function (v, n) { return !n || (q.down ? v < q.nums[n - 1] : v > q.nums[n - 1]); })); q.text = q.down ? 'Can you put these from biggest to smallest?' : 'Can you put these from smallest to biggest?';
+    } else if (kind === 'rhyme') { a = RHYMES[any(RHYMES.length)]; q.word = a[0]; q.right = a[1]; q.opts = shuffle(a.slice(1, d < 5 ? 4 : 5)); q.text = 'Which word rhymes with ' + q.word.toLowerCase() + '?'; }
+    else if (kind === 'pizza') { a = PARTS[any(d < 5 ? 2 : d < 6 ? 3 : 5)]; b = [4, 6, 8, 12].filter(function (n) { return n % a[2] === 0 && (d < 5 ? n < 5 : d < 7 ? n > 4 && n < 9 : n > 5); }); q.cut = b[any(b.length)]; q.part = a; q.right = q.cut * a[1] / a[2]; q.text = 'I can have ' + a[0] + ' of this pizza. Which slices are mine?'; }
+    else if (kind === 'gap') { a = d < 5 ? 20 : d < 7 ? 40 : d < 9 ? 100 : 100 + (d - 8) * 20; b = within(3, d < 5 ? 9 : d < 7 ? 15 : d < 9 ? 30 : 30 + (d - 8) * 8); i = within(3, a - b); q.right = b; q.sum = d > 4 && any(2) ? any(2) ? [i + b, '&minus;', '?', i] : (q.right = i + b, ['?', '&minus;', b, i]) : any(2) ? [i, '+', '?', i + b] : ['?', '+', i, i + b]; q.opts = near(q.right, d < 6 ? 3 : 4); q.text = 'One number is missing. Can you find it?'; }
+    else if (kind === 'bags') { q.k = d < 7 ? 2 + any(3) : 3 + any(3); q.each = d < 7 ? 2 + any(4) : d < 9 ? [5, 6, 10][any(3)] : d - 5 + any(7); q.shut = d > 5; q.right = q.k * q.each; q.opts = [q.right, q.right + q.each]; while (q.opts.length < 4) { a = q.opts.length < 3 ? q.k + q.each : Math.max(1, q.right - q.each); while (q.opts.indexOf(a) >= 0) a++; q.opts.push(a); } q.opts = shuffle(q.opts); q.text = q.k + ' bags with ' + q.each + ' apples each. How many apples?'; }
+    else { q.i = any(SAD.length); a = SAD[q.i]; q.opts = shuffle(d < 4 ? [a[1][0], a[1][1], a[2]] : [a[1][any(2)], a[2], a[3]]); q.text = a[0]; }
     return q;
   }
-  function words(h, m) { return m === 0 ? h + "\u00a0o'clock" : m === 30 ? 'half past ' + h : m === 15 ? 'quarter past ' + h : 'quarter to ' + (h % 12 + 1); }
+  // what a question is about, so the same one does not come back soon
+  function mark(q) { return q.kind + ':' + (q.word || (q.kind === 'kind' ? q.i : q.kind === 'clock' ? q.h + '.' + q.m : q.kind === 'next' ? q.row.join('') : q.kind === 'pizza' ? q.part[0] + q.cut : q.kind === 'share' || q.kind === 'bags' ? q.k + 'x' + q.each : q.kind === 'order' ? q.nums.join() : q.kind === 'gap' ? q.sum.join('') : q.list[0][0])); }
+  function fresh(kind) { var q, tries = 0, old = s.seen.slice(-40); do { q = make(kind); } while (old.indexOf(mark(q)) >= 0 && ++tries < 60); return q; }
+  // three kinds for today: the new ones first, then those we have not seen for the longest time
+  function today() {
+    var d = s.day, news = d > 1 && NEW[d] || [], known = []; Object.keys(NEW).forEach(function (n) { if (n <= d) known = known.concat(NEW[n]); });
+    function last(k) { for (var i = s.seen.length - 1; i >= 0; i--) if (s.seen[i].split(':')[0] === k) return i; return -1; }
+    return news.concat(shuffle(known.filter(function (k) { return news.indexOf(k) < 0; })).sort(function (a, b) { return last(a) - last(b); })).slice(0, 3).map(function (k, i, l) { return i === 2 && d > 8 && l.indexOf('sums') < 0 && l.indexOf('gap') < 0 && l.indexOf('bags') < 0 ? last('sums') < last('gap') ? 'sums' : 'gap' : k; }); // from day 9 there is always one with bigger numbers
+  }
+  function words(h, m) { var to = h % 12 + 1; return m === 0 ? h + "\u00a0o'clock" : m === 30 ? 'half past ' + h : m === 15 ? 'quarter past ' + h : m === 45 ? 'quarter to ' + to : m < 30 ? m + ' past ' + h : 60 - m + ' to ' + to; }
 
   // ----- the pupils -----
   function limb(d, f, w) { return ln(d, K, w || 14) + ln(d, f, (w || 14) - 4.6); }
@@ -129,9 +181,7 @@ function startTeacher(box) {
   }
   function begin() {
     if (s.cast.length !== kit.PER_DAY || s.ask.length !== kit.PER_DAY) {
-      var kinds = ['sums', 'spell', 'clock']; if (s.day > 1) kinds.push('share'); if (s.day > 2) kinds.push('order'); if (s.day > 3) kinds.push('rhyme');
-      var fresh = { 2: 'share', 3: 'order', 4: 'rhyme' }[s.day], set = shuffle(kinds).slice(0, 3); while (set.length < 3) set.push(['sums', 'spell'][any(2)]); if (fresh && set.indexOf(fresh) < 0) set[0] = fresh;
-      s.cast = shuffle(ANIMALS.names.map(function (n, i) { return i; })).slice(0, kit.PER_DAY); s.ask = shuffle(set.concat('kind')).map(make); s.done = []; kit.save();
+      s.cast = shuffle(ANIMALS.names.map(function (n, i) { return i; })).slice(0, kit.PER_DAY); s.ask = shuffle(today().concat('kind')).map(fresh); s.seen = s.seen.concat(s.ask.map(mark)).slice(-80); s.done = []; kit.save();
     }
     kit.top(); rest();
   }
@@ -154,22 +204,21 @@ function startTeacher(box) {
         if (b.dataset.n) { if (found) return; if (Number(b.dataset.n) !== q.bad) { b.classList.add('is-ok'); b.disabled = true; oops('That one is right! Look for the wrong one.'); return; }
           found = true; tone(SOUND.pop); b.classList.add('is-bad'); kit.hint('You found it! What is the right answer?'); work.querySelector('.tc-opts').innerHTML = q.opts.map(function (o) { return '<button type="button" class="tc-tile" data-o="' + o + '">' + o + '</button>'; }).join(''); return; }
         if (Number(b.dataset.o) === q.list[q.bad][1]) { var x = work.querySelector('.is-bad'); x.classList.remove('is-bad'); x.classList.add('is-ok'); x.querySelector('b').textContent = b.dataset.o; win('Oh, now I get it. Thank you!'); }
-        else { b.disabled = true; oops('Not quite. Count it on your fingers.'); }
+        else { b.disabled = true; oops(q.list[q.bad][1] > 12 ? 'Not quite. Try it in small steps.' : 'Not quite. Count it on your fingers.'); }
       });
     },
     spell: function (q) {
       var at0 = 0;
-      desk('<div class="tc-word"><svg viewBox="-34 -34 68 64" width="104" role="img" aria-label="' + q.word.toLowerCase() + '">' + PIC[q.word]() + '</svg><div class="tc-slots">' + q.word.split('').map(function () { return '<i></i>'; }).join('') + '</div></div><div class="tc-opts">' + q.tiles.map(function (l) { return '<button type="button" class="tc-tile" data-l="' + l + '">' + l + '</button>'; }).join('') + '</div>', 'Tap the letters in order.');
+      desk('<div class="tc-word' + (q.word.length > 4 ? ' is-long' : '') + '"><svg viewBox="-34 -34 68 64" width="104" role="img" aria-label="' + q.word.toLowerCase() + '">' + PIC[q.word]() + '</svg><div class="tc-slots">' + q.word.split('').map(function () { return '<i></i>'; }).join('') + '</div></div><div class="tc-opts">' + q.tiles.map(function (l) { return '<button type="button" class="tc-tile" data-l="' + l + '">' + l + '</button>'; }).join('') + '</div>', 'Tap the letters in order.');
       onTap(function (b) { if (b.dataset.l !== q.word[at0]) { oops(at0 ? 'Not that one. Say the word slowly.' : 'Not that one. What sound comes first?'); return; } tone(SOUND.pop); var i = work.querySelectorAll('.tc-slots i')[at0++]; i.textContent = b.dataset.l; i.className = 'is-in'; b.disabled = true; if (at0 === q.word.length) win(q.word + '! I can spell it now!'); });
     },
     clock: function (q) {
-      var h = q.sh, m = q.m === 0 ? 30 : 0;
-      desk('<div class="tc-clock"><svg viewBox="-54 -54 108 108" width="168" aria-hidden="true">' + c(0, 0, 50, '#FFC94F') + c(0, 0, 43, '#fff', T) + '<g fill="' + K + '" ' + FONT + ' font-size="11.5" text-anchor="middle">' + many(12, function (i) { var a = (i + 1) * Math.PI / 6; return '<text x="' + (34 * Math.sin(a)).toFixed(1) + '" y="' + (4 - 34 * Math.cos(a)).toFixed(1) + '">' + (i + 1) + '</text>'; }) + '</g><g class="tc-h">' + ln('M0 3 V-17', '#E5705F', 5.5) + '</g><g class="tc-m">' + ln('M0 4 V-26', '#3F78B5', 3.6) + '</g>' + c(0, 0, 3.4, K, '') + '</svg><div><div class="tc-turn"><b class="is-hour">Hour</b><button type="button" class="tc-tile" data-h="-1" aria-label="Hour back">&minus;</button><button type="button" class="tc-tile" data-h="1" aria-label="Hour forward">+</button></div><div class="tc-turn"><b class="is-min">Minutes</b><button type="button" class="tc-tile" data-m="-1" aria-label="Minutes back">&minus;</button><button type="button" class="tc-tile" data-m="1" aria-label="Minutes forward">+</button></div><button type="button" class="jg-btn" data-check>Check</button></div></div>', 'Show ' + words(q.h, q.m) + '.');
+      var h = q.sh, m = q.sm === undefined ? q.m === 0 ? 30 : 0 : q.sm, step = q.step || 30;
+      desk('<div class="tc-clock"><svg viewBox="-54 -54 108 108" width="168" aria-hidden="true">' + c(0, 0, 50, '#FFC94F') + c(0, 0, 43, '#fff', T) + '<g fill="' + K + '" ' + FONT + ' font-size="11.5" text-anchor="middle">' + many(12, function (i) { var a = (i + 1) * Math.PI / 6; return '<text x="' + (34 * Math.sin(a)).toFixed(1) + '" y="' + (4 - 34 * Math.cos(a)).toFixed(1) + '">' + (i + 1) + '</text>'; }) + '</g><g class="tc-h">' + ln('M0 3 V-17', '#E5705F', 5.5) + '</g><g class="tc-m">' + ln('M0 4 V-26', '#3F78B5', 3.6) + '</g>' + c(0, 0, 3.4, K, '') + '</svg><div><div class="tc-turn"><b class="is-hour">Hour</b><button type="button" class="tc-tile" data-h="-1" aria-label="Hour back">&minus;</button><button type="button" class="tc-tile" data-h="1" aria-label="Hour forward">+</button></div><div class="tc-turn"><b class="is-min">Minutes</b><button type="button" class="tc-tile" data-m="-1" aria-label="Minutes back">&minus;</button><button type="button" class="tc-tile" data-m="1" aria-label="Minutes forward">+</button></div><button type="button" class="jg-btn" data-check>Check</button></div></div>', q.later ? 'The clock shows the time now. Move it ' + (q.later === 1 ? 'one hour' : q.later + ' hours') + ' later.' : 'Show ' + words(q.h, q.m) + '.');
       function hands() { work.querySelector('.tc-h').style.transform = 'rotate(' + (h * 30 + m / 2) + 'deg)'; work.querySelector('.tc-m').style.transform = 'rotate(' + m * 6 + 'deg)'; } hands();
-      var step = s.day < 5 ? 30 : 15;
       onTap(function (b) {
         if (b.dataset.h) h = (h + Number(b.dataset.h) + 11) % 12 + 1; else if (b.dataset.m) m = (m + Number(b.dataset.m) * step + 60) % 60;
-        else { if (h === q.h && m === q.m) win("That's " + words(q.h, q.m) + '! Thank you!'); else oops(m !== q.m ? 'Look at the long blue hand. ' + { 0: 'It points to 12.', 15: 'It points to 3.', 30: 'It points to 6.', 45: 'It points to 9.' }[q.m] : 'Look at the short red hand. It shows the hour.'); return; }
+        else { if (h === q.h && m === q.m) win("That's " + words(q.h, q.m) + '! Thank you!'); else oops(m !== q.m ? 'Look at the long blue hand. It points to ' + (q.m / 5 || 12) + '.' : q.later ? 'Count the hours one by one with the plus button.' : 'Look at the short red hand. It shows the hour.'); return; }
         tone(SOUND.pop); hands();
       });
     },
@@ -190,17 +239,37 @@ function startTeacher(box) {
       });
     },
     order: function (q) {
-      var sorted = q.nums.slice().sort(function (a, b) { return a - b; }), n = 0;
-      desk('<div class="tc-slots">' + sorted.map(function () { return '<i></i>'; }).join('') + '</div><div class="tc-opts">' + q.nums.map(function (v) { return '<button type="button" class="tc-tile" data-v="' + v + '">' + v + '</button>'; }).join('') + '</div>', 'Start with the smallest number.');
-      onTap(function (b) { if (Number(b.dataset.v) !== sorted[n]) { oops('There is a smaller one. Look again.'); return; } tone(SOUND.pop); var i = work.querySelectorAll('.tc-slots i')[n++]; i.textContent = b.dataset.v; i.className = 'is-in'; b.disabled = true; if (n === sorted.length) win('Smallest to biggest. Thank you!'); else kit.hint('What comes next?'); });
+      var sorted = q.nums.slice().sort(function (a, b) { return q.down ? b - a : a - b; }), n = 0;
+      desk('<div class="tc-slots">' + sorted.map(function () { return '<i></i>'; }).join('') + '</div><div class="tc-opts is-five">' + q.nums.map(function (v) { return '<button type="button" class="tc-tile" data-v="' + v + '">' + v + '</button>'; }).join('') + '</div>', q.down ? 'Start with the biggest number.' : 'Start with the smallest number.');
+      onTap(function (b) { if (Number(b.dataset.v) !== sorted[n]) { oops(q.down ? 'There is a bigger one. Look again.' : 'There is a smaller one. Look again.'); return; } tone(SOUND.pop); var i = work.querySelectorAll('.tc-slots i')[n++]; i.textContent = b.dataset.v; i.className = 'is-in'; b.disabled = true; if (n === sorted.length) win(q.down ? 'Biggest to smallest. Thank you!' : 'Smallest to biggest. Thank you!'); else kit.hint('What comes next?'); });
     },
     rhyme: function (q) {
       desk('<div class="tc-word"><svg viewBox="-34 -34 68 64" width="104" aria-hidden="true">' + PIC[q.word]() + '</svg><b class="tc-say">' + q.word.toLowerCase() + '</b></div><div class="tc-opts">' + q.opts.map(function (o) { return '<button type="button" class="tc-tile is-word" data-o="' + o + '">' + o + '</button>'; }).join('') + '</div>', 'Say them out loud. Which ones end the same?');
       onTap(function (b) { if (b.dataset.o === q.right) win(q.word.toLowerCase() + ', ' + q.right + '! They rhyme!'); else { b.disabled = true; oops('Not that one. Say "' + q.word.toLowerCase() + ', ' + b.dataset.o + '" out loud.'); } });
     },
+    next: function (q) {
+      desk('<div class="tc-row">' + q.row.map(function (n, i) { return i === q.hole ? '<i>?</i>' : shape(q.parts[n]); }).join('') + '</div><div class="tc-opts">' + q.opts.map(function (n) { return '<button type="button" class="tc-tile is-shape" data-o="' + n + '" aria-label="Shape ' + (n + 1) + '">' + shape(q.parts[n]) + '</button>'; }).join('') + '</div>', 'Look for the part that comes again and again.');
+      onTap(function (b) { if (Number(b.dataset.o) === q.row[q.hole]) { work.querySelector('.tc-row i').outerHTML = shape(q.parts[q.row[q.hole]]); win('Yes! That is my pattern!'); } else { b.disabled = true; oops('Not that one. Say the pattern out loud from the start.'); } });
+    },
+    pizza: function (q) {
+      var mine = [], say2 = q.part[0][0].toUpperCase() + q.part[0].slice(1) + ' means: make ' + q.part[2] + ' equal parts and take ' + q.part[1] + '.';
+      desk('<svg class="tc-pizza" viewBox="-52 -52 104 104"></svg><button type="button" class="jg-btn" data-check>Check</button>', 'Tap the slices, then tap Check.');
+      var v = work.querySelector('.tc-pizza'); function draw() { v.innerHTML = pizza(q.cut, mine); work.querySelector('[data-check]').disabled = !mine.length; } draw();
+      function pick(ev) { var g = ev.target.closest('[data-p]'); if (!g || busy || ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return; ev.preventDefault(); var i = Number(g.dataset.p), at1 = mine.indexOf(i); if (at1 < 0) mine.push(i); else mine.splice(at1, 1); tone(SOUND.pop); draw(); if (ev.type === 'keydown') v.querySelector('[data-p="' + i + '"]').focus(); }
+      v.addEventListener('click', pick); v.addEventListener('keydown', pick);
+      onTap(function () { if (mine.length === q.right) win('Yum! That is ' + q.part[0] + '!'); else oops((mine.length > q.right ? 'Too many. ' : 'Not enough. ') + say2); });
+    },
+    gap: function (q) {
+      desk('<div class="tc-sum">' + [q.sum[0], q.sum[1], q.sum[2], '=', q.sum[3]].map(function (x) { return x === '?' ? '<i>?</i>' : '<b>' + x + '</b>'; }).join('') + '</div><div class="tc-opts">' + q.opts.map(function (o) { return '<button type="button" class="tc-tile" data-o="' + o + '">' + o + '</button>'; }).join('') + '</div>', 'Which number fits in the box?');
+      onTap(function (b) { if (Number(b.dataset.o) === q.right) { var i = work.querySelector('.tc-sum i'); i.textContent = q.right; i.className = 'is-in'; win('It fits! Thank you!'); } else { b.disabled = true; oops('Not that one. Put it in the box and try the sum.'); } });
+    },
+    bags: function (q) {
+      desk('<div class="tc-bags">' + many(q.k, function () { return '<svg viewBox="-30 -32 60 60" aria-hidden="true">' + bag(q.each, q.shut) + '</svg>'; }) + '</div><div class="tc-opts">' + q.opts.map(function (o) { return '<button type="button" class="tc-tile" data-o="' + o + '">' + o + '</button>'; }).join('') + '</div>', q.shut ? 'Every bag has ' + q.each + ' apples inside.' : 'How many apples are there all together?');
+      onTap(function (b) { if (Number(b.dataset.o) === q.right) win(q.right + ' apples! Thank you!'); else { b.disabled = true; oops('Not quite. Count in steps of ' + q.each + ': ' + q.each + ', ' + q.each * 2 + '...'); } });
+    },
     kind: function (q) {
       desk('<div class="tc-kind">' + q.opts.map(function (o, i) { return '<button type="button" data-o="' + i + '">' + o + '</button>'; }).join('') + '</div>', 'What would you say to ' + name(now) + '?');
-      onTap(function (b) { if (q.opts[b.dataset.o] === SAD[q.i][2]) { b.disabled = true; oops('That could hurt. How would you feel?'); } else { b.classList.add('is-ok'); win('Thank you. I feel better now.'); } });
+      onTap(function (b) { if (SAD[q.i][1].indexOf(q.opts[b.dataset.o]) < 0) { b.disabled = true; oops(q.opts[b.dataset.o] === SAD[q.i][2] ? 'That could hurt. How would you feel?' : 'That does not help much. What would you like to hear?'); } else { b.classList.add('is-ok'); win('Thank you. I feel better now.'); } });
     }
   };
   kids.addEventListener('click', function (ev) { var g = ev.target.closest('[data-kid]'); if (g) open(Number(g.dataset.kid)); });

@@ -121,7 +121,7 @@ var JOB = (function () {
   // o: { job, place, save, scene, front, last (icon of the 5th visitor), news(day) }
   function run(box, o) {
     var SAVE = saveName(o.job, o.save);
-    var PER_DAY = o.count || 5, s = { coins: 0, day: 1, done: [], today: 0, cast: [], ask: [] };
+    var PER_DAY = o.count || 5, s = { coins: 0, day: 1, done: [], today: 0, cast: [], ask: [], seen: [] };
     try { var old = JSON.parse(localStorage.getItem(SAVE)); if (old && old.day > 0 && old.coins >= 0 && Array.isArray(old.done)) Object.keys(s).forEach(function (k) { if (old[k] !== undefined) s[k] = old[k]; }); } catch (err) {}
     purse(s);
     box.className = 'jg jg-' + o.job.toLowerCase();

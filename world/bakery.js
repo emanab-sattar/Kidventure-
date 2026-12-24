@@ -106,9 +106,9 @@ var BAKERY = (function () {
 function startBakery(box) {
   var B = BAKERY, F = B.FOOD, SAVE = JOB.saveName('Baker', 'kidventure-bakery-preview');
   var PER_DAY = 5, CAKE = 8, STOCK_MAX = 12, BOX_MAX = 10, GOLD = 4500; // oven times in milliseconds
-  function toasty() { return Math.max(8000, 11000 - (s.day - 1) * 500); } // the golden time gets shorter every day
+  function toasty() { return Math.max(6500, 11000 - (s.day - 1) * 500); } // the golden time gets shorter every day
   function burnt() { return toasty() + 4000; }
-  function pace() { return s.day < 2 ? 1.5 : s.day < 3 ? 1.2 : Math.max(.7, 1.05 - (s.day - 3) * .06); } // how patient people are
+  function pace() { return s.day < 2 ? 1.5 : s.day < 3 ? 1.2 : (s.day < 10 ? Math.max(.62, 1.05 - (s.day - 3) * .06) : Math.max(.42, .62 - (s.day - 9) * .012)); } // how patient people are
   function low(k) { return Math.max(1, F[k].price - 1); } // you can go 1 coin down or 1 coin up
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var s = { coins: 0, day: 1, served: 0, known: 3, stock: { cookie: 4, croissant: 4, cupcake: 4 }, price: {}, today: 0, marks: [] };
@@ -209,7 +209,7 @@ function startBakery(box) {
 
   // ----- the customers -----
   function newOrder() {
-    var d = s.day, kinds = d < 2 ? (s.served ? 1 + any(2) : 1) : d < 3 ? 2 : d < 6 ? 2 + any(2) : 2 + any(3), most = d < 2 ? 3 : d < 4 ? 4 : 5, left = Math.min(9, 4 + d), list = {}, note = '', foods = B.RECIPES.slice(0, s.known), secs = 12, first = d === 1 && !s.served;
+    var d = s.day, kinds = d < 2 ? (s.served ? 1 + any(2) : 1) : d < 3 ? 2 : d < 6 ? 2 + any(2) : d < 8 ? 2 + any(3) : 3 + any(2), most = d < 2 ? 3 : d < 4 ? 4 : 5, left = Math.min(d < 8 ? 9 : 10, 4 + d), list = {}, note = '', foods = B.RECIPES.slice(0, s.known), secs = 12, first = d === 1 && !s.served;
     while (kinds-- > 0 && left > 0) {
       var k = foods.splice(any(foods.length), 1)[0], n = Math.min(left, 1 + any(most)), dear = s.price[k] - F[k].price;
       if (dear > 0 && n > 1 && Math.random() < .6) { n = 1; note = 'Ooh, that costs a lot. Just one ' + F[k].name + ', please!'; }
@@ -217,7 +217,7 @@ function startBakery(box) {
       left -= n; secs += 3 + n * 3 + (F[k].tops ? n * 2.5 : 0) + (s.stock[k] < n ? 9 : 0);
       if (F[k].tops) { var t = Object.keys(B.TOPS), a = t.splice(any(3), 1)[0], b = d > 1 && n > 1 && any(3) ? 1 + any(n - 1) : 0; list[k + ':' + a] = n - b; if (b) list[k + ':' + t[any(2)]] = b; } else list[k] = n;
     }
-    var rush = d > 1 && Math.random() < .3; if (rush) note = 'I am in a hurry! Quick, please!';
+    var rush = d > 1 && Math.random() < (d < 6 ? .3 : .45); if (rush) note = 'I am in a hurry! Quick, please!';
     return { list: list, note: note, rush: rush, ms: secs * 1000 * pace() * (rush ? .72 : 1) * (first ? 1.5 : 1) };
   }
   function said(o) { if (Object.keys(o.list).length > 3) return 'All of these'; return Object.keys(o.list).map(function (k) { var a = k.split(':'), n = o.list[k]; return n + ' ' + (a[1] ? a[1] + ' ' : '') + word(a[0], n); }).join(', ').replace(/, ([^,]*)$/, ' and $1'); }
@@ -257,14 +257,16 @@ function startBakery(box) {
   // ----- customer number 5 wants a birthday cake -----
   async function party() {
     var creams = Object.keys(B.CREAMS), tops = ['strawberry', 'blueberry', 'flower', 'heart'];
-    var want = { cream: creams[any(4)], top: tops[any(4)], candles: 3 + any(s.day < 2 ? 4 : 7) }, mine = { cream: '', top: '', candles: 0 };
-    bubble('It is my birthday! I am ' + want.candles + ' today!'); hint('A birthday cake! This one pays ' + CAKE + ' coins.'); await wait(1900); if (closePick) closePick();
+    var want = { cream: creams[any(4)], top: tops[any(4)], candles: 3 + any(s.day < 2 ? 4 : 7) }, mine = { cream: '', top: '', candles: 0 }, ago = s.day < 5 ? 0 : s.day < 7 ? 1 : 1 + any(3), riddle = ago ? (ago === 1 ? 'Last year I was ' : ago + ' years ago I was ') + (want.candles - ago) + '.' : '';
+    if (ago && want.candles <= ago) { want.candles = ago + 3; riddle = (ago === 1 ? 'Last year I was ' : ago + ' years ago I was ') + '3.'; }
+    if (s.day > 9 && any(2)) { var pal = 1 + any(want.candles - 1); riddle = 'My brother is ' + pal + '. I am ' + (want.candles - pal) + (want.candles - pal > 1 ? ' years' : ' year') + ' older.'; ago = 1; }
+    bubble(ago ? 'It is my birthday! ' + riddle + ' How old am I now?' : 'It is my birthday! I am ' + want.candles + ' today!'); hint('A birthday cake! This one pays ' + CAKE + ' coins.'); await wait(ago ? 2900 : 1900); if (closePick) closePick();
     paused = true; party0 = true; over.hidden = false;
     function icon(x, art) { return '<svg viewBox="' + x + '" aria-hidden="true">' + art + '</svg>'; }
     var A = ART, bag = function (f) { return icon('0 0 40 52', A.p('M6 6 C14 2 26 2 34 6 L24 40 H16 Z', '#FFFDF8') + A.p('M9 15 C16 12 24 12 31 15 L24 40 H16 Z', f, '') + A.p('M6 6 C14 2 26 2 34 6 L24 40 H16 Z', 'none') + A.p('M16 40 H24 L21.6 49 H18.4 Z', '#C9D2E6', A.T)); }, bowl = function (t) { return icon('0 0 56 48', [[17, 20], [28, 15], [39, 20], [23, 25], [34, 25]].map(function (d) { return B.topping(t, d[0], d[1], 1.35); }).join('') + A.p('M6 26 H50 C49 40 40 45 28 45 C16 45 7 40 6 26 Z', '#A9CFF3') + A.ln('M12 31 C14 37 18 40 23 41', '#fff', 2.4)); };
-    over.innerHTML = '<div class="bk-card bk-party" role="dialog" aria-label="Make the birthday cake"><h3>Make the same cake!</h3>' + say.querySelector('.bk-time').outerHTML + '<div class="bk-cakes"><figure><figcaption>They want this</figcaption>' + icon('4 0 152 156', B.bigCake(want)) + '</figure><figure><figcaption>Your cake</figcaption><span data-mine></span></figure></div>' +
+    over.innerHTML = '<div class="bk-card bk-party" role="dialog" aria-label="Make the birthday cake"><h3>Make the same cake!</h3>' + say.querySelector('.bk-time').outerHTML + '<div class="bk-cakes"><figure><figcaption>They want this</figcaption>' + icon('4 0 152 156', B.bigCake(ago ? { cream: want.cream, top: want.top, candles: 0 } : want)) + '</figure><figure><figcaption>Your cake</figcaption><span data-mine></span></figure></div>' +
       '<div class="bk-tools"><div>' + creams.map(function (k) { return '<button type="button" data-cream="' + k + '" aria-label="' + k + ' cream">' + bag(B.CREAMS[k]) + '</button>'; }).join('') + '</div><div>' + tops.map(function (k) { return '<button type="button" data-top="' + k + '" aria-label="' + k + ' on top">' + bowl(k) + '</button>'; }).join('') + '</div>' +
-      '<div class="bk-candles"><button type="button" data-candle="-1" aria-label="Take a candle away">&minus;</button><span>Candles <b data-count>0</b></span><button type="button" data-candle="1" aria-label="Add a candle">+</button></div></div><p class="bk-note" aria-live="polite">Squeeze on the cream, add the toppings, count the candles.</p><button type="button" class="bk-go" data-done>Give the cake!</button></div>';
+      '<div class="bk-candles"><button type="button" data-candle="-1" aria-label="Take a candle away">&minus;</button><span>Candles <b data-count>0</b></span><button type="button" data-candle="1" aria-label="Add a candle">+</button></div></div><p class="bk-note" aria-live="polite">' + (ago ? riddle + ' How many candles now?' : 'Squeeze on the cream, add the toppings, count the candles.') + '</p><button type="button" class="bk-go" data-done>Give the cake!</button></div>';
     var spot = over.querySelector('[data-mine]'), note = over.querySelector('.bk-note');
     function draw() { spot.innerHTML = icon('4 0 152 156', B.bigCake(mine)); over.querySelector('[data-count]').textContent = mine.candles; over.querySelectorAll('[data-cream],[data-top]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.cream ? b.dataset.cream === mine.cream : b.dataset.top === mine.top); }); }
     draw(); startClock((16 + want.candles * 1.6) * 1000 * pace());
@@ -273,7 +275,7 @@ function startBakery(box) {
       if (b.dataset.cream) { mine.cream = b.dataset.cream; tone(SOUND.pop); note.textContent = ''; } else if (b.dataset.top) { mine.top = b.dataset.top; tone(SOUND.pop); note.textContent = ''; }
       else if (b.dataset.candle) { mine.candles = Math.max(0, Math.min(9, mine.candles + Number(b.dataset.candle))); tone(SOUND.pop); note.textContent = ''; }
       else {
-        var bad = mine.cream !== want.cream ? 'Look at the cream color again.' : mine.top !== want.top ? 'Look at the toppings again.' : mine.candles !== want.candles ? 'Count the candles again. They are ' + want.candles + ' years old!' : '';
+        var bad = mine.cream !== want.cream ? 'Look at the cream color again.' : mine.top !== want.top ? 'Look at the toppings again.' : mine.candles !== want.candles ? ago ? 'Not yet. ' + riddle + ' Count on from there.' : 'Count the candles again. They are ' + want.candles + ' years old!' : '';
         if (bad) { note.textContent = 'Almost! ' + bad; note.classList.remove('is-oops'); void note.offsetWidth; note.classList.add('is-oops'); tone(SOUND.oops); return; }
         over.hidden = true; over.innerHTML = ''; over.onclick = null; paused = false; paid(CAKE, 'My dream cake! Thank you!'); return;
       }

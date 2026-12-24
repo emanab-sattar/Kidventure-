@@ -57,9 +57,10 @@ function startSoftware(box) {
   }
   function floor(d, turns) {
     for (var t = 0; t < 4000; t++) {
-      var w = d < 3 ? 4 : 5, h = d < 2 ? 3 : 4, cells = shuffle(Array.from({ length: w * h }, function (x, i) { return [i % w, Math.floor(i / w)]; })), m = { w: w, h: h, from: cells[0], to: cells[1], wet: cells.slice(3, 5 + Math.min(3, d)), key: d > 2 && any(2) ? cells[2] : null }, a = solve(m);
+      var w = d < 3 ? 4 : d < 8 ? 5 : d < 13 ? 6 : 7, h = d < 2 ? 3 : d < 9 ? 4 : d < 15 ? 5 : 6, cells = shuffle(Array.from({ length: w * h }, function (x, i) { return [i % w, Math.floor(i / w)]; })), m = { w: w, h: h, from: cells[0], to: cells[1], wet: cells.slice(3, 5 + (d < 6 ? Math.min(3, d) : d < 9 ? 4 : d < 13 ? 6 : 8 + Math.min(4, Math.floor((d - 13) / 2)))), key: d > 6 || d > 2 && any(2) ? cells[2] : null }, a = solve(m);
       if (a && a.length >= turns[0] && a.length <= turns[1]) { m.best = a; return m; }
     }
+    if (turns[0] > 2) return floor(d, [turns[0] - 1, turns[1] - 1]);
     return { w: 4, h: 3, from: [0, 2], to: [2, 0], wet: [[0, 0]], key: null, best: [['r', 2], ['u', 2]] };
   }
   function loose(prog) { return prog.reduce(function (o, b) { for (var i = 0; i < b[1]; i++) o.push([b[0], 1]); return o; }, []); }
@@ -67,21 +68,21 @@ function startSoftware(box) {
   // ----- the throw: Bolt stands left, the ball flies in a real curve. Power 1 to 5, height low, middle or high -----
   var X0 = 74, Y0 = 146, RIM = 170, HIGH = { low: ['Low', 30], mid: ['Middle', 45], high: ['High', 65] };
   function fly(q, power, high) { // every point of the way, and how it ends
-    var a = HIGH[high][1] * Math.PI / 180, v = Math.sqrt(82 + power * 50), vx = v * Math.cos(a), vy = v * Math.sin(a), way = [], t = 0, x, y;
+    var a = HIGH[high][1] * Math.PI / 180, v = Math.sqrt(82 + power * (q.steps > 5 ? 32 : 50)), vx = v * Math.cos(a), vy = v * Math.sin(a), way = [], t = 0, x, y;
     for (;;) { t += .35; x = X0 + vx * t; y = Y0 - vy * t + t * t / 2; if (q.wall && x > q.wall[0] - 15 && x < q.wall[0] + 15 && y > q.wall[1] - 8) return { way: way, end: 'wall' }; way.push([x, y]); if (y >= RIM && t * 1 > vy) { var off = x - q.at; return { way: way, end: Math.abs(off) <= 20 ? 'ok' : off < 0 ? 'short' : 'far' }; } }
   }
   function throwing(d) {
     for (;;) {
-      var high = d < 2 ? 'mid' : d < 3 ? keys(HIGH)[any(3)] : 'high', power = 1 + any(5), q = { kind: 'throw', at: 0, heights: d > 1 }, w = fly(q, power, high).way; q.at = Math.round(w[w.length - 1][0]);
+      var high = d < 2 ? 'mid' : d < 3 || d > 7 ? keys(HIGH)[any(3)] : 'high', steps = d < 6 ? 5 : 8, power = 1 + any(steps), q = { kind: 'throw', at: 0, heights: d > 1, steps: steps }, w = fly(q, power, high).way; q.at = Math.round(w[w.length - 1][0]);
       if (q.at < 170 || q.at > 408) continue;
-      if (d > 2) { q.wall = [Math.round(X0 + (q.at - X0) * .48), 0]; q.wall[1] = Math.round(Math.min.apply(0, w.map(function (a) { return a[1]; })) + 24); }
+      if (d > 2 && high !== 'low') { q.wall = [Math.round(X0 + (q.at - X0) * .48), 0]; q.wall[1] = Math.round(Math.min.apply(0, w.map(function (a) { return a[1]; })) + (d > 7 && high === 'mid' ? 16 : 24)); }
       if (fly(q, power, high).end === 'ok') return q;
     }
   }
   function day(d) {
-    var list = shuffle(Object.keys(THINGS)), turns = d < 2 ? [2, 2] : d < 4 ? [2, 3] : [3, 4];
+    var list = shuffle(Object.keys(THINGS)), turns = d < 2 ? [2, 2] : d < 4 ? [2, 3] : d < 6 ? [3, 4] : d < 9 ? [4, 5] : [Math.min(9, 5 + Math.floor((d - 9) / 2)), Math.min(10, 6 + Math.floor((d - 9) / 2))];
     function walk(i) { var q = { kind: 'walk', map: floor(d, turns), thing: list[i], loops: d > 1 }; q.max = q.loops ? q.map.best.length : 0; q.text = q.map.key ? 'My ' + THINGS[q.thing][0] + ' is locked up! Get the key first.' : ['Can your robot fetch my ', 'Oh no, I lost my ', 'Please find my '][i % 3] + THINGS[q.thing][0] + (i % 3 ? '!' : '?'); q.bye = 'My ' + THINGS[q.thing][0] + '! Thank you, Bolt!'; return q; }
-    function bug(i) { var q = { kind: 'bug', map: floor(d, turns), thing: list[i] }, ok = d > 1 ? q.map.best.map(function (b) { return b.slice(); }) : loose(q.map.best), at, k; for (var t = 0; t < 99; t++) { q.prog = ok.map(function (b) { return b.slice(); }); at = any(ok.length); k = shuffle(Object.keys(DIR).filter(function (x) { return x !== ok[at][0]; }))[0]; q.prog[at][0] = k; if (run(q.map, q.prog).why !== 'ok') break; } q.text = 'My robot goes the wrong way. Can you find the bug?'; q.bye = 'You fixed it! You are so clever!'; return q; }
+    function bug(i) { var q = { kind: 'bug', map: floor(d, turns), thing: list[i] }, ok = d > 1 ? q.map.best.map(function (b) { return b.slice(); }) : loose(q.map.best), k; for (var t = 0; t < 99; t++) { q.prog = ok.map(function (b) { return b.slice(); }); q.bugs = d < 6 ? 1 : d < 11 ? 2 : 3; shuffle(ok.map(function (b, n) { return n; })).slice(0, q.bugs).forEach(function (at) { k = shuffle(Object.keys(DIR).filter(function (x) { return x !== ok[at][0]; }))[0]; q.prog[at][0] = k; }); if (run(q.map, q.prog).why !== 'ok') break; } q.text = q.bugs > 1 ? 'My robot goes the wrong way. Can you find the ' + q.bugs + ' bugs?' : 'My robot goes the wrong way. Can you find the bug?'; q.bye = 'You fixed it! You are so clever!'; return q; }
     var so = throwing(d); so.text = so.wall ? 'A wall is in the way! Can Bolt throw my ball over it?' : 'Can Bolt throw my ball into the basket?'; so.bye = 'Right in the basket! Hooray!';
     return shuffle([walk(0), walk(1), bug(2), so]).concat({ kind: 'dance', text: 'It is party time! Can you teach Bolt to dance?', bye: 'What a dance! Let us have a party!' });
   }
@@ -130,7 +131,7 @@ function startSoftware(box) {
     },
     bug: function (q, api) {
       var prog = q.prog, ran = false; api.first = true;
-      api.desk(how([['Press Go'], ['Turn the wrong arrow'], ['Press Go again'], [(q.map.key ? 'Get the key, then the ' : 'Bolt gets the ') + THINGS[q.thing][0]]]) + '<div class="dk-side">' + drawFloor(q.map, q) + '<div><p>One arrow is wrong. Tap it to turn it.</p><div class="rb-code" aria-label="The code with a bug"></div><button type="button" class="jg-btn" data-go>Go!</button></div></div>', (q.map.key ? 'Bolt must get the key, then the ' : 'Bolt must reach the ') + THINGS[q.thing][0] + '. Press Go and watch.');
+      api.desk(how([['Press Go'], [q.bugs > 1 ? 'Turn the ' + q.bugs + ' wrong arrows' : 'Turn the wrong arrow'], ['Press Go again'], [(q.map.key ? 'Get the key, then the ' : 'Bolt gets the ') + THINGS[q.thing][0]]]) + '<div class="dk-side">' + drawFloor(q.map, q) + '<div><p>' + (q.bugs > 1 ? q.bugs + ' arrows are wrong. Tap them to turn them.' : 'One arrow is wrong. Tap it to turn it.') + '</p><div class="rb-code" aria-label="The code with a bug"></div><button type="button" class="jg-btn" data-go>Go!</button></div></div>', (q.map.key ? 'Bolt must get the key, then the ' : 'Bolt must reach the ') + THINGS[q.thing][0] + '. Press Go and watch.');
       function draw() { api.kit.save(); api.work.querySelector('.rb-code').innerHTML = blocks(prog, prog.length, 'Block'); }
       draw(); glow(api, 0);
       api.onTap(async function (b) {
@@ -147,7 +148,7 @@ function startSoftware(box) {
           (q.wall ? r(q.wall[0] - 10, q.wall[1], 20, 187 - q.wall[1], 3, '#F2A184', S) + many(Math.floor((184 - q.wall[1]) / 13), function (i) { var y = q.wall[1] + 13 * (i + 1); return ln('M' + (q.wall[0] - 9) + ' ' + y + ' H' + (q.wall[0] + 9) + ' M' + (q.wall[0] + (i % 2 ? 4 : -3)) + ' ' + y + ' v-12', '#C77660', 1.8); }) : '') +
           at(40, 190, .72, bolt({ id: 11, arms: [18, -128] })) + '<g class="rb-ball">' + ballArt(X0, Y0) + '</g>' + p('M' + (q.at - 25) + ' ' + RIM + ' H' + (q.at + 25) + ' L' + (q.at + 19) + ' 194 H' + (q.at - 19) + ' Z', '#F0C48E', S) + ln('M' + (q.at - 21) + ' 179 H' + (q.at + 21) + ' M' + (q.at - 8) + ' 171 l2 22 M' + (q.at + 8) + ' 171 l-2 22', '#C98F4A', 2) + r(q.at - 29, RIM - 5, 58, 8, 4, '#FFD98A', S) + p('M' + (q.at - 7) + ' ' + (RIM - 36) + ' h14 v12 h8 l-15 14 l-15 -14 h8 Z', '#F4766F', M);
       }
-      api.desk(how([['Pick the power']].concat(q.heights ? [['Pick low or high']] : [], [['Press Throw'], ['Ball in the basket']])) + '<div class="dk-side"><svg class="rb-field" viewBox="0 0 440 214" role="img" aria-label="Bolt, a ball and a basket' + (q.wall ? ', with a wall between them' : '') + '"></svg><div><div class="rb-set"><b>Power</b><div class="rb-pow">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-p="' + n + '" aria-label="Power ' + n + '">' + n + '</button>'; }).join('') + '</div></div>' + (q.heights ? '<div class="rb-set"><b>Height</b><div class="rb-pow">' + keys(HIGH).map(function (k) { return '<button type="button" class="is-wide" data-h="' + k + '"><svg viewBox="-13 -13 26 26" width="26" aria-hidden="true"><g transform="rotate(' + -HIGH[k][1] + ')">' + ln('M-10 0 H8 M2 -6 L9 0 L2 6', K, 3.6) + '</g></svg>' + HIGH[k][0] + '</button>'; }).join('') + '</div></div>' : '') + '<button type="button" class="jg-btn" data-go>Throw!</button></div></div>', 'Help Bolt throw the ball into the basket.');
+      api.desk(how([['Pick the power']].concat(q.heights ? [['Pick low or high']] : [], [['Press Throw'], ['Ball in the basket']])) + '<div class="dk-side"><svg class="rb-field" viewBox="0 0 440 214" role="img" aria-label="Bolt, a ball and a basket' + (q.wall ? ', with a wall between them' : '') + '"></svg><div><div class="rb-set"><b>Power</b><div class="rb-pow' + (q.steps > 5 ? ' is-eight' : '') + '">' + [1, 2, 3, 4, 5, 6, 7, 8].slice(0, q.steps || 5).map(function (n) { return '<button type="button" data-p="' + n + '" aria-label="Power ' + n + '">' + n + '</button>'; }).join('') + '</div></div>' + (q.heights ? '<div class="rb-set"><b>Height</b><div class="rb-pow">' + keys(HIGH).map(function (k) { return '<button type="button" class="is-wide" data-h="' + k + '"><svg viewBox="-13 -13 26 26" width="26" aria-hidden="true"><g transform="rotate(' + -HIGH[k][1] + ')">' + ln('M-10 0 H8 M2 -6 L9 0 L2 6', K, 3.6) + '</g></svg>' + HIGH[k][0] + '</button>'; }).join('') + '</div></div>' : '') + '<button type="button" class="jg-btn" data-go>Throw!</button></div></div>', 'Help Bolt throw the ball into the basket.');
       function draw() { api.work.querySelector('.rb-field').innerHTML = scene(); api.work.querySelectorAll('[data-p]').forEach(function (b) { var n = Number(b.dataset.p); b.classList.toggle('is-on', n <= power); b.setAttribute('aria-pressed', n === power); }); api.work.querySelectorAll('[data-h]').forEach(function (b) { b.classList.toggle('is-on', b.dataset.h === high); b.setAttribute('aria-pressed', b.dataset.h === high); }); api.work.querySelector('[data-go]').disabled = !power || !high; step(!power ? 0 : !high ? 1 : q.heights ? 2 : 1); }
       function step(n) { glow(api, n); }
       draw();

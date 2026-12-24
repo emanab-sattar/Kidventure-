@@ -16,7 +16,10 @@ function startArchitect(box) {
     stars: { day: 1, says: 'I love the stars. I want a tower with a pointy roof and a flag on top.', shapes: ['tower'], shape: 'I want the one with the pointy roof and the flag.', bye: 'I can see the moon from here!' },
     storm: { day: 1, says: 'It is stormy here! I want a cottage with brick or stone walls.', shapes: ['cottage'], walls: ['brick', 'stone'], shape: 'I want the little cottage, please.', wall: 'The storm would shake those. Brick or stone, please!', bye: 'No storm can scare me now!' },
     bird: { day: 2, says: 'I want a house up in a tree, with wood walls.', shapes: ['tree'], walls: ['wood'], shape: 'But I want to live in a tree!', wall: 'That is too heavy for the tree. Wood, please!', bye: 'Good morning, birds! Thank you!' },
-    boat: { day: 3, says: 'I have a boat. I want a house that stands on the water!', shapes: ['lake'], shape: 'But I want water under my house!', bye: 'Splash! My boat is right here!' }
+    boat: { day: 3, says: 'I have a boat. I want a house that stands on the water!', shapes: ['lake'], shape: 'But I want water under my house!', bye: 'Splash! My boat is right here!' },
+    hill: { day: 4, says: 'It is windy on my hill. I want a tower with stone walls.', shapes: ['tower'], walls: ['stone'], shape: 'I want a tower with a flag, please.', wall: 'The wind is so strong! Stone, please!', bye: 'The wind can blow now!' },
+    twins: { day: 5, says: 'We are two families. We want the widest house, in brick.', shapes: ['family'], walls: ['brick'], shape: 'We need the widest house!', wall: 'We asked for brick walls.', bye: 'Everyone fits! Thank you!' },
+    fish: { day: 6, says: 'I want to fish from my window. A wood house, please!', shapes: ['lake'], walls: ['wood'], shape: 'I need a house on the water to fish!', wall: 'Can the walls be wood?', bye: 'I caught a fish already!' }
   };
   // ----- the building yard: 640 x 262. The phone shows the middle -----
   var HX = 298, GY = 232, PX = 476, PY = 184;
@@ -35,18 +38,18 @@ function startArchitect(box) {
   function open(list) { return keys(list).filter(function (k) { return (list[k].day || list[k][1]) <= s.day; }); }
 
   // ----- the day: four houses, then something for the whole town -----
-  function need(kind) { var q = { kind: kind, look: {} }, d = s.day; q.like = d > 1 && any(2) ? keys(CNAME)[any(6)] : ''; q.grow = d > 2 && any(2) ? ['roses', 'fence', 'pond'][any(kind === 'boat' ? 2 : 3)] : ''; q.text = NEEDS[kind].says + (q.like && q.grow ? ' I like ' + CNAME[q.like].toLowerCase() + ' walls and ' + { roses: 'roses', fence: 'a fence', pond: 'a pond' }[q.grow] + '.' : q.like ? ' I like ' + CNAME[q.like].toLowerCase() + ' walls.' : q.grow ? ' I want ' + { roses: 'roses', fence: 'a fence', pond: 'a pond' }[q.grow] + '.' : ''); return q; }
+  function need(kind) { var q = { kind: kind, look: {} }, d = s.day; q.like = d > 1 && (d > 4 || any(2)) ? keys(CNAME)[any(6)] : ''; q.roof = d > 6 ? keys(RNAME)[any(5)] : ''; q.grow = d > 2 && (d > 5 || any(2)) ? ['roses', 'fence', 'pond'][any(kind === 'boat' || kind === 'fish' ? 2 : 3)] : ''; q.text = NEEDS[kind].says + (q.like && q.grow ? ' I like ' + CNAME[q.like].toLowerCase() + ' walls and ' + { roses: 'roses', fence: 'a fence', pond: 'a pond' }[q.grow] + '.' : q.like ? ' I like ' + CNAME[q.like].toLowerCase() + ' walls.' : q.grow ? ' I want ' + { roses: 'roses', fence: 'a fence', pond: 'a pond' }[q.grow] + '.' : '') + (q.roof ? ' And a ' + RNAME[q.roof].toLowerCase() + ' roof!' : ''); return q; }
   function drawing(kind) {
     var d = s.day, q = { kind: kind }, a, b;
-    if (kind === 'shapes') { q.t = 1 + any(d < 3 ? 3 : 5); q.sq = 1 + any(d < 3 ? 3 : 4); q.ci = 1 + any(3); q.ask = any(3); a = [q.t, q.sq, q.ci][q.ask]; q.right = a; q.opts = shuffle([a, a + 1, a > 1 ? a - 1 : a + 2]); }
-    if (kind === 'scale') { q.each = d < 2 ? 2 : d < 4 ? [2, 3][any(2)] : [2, 3, 5, 10][any(4)]; q.n = 3 + any(d < 3 ? 3 : 4); a = q.right = q.each * q.n; b = [a + q.each, a - q.each, q.each + q.n].filter(function (x, i, l) { return x !== a && l.indexOf(x) === i; }); q.opts = shuffle([a].concat(shuffle(b).slice(0, 2))); }
+    if (kind === 'shapes') { q.t = 1 + any(d < 3 ? 3 : 5); q.sq = 1 + any(d < 3 ? 3 : 4); q.ci = 1 + any(3); if (d > 5) { q.t = 3 + any(3); q.sq = 1 + any(2); } q.ask = d < 5 ? any(3) : d < 6 ? 3 : 3 + any(2); a = [q.t, q.sq, q.ci, q.t + q.sq + q.ci, q.t - q.sq][q.ask]; if (a < 0) { q.ask = 3; a = q.t + q.sq + q.ci; } q.right = a; q.opts = shuffle([a, a + 1, a > 1 ? a - 1 : a + 2].concat(d > 5 ? a + 3 : [])); }
+    if (kind === 'scale') { q.each = d < 2 ? 2 : d < 4 ? [2, 3][any(2)] : (d < 6 ? [2, 3, 5, 10] : d < 8 ? [3, 4, 5, 6] : [d - 3, d - 2, d - 1])[any(d < 8 ? 4 : 3)]; q.n = 3 + any(d < 3 ? 3 : 4) + (d > 6 ? 1 : 0); a = q.right = q.each * q.n; b = [a + q.each, a - q.each, q.each + q.n, a + 1].filter(function (x, i, l) { return x !== a && l.indexOf(x) === i; }); q.opts = shuffle([a].concat(shuffle(b).slice(0, d < 6 ? 2 : 3))); }
     return q;
   }
   function begin() {
     if (s.cast.length !== 5 || s.ask.length !== 5) {
-      var t = open(NEEDS), fresh = t.filter(function (k) { return NEEDS[k].day === s.day && s.day > 1; })[0], set = shuffle(t).slice(0, 4), d = shuffle(['shapes', 'scale', '', '']); if (fresh && set.indexOf(fresh) < 0) set[any(4)] = fresh;
+      var t = open(NEEDS), fresh = t.filter(function (k) { return NEEDS[k].day === s.day && s.day > 1; })[0], set = shuffle(t).slice(0, 4), d = shuffle(['shapes', 'scale', s.day > 5 ? ['shapes', 'scale'][any(2)] : '', '']); if (fresh && set.indexOf(fresh) < 0) set[any(4)] = fresh;
       var big = s.day % 2 ? 'bridge' : 'tower', q = { kind: 'town', town: big, text: big === 'bridge' ? 'The river is in our way! Can you build a bridge?' : 'Our town needs a clock tower. But it is so windy here!' };
-      if (big === 'bridge') { var n = s.day < 4 ? 3 : 4; q.need = Array(n).fill(1); q.need[s.day < 2 ? 1 : any(n)] = 2; if (s.day > 4) q.need[any(n)] = 2; q.sticks = q.need.reduce(function (a, b) { return a + b; }, 0) + (s.day < 3 ? 1 : 0); } else { n = s.day < 3 ? 3 : s.day < 6 ? 4 : 5; do { q.blocks = shuffle(Array.from({ length: n }, function (x, i) { return i; })); } while (q.blocks.every(function (x, i) { return x === n - 1 - i; })); }
+      if (big === 'bridge') { var n = s.day < 4 ? 3 : s.day < 7 ? 4 : 5; q.need = Array(n).fill(1); q.need[s.day < 2 ? 1 : any(n)] = 2; if (s.day > 4) shuffle(q.need.map(function (x, i) { return i; })).slice(0, s.day < 9 ? 2 : 3).forEach(function (i) { q.need[i] = 2; }); if (s.day > 8 && any(2)) q.need[q.need.indexOf(1)] = 0; q.sticks = q.need.reduce(function (a, b) { return a + b; }, 0) + (s.day < 3 ? 1 : 0); } else { n = s.day < 3 ? 3 : s.day < 6 ? 4 : s.day < 8 ? 5 : 6; do { q.blocks = shuffle(Array.from({ length: n }, function (x, i) { return i; })); } while (q.blocks.every(function (x, i) { return x === n - 1 - i; })); }
       s.cast = shuffle(ANIMALS.names.map(function (n, i) { return i; })).slice(0, 5); s.ask = set.map(function (k, i) { var q = need(k); q.plan = drawing(d[i]); return q; }).concat(q); s.done = []; kit.save();
     }
     kit.top(); next();
@@ -78,8 +81,8 @@ function startArchitect(box) {
     shapes: function (q, done) {
       var o = paper(0, 0, 300, 120) + r(112, 56, 76, 52, 0, 'none', WHITE) + r(141, 78, 18, 30, 0, 'none', WHITE), names = ['triangles', 'squares', 'circles'], TR = [[150, 34, 38], [44, 86, 20], [256, 86, 20], [80, 90, 16], [222, 90, 16]], SQ = [[126, 74], [174, 74], [30, 24], [54, 24]], CI = [[262, 26, 11], [234, 34, 8], [82, 28, 8]];
       o += TR.slice(0, q.t).map(function (a) { return p('M' + (a[0] - a[2] - (a[2] > 30 ? 6 : 0)) + ' ' + (a[1] + 22) + ' L' + a[0] + ' ' + (a[1] - 20) + ' L' + (a[0] + a[2] + (a[2] > 30 ? 6 : 0)) + ' ' + (a[1] + 22) + ' Z', 'rgba(255,255,255,.16)', WHITE); }).join('') + SQ.slice(0, q.sq).map(function (a) { return r(a[0] - 8, a[1] - 8, 16, 16, 0, 'rgba(255,255,255,.16)', WHITE); }).join('') + CI.slice(0, q.ci).map(function (a) { return c(a[0], a[1], a[2], 'rgba(255,255,255,.16)', WHITE); }).join('');
-      desk('<svg class="ac-paper" viewBox="-3 -3 306 126" role="img" aria-label="A drawing made of shapes">' + o + '</svg>' + opts(q.opts), 'How many ' + names[q.ask] + ' are in the drawing?');
-      onTap(function (b) { if (Number(b.dataset.o) === q.right) done('Yes, ' + q.right + '! Now build it.'); else { b.disabled = true; oops('Not quite. Point at each one and count.'); } });
+      desk('<svg class="ac-paper" viewBox="-3 -3 306 126" role="img" aria-label="A drawing made of shapes">' + o + '</svg>' + opts(q.opts), q.ask === 3 ? 'How many triangles, squares and circles all together?' : q.ask === 4 ? 'How many more triangles than squares?' : 'How many ' + names[q.ask] + ' are in the drawing?');
+      onTap(function (b) { if (Number(b.dataset.o) === q.right) done('Yes, ' + q.right + '! Now build it.'); else { b.disabled = true; oops(q.ask === 4 ? 'Count the triangles. Take away the squares.' : q.ask === 3 ? 'Not quite. Count the triangles, then the squares, then the circles.' : 'Not quite. Point at each one and count.'); } });
     },
     scale: function (q, done) {
       var u = 34, w = q.n * u, x = 150 - w / 2;
@@ -110,7 +113,7 @@ function startArchitect(box) {
         if (b.dataset.k) { look[st] = b.dataset.k; if (look.shape === 'lake' && look.garden === 'pond') delete look.garden; kit.save(); tone(SOUND.pop); drawLot(); draw(); return; }
         tone(SOUND.pop); if (on < 5) { on++; draw(); return; }
         var miss = STEPS.map(function (x) { return !look[x[0]]; }).indexOf(true); if (miss >= 0) { on = miss; draw(); return; }
-        var t = NEEDS[q.kind], no = t.shapes.indexOf(look.shape) < 0 ? [0, t.shape] : t.walls && t.walls.indexOf(look.wall) < 0 ? [1, t.wall] : q.like && look.color !== q.like ? [2, 'It is lovely! But I like ' + CNAME[q.like].toLowerCase() + ' walls.'] : q.grow && look.garden !== q.grow && !(q.grow === 'pond' && look.shape === 'lake') ? [5, 'So close! Can I have ' + { roses: 'roses', fence: 'a fence', pond: 'a pond' }[q.grow] + '?'] : null;
+        var t = NEEDS[q.kind], no = t.shapes.indexOf(look.shape) < 0 ? [0, t.shape] : t.walls && t.walls.indexOf(look.wall) < 0 ? [1, t.wall] : q.like && look.color !== q.like ? [2, 'It is lovely! But I like ' + CNAME[q.like].toLowerCase() + ' walls.'] : q.grow && look.garden !== q.grow && !(q.grow === 'pond' && look.shape === 'lake') ? [5, 'So close! Can I have ' + { roses: 'roses', fence: 'a fence', pond: 'a pond' }[q.grow] + '?'] : q.roof && look.roof !== q.roof ? [3, 'Almost! I would love a ' + RNAME[q.roof].toLowerCase() + ' roof.'] : null;
         if (no) { on = no[0]; kit.say(no[1]); face('is-sad'); draw('Change the ' + STEPS[on][1].toLowerCase() + '.'); clean = false; tone(SOUND.oops); return; }
         win(t.bye);
       });
@@ -144,7 +147,7 @@ function startArchitect(box) {
       });
     },
     tower: function (q) {
-      var n = q.blocks.length, up = [], hgt = Math.min(26, 100 / n), F = ['#F9937F', '#FFD98A', '#A6DFC2', '#8DB6F4', '#CDB9F2'];
+      var n = q.blocks.length, up = [], hgt = Math.min(26, 100 / n), F = ['#F9937F', '#FFD98A', '#A6DFC2', '#8DB6F4', '#CDB9F2', '#F7B9C8'];
       function wide(k) { return 40 + k * (108 / n); }
       function block(k, x, y, more) { return '<g ' + (more || '') + ' transform="translate(' + x + ' ' + y + ')">' + r(-wide(k) / 2, -hgt, wide(k), hgt, 3, F[k], S) + many(Math.floor(wide(k) / 18), function (i) { return r(-Math.floor(wide(k) / 18) * 9 + 4.5 + i * 18, -hgt + hgt * .28, 9, hgt * .44, 2, '#FFF6D6', M); }) + '</g>'; }
       desk('<div class="ac-stack"><svg viewBox="0 0 220 132" role="img" aria-label="The tower"></svg><div class="ac-blocks"></div></div><button type="button" class="jg-btn" data-test disabled>Test it!</button>', 'Tap the blocks to stack them, from the ground up.');

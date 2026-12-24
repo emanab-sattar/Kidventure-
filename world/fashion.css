@@ -44,6 +44,7 @@
 @keyframes fd-step{from{transform:rotate(-2deg)}to{transform:rotate(2deg) translateY(-3px)}}
 .jk-card .fd-name{margin:10px 0 12px;font-size:20px;font-weight:600}
 .fd-show .jk-go:disabled{opacity:.4;cursor:default}
+.fd-mirror.is-four>div{grid-template-columns:repeat(4,40px)}.fd-mirror.is-four i,.jg .fd-mirror.is-four button{width:40px;height:40px}
 @media (max-width:620px){
 .jg-fashion .jg-say{left:4%;right:auto;top:10%;width:92%;text-align:center}
 .jg-fashion .jg-say::after{left:calc(50% - 8px)}
@@ -64,4 +65,5 @@
 .fd-mirror>div{grid-template-columns:repeat(3,46px)}
 .fd-mirror i,.jg .fd-mirror button{width:46px;height:46px}
 .fd-mirror>b{height:150px}
+.fd-mirror.is-four>div{grid-template-columns:repeat(4,34px)}.fd-mirror.is-four i,.jg .fd-mirror.is-four button{width:34px;height:34px}
 }

@@ -36,6 +36,7 @@
 .jg .rb-pow button{display:flex;align-items:center;justify-content:center;gap:2px;width:44px;height:44px;padding:0;border:2.5px solid var(--line);border-radius:12px;background:#fff;font-size:18px;font-weight:700}
 .jg .rb-pow .is-wide{width:auto;padding:0 9px 0 5px;font-size:15px}
 .jg .rb-pow .is-on{background:#FFCF5C}
+.jg .rb-pow.is-eight{gap:3px}.jg .rb-pow.is-eight button{width:34px;font-size:16px}
 @media (prefers-reduced-motion:reduce){.rb-hop,.rb-light{animation:none;opacity:1}.rb-bot{transition:none}}
 @media (max-width:620px){
 .jg-software .rb-grid{height:184px}

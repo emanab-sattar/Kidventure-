@@ -13,7 +13,10 @@ function startFashion(box) {
     race: { day: 1, says: 'I have a running race!', shapes: ['shorts'], fabrics: ['cotton'], shape: 'I need my legs free to run fast!', fabric: 'I will get hot when I run. Something light?', bye: 'Zoom! I can run so fast!', show: 'Ready to race' },
     party: { day: 2, says: 'It is my birthday party! I want to shine.', shapes: ['dress', 'shorts', 'gown'], fabrics: ['silk'], shape: 'Hmm, that is not a party outfit.', fabric: 'I want something soft and shiny!', bye: 'I look so shiny! Thank you!', show: 'Ready to party' },
     sleep: { day: 3, says: 'I am going to a sleepover!', shapes: ['pajamas'], fabrics: ['fleece', 'cotton'], shape: 'I need something to sleep in.', fabric: 'I could not sleep in that. Something cozy?', bye: 'So cozy! Good night!', show: 'Ready for a sleepover' },
-    ball: { day: 5, says: 'I am invited to a royal ball!', shapes: ['gown'], fabrics: ['silk'], shape: 'I need the biggest dress you have!', fabric: 'It should shine like gold!', bye: 'I feel like a star! Thank you!', show: 'Ready for the ball' }
+    ball: { day: 5, says: 'I am invited to a royal ball!', shapes: ['gown'], fabrics: ['silk'], shape: 'I need the biggest dress you have!', fabric: 'It should shine like gold!', bye: 'I feel like a star! Thank you!', show: 'Ready for the ball' },
+    picnic: { day: 4, says: 'We have a picnic in the hot sun.', shapes: ['dress', 'shorts'], fabrics: ['cotton'], shape: 'Phew! That is too much for a hot day.', fabric: 'I need something light and cool.', bye: 'Perfect for my picnic!', show: 'Ready for a picnic' },
+    paint: { day: 6, says: 'I will paint a big fence all day!', shapes: ['overalls'], fabrics: ['denim'], shape: 'I need a bib, for all the paint!', fabric: 'That could rip. I need strong cloth.', bye: 'Now I can paint!', show: 'Ready to paint' },
+    ski: { day: 7, says: 'I will slide down a snowy hill!', shapes: ['coat'], fabrics: ['wool', 'fleece'], shape: 'Brr! I need to cover up more.', fabric: 'Brr! That is not warm enough.', bye: 'Whee! I am so warm!', show: 'Ready for the snowy hill' }
   };
   var NAMES = { coral: 'coral', yellow: 'yellow', green: 'green', teal: 'teal', blue: 'blue', purple: 'purple', white: 'white', navy: 'dark blue' };
 
@@ -60,17 +63,18 @@ function startFashion(box) {
   function open(list) { return keys(list).filter(function (k) { var d = list[k]; return (Array.isArray(d) ? d[d.length - 1] : d.day) <= s.day; }); }
 
   // ----- the day: four customers want something new, the last one brings something old -----
+  var ADD = { bow: 'a bow', rose: 'a rose', pearls: 'pearls', scarf: 'a scarf', sparkle: 'sparkles' };
   function trip(kind) {
-    var q = { kind: kind, look: {} }, d = s.day; q.like = d > 1 && kind !== 'ball' && any(2) ? keys(C.COLORS)[any(7)] : ''; q.print = d > 3 && kind !== 'ball' && any(2) ? keys(C.PATTERNS)[1 + any(5)] : ''; if (kind === 'ball') q.like = 'yellow';
-    q.text = TRIPS[kind].says + (q.like && q.print ? ' I love ' + NAMES[q.like] + ' and ' + q.print + '.' : q.like ? ' I love ' + NAMES[q.like] + '.' : q.print ? ' I love ' + q.print + '.' : ''); return q;
+    var q = { kind: kind, look: {} }, d = s.day; q.like = d > 1 && kind !== 'ball' && (d > 4 || any(2)) ? keys(C.COLORS)[any(7)] : ''; q.extra = d > 6 && kind !== 'ball' ? keys(ADD)[any(5)] : ''; q.print = d > 3 && kind !== 'ball' && (d > 5 || any(2)) ? keys(C.PATTERNS)[1 + any(5)] : ''; if (kind === 'ball') q.like = 'yellow';
+    q.text = TRIPS[kind].says + (q.like && q.print ? ' I love ' + NAMES[q.like] + (q.extra ? ', ' : ' and ') + q.print + (q.extra ? ' and ' + ADD[q.extra] : '') + '.' : q.like ? ' I love ' + NAMES[q.like] + '.' : q.print ? ' I love ' + q.print + '.' : ''); return q;
   }
   function sewing(kind) {
     var d = s.day, q = { kind: kind }, a;
-    if (kind === 'measure') { q.two = d > 2 && any(2); q.each = q.two ? 2 + any(4) : 3 + any(7); q.n = q.two ? q.each * 2 : q.each; }
-    if (kind === 'stitch') { q.by = d < 3 ? 1 : d < 5 ? 2 : [2, 5, 10][any(3)]; q.shape = any(3); }
-    if (kind === 'buttons') { q.need = 4 + any(Math.min(6, 2 + d)); q.has = 1 + any(q.need - 2); a = q.need - q.has; q.opts = shuffle([a, a + 1, a > 1 ? a - 1 : a + 2]); }
-    if (kind === 'beads') { q.unit = [[0, 1], [0, 0, 1], [0, 1, 1], [0, 1, 2], [0, 1, 2, 1]].slice(0, d < 4 ? 3 : 5)[any(d < 4 ? 3 : 5)]; q.cols = shuffle([0, 1, 2, 3]); }
-    if (kind === 'mirror') { a = Math.min(6, 2 + Math.floor(d / 2)); q.on = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, a); }
+    if (kind === 'measure') { q.two = d > 4 || d > 2 && any(2) ? 2 : 0; if (d > 5 && any(d > 7 ? 3 : 2)) q.two = 3 + (d > 7 ? any(2) : 0); q.each = q.two > 3 ? 2 : q.two > 2 ? 2 + any(2) : q.two ? 2 + any(4) : 3 + any(7); q.n = q.two ? q.each * q.two : q.each; }
+    if (kind === 'stitch') { q.by = d < 3 ? 1 : d < 5 ? 2 : (d < 7 ? [2, 5, 10] : d < 9 ? [3, 4, 6] : [d - 3, d - 2, d - 1])[any(3)]; q.shape = any(3); }
+    if (kind === 'buttons') { q.need = d < 6 ? 4 + any(Math.min(6, 2 + d)) : 9 + any(4); q.has = 1 + any(q.need - 2); a = q.need - q.has; q.opts = shuffle([a, a + 1, a > 1 ? a - 1 : a + 2]); }
+    if (kind === 'beads') { q.unit = [[0, 1], [0, 0, 1], [0, 1, 1], [0, 1, 2], [0, 1, 2, 1], [0, 0, 1, 2], [0, 1, 1, 2], [0, 1, 2, 3]].slice(d < 6 ? 0 : 4, d < 4 ? 3 : d < 6 ? 5 : 8); q.unit = q.unit[any(q.unit.length)]; q.cols = shuffle([0, 1, 2, 3]); }
+    if (kind === 'mirror') { q.size = d < 7 ? 3 : 4; a = d < 7 ? Math.min(6, 2 + Math.floor(d / 2)) : Math.min(10, d - 2); q.on = shuffle(Array.from({ length: q.size * q.size }, function (x, i) { return i; })).slice(0, a); }
     return q;
   }
   function begin() {
@@ -118,7 +122,7 @@ function startFashion(box) {
         if (b.dataset.k) { look[st] = b.dataset.k; kit.save(); tone(SOUND.pop); drawGuest(); draw(); return; }
         tone(SOUND.pop); if (on < 4) { on++; draw(); return; }
         var miss = STEPS.map(function (x) { return !look[x[0]]; }).indexOf(true); if (miss >= 0) { on = miss; draw(); return; }
-        var t = TRIPS[q.kind], no = t.shapes.indexOf(look.shape) < 0 ? [0, t.shape] : t.fabrics.indexOf(look.fabric) < 0 ? [1, t.fabric] : q.like && look.color !== q.like ? [2, 'It is nice! But I really love ' + NAMES[q.like] + '.'] : q.print && look.pattern !== q.print ? [3, 'So close! Can it have ' + q.print + '?'] : null;
+        var t = TRIPS[q.kind], no = t.shapes.indexOf(look.shape) < 0 ? [0, t.shape] : t.fabrics.indexOf(look.fabric) < 0 ? [1, t.fabric] : q.like && look.color !== q.like ? [2, 'It is nice! But I really love ' + NAMES[q.like] + '.'] : q.print && look.pattern !== q.print ? [3, 'So close! Can it have ' + q.print + '?'] : q.extra && look.extra !== q.extra ? [4, 'Almost! Can you add ' + ADD[q.extra] + '?'] : null;
         if (no) { on = no[0]; kit.say(no[1]); face('is-sad'); draw('Change the ' + STEPS[on][1].toLowerCase() + '.'); clean = false; tone(SOUND.oops); return; }
         q.made = 1; kit.save(); face(''); kit.say('I love it! Can you finish it?'); sew(q);
       });
@@ -144,8 +148,8 @@ function startFashion(box) {
   var SEW = {
     measure: function (q, a, done) {
       var u = 25, f = C.COLORS[a.look.color];
-      desk('<svg class="fd-rule" viewBox="-14 -6 296 92" role="img" aria-label="Cloth on a measuring tape">' + '<g class="fd-cloth">' + r(0, 4, u * 10.6, 34, 3, f, S) + ln('M6 12 H' + (u * 10.6 - 6) + ' M6 30 H' + (u * 10.6 - 6), 'rgba(255,255,255,.7)', 2) + '</g>' + r(-6, 46, u * 11.4, 34, 4, '#FFE08A', S) + many(11, function (i) { return ln('M' + i * u + ' 47 V' + (i % 5 ? 56 : 59), K, 2) + '<text x="' + i * u + '" y="73" text-anchor="middle" font-size="13" fill="' + K + '" ' + FONT + '>' + i + '</text>'; }) + many(10, function (i) { return '<g role="button" tabindex="0" data-n="' + (i + 1) + '" aria-label="Cut at ' + (i + 1) + '">' + r((i + 1) * u - u / 2, -4, u, 88, 0, 'transparent', '') + ln('M' + (i + 1) * u + ' 6 V36', 'rgba(81,65,104,.45)', 1.8).replace('/>', ' stroke-dasharray="4 4"/>') + '</g>'; }) + '</svg>', q.two ? 'Cut enough for 2 sleeves. Each one is ' + q.each + ' long.' : 'The sleeve is ' + q.n + ' long. Tap where to cut.');
-      onTap(function (b) { var n = Number(b.dataset.n); if (!n) return; if (n !== q.n) { oops(n < q.n ? 'Too short! Find ' + (q.two ? q.each + ' + ' + q.each : q.n) + ' on the tape.' : 'Too long! Find ' + (q.two ? q.each + ' + ' + q.each : q.n) + ' on the tape.'); return; }
+      desk('<svg class="fd-rule" viewBox="-14 -6 296 92" role="img" aria-label="Cloth on a measuring tape">' + '<g class="fd-cloth">' + r(0, 4, u * 10.6, 34, 3, f, S) + ln('M6 12 H' + (u * 10.6 - 6) + ' M6 30 H' + (u * 10.6 - 6), 'rgba(255,255,255,.7)', 2) + '</g>' + r(-6, 46, u * 11.4, 34, 4, '#FFE08A', S) + many(11, function (i) { return ln('M' + i * u + ' 47 V' + (i % 5 ? 56 : 59), K, 2) + '<text x="' + i * u + '" y="73" text-anchor="middle" font-size="13" fill="' + K + '" ' + FONT + '>' + i + '</text>'; }) + many(10, function (i) { return '<g role="button" tabindex="0" data-n="' + (i + 1) + '" aria-label="Cut at ' + (i + 1) + '">' + r((i + 1) * u - u / 2, -4, u, 88, 0, 'transparent', '') + ln('M' + (i + 1) * u + ' 6 V36', 'rgba(81,65,104,.45)', 1.8).replace('/>', ' stroke-dasharray="4 4"/>') + '</g>'; }) + '</svg>', q.two ? 'Cut enough for ' + (q.two === true ? 2 : q.two) + (q.two > 2 ? ' ribbons' : ' sleeves') + '. Each one is ' + q.each + ' long.' : 'The sleeve is ' + q.n + ' long. Tap where to cut.');
+      onTap(function (b) { var n = Number(b.dataset.n); if (!n) return; if (n !== q.n) { oops((n < q.n ? 'Too short! Find ' : 'Too long! Find ') + (q.two ? Array(q.two === true ? 2 : q.two).fill(q.each).join(' + ') : q.n) + ' on the tape.'); return; }
         work.querySelector('.fd-cloth').innerHTML = r(0, 4, n * u, 34, 3, f, S) + ln('M6 12 H' + (n * u - 6) + ' M6 30 H' + (n * u - 6), 'rgba(255,255,255,.7)', 2) + (n < 10 ? '<g class="fd-off">' + r(n * u + 7, 4, u * 10.6 - n * u - 7, 34, 3, f, S) + '</g>' : ''); done(); });
     },
     stitch: function (q, a, done) {
@@ -167,25 +171,25 @@ function startFashion(box) {
       onTap(function (b) { if (b.dataset.o === undefined) return; if (Number(b.dataset.o) !== all[len + n]) { oops('Say the pattern out loud from the start.'); return; } work.querySelectorAll('.fd-row g')[len + n].innerHTML = BEADS[all[len + n]]; n++; tone(SOUND.pop); if (n === 2) done(); else kit.hint('Yes! And after that?'); });
     },
     mirror: function (q, a, done) {
-      var got = {}, f = C.COLORS[a.look.color] === C.COLORS.white ? '#F2A08C' : C.COLORS[a.look.color];
-      desk('<div class="fd-mirror"><div>' + many(9, function (i) { return '<i style="background:' + (q.on.indexOf(i) >= 0 ? f : '#fff') + '"></i>'; }) + '</div><b></b><div>' + many(9, function (i) { return '<button type="button" data-c="' + i + '" aria-label="Square ' + (i + 1) + '" aria-pressed="false"></button>'; }) + '</div></div><button type="button" class="jg-btn" data-check>Check</button>', 'Make the other side match, like a mirror.');
+      var got = {}, z = q.size || 3, f = C.COLORS[a.look.color] === C.COLORS.white ? '#F2A08C' : C.COLORS[a.look.color];
+      desk('<div class="fd-mirror' + (z > 3 ? ' is-four' : '') + '"><div>' + many(z * z, function (i) { return '<i style="background:' + (q.on.indexOf(i) >= 0 ? f : '#fff') + '"></i>'; }) + '</div><b></b><div>' + many(z * z, function (i) { return '<button type="button" data-c="' + i + '" aria-label="Square ' + (i + 1) + '" aria-pressed="false"></button>'; }) + '</div></div><button type="button" class="jg-btn" data-check>Check</button>', 'Make the other side match, like a mirror.');
       onTap(function (b) {
         if (b.dataset.c) { var i = b.dataset.c; got[i] = !got[i]; b.style.background = got[i] ? f : '#fff'; b.setAttribute('aria-pressed', !!got[i]); tone(SOUND.pop); return; }
-        var ok = many(9, function (i) { return !!got[i] === q.on.indexOf(Math.floor(i / 3) * 3 + 2 - i % 3) >= 0 ? '1' : '0'; }).indexOf('0') < 0; if (ok) done(); else oops('Not the same yet. Fold it in your mind!');
+        var ok = many(z * z, function (i) { return !!got[i] === q.on.indexOf(Math.floor(i / z) * z + z - 1 - i % z) >= 0 ? '1' : '0'; }).indexOf('0') < 0; if (ok) done(); else oops('Not the same yet. Fold it in your mind!');
       });
     }
   };
 
   // ----- 3. the last customer: mend something they love -----
   function mending(q) {
-    var o = OLD[q.old], done = { patch: 'heart', fresh: false }, name = FRESH[o.fresh][0];
+    var by = s.day < 5 ? 1 : s.day < 7 ? 2 : s.day < 9 ? 3 : s.day - 5, o = OLD[q.old], done = { patch: 'heart', fresh: false }, name = FRESH[o.fresh][0];
     desk('<div class="fd-side"><svg viewBox="-68 -58 136 116" width="170" aria-hidden="true">' + o.art() + hole(o.hole[0], o.hole[1]) + '</svg><div class="fd-kind"><button type="button" data-do="patch">Sew a patch on it</button><button type="button" data-do="fresh">Turn it into ' + name + '</button><button type="button" data-do="bin">Throw it away</button></div></div>', 'They love it. What can you do?');
     onTap(function (b) {
       if (b.dataset.do === 'bin') { b.disabled = true; oops('Oh no, they love it! Can we save it?'); return; }
       done.fresh = b.dataset.do === 'fresh'; tone(SOUND.pop); face(''); kit.say(done.fresh ? 'Wow, ' + name + '! Then I can keep it forever.' : 'A patch! Then I can still wear it.'.replace('wear', q.old === 'blanket' ? 'use' : 'wear'));
       var base = done.fresh ? FRESH[o.fresh][1](OLDCOL[q.old]) : o.art() + hole(o.hole[0], o.hole[1]);
       desk('<div class="fd-side"><svg viewBox="-68 -58 136 116" width="170" aria-hidden="true">' + base + '</svg><div class="fd-tiles is-patch">' + keys(PATCH).map(function (k) { return '<button type="button" data-p="' + k + '"><svg viewBox="-28 -28 56 56" width="56">' + PATCH[k][1](1.05) + '</svg><span>' + PATCH[k][0] + '</span></button>'; }).join('') + '</div></div>', 'Pick a patch.');
-      onTap(function (x) { done.patch = x.dataset.p; tone(SOUND.pop); stitches('-62 -58 124 116', c(0, 0, 55, C.tone(OLDCOL[q.old], .12), S) + PATCH[done.patch][1](1.15), ring(s.day < 3 ? 6 : 8, 40, 40), 1, 'Sew around it. Tap the numbers in order.', function () { drawGuest(heldArt(q, done)); q.done = done; win('You saved it! Thank you so much!'); }); });
+      onTap(function (x) { done.patch = x.dataset.p; tone(SOUND.pop); stitches('-62 -58 124 116', c(0, 0, 55, C.tone(OLDCOL[q.old], .12), S) + PATCH[done.patch][1](1.15), ring(s.day < 3 ? 6 : s.day < 6 ? 8 : 10, 40, 40), by, by > 1 ? 'Sew around it. Count by ' + by + 's.' : 'Sew around it. Tap the numbers in order.', function () { drawGuest(heldArt(q, done)); q.done = done; win('You saved it! Thank you so much!'); }); });
     });
   }
 

@@ -19,6 +19,7 @@
 .jg .sc-pick .is-on{background:#FFCF5C}
 .sc-puff{animation:sc-puff 1.4s ease-in-out infinite alternate}
 @keyframes sc-puff{to{transform:scale(1.04)}}
+.sc-pick.is-many>div{gap:3px}.jg .sc-pick.is-many button{width:31px;font-size:16px}
 @media (prefers-reduced-motion:reduce){.sc-puff{animation:none}.sc-fall{transition:none}}
 @media (max-width:620px){
 .jg-scientist .dk-side{gap:9px}

@@ -4,7 +4,7 @@
 .mu-bar{transition:filter .15s}
 .mu-bar.is-lit>*{filter:brightness(1.13);transform:translateY(-6px)}
 .mu-bar>*{transition:transform .12s}
-.mu-dots{display:flex;gap:7px}
+.mu-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
 .mu-dots i{width:15px;height:15px;border:2.5px solid var(--line);border-radius:50%;background:#fff}
 .mu-dots i.is-on{background:#FFD25E}
 .mu-line{display:flex;width:min(100%,520px);height:84px;border:3px solid var(--line);border-radius:16px;background:repeating-linear-gradient(90deg,#0000 0 calc(100%/var(--n) - 2px),#D9CFF0 calc(100%/var(--n) - 2px) calc(100%/var(--n))),#F7F3FF;overflow:hidden}

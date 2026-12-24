@@ -86,14 +86,21 @@ function startAstronaut(box) {
     comet: ['A comet zooms by. Whoosh!', function () { return p('M-2 -8 C8 -18 16 -18 22 -20 C18 -12 18 -6 8 4 Z', '#BFE3FB', M) + c(-3, 2, 10, '#8DB6F4', M) + c(-6, 1, 1.6, K, '') + c(0, 1, 1.6, K, '') + p('M-6 5 Q-3 8 0 5', 'none', M); }]
   };
 
+  // from day 5: count the planets from the sun. From day 8: start somewhere and fly on
+  var ASK2 = { Mercury: 'Which planet comes right before Venus?', Venus: 'I want to see the planet between Mercury and Earth!', Earth: 'I want to go to the third planet from the sun!', Mars: 'Which planet comes right after Earth?', Jupiter: 'I want to go to the fifth planet from the sun!', Saturn: 'Which planet comes right after Jupiter?', Uranus: 'I want to go to the seventh planet from the sun!', Neptune: 'Which planet comes right after Uranus?' };
+  function far(who, d) { var l = keys(PLANET), i = l.indexOf(who), n = 2 + any(3), up = i - n >= 0 && (any(2) || i + n > 7), a = up ? i - n : i + n; if (a < 0 || a > 7) { a = i ? i - 1 : 1; n = 1; up = !!i; } var on = function (n, up) { return n + (n > 1 ? ' planets ' : ' planet ') + (up ? 'away from the sun' : 'closer to the sun'); }, b;
+    if (d < 10) return 'Start at ' + l[a] + '. Fly ' + on(n, up) + '!';
+    do { b = any(8); a = any(8); } while (b === i || a === b); return 'Start at ' + l[a] + '. Fly ' + on(Math.abs(b - a), b > a) + ', then ' + on(Math.abs(i - b), i > b) + '!'; }
   function day(d) {
     var want = d < 2 ? '' : any(2) ? 'food' : 'tool', all = shuffle(keys(GEAR)), good = want ? all.filter(function (k) { return GEAR[k][0] === want; }) : all.slice(0, 5), rest = want ? all.filter(function (k) { return GEAR[k][0] !== want; }).slice(0, 3) : [];
     var who = shuffle(keys(ASK).filter(function (k) { return ASK[k][0] <= d; }))[0]; if (d === 2 || d === 3) who = shuffle(keys(ASK).filter(function (k) { return ASK[k][0] === d; }))[0];
-    var turns = shuffle([-52, -18, 20, 54]).slice(0, d < 2 ? 2 : d < 4 ? 3 : 4).map(function (a) { return a + any(13) - 6; }), pens = shuffle(keys(PEN)).slice(0, turns.length);
+    // from day 5 there is a list, and from day 7 its order counts too
+    if (d > 4) { all = shuffle(keys(GEAR)); good = all.slice(0, d < 9 ? 4 : d < 11 ? 5 : d < 13 ? 6 : 7); rest = all.slice(good.length); }
+    var turns = shuffle(d < 6 ? [-52, -18, 20, 54] : [-58, -29, 0, 28, 56]).slice(0, d < 2 ? 2 : d < 4 ? 3 : d < 6 ? 4 : 5).map(function (a) { return a + (d < 6 ? any(13) - 6 : any(7) - 3); }), pens = shuffle(keys(PEN)).slice(0, turns.length);
     return shuffle([
-      { kind: 'walk', good: good, items: shuffle(good.concat(rest)), text: want === 'food' ? 'My snacks floated away! Can you catch all the food?' : want ? 'My toolbox opened! Can you catch all the tools?' : 'Oh no, my things floated away! Can you catch them?', bye: 'You got them all! Thank you!' },
-      { kind: 'land', green: d < 2 ? [55, 100] : d < 4 ? [56, 84] : [60, 82], text: 'I want to land on the moon. Softly, please!', bye: 'What a soft landing!' },
-      { kind: 'planet', who: who, text: ASK[who][1], bye: 'Yes! Let us go there!' },
+      { kind: 'walk', good: good, items: shuffle(good.concat(rest)), list: d > 4, row: d > 6, text: d > 6 ? 'Can you catch the things on my list, in the same order?' : d > 4 ? 'Everything floated away! Can you catch only the things on my list?' : want === 'food' ? 'My snacks floated away! Can you catch all the food?' : want ? 'My toolbox opened! Can you catch all the tools?' : 'Oh no, my things floated away! Can you catch them?', bye: 'You got them all! Thank you!' },
+      { kind: 'land', green: d < 2 ? [55, 100] : d < 4 ? [56, 84] : d < 6 ? [60, 82] : [60 + Math.min(7, Math.floor(d / 2)), 82 - Math.min(5, Math.floor((d - 5) / 2))], text: 'I want to land on the moon. Softly, please!', bye: 'What a soft landing!' },
+      { kind: 'planet', who: who, text: d < 5 ? ASK[who][1] : d < 8 ? ASK2[who] : far(who, d), bye: 'Yes! Let us go there!' },
       { kind: 'dish', turns: turns, pens: pens, text: 'Someone in space is calling us! Who is it?', bye: 'We found them all! Hello, space!' }
     ]).concat({ kind: 'rocket', text: 'We all want to fly tonight! Can you build our rocket?', bye: 'It is perfect! All aboard!' });
   }
@@ -115,14 +122,16 @@ function startAstronaut(box) {
       api.desk('<svg class="sp-sky sp-play" viewBox="0 0 320 190" role="group" aria-label="Space">' + A.grad('swk', '#4F5AA8', '#8F80CC') + '<clipPath id="swc">' + r(2, 2, 316, 186, 16, '#000', '') + '</clipPath><g clip-path="url(#swc)">' + r(0, 0, 320, 190, 0, 'url(#swk)', '') + '<g opacity=".7">' + at(4, 4, 1, stars(34, 310, 176, 12)) + '</g>' + at(286, 176, 2.1, PLANET.Earth[1]()) +
         '<g class="sp-line"></g><g class="sp-me">' + at(0, 6, .33, floater(api.s.cast[api.s.done.length])) + '</g><g class="sp-bits">' + q.items.map(function (k, i) { return '<g data-i="' + i + '" role="button" tabindex="0" aria-label="' + k + '">' + c(0, 0, 21, 'rgba(255,255,255,.24)', 'stroke="#fff" stroke-width="1.6" stroke-dasharray="4 4" class="sp-ring"') + at(0, 0, 1.25, gear(k)) + '</g>'; }).join('') + '</g>' +
         // the way home
-        p('M-10 60 H12 C24 60 24 132 12 132 H-10 Z', '#F7F9FF', S) + c(4, 96, 9, '#FFCF5C', M) + '</g>' + r(2, 2, 316, 186, 16, 'none', S) + '</svg><div class="sp-bag" aria-live="polite"></div>', 'Tap one to catch it.');
+        p('M-10 60 H12 C24 60 24 132 12 132 H-10 Z', '#F7F9FF', S) + c(4, 96, 9, '#FFCF5C', M) + '</g>' + r(2, 2, 316, 186, 16, 'none', S) + '</svg><div class="sp-bag" aria-live="polite"></div>', q.row ? 'Start with the first thing on the list below.' : q.list ? 'Catch only the things on the list below.' : 'Tap one to catch it.');
       var sky = api.work.querySelector('.sp-sky'), me = sky.querySelector('.sp-me'), cord = sky.querySelector('.sp-line'), bits = [].slice.call(sky.querySelectorAll('[data-i]'));
       var spots = shuffle([[112, 36], [188, 34], [264, 40], [138, 98], [210, 94], [284, 104], [106, 154], [182, 152]]);
       function place(i, t) { return [spots[i][0] + Math.sin(t * .7 + i * 2) * 6, spots[i][1] + Math.cos(t * .9 + i) * 5]; }
-      function bag() { api.work.querySelector('.sp-bag').innerHTML = q.good.map(function (k) { return '<i class="' + (got.indexOf(k) >= 0 ? 'is-in' : '') + '"><svg viewBox="-17 -19 34 38" width="38" role="img" aria-label="' + k + '">' + gear(k) + '</svg></i>'; }).join(''); }
+      function bag() { api.work.querySelector('.sp-bag').innerHTML = q.good.map(function (k) { return '<i class="' + (got.indexOf(k) >= 0 ? 'is-in' : q.row && k === q.good[got.length] ? 'is-next' : '') + '"><svg viewBox="-17 -19 34 38" width="38" role="img" aria-label="' + k + '">' + gear(k) + '</svg></i>'; }).join(''); }
       bag(); bits.forEach(function (b, i) { b.setAttribute('transform', 'translate(' + place(i, 0).join(' ') + ')'); }); hand(api, bits[q.items.indexOf(q.good[0])]);
       api.onTap(function (b) {
         var i = Number(b.dataset.i); if (bits[i].done) return;
+        if (q.list && q.good.indexOf(q.items[i]) < 0) { api.oops('That is not on the list. Look below.'); return; }
+        if (q.row && q.items[i] !== q.good[got.length]) { if (goal !== i) api.oops('Not yet! Take them in the order of the list.'); return; }
         if (q.good.indexOf(q.items[i]) < 0) { api.oops(GEAR[q.items[i]][0] === 'food' ? 'That is food. Tap the tools!' : 'That is a tool. Tap the food!'); return; }
         goal = i; bits.forEach(function (e, j) { e.classList.toggle('is-goal', j === i); }); tone([[262, 0, .16, 'sine'], [392, .07, .18, 'sine']]);
       });
