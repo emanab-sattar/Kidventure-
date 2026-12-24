@@ -5442,6 +5442,7 @@
 .adv-stage.is-leaving .adv-book,
 .adv-stage.is-leaving .adv-bakebag,
 .adv-stage.is-leaving .adv-grocerybag,
+.adv-stage.is-leaving .adv-mycake,
 .adv-stage.is-leaving .adv-bubble { opacity: 0; transition: opacity 0.12s ease; }
 .adv-stage.is-door-open:not([data-opening-door="exit"]) .adv-bus {
   opacity: 0;
@@ -5534,7 +5535,7 @@
 .adv-bike {
   position: absolute;
   z-index: 2;
-  width: 9.5%;
+  width: 10.5%;
   transform: translateX(-50%);
   cursor: pointer;
 }
@@ -5697,6 +5698,7 @@
 
 /* the clock: the hands spin round */
 .adv-art .town-clock-hands { transform-origin: 330px 58px; }
+.adv-art .town-clock-hand { transform-box: view-box; transform-origin: 330px 58px; animation: adv-spin 60s linear infinite; }
 .adv-art .town-clock.is-tapped .town-clock-hands { animation: adv-spin 0.8s linear 2; }
 
 /* the little door under the stairs, and the rat who says hi */
@@ -5729,16 +5731,17 @@
 
 /* ===== Kidventure Town, round 4: the bakery ===== */
 /* your bakery bag rides behind your animal */
-.adv-bakebag, .adv-grocerybag {
+.adv-bakebag, .adv-grocerybag, .adv-mycake {
   position: absolute;
   z-index: 3;
   width: 3.8%;
   transform: translateX(-50%);
   pointer-events: none;
 }
-.adv-bakebag[hidden], .adv-grocerybag[hidden] { display: none; }
-.adv-bakebag svg, .adv-grocerybag svg { display: block; width: 100%; height: auto; }
-.adv-bakebag.is-popping svg, .adv-grocerybag.is-popping svg { animation: adv-cheer 0.5s ease-in-out; }
+.adv-mycake { width: 4.6%; } /* the cake you made at the bakery, in its box */
+.adv-bakebag[hidden], .adv-grocerybag[hidden], .adv-mycake[hidden] { display: none; }
+.adv-bakebag svg, .adv-grocerybag svg, .adv-mycake svg { display: block; width: 100%; height: auto; }
+.adv-bakebag.is-popping svg, .adv-grocerybag.is-popping svg, .adv-mycake.is-popping svg { animation: adv-cheer 0.5s ease-in-out; }
 /* the baker walks along the counter, and the treat travels from the case, to the register, to you */
 .adv-art .town-baker-walk { transition: transform 0.5s ease-in-out; }
 .adv-art .town-bake-piece { transition: transform 0.5s ease-in-out; }
@@ -5765,12 +5768,103 @@
 @media (prefers-reduced-motion: reduce) { .adv-art .town-sum.is-bumped { animation: none; } }
 
 /* the adding-up question at the bakery and the checkout: three answers to tap */
-.town-quiz { position: absolute; left: 50%; top: 6%; transform: translateX(-50%); z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 14px; background: #FFFFFF; border: 3px solid #514168; border-radius: 16px; box-shadow: 0 4px 0 rgba(81, 65, 104, .2); }
+.town-quiz { position: absolute; left: 50%; top: 6%; transform: translateX(-50%); z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 7px 11px 8px; background: #FFFFFF; border: 2.5px solid #514168; border-radius: 13px; box-shadow: 0 4px 0 rgba(81, 65, 104, .2); }
 .town-quiz[hidden] { display: none; }
-.town-quiz-q { margin: 0; font: 700 clamp(13px, 2.2vw, 18px) "Fredoka", sans-serif; color: #514168; white-space: nowrap; }
-.town-quiz-row { display: flex; gap: 10px; }
-.town-quiz-btn { min-width: 48px; height: 42px; padding: 0 10px; border: 3px solid #514168; border-radius: 12px; background: #FFE58F; color: #514168; font: 700 18px "Fredoka", sans-serif; box-shadow: 0 3px 0 #514168; cursor: pointer; }
+.town-quiz-q { margin: 0; font: 700 clamp(12px, 1.8vw, 14.5px) "Fredoka", sans-serif; color: #514168; white-space: nowrap; }
+.town-quiz-row { display: flex; gap: 8px; }
+.town-quiz-btn { min-width: 39px; height: 34px; padding: 0 8px; border: 2.5px solid #514168; border-radius: 10px; background: #FFE58F; color: #514168; font: 700 15px "Fredoka", sans-serif; box-shadow: 0 3px 0 #514168; cursor: pointer; }
 .town-quiz-btn:disabled { cursor: default; opacity: .55; }
 .town-quiz-btn.is-right { background: #8FE3B5; opacity: 1; }
 .town-quiz-btn.is-wrong { background: #FFB3B3; opacity: 1; }
-@media (max-width: 640px) { .town-quiz { padding: 6px 8px; gap: 5px; } .town-quiz-btn { min-width: 38px; height: 34px; font-size: 15px; } }
+@media (max-width: 640px) { .town-quiz { padding: 5px 7px; gap: 4px; } .town-quiz-btn { min-width: 32px; height: 28px; font-size: 13px; } }
+
+/* ===== The cake kitchen at the bakery ===== */
+.adv-panel.is-caking > :not(.cake-maker) { display: none; }
+.cake-maker { position: relative; width: 100%; max-width: 640px; display: grid; justify-items: center; gap: 14px; color: #514168; -webkit-user-select: none; user-select: none; }
+.cake-card { width: 100%; border: 2px solid rgba(81, 65, 104, .18); border-radius: 22px; overflow: hidden; background: #C9ABF0; }
+.cake-scene { position: relative; }
+.cake-scene .cake-big { position: static; display: block; width: 100%; height: auto; overflow: hidden; }
+.cake-scene .cake-big, .cake-scene .cake-tier, .cake-scene .cake-top { pointer-events: auto; }
+.cake-big[data-step="bit"] .cake-bit { cursor: grab; touch-action: none; }
+.cake-big[data-step="bit"] { touch-action: none; }
+.cake-big[data-step="layers"] .cake-tier, .cake-top { cursor: pointer; }
+.cake-helper { position: absolute; left: 6%; bottom: 13%; width: 19%; pointer-events: none; }
+.cake-helper img { display: block; width: 100%; height: auto; }
+.cake-hat { position: absolute; overflow: visible; left: 20%; bottom: 75%; width: 60%; height: auto; }
+.cake-tip { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); margin: 0; padding: 7px 16px; border: 2px solid #514168; border-radius: 999px; background: #FFFFFF; font: 600 15px "Fredoka", sans-serif; white-space: nowrap; pointer-events: none; }
+.cake-round { position: absolute; top: 10px; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 2px solid #514168; border-radius: 50%; background: #FFFFFF; cursor: pointer; }
+.cake-round[hidden] { display: none; }
+.cake-round svg { width: 20px; height: 20px; fill: none; stroke: #514168; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.cake-close { right: 10px; }
+.cake-undo { left: 10px; }
+/* the table: everything lies on a little plate, ready to be picked up */
+.cake-tray { display: flex; align-items: flex-end; justify-content: center; align-content: center; flex-wrap: wrap; min-height: 142px; gap: 8px 1.2%; padding: 0 2.5% 14px; }
+.cake-tray.is-bit .cake-choice { flex: 0 0 13%; padding: 0 9px 9px; }
+.cake-tray.is-bit .cake-choice::before { height: 23px; }
+.cake-choice { position: relative; flex: 1 1 0; min-width: 0; max-width: 98px; padding: 0 3px 13px; border: 0; background: none; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.cake-choice::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 28px; border: 2px solid #514168; border-radius: 50%; background: radial-gradient(closest-side, #FFE8F1 72%, #FFFFFF 74%); box-shadow: 0 3px 0 rgba(81, 65, 104, .28); }
+.cake-choice svg { position: relative; display: block; width: 100%; height: auto; pointer-events: none; transition: transform 0.16s ease; }
+.cake-choice:hover svg { transform: translateY(-5px); }
+.cake-choice:active svg { transform: scale(.94); }
+.cake-choice.is-away svg { opacity: .3; }
+.cake-ghost { position: absolute; z-index: 5; width: 92px; pointer-events: none; transform: translate(-50%, -50%) scale(1.12); }
+.cake-ghost.is-layers { width: 150px; }
+.cake-ghost.is-bit { width: 62px; }
+.cake-ghost svg { display: block; width: 100%; height: auto; }
+.cake-steps { display: flex; align-items: stretch; justify-content: center; gap: 10px; width: 100%; padding: 2px 0 4px; }
+.cake-step, .cake-done { display: grid; justify-items: center; align-content: center; gap: 2px; flex: 0 1 98px; min-width: 0; padding: 8px 4px 6px; border: 2px solid #514168; border-radius: 20px; background: #FFF0F6; box-shadow: 0 4px 0 #514168; color: #514168; font: 600 14px "Fredoka", sans-serif; cursor: pointer; transition: transform 0.15s ease, background 0.15s ease; }
+.cake-step svg, .cake-done svg { display: block; width: 50px; max-width: 86%; height: auto; transition: transform 0.18s ease; }
+.cake-step:hover:not(:disabled) svg, .cake-done:hover:not(:disabled) svg { transform: rotate(-6deg) scale(1.08); }
+.cake-step.is-on { background: #FFB3D1; transform: translateY(3px); box-shadow: 0 1px 0 #514168; }
+.cake-step.is-on svg { transform: scale(1.1); }
+.cake-done { margin-left: 12px; background: #FFE58F; }
+.cake-step:disabled, .cake-done:disabled { opacity: .45; cursor: default; }
+.cake-step:active:not(:disabled), .cake-done:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #514168; }
+.cake-done:focus-visible, .cake-choice:focus-visible, .cake-step:focus-visible, .cake-round:focus-visible { outline: 3px solid #7b4fd6; outline-offset: 2px; border-radius: 16px; }
+.cake-maker.is-boxing .cake-tray, .cake-maker.is-boxing .cake-steps, .cake-maker.is-boxing .cake-round, .cake-maker.is-boxing .cake-tip { visibility: hidden; }
+.cake-all { transition: transform 0.4s ease; }
+.is-boxing .cake-all { transform: scale(.86); } /* so the tallest box and its bow fit in the picture */
+/* the cake moves: layers drop and squash, icing runs down, decorations land */
+.cake-all, .cake-art, .cake-tier, .cake-top, .cake-icing, .cake-box, .cake-box-bow, .cake-jug { transform-box: view-box; transform-origin: 0 0; }
+.cake-next { fill: #FFFFFF; fill-opacity: .45; stroke: #FF6FA8; stroke-width: 2.4; stroke-dasharray: 7 6; stroke-linecap: round; animation: cake-next 1.4s ease-in-out infinite; pointer-events: none; }
+@keyframes cake-next { 50% { opacity: .45; } }
+.cake-tier.is-falling { animation: cake-fall 0.5s ease-in; }
+.cake-top.is-falling { animation: cake-fall 0.45s ease-in; }
+@keyframes cake-fall { 0% { transform: translateY(-120px); opacity: 0; } 20% { opacity: 1; } 60% { transform: none; } 74% { transform: scale(1.06, .86); } 88% { transform: scale(.97, 1.05); } 100% { transform: none; } }
+.cake-tier.is-bouncing { animation: cake-bounce 0.36s ease-out; }
+@keyframes cake-bounce { 35% { transform: scale(1.05, .92); } 70% { transform: scale(.97, 1.05); } }
+.cake-art.is-wobbling { animation: cake-wobble 0.5s ease-in-out; }
+@keyframes cake-wobble { 25% { transform: rotate(-2.5deg); } 75% { transform: rotate(2.5deg); } }
+.cake-icing.is-pouring { transform-origin: 0 -48px; animation: cake-run 0.55s ease-out; }
+@keyframes cake-run { from { transform: scaleY(.1); } 75% { transform: scaleY(1.1); } }
+.cake-bit.is-landing > * { transform-box: view-box; transform-origin: 0 0; animation: cake-land 0.3s ease-out; }
+@keyframes cake-land { from { transform: scale(1.7); } 60% { transform: scale(.85); } }
+.cake-jug { animation: cake-jug 1.3s ease-in-out both; }
+@keyframes cake-jug { 0% { transform: translateY(-40px); opacity: 0; } 22% { transform: none; opacity: 1; } 38%, 80% { transform: rotate(-38deg); opacity: 1; } 100% { transform: translateY(-30px); opacity: 0; } }
+.cake-stream { stroke-dasharray: 60; animation: cake-stream 1.3s linear both; }
+@keyframes cake-stream { 0%, 28% { stroke-dashoffset: 60; opacity: 0; } 29% { opacity: 1; } 42%, 74% { stroke-dashoffset: 0; } 84% { stroke-dashoffset: -60; opacity: 1; } 85%, 100% { stroke-dashoffset: -60; opacity: 0; } }
+.cake-box { animation: cake-box 0.7s ease-in; }
+@keyframes cake-box { from { transform: translateY(-340px); } 82% { transform: none; } 91% { transform: scale(1.02, .97); } }
+.cake-box-bow { animation: cake-tie 0.4s ease-out 0.9s backwards; }
+@keyframes cake-tie { from { transform: scale(0); } 70% { transform: scale(1.25); } }
+.cake-helper.is-new { animation: cake-help 0.36s ease-out; }
+@keyframes cake-help { 45% { transform: translateY(-12%) rotate(5deg); } }
+.cake-twinkle { animation: cake-twinkle 2.6s ease-in-out infinite; }
+@keyframes cake-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
+.cake-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: town-flame 0.5s ease-in-out infinite alternate; }
+@media (max-width: 640px) {
+  .cake-tip { top: 8px; padding: 4px 11px; font-size: 13px; }
+  .cake-round { top: 6px; width: 36px; height: 36px; }
+  .cake-close { right: 6px; }
+  .cake-undo { left: 6px; }
+  .cake-tray { min-height: 92px; gap: 6px 1%; padding: 2px 6px 12px; }
+  .cake-tray.is-bit .cake-choice { padding: 0 2px 7px; }
+  .cake-tray.is-bit .cake-choice::before { height: 17px; }
+  .cake-choice { padding: 6px 1px 9px; }
+  .cake-choice::before { height: 20px; }
+  .cake-steps { gap: 5px; }
+  .cake-step, .cake-done { flex: 1 1 0; padding: 6px 1px 5px; border-radius: 15px; font-size: 11px; }
+  .cake-step svg, .cake-done svg { width: 38px; }
+  .cake-done { margin-left: 3px; }
+}
+@media (prefers-reduced-motion: reduce) { .cake-maker *, .cake-helper.is-new { animation: none !important; } }
