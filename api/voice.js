@@ -1,10 +1,14 @@
 // Turns one of Hoot's signed lines into speech with Gemini text-to-speech, and sends it back as a WAV file
+var crypto = require('crypto');
 var voiceSigning = require('../lib/voice-signing');
 
 var ALLOWED_ORIGIN = 'https://kidventure-three.vercel.app';
 
 // Model and voice can be changed in Vercel's Environment Variables without editing code
 var DEFAULT_TTS_MODEL = 'gemini-3.8-flash-tts';
+// Each model has its own limit, so when one is used up the next one says the line (always as Leda).
+// Google plans to retire the last two from January 30, 2027; a retired model is simply skipped.
+var BACKUP_TTS_MODELS = ['gemini-3.8-flash-lite-tts', 'gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts'];
 var DEFAULT_HOOT_VOICE = 'Leda'; // youthful and bright; try others with HOOT_VOICE
 
 // How Hoot should sound: a warm, lively owl storyteller for kids aged 6 to 12.
@@ -137,6 +141,163 @@ function getSampleRate(mimeType) {
   return match ? Number(match[1]) : 24000;
 }
 
+// Helper 8: Work out why Google said no, so the browser knows whether trying again can help.
+// 'daily-limit' = no more clips until Google resets the limit, 'minute-limit' = wait a little,
+// 'busy' = Google had a hiccup, 'rejected' = a key, model or request problem (trying again won't help)
+function explainGeminiError(status, errText) {
+  var result = { reason: 'rejected', googleStatus: status, retryAfterMs: 0 };
+  if (status >= 500) {
+    result.reason = 'busy';
+    return result;
+  }
+  if (status !== 429) {
+    return result;
+  }
+  result.reason = 'minute-limit';
+  var details = [];
+  try {
+    details = JSON.parse(errText).error.details || [];
+  } catch (e) {}
+  if (!Array.isArray(details)) details = [];
+  details.forEach(function (detail) {
+    var type = String((detail && detail['@type']) || '');
+    if (/QuotaFailure$/.test(type) && Array.isArray(detail.violations)) {
+      detail.violations.forEach(function (violation) {
+        if (/PerDay|Daily/i.test(String((violation && violation.quotaId) || ''))) result.reason = 'daily-limit';
+      });
+    }
+    var delay = /RetryInfo$/.test(type) ? /^(\d+(?:\.\d+)?)s$/.exec(String(detail.retryDelay || '')) : null;
+    if (delay) result.retryAfterMs = Math.ceil(Number(delay[1]) * 1000);
+  });
+  return result;
+}
+
+// Helper 9: Ask Gemini for one line, trying each model in turn.
+// Returns { audio } or { problem } if none of them could do it
+var modelRestsUntil = {}; // model -> when to try it again (remembered while this server is awake)
+
+async function askGemini(spokenText, geminiKey) {
+  var models = [process.env.GEMINI_TTS_MODEL || DEFAULT_TTS_MODEL].concat(BACKUP_TTS_MODELS)
+    .filter(function (name, index, all) { return all.indexOf(name) === index; });
+  var startedAt = Date.now();
+  var problem = { reason: 'daily-limit', googleStatus: 429, retryAfterMs: 0 };
+  var firstProblem = true;
+
+  for (var i = 0; i < models.length; i++) {
+    var model = models[i];
+    if (modelRestsUntil[model] > Date.now()) continue;
+    if (Date.now() - startedAt > 12000) break; // the kids are waiting
+
+    var newest = /^gemini-3\.8-/i.test(model);
+    var textPart = newest
+      ? { text: spokenText, speechMetadata: { style: HOOT_STYLE } }
+      : { text: 'Say this warmly and expressively like a lively kids storyteller: ' + spokenText };
+    var found;
+    var controller = new AbortController();
+    var timer = setTimeout(function (c) { c.abort(); }, 14000, controller);
+    try {
+      var response = await fetch(
+        'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': geminiKey },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [textPart] }],
+            generationConfig: {
+              responseModalities: ['AUDIO'],
+              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: DEFAULT_HOOT_VOICE } } }
+            }
+          }),
+          signal: controller.signal
+        }
+      );
+      if (response.ok) {
+        var audio = extractAudio(await response.json());
+        if (audio) return { audio: audio };
+        console.error('[voice] Gemini TTS returned no audio (model=' + model + ')');
+        found = { reason: 'busy', googleStatus: 200, retryAfterMs: 0 };
+      } else {
+        var errText = await response.text();
+        found = explainGeminiError(response.status, errText);
+        console.error('[voice] Gemini TTS HTTP ' + response.status + ' ' + found.reason + ' (model=' + model + '):', errText.slice(0, 300));
+      }
+    } catch (error) {
+      console.error('[voice] Gemini TTS failed (model=' + model + '):', error && error.message ? error.message : error);
+      found = { reason: 'busy', googleStatus: 0, retryAfterMs: 0 };
+    } finally {
+      clearTimeout(timer);
+    }
+
+    if (found.reason === 'daily-limit') modelRestsUntil[model] = Date.now() + 10 * 60 * 1000;
+    if (found.reason === 'minute-limit') modelRestsUntil[model] = Date.now() + (found.retryAfterMs || 10000);
+    if (found.googleStatus === 404) modelRestsUntil[model] = Date.now() + 60 * 60 * 1000; // retired or not available
+
+    // Tell the browser the most hopeful reason: one that may work again soon beats one that won't
+    var hope = { 'minute-limit': 3, busy: 2, 'daily-limit': 1, rejected: 0 };
+    if (firstProblem || hope[found.reason] > hope[problem.reason]) problem = found;
+    firstProblem = false;
+  }
+
+  // Every model was already resting: say how long until the first one is back
+  if (firstProblem) {
+    var wait = Math.min.apply(null, models.map(function (name) { return modelRestsUntil[name] || Date.now(); })) - Date.now();
+    if (wait < 60000) problem = { reason: 'minute-limit', googleStatus: 429, retryAfterMs: Math.max(1000, wait) };
+  }
+  return { problem: problem };
+}
+
+// Helper 10: Keep Hoot's fixed lines in a private Supabase Storage folder (made by itself the first time).
+// Only our own ready-made lines go here, never lines made for a child's game.
+var CLIP_BUCKET = 'hoot-voice';
+
+function savedClipName(spokenText) {
+  // A new voice or style gets new files
+  return crypto.createHash('sha256').update(DEFAULT_HOOT_VOICE + '|' + HOOT_STYLE + '|' + spokenText).digest('hex') + '.wav';
+}
+
+function askStorage(path, options) {
+  var secretKey = process.env.SUPABASE_SECRET_KEY;
+  var headers = Object.assign({ apikey: secretKey }, options.headers);
+  if (secretKey.indexOf('sb_secret_') !== 0) headers.Authorization = 'Bearer ' + secretKey;
+  return fetch(process.env.SUPABASE_URL.replace(/\/+$/, '') + '/storage/v1/' + path,
+    Object.assign({}, options, { headers: headers, signal: AbortSignal.timeout(4000) }));
+}
+
+async function readSavedClip(name) {
+  try {
+    var response = await askStorage('object/authenticated/' + CLIP_BUCKET + '/' + name, { method: 'GET' });
+    if (!response.ok) return null;
+    var clip = Buffer.from(await response.arrayBuffer());
+    return clip.length > 44 ? clip : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+async function saveClip(name, wav) {
+  function upload() {
+    return askStorage('object/' + CLIP_BUCKET + '/' + name, {
+      method: 'POST',
+      headers: { 'Content-Type': 'audio/wav', 'x-upsert': 'true' },
+      body: wav
+    });
+  }
+  try {
+    var response = await upload();
+    if (!response.ok && /bucket/i.test(await response.clone().text())) {
+      await askStorage('bucket', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: CLIP_BUCKET, name: CLIP_BUCKET, public: false })
+      });
+      response = await upload();
+    }
+    if (!response.ok) console.error('[voice] Could not save a fixed line: HTTP ' + response.status, (await response.text()).slice(0, 200));
+  } catch (error) {
+    console.error('[voice] Could not save a fixed line:', error && error.message ? error.message : error);
+  }
+}
+
 module.exports = async function handler(req, res) {
   var originAllowed = applyCors(req, res);
 
@@ -158,7 +319,7 @@ module.exports = async function handler(req, res) {
 
     var geminiKey = process.env.GEMINI_API_KEY;
     if (!geminiKey || !process.env.VOICE_SIGNING_SECRET) {
-      return res.status(503).json({ ok: false, error: 'Hoot\'s voice is not set up yet.' });
+      return res.status(503).json({ ok: false, reason: 'not-set-up', error: 'Hoot\'s voice is not set up yet.' });
     }
 
     var body = getRequestData(req);
@@ -177,47 +338,31 @@ module.exports = async function handler(req, res) {
     // {player} becomes "Player 1" ... "Player 8" or "Superstar" (never a typed name)
     var spokenText = voiceSigning.fillPlayer(text, playerLabel);
 
-    var model = process.env.GEMINI_TTS_MODEL || DEFAULT_TTS_MODEL;
-    // Hoot always uses the Leda voice
-    var voiceName = DEFAULT_HOOT_VOICE;
-
-    var isLegacyTts = /^gemini-2\.5-/i.test(model);
-    var textPart = isLegacyTts
-      ? { text: 'Say this warmly and expressively like a lively kids storyteller: ' + spokenText }
-      : { text: spokenText, speechMetadata: { style: HOOT_STYLE } };
-
-    var geminiBody = {
-      contents: [{ role: 'user', parts: [textPart] }],
-      generationConfig: {
-        responseModalities: ['AUDIO'],
-        speechConfig: {
-          voiceConfig: { prebuiltVoiceConfig: { voiceName: voiceName } }
-        }
+    // Hoot's fixed lines are the same for everyone, so each one is made once and kept in Supabase
+    var savedName = voiceSigning.isFixedLine(text) ? savedClipName(spokenText) : '';
+    if (savedName) {
+      var savedClip = await readSavedClip(savedName);
+      if (savedClip) {
+        res.setHeader('X-Hoot-Voice', 'saved');
+        res.setHeader('Content-Type', 'audio/wav');
+        return res.status(200).send(savedClip);
       }
-    };
-
-    var geminiUrl =
-      'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) +
-      ':generateContent?key=' + encodeURIComponent(geminiKey);
-
-    var geminiResponse = await fetch(geminiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(geminiBody)
-    });
-
-    if (!geminiResponse.ok) {
-      var errText = '';
-      try { errText = (await geminiResponse.text()).slice(0, 300); } catch (e) {}
-      console.error('[voice] Gemini TTS HTTP ' + geminiResponse.status + ' (model=' + model + ', voice=' + voiceName + '):', errText);
-      return res.status(502).json({ ok: false, error: 'Hoot\'s voice needs a quick rest. Please try again!' });
+    }
+    if (body.savedOnly) {
+      return res.status(404).json({ ok: false, reason: 'not-saved', error: 'This line is not saved yet.' });
     }
 
-    var audio = extractAudio(await geminiResponse.json());
-    if (!audio) {
-      console.error('[voice] Gemini TTS returned no audio (model=' + model + ', voice=' + voiceName + ')');
-      return res.status(502).json({ ok: false, error: 'Hoot\'s voice needs a quick rest. Please try again!' });
+    var result = await askGemini(spokenText, geminiKey);
+    if (!result.audio) {
+      return res.status(result.problem.googleStatus === 429 ? 429 : 502).json({
+        ok: false,
+        reason: result.problem.reason,
+        googleStatus: result.problem.googleStatus,
+        retryAfterMs: result.problem.retryAfterMs,
+        error: 'Hoot\'s voice needs a quick rest. Please try again!'
+      });
     }
+    var audio = result.audio;
 
     var rawAudio = Buffer.from(audio.data, 'base64');
     var cleanMime = String(audio.mimeType || '').split(';')[0].trim().toLowerCase();
@@ -238,6 +383,9 @@ module.exports = async function handler(req, res) {
       outContentType = 'audio/wav';
     }
 
+    if (savedName && outContentType === 'audio/wav') await saveClip(savedName, outAudio);
+
+    res.setHeader('X-Hoot-Voice', 'gemini');
     res.setHeader('Content-Type', outContentType);
     res.setHeader('Cache-Control', 'private, max-age=1800');
     return res.status(200).send(outAudio);
@@ -251,3 +399,4 @@ module.exports = async function handler(req, res) {
 module.exports.pcmToWav = pcmToWav;
 module.exports.getSampleRate = getSampleRate;
 module.exports.extractAudio = extractAudio;
+module.exports.explainGeminiError = explainGeminiError;
