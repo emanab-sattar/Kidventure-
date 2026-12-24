@@ -1299,9 +1299,9 @@ ul {
 /* Kidventure World on the home page: a card like the three activity cards, with one wide moving picture */
 .world-card {
   padding: 24px;
-  border: 2px solid #cdbbec;
+  border: 1px solid #d6c8ef;
   border-radius: 32px;
-  background: #e9defa;
+  background: linear-gradient(180deg, #D8EEFD 0%, #EEE2FA 55%, #FDEBF1 100%);
 }
 .world-card-picture {
   display: block;
@@ -1346,6 +1346,10 @@ ul {
     aspect-ratio: 5 / 4;
   }
   .world-card-row .button {
+    width: 100%;
+  }
+  /* the two welcome buttons are the same width, one under the other */
+  .welcome-buttons .button {
     width: 100%;
   }
 }

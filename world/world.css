@@ -11,6 +11,13 @@
 .kw-mix .mix-toggle{min-width:0;padding:7px 11px;font-size:14px;white-space:nowrap}
 .kw-mix .mix-slider{width:58px;margin:0}
 .kw-mix+.kw-place{margin-left:0}
+.kw-top>.kw-exit{order:-1;position:relative;width:172px;height:50px;margin:0;padding:0;border:0;border-radius:12px;background:none;box-shadow:none;transition:transform .2s}
+.kw-exit svg{position:absolute;inset:0}
+.kw-exit span{position:relative;width:100%;box-sizing:border-box;padding:0 10px 4px 18px;text-align:center;white-space:nowrap;font:400 18.5px/1 "Cherry Bomb One",Fredoka,"Trebuchet MS",sans-serif;color:#6B4FA8}
+.kw-exit:hover{transform:translateX(-4px)}
+@media (max-width:380px){.kw-top>.kw-exit{width:146px;height:42px}.kw-exit svg{width:100%;height:100%}.kw-exit span{padding:0 6px 3px 14px;font-size:16px}.kw.is-home .kw-top>b{padding:0 9px}}
+/* phones: the floating Privacy tab would cover the game buttons. Privacy stays in the menu and the footer */
+@media (max-width:620px),(max-height:500px){.privacy-side-button{display:none}}
 @media (max-width:760px){.kw-top>.kw-mix{order:9;width:100%;justify-content:center}.kw-mix+.kw-place{margin-left:auto}}
 @media (max-width:370px){.kw-mix .mix-slider{width:40px}}
 .kw-purse.is-new{animation:kw-pop .5s ease-out}
