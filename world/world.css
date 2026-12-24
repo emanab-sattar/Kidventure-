@@ -1,0 +1,89 @@
+/* Kidventure World. The site's own page rules reset every element, so the games take their usual spacing back here */
+:where(.kw-lift,.kw-game,.kw-sleep) *{box-sizing:revert;margin:revert;padding:revert}
+:where(.kw-lift,.kw-game,.kw-sleep){line-height:normal}
+.kw{max-width:860px;box-sizing:border-box;margin:auto;color:#514168;font-family:Fredoka,"Trebuchet MS",sans-serif}
+.kw [hidden]{display:none!important}
+.kw-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.kw-top>*{display:flex;align-items:center;gap:7px;box-sizing:border-box;height:44px;padding:0 14px;border:2.5px solid #514168;border-radius:22px;background:#FFFDF8;font:600 19px/1 Fredoka,"Trebuchet MS",sans-serif;color:inherit}
+.kw-purse.is-new{animation:kw-pop .5s ease-out}
+@keyframes kw-pop{40%{transform:scale(1.12);background:#FFE9A6}}
+.kw-place{margin-left:auto;background:#CDEBD9;box-shadow:0 4px 0 #8CBFA3;cursor:pointer;touch-action:manipulation}
+.kw-place:active{transform:translateY(3px);box-shadow:none}
+.kw-place:focus-visible,.kw-room button:focus-visible{outline:3px solid #3F78B5;outline-offset:2px}
+.kw-bar{display:flex;align-items:center;justify-content:center;gap:16px;min-height:58px;margin-top:12px;text-align:center}
+.kw-bar p{margin:0;font-size:21px;font-weight:600;color:#2F6F5C}
+.kw .jk-go{padding:9px 28px;border:3px solid #514168;border-radius:22px;background:linear-gradient(#FFE08A,#FFC94A);box-shadow:0 4px 0 #C98F2E;color:#514168;font:700 20px/1.25 Fredoka,"Trebuchet MS",sans-serif;cursor:pointer;touch-action:manipulation}
+.kw .jk-go:active{transform:translateY(3px);box-shadow:none}
+.kw-note .jk-other,.kw-note .jk-skip{font-family:inherit;color:#514168;cursor:pointer;touch-action:manipulation}
+.kw-note .jk-other{margin-top:12px;padding:7px 18px;border:2.5px solid #514168;border-radius:22px;background:#fff;font-size:17px;font-weight:600}
+.kw-note .jk-skip{margin-top:12px;padding:5px 14px;border:2px dashed #A79CC4;border-radius:14px;background:none;color:#6F6188;font-size:14px}
+.kw-card{box-sizing:border-box;border:3px solid #514168;border-radius:24px;overflow:hidden;background:#FFFDF8}
+.kw-town .kw-card{border:0;border-radius:0;background:none}
+.kw-wait{padding:90px 10px;font-size:21px;font-weight:600;color:#2F6F5C;text-align:center}
+.kw-bed{display:block;width:100%;height:auto}
+.kw-note{padding:14px 18px 20px;border-top:3px solid #514168;text-align:center}
+.kw-note h3{margin:0 0 10px;font-size:25px;color:#2F6F5C}
+.kw-note .jk-paper{max-width:470px;margin:0 auto;box-sizing:border-box}
+.kw-note .jk-paper p{margin:0}
+.kw-say{margin:0 0 12px;font-size:18px;font-weight:500}
+.kw-zzz text{animation:kw-zzz 2.4s ease-in-out infinite alternate}
+.kw-zzz text:nth-child(2){animation-delay:-.8s}.kw-zzz text:nth-child(3){animation-delay:-1.6s}
+@keyframes kw-zzz{from{opacity:.35}to{opacity:1;transform:translateY(-5px)}}
+.kw-breath{animation:kw-breath 2.6s ease-in-out infinite alternate}
+@keyframes kw-breath{to{transform:translateY(2.5px)}}
+@media (max-width:560px){.kw-lift .lift{min-height:min(600px,calc(100vh - 150px));min-height:min(600px,calc(100dvh - 150px))}}
+@media (max-width:620px){
+.kw{padding:10px 8px 16px}
+.kw:has(.kw-game){padding:0}
+.kw-top{gap:7px}.kw-top>*{height:42px;padding:0 11px;font-size:17px}
+.kw-bar{gap:10px;margin-top:8px}.kw-bar p{font-size:18px}
+.kw-note{padding:12px 12px 18px}.kw-note h3{font-size:22px}.kw-say{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){.kw-zzz text,.kw-breath,.kw-purse{animation:none!important}}
+
+/* the home: three moving pictures, like the background pictures in the Lab */
+.kw.is-home{max-width:1120px}
+.kw-title{margin:6px 0 2px;text-align:center;font:700 clamp(32px,5vw,46px)/1.15 Fredoka,"Trebuchet MS",sans-serif;color:#2F6F5C}
+.kw-ask{margin:0 0 18px;text-align:center;font-size:20px;font-weight:500;color:#514168}
+.kw-doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.kw-door{display:grid;gap:2px;min-width:0;padding:9px 9px 15px;border:3px solid #514168;border-radius:26px;background:#FFFDF8;box-shadow:0 5px 0 #A9D3BC;color:#514168;font-family:Fredoka,"Trebuchet MS",sans-serif;text-align:center;cursor:pointer;touch-action:manipulation;transition:transform .15s,box-shadow .15s}
+.kw-door:hover{transform:translateY(-4px);box-shadow:0 9px 0 #A9D3BC}
+.kw-door:active{transform:translateY(4px);box-shadow:0 1px 0 #A9D3BC}
+.kw-door b{margin-top:9px;font-size:23px;font-weight:700;line-height:1.2}
+.kw-door small{font-size:17px;font-weight:500;color:#2F6F5C}
+.kw-pic{position:relative;display:block;width:100%;aspect-ratio:16/11;border:2.5px solid #514168;border-radius:18px;overflow:hidden;background:#DDF0E6;pointer-events:none;isolation:isolate}
+.kw-pic>svg{position:absolute;inset:0;width:100%;height:100%}
+.kw-lift-pic .lift-door{transition:transform .75s cubic-bezier(.6,.05,.3,1)}
+.kw-lift-pic.is-open [data-door="0"]{transform:translateX(-126px)}
+.kw-lift-pic.is-open [data-door="1"]{transform:translateX(126px)}
+.kw-lift-pic [data-strip]{transition:transform .9s ease-in-out}
+.kw-lift-pic [data-owl]{animation:kw-breathe 2.4s ease-in-out infinite alternate}
+.kw-lift-pic .lift-dim{opacity:0}
+.kw-dream{animation:kw-float 3s ease-in-out infinite alternate}
+@keyframes kw-breathe{to{transform:scale(1,1.025) translateY(-3px)}}
+@keyframes kw-float{to{transform:translateY(-6px)}}
+/* the street and the lab hall slide by, like a camera */
+.kw-pan{position:absolute;left:0;top:0;height:100%;aspect-ratio:640/260;animation:kw-pan 17s ease-in-out infinite alternate}
+.kw-pan.is-long{aspect-ratio:1280/260;animation-duration:30s}
+.kw-pan>svg{position:absolute;inset:0;width:100%;height:100%}
+@keyframes kw-pan{from{transform:translateX(0)}to{transform:translateX(var(--far,-41%))}}
+.kw-pan.is-long{--far:-70.4%}
+.kw-rider{position:absolute;left:0;bottom:6%;width:10.5%;animation:kw-ride 15s linear infinite}
+.kw-rider svg{position:relative;display:block;width:100%;height:auto}
+.kw-rider img{position:absolute;left:21%;bottom:44%;width:60%;height:auto}
+.kw-rider .bike-wheel{transform-box:fill-box;transform-origin:center;animation:adv-spin .7s linear infinite}
+@keyframes kw-ride{from{transform:translateX(-120%)}to{transform:translateX(1000%)}}
+.kw-walker{position:absolute;left:0;bottom:7%;width:5%;z-index:2;animation:kw-walk 30s ease-in-out infinite alternate}
+.kw-walker img{display:block;width:100%;height:auto;animation:lift-hop .3s ease-in-out infinite alternate}
+@keyframes kw-walk{from{transform:translateX(200%)}to{transform:translateX(1700%)}}
+.kw-robot{position:absolute;left:33%;bottom:8%;width:4.4%;z-index:1;animation:kw-sweep 9s ease-in-out infinite alternate}
+.kw-robot svg{display:block;width:100%;height:auto}
+@keyframes kw-sweep{to{transform:translateX(420%)}}
+@media (max-width:620px){
+.kw-doors{grid-template-columns:1fr;gap:14px;padding:0 10px}
+.kw-top{margin:8px 10px 10px}
+.kw-pic{aspect-ratio:16/8.4}
+.kw-pan{--far:-24%}.kw-pan.is-long{--far:-61%}
+.kw-ask{margin-bottom:12px}
+}
+@media (prefers-reduced-motion:reduce){.kw-door,.kw-door *{animation:none!important;transition:none!important}.kw-rider{left:44%}.kw-walker{left:18%}}

@@ -1,0 +1,34 @@
+/* the first page of Kidventure World: an island map. The three moving pictures stand on it */
+.kw.is-home{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;max-width:none;margin:0;padding:16px 0 0}
+.kw.is-home .kw-top{position:relative;margin:0 20px 6px}
+.kw.is-home .kw-title{margin:0;font:400 clamp(40px,5vw,66px)/1.1 "Cherry Bomb One",Fredoka,"Trebuchet MS",sans-serif;letter-spacing:.01em;color:#6B4FA8;-webkit-text-stroke:8px #fff;paint-order:stroke fill;filter:drop-shadow(0 3px 0 rgba(81,65,104,.35))}
+.kw.is-home .kw-ask{margin:2px 0 0;font:700 clamp(21px,2vw,28px)/1.25 "Mali",Fredoka,"Trebuchet MS",sans-serif;color:#2F6F5C}
+.map-back{position:absolute;inset:0;z-index:-2;width:100%;height:100%}
+.kw.is-home .kw-doors{box-sizing:border-box;max-width:1700px;margin:0 auto;padding:22px max(56px,5%) 215px;gap:clamp(30px,3.2vw,60px)}
+.kw.is-home .kw-door{padding:0;border:0;background:none;box-shadow:none;align-content:start}
+.kw.is-home .kw-door:nth-child(odd){margin-top:84px}
+.kw.is-home .kw-door:hover,.kw.is-home .kw-door:active{transform:none;box-shadow:none}
+.kw.is-home .kw-pic{box-sizing:border-box;aspect-ratio:16/11;border:6px solid #FFFDF5;border-radius:26px;box-shadow:0 0 0 3px #514168,0 8px 0 3px rgba(81,65,104,.25);transition:transform .2s}
+.kw.is-home .kw-door:hover .kw-pic{transform:scale(1.02)}
+.kw.is-home .kw-door:focus-visible{outline:4px solid #514168;outline-offset:8px;border-radius:26px}
+.kw.is-home .kw-door b{margin-top:18px;font-size:26px}
+.map-bike{position:absolute;left:0;top:0;width:74px;height:58px;z-index:-1;offset-rotate:0deg;offset-anchor:50% 88%;animation:map-ride 22s linear infinite}
+.map-bike svg{position:absolute;left:0;bottom:0;width:100%}
+.map-bike img{position:absolute;left:21%;bottom:44%;width:60%}
+.map-bike .bike-wheel{transform-box:fill-box;transform-origin:center;animation:adv-spin .7s linear infinite}
+@keyframes map-ride{from{offset-distance:0}to{offset-distance:100%}}
+.map-drift{animation:map-drift 30s ease-in-out infinite alternate}
+@keyframes map-drift{to{transform:translateX(50px)}}
+.kw:not(.is-home)>.map-back,.kw:not(.is-home)>.map-bike{display:none}
+.map-bob{animation:map-bob 2.6s ease-in-out infinite alternate}
+@keyframes map-bob{to{transform:translateY(-3px)}}
+.map-shine{animation:map-shine 2.2s ease-in-out infinite alternate}
+@keyframes map-shine{from{opacity:.45}}
+@media (max-width:900px){
+.kw.is-home .kw-top{margin:0 12px 6px}
+.kw.is-home .kw-doors{grid-template-columns:minmax(0,1fr);max-width:520px;padding:18px 26px 240px;gap:54px}
+.kw.is-home .kw-door:nth-child(odd){margin-top:0}
+.kw.is-home .kw-pan{--far:-41%}.kw.is-home .kw-pan.is-long{--far:-70.4%}
+.kw.is-home .kw-door b{font-size:23px}
+}
+@media (prefers-reduced-motion:reduce){.map-bike,.map-bike *,.map-drift,.map-bob,.map-shine{animation:none!important}.map-bike{offset-distance:28%}}

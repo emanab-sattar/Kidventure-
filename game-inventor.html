@@ -63,7 +63,7 @@
       'a memory chain where every turn physically rearranges or adds one more object move to repeat in exact order (or reverse order)',
       'a secret sorting or pattern-cracking puzzle where players test real objects to deduce a hidden rule invented by a player or written down before play',
       'an obstacle or relay course using the real objects with a clever mid-round rule flip or movement handicap',
-      'a risk-or-safe prediction lab (predict distance, height, or hold time out loud first, bet easy or daring, then physically test)',
+      'a guess-then-test lab (guess distance, height, or number out loud first, then physically test)',
       'a rhythm, sound, or tap-pattern duel using the real objects as beats with freeze-on-cue impulse control',
       'a tactical territory or grid game played on the floor where objects claim spots, block paths, or force trade-offs',
       'a secret code lineup where arranging the real objects in a pattern cracks the puzzle in a strict move budget',
@@ -73,7 +73,7 @@
       'a "What Changed?" detective mystery where one or two items are flipped, swapped, or rotated while eyes are closed',
       'a blindfold / eyes-closed touch-and-build or touch-and-identify spatial recall challenge with the real objects',
       'a divergent "invent-a-new-use" remix challenge where each round players invent a surprising new job for an everyday object and earn a bonus twist',
-      'a secret target-zone or bounce/roll trick-shot game with obstacles and a safe-vs-risky double-point shot choice',
+      'a secret target-zone or bounce/roll trick-shot game with obstacles in the way',
       'a freeze-or-move impulse-control duel where players react to a physical cue or loud countdown and stop instantly without nudging the objects',
       'a cooperative build-or-deliver relay (or beat-your-own-ghost-record timer in solo) with silent non-verbal cues and shared mission stakes',
       'a storytelling quest where each real object plays an unexpected role in an unfolding rescue, heist, or discovery scene'
@@ -83,9 +83,7 @@
       'a mid-game rule flip (cognitive flexibility: reverse the order, swap which object is safe, or switch the target)',
       'a secret constraint revealed right after setup (scarcity, fewer moves, or one item is "lava" and cannot touch the floor)',
       'players swap roles or stations halfway through (or in solo, switch hands/angles and beat your first-half score)',
-      'a risk-it double-point bet where a bold prediction pays double but a miss resets your round streak',
       'a slow-motion freeze-on-cue twist (impulse control: hold completely still for 3 seconds on the signal)',
-      'a one-foot balance or eyes-closed spatial twist',
       'a surprise obstacle placed by the round winner (or a self-placed blocker in solo) to reshape the course',
       'a tight countdown you count out loud yourself while keeping steady hands',
       'a silent turn using only hand signals or tapping cues (no talking allowed)',
@@ -117,18 +115,26 @@
       return choice;
     }
 
+    // The age text without its extra scoring rules, because here a turn is always worth 1 point
+    function gameAgeRules(ageGroup) {
+      return getAgeCriteria(ageGroup)
+        .replace('Include a meaningful risk-reward choice, limited moves/seconds, and a real penalty for guessing wrong or dropping.', 'Give limited moves.')
+        .replace('Add a sharp setback when a player misses (lose a point, add a handicap, or shorten the next timer) and make each round clearly tougher than the last.', 'Make it tricky, but easy to explain.')
+        .replace('or distance/time bet', 'or distance guess');
+    }
+
     // Says what makes a good game for each age group (fun, brainy, and written in simple kid words)
     function getGameDesignGuide(ageGroup) {
       if (ageGroup === '6-8') {
-        return 'AGE DESIGN (6-8): Mix a fun body move (tiptoe, balance, slow slide, or freeze) with a simple brain twist (remember 3 spots, wait for "go", or guess first and try it!). Use super simple words a 6-year-old knows. 4 or 5 short steps. ';
+        return 'AGE DESIGN (6-8): Mix a fun body move (tiptoe, balance, slow slide, or freeze) with a simple brain twist (remember 3 spots, wait for "go", or guess first and try it!). Use super simple words a 6-year-old knows. ';
       }
       if (ageGroup === '9-10') {
-        return 'AGE DESIGN (9-10): Mix a cool body challenge (one-foot balance, tricky roll/slide, quick timer, or eyes closed for 3 seconds) with a fun brain hook (remember 4 spots, guess how far it goes, switch a rule in Round 2, or pick safe 1 pt vs. risky 2 pts). Write in simple, everyday words an 8-year-old knows! 5 or 6 short steps. ';
+        return 'AGE DESIGN (9-10): Mix a cool body challenge (one-foot balance, tricky roll/slide, quick timer, or eyes closed for 3 seconds) with a fun brain hook (remember 4 spots, guess how far it goes, or switch a rule in Round 2). Write in simple, everyday words an 8-year-old knows! ';
       }
       if (ageGroup === '11-12') {
-        return 'AGE DESIGN (11-12): Mix a tough physical challenge (steady balance, smart aim, fewer tries, or eyes-closed setup) with clever thinking (plan ahead, bluff or guess, change the rule in Round 2, and choose safe vs. risky points). Still keep the WORDS short, friendly, and easy to read! 5 or 6 short steps. ';
+        return 'AGE DESIGN (11-12): Mix a tough physical challenge (steady balance, smart aim, fewer tries, or eyes-closed setup) with clever thinking (plan ahead, bluff or guess, or change the rule in Round 2). Still keep the WORDS short, friendly, and easy to read! ';
       }
-      return 'AGE DESIGN (6-12 mixed): Pair a super fun body + brain challenge (guess first then test, sneaky swap memory, freeze wait, or silly object remix) with one easy extra challenge for older kids (one step back, faster timer, or extra item). Keep EVERY sentence short and easy for a 6-year-old to read! 5 or 6 short steps. ';
+      return 'AGE DESIGN (6-12 mixed): Pair a super fun body + brain challenge (guess first then test, sneaky swap memory, freeze wait, or silly object remix) with one easy extra challenge for older kids (one step back, faster timer, or extra item). Keep EVERY sentence short and easy for a 6-year-old to read! ';
     }
 
     // Whole-brain, research-backed framework — GREAT games, written in SIMPLE kid words
@@ -143,7 +149,7 @@
       'BANNED HARD/WEIRD PHRASES (NEVER write these): "hand-span", "hand-spans", "spoon-length", "spoon-lengths", "shoe-length", "non-dominant hand", "accurately", "predict out loud", "creative path", "trick-shot angle", "succeed", "cognitive flexibility", "strategy trade-off", "phase", "execute", "optimal", "precision", "distance error", "zero-wobble". ' +
       'USE SIMPLE SWAPS INSTEAD: "5 big steps", "across the rug", "two steps back", "guess first", "pick a spot", "switch the move", "go slow", "try not to drop it". ' +
       '(2) GUESS FIRST, THEN TEST: Give kids a fun moment to guess or spot a trick BEFORE they move ("Guess how far it goes!", "Can you remember all 3 spots?"), then test it for real! ' +
-      '(3) REAL CHOICE: Give a fun choice each turn (easy safe spot for 1 point vs. farther spot for 2 points, go slow vs. go fast, or which item to move first). ' +
+      '(3) ONE CLEAR WAY TO SCORE: A turn is worth exactly 1 point, and there is only ONE way to get it. NEVER write 2 points, double points, lost points, or a safe-or-risky choice: the app already has its own "Risk It" button. ' +
       '(4) GETS MORE EXCITING: Every round feels cooler (take one step back, swap the rule, fewer seconds, or one more item), and missing is always friendly. ' +
       '(5) EVERYONE PLAYS: In 2+ player games, waiting kids have a fun job (set the spot, swap two items, count down, or say "Freeze!"). In 1-player solo mode, try to beat your own score or timer. ' +
       '(6) 100% REAL-WORLD OFFLINE PLAY (CRITICAL): Kids PUT THE SCREEN DOWN and play with real objects! Hoot ONLY talks before and after turns—Hoot NEVER picks a secret, answers yes/no questions, or plays during the turn! ' +
@@ -154,7 +160,7 @@
       'Every single step must physically cause the next step, and the steps MUST clearly say what earns 1 point (example: "You get 1 point if it lands inside the box" or "You get 1 point if it stays stacked for 5 seconds"). ' +
       'EXAMPLES (only to show depth, NEVER copy): ' +
       '"Sneaky Swap" (2+ players): Look at 3 spots for 3 seconds, turn away while a friend swaps 2 items, then put them back right—1 point if you get them all right! ' +
-      '"Guess & Slide" (1+ players): Pick a spot on the floor where you think the bottle will stop, then slide it! Safe close spot = 1 point, far spot = 2 points if it stops past the line! ' +
+      '"Guess & Slide" (1+ players): Pick a spot on the floor where you think the bottle will stop, then slide it! You get 1 point if it stops on your spot! ' +
       'Silently pretend to play your game from step 1 to the end using ONLY the listed items—if ANY step sounds confusing, impossible, or pointless, throw it out and fix it! ';
 
     // Checks that a note is short, has real words, and has no web links or email addresses
@@ -331,7 +337,7 @@
         mechanic: typeof raw.mechanic === 'string' && raw.mechanic.length <= 60 ? raw.mechanic : (old.mechanic || ''),
         skills: skills,
         title: raw.title || old.title || 'My Custom Offline Game',
-        objective: raw.objective || old.objective || 'Have fun playing together away from screens!',
+        objective: raw.objective || old.objective || 'Have fun playing together in real life!',
         materials: raw.materials || old.materials || ['paper', 'paper cups', 'socks'],
         difficulty: raw.difficulty || old.difficulty || ('Ages ' + ageGroup),
         setup: setup.map(function (s) { return { text: s.text, hoot: s.hoot }; }),
@@ -665,7 +671,8 @@
       'Penguin': 'بطريق', 'Lion': 'أسد', 'Koala': 'كوالا', 'Mouse': 'فأر', 'Unicorn': 'يونيكورن', 'young and bubbly': 'شابّ ومرح',
       'bright and sunny': 'مشرق ومبهج', 'upbeat and playful': 'نشيط ولعوب', 'super excited': 'متحمس جدًا', 'lively and fun': 'حيوي وممتع',
       'friendly and kind': 'ودود ولطيف', 'warm and cosy': 'دافئ ومريح', 'soft and gentle': 'هادئ ولطيف', 'Music': 'الموسيقى', 'Sounds': 'الأصوات', 'Voice': 'الصوت',
-      'On': 'تشغيل', 'Off': 'إيقاف'
+      'On': 'تشغيل', 'Off': 'إيقاف', 'Start the timer first!': 'ابدأ المؤقت أولًا!', 'Time\'s up! No point this time.': 'انتهى الوقت! لا نقطة هذه المرة.',
+      'Done? Tap Got It before the time runs out!': 'انتهيت؟ اضغط «نجحت» قبل انتهاء الوقت!'
     };
     var SHOW_AR_PATTERNS = [
       [/^Player (\d)$/, 'اللاعب $1'], [/^Team (\d)$/, 'الفريق $1'], [/^(.+)'s turn!$/, 'دور $1!'], [/^(.+) wins!$/, '$1 يفوز!'],
@@ -802,44 +809,44 @@
       show.history = [];
       show.riskActive = false;
       show.activeTwist = '';
-      show.twistIndex = 0;
+      show.usedTwists = [];
+      show.lastTwist = '';
     }
 
-    // Fresh, simple kid-friendly bonus twists (exact match with HOOT_FIXED_LINES.bonusTwists & lib/voice-signing.js so Leda reads them!)
-    var BONUS_TWISTS_BY_AGE = {
-      '6-8': [
-        { label: 'Stand on your tiptoes for your whole turn!', say: 'Bonus twist! Stand on your tiptoes for your whole turn!' },
-        { label: 'Count down from 5 out loud before you go!', say: 'Bonus twist! Count down from five out loud before you go!' },
-        { label: 'Freeze like a statue for 3 seconds after your move!', say: 'Bonus twist! Freeze like a statue for three seconds after your move!' },
-        { label: 'Say your plan out loud first, then try it!', say: 'Bonus twist! Say your plan out loud first, then try it!' },
-        { label: 'Take one big step back from your spot!', say: 'Bonus twist! Take one big step back from your spot!' },
-        { label: 'Close your eyes for 3 seconds, then make your move!', say: 'Bonus twist! Close your eyes for three seconds, then make your move!' }
-      ],
-      '9-10': [
-        { label: 'Stand on one foot for your whole turn!', say: 'Bonus twist! Stand on one foot for your whole turn!' },
-        { label: 'Try to finish in half the time!', say: 'Bonus twist! Try to finish in half the time!' },
-        { label: 'Look away for 5 seconds, then try from memory!', say: 'Bonus twist! Look away for five seconds, then try from memory!' },
-        { label: 'Guess out loud how many seconds it will take first!', say: 'Bonus twist! Guess out loud how many seconds it will take first!' },
-        { label: 'Play this whole turn super quiet—no words!', say: 'Bonus twist! Play this whole turn super quiet, with no words!' },
-        { label: 'Do one move backwards at the end!', say: 'Bonus twist! Now do one move backwards at the end!' }
-      ],
-      '11-12': [
-        { label: 'Move in slow motion, then hold still for 3 seconds!', say: 'Bonus twist! Move in slow motion, then hold still for three seconds!' },
-        { label: 'Guess your time first, then try to beat your guess!', say: 'Bonus twist! Guess your time first, then try to beat your guess!' },
-        { label: 'Look for 4 seconds, close your eyes, and try it!', say: 'Bonus twist! Look for four seconds, close your eyes, and give it a try!' },
-        { label: 'Finish in 2 fewer tries or touches than before!', say: 'Bonus twist! Finish in two fewer tries or touches than before!' },
-        { label: 'Play the steps backwards, from last to first!', say: 'Bonus twist! Play the steps backwards, from last to first!' },
-        { label: 'Try it 10 seconds faster, without wobbling!', say: 'Bonus twist! Try it ten seconds faster, without wobbling!' }
-      ],
-      '6-12': [
-        { label: 'Big kids take one giant step back; little kids take one baby step back!', say: 'Bonus twist! Big kids take one giant step back; little kids take one baby step back!' },
-        { label: 'Call out your guess first. You only score if you get close!', say: 'Bonus twist! Call out your guess first. You only score if you get close!' },
-        { label: 'Close your eyes for 3 seconds, then make your move!', say: 'Bonus twist! Close your eyes for three seconds, then make your move!' },
-        { label: 'Zero wobbles! If it falls twice, start the step again!', say: 'Bonus twist! Zero wobbles! If it falls twice, start the step again!' },
-        { label: 'Say the steps backwards before you start!', say: 'Bonus twist! Say the steps backwards before you start!' },
-        { label: 'Do your whole move up on your tiptoes!', say: 'Bonus twist! Do your whole move up on your tiptoes!' }
-      ]
-    };
+    // Bonus twists. "say" must be the same as in HOOT_FIXED_LINES.bonusTwists and lib/voice-signing.js so Leda can read it.
+    // only = the game's steps must have one of these words; not = the twist makes no sense if they have one of these.
+    var AIM_WORDS = /\b(toss|throw|roll|slid|slide|aim|flick|bounce|glide|land)/i;
+    var EYES_WORDS = /\b(eyes?|blindfold|peek)\b/i;
+    var DOWN_WORDS = /\b(sit|sitting|kneel|crouch|lie|lying|crawl|eyes?|blindfold|one foot|tiptoes?|balance|build|stack|touch|feel)\b/i;
+    var HAND_WORDS = /\b(hands?|clap|hop|jump|foot|feet|kick|head|elbow)\b/i;
+    var SOUND_WORDS = /\b(say|name|sing|sound|count|shout|tell|call|story|whisper|loud|guess|hum|quiet|silent|listen|tap)/i;
+    var BONUS_TWISTS = [
+      { label: 'Say your plan out loud first, then try it!', say: 'Bonus twist! Say your plan out loud first, then try it!' },
+      { label: 'Count down from 5 out loud before you go!', say: 'Bonus twist! Count down from five out loud before you go!' },
+      { label: 'Flap your wings like Hoot 3 times before you go!', say: 'Bonus twist! Flap your wings like Hoot three times before you go!' },
+      { label: 'Guess out loud how many seconds it will take first!', say: 'Bonus twist! Guess out loud how many seconds it will take first!' },
+      { label: 'Use only one hand for your whole turn!', say: 'Bonus twist! Use only one hand for your whole turn!', not: HAND_WORDS },
+      { label: 'Swap hands! Use your other hand this time!', say: 'Bonus twist! Swap hands! Use your other hand this time!', not: HAND_WORDS },
+      { label: 'Hum a happy song for your whole turn!', say: 'Bonus twist! Hum a happy song for your whole turn!', not: SOUND_WORDS },
+      { label: 'Play this whole turn super quiet, with no words!', say: 'Bonus twist! Play this whole turn super quiet, with no words!', not: SOUND_WORDS },
+      { label: 'Freeze like a statue for 3 seconds after your move!', say: 'Bonus twist! Freeze like a statue for three seconds after your move!', not: /\b(freeze|still|hold)\b/i },
+      { label: 'Close your eyes for 3 seconds, then make your move!', say: 'Bonus twist! Close your eyes for three seconds, then make your move!', not: EYES_WORDS },
+      { label: 'Take one big step back from your spot!', say: 'Bonus twist! Take one big step back from your spot!', only: AIM_WORDS, not: EYES_WORDS },
+      { label: 'Stand on your tiptoes for your whole turn!', say: 'Bonus twist! Stand on your tiptoes for your whole turn!', ages: ['6-8'], only: /\b(stand|toss|throw)/i, not: DOWN_WORDS },
+      { label: 'Stand on one foot for your whole turn!', say: 'Bonus twist! Stand on one foot for your whole turn!', ages: ['9-10', '11-12'], only: /\b(stand|toss|throw)/i, not: DOWN_WORDS },
+      { label: 'Try to finish in half the time!', say: 'Bonus twist! Try to finish in half the time!', ages: ['9-10', '11-12'], not: /\b(slow|slowly|hold|still|wait|freeze)\b/i },
+      { label: 'Look away for 5 seconds, then try from memory!', say: 'Bonus twist! Look away for five seconds, then try from memory!', ages: ['9-10', '11-12'], only: /\b(remember|memory|order|swap|moved)\b/i, not: EYES_WORDS },
+      { label: 'Big kids take one giant step back; little kids take one baby step back!', say: 'Bonus twist! Big kids take one giant step back; little kids take one baby step back!', ages: ['6-12'], only: AIM_WORDS, not: EYES_WORDS }
+    ];
+
+    // The twists that make sense for the game being played now
+    function twistsForGame(plan) {
+      var age = currentAgeGroup();
+      var text = (plan.setup || []).map(function (s) { return s.text; }).concat(activeTurnSteps(plan)).join(' ');
+      return BONUS_TWISTS.filter(function (t) {
+        return (!t.ages || t.ages.indexOf(age) !== -1) && (!t.only || t.only.test(text)) && (!t.not || !t.not.test(text));
+      });
+    }
 
     function drawPlayCardExtras() {
       var twistEl = document.getElementById('play-card-bonus-twist');
@@ -863,11 +870,16 @@
 
     function cycleBonusTwist() {
       if (!show) return;
-      var age = currentAgeGroup();
-      var pool = BONUS_TWISTS_BY_AGE[age] || BONUS_TWISTS_BY_AGE['6-8'];
-      var pick = pool[show.twistIndex % pool.length];
-      show.activeTwist = pick.label;
-      show.twistIndex = (show.twistIndex + 1) % pool.length;
+      // A different one every time: no repeats until they have all been used
+      var pool = twistsForGame(gameState.gamePlan);
+      var left = pool.filter(function (t) { return show.usedTwists.indexOf(t.label) === -1; });
+      if (!left.length) {
+        left = pool.filter(function (t) { return t.label !== show.lastTwist; });
+        show.usedTwists = [];
+      }
+      var pick = pickRandom(left);
+      show.usedTwists.push(pick.label);
+      show.activeTwist = show.lastTwist = pick.label;
       drawPlayCardExtras();
       drawShowControls();
       playHootSound('sparkle');
@@ -915,6 +927,14 @@
       hideWinBanner();
       drawPlayCardExtras();
       goToTurn(prev.current);
+    }
+
+    // A new game: one voice for all of it (see startGameVoice in adventures.js)
+    function startVoiceForPlan() {
+      var plan = gameState.gamePlan;
+      var group = plan.setup.length ? 'setup' : 'turn';
+      var line = stepLines(group, 0)[0];
+      startGameVoice(line, tokenFor(line), 'Superstar');
     }
 
     function sayLine(text, playerIndex) {
@@ -1062,15 +1082,32 @@
       return !!(plan && plan.timer && show && show.phase === 'playing' && !turnTimer.started);
     }
 
-    // Got It / Missed It stay locked until the timer is started (timed games only)
+    // Time ran out this turn, so there is no point to get any more
+    function isTimeOver() {
+      var plan = gameState.gamePlan;
+      return !!(plan && plan.timer && show && show.phase === 'playing' && turnTimer.started && turnTimer.left <= 0);
+    }
+
+    // Timed games: Got It works only while there is time left. Missed It works once the timer was started.
     function updateScoreButtons() {
+      var plan = gameState.gamePlan;
       var locked = mustStartTimer();
-      ['show-got-btn', 'show-miss-btn'].forEach(function (id) {
+      var over = isTimeOver();
+      var lock = function (id, isLocked) {
         var button = document.getElementById(id);
-        if (button) button.disabled = locked;
-      });
+        if (button) button.disabled = isLocked;
+      };
+      lock('show-got-btn', locked || over);
+      lock('show-miss-btn', locked);
+      lock('show-twist-btn', over);
+      lock('show-risk-btn', over);
+      lock('timer-reset-btn', over);
       var hint = document.getElementById('timer-first-hint');
-      if (hint) hint.hidden = !locked;
+      if (hint) {
+        var text = locked ? 'Start the timer first!' : over ? 'Time\'s up! No point this time.' : 'Done? Tap Got It before the time runs out!';
+        hint.textContent = hootLanguage === 'ar' ? arabicLabel(text) : text;
+        hint.hidden = !(plan && plan.timer);
+      }
     }
 
     function toggleTurnTimer() {
@@ -1385,6 +1422,7 @@
       show.current = playerIndex;
       show.phase = 'playing';
       show.riskActive = false;
+      show.activeTwist = ''; // a twist is only for one turn
       setOfflineTurn(true);
       resetTurnTimer();
       drawPlayCardExtras();
@@ -1447,6 +1485,7 @@
     // The kids tap Got it or Missed it, because the real game happens offline.
     // Points build a streak; on Hard a miss slides the player down one step (a streak shield can stop that).
     async function finishTurn(gotIt) {
+      if (gotIt && isTimeOver()) return;
       show.runId = show.runId + 1;
       var myRun = show.runId;
       var playerIndex = show.current;
@@ -2000,7 +2039,7 @@
           shields: (show.shields || []).slice(),
           hintsUsed: (show.hintsUsed || []).slice(),
           activeTwist: show.activeTwist || '',
-          twistIndex: Number(show.twistIndex) || 0,
+          lastTwist: show.lastTwist || '',
           level: SHOW_LEVELS[show.level] ? show.level : gameState.level,
           teams: !!show.teams,
           soloName: show.soloName || 'Superstar',
@@ -2079,7 +2118,8 @@
           history: [],
           riskActive: false,
           activeTwist: typeof s.activeTwist === 'string' && !findUnsafeItem(s.activeTwist) ? s.activeTwist.slice(0, 120) : '',
-          twistIndex: Math.max(0, Math.round(Number(s.twistIndex)) || 0),
+          usedTwists: [],
+          lastTwist: typeof s.lastTwist === 'string' ? s.lastTwist.slice(0, 120) : '',
           level: SHOW_LEVELS[s.level] ? s.level : (SHOW_LEVELS[d.level] ? d.level : 'medium'),
           teams: s.teams === true && n > 1,
           soloName: HOOT_SOLO_NAMES.concat(HOOT_SOLO_NAMES_AR).indexOf(s.soloName) !== -1 ? s.soloName : 'Superstar',
@@ -2237,11 +2277,105 @@
       );
     }
 
+    // ----- Checking the AI's game before a child sees it -----
+    var PLAIN_ITEM_WORDS = /^(red|blue|pink|green|yellow|purple|orange|brown|white|black|gr[ae]y|big|small|tiny|mini|little|large|old|new|soft|hard|fuzzy|striped|toy|plastic|wooden|metal|empty|clean|round|flat|long|short|rolled|pair|piece|set|the|and|with|your|for)$/;
+
+    // Is this thing from the photo named in the text? ("white sock" is found in "put your sock down")
+    function isItemNamed(item, text) {
+      var low = String(text || '').toLowerCase();
+      var all = String(item || '').toLowerCase().split(/[^a-z0-9\u0600-\u06FF]+/).filter(function (w) { return w.length >= 3; });
+      var words = all.filter(function (w) { return !PLAIN_ITEM_WORDS.test(w) && !/^(paper|cardboard|water|milk)$/.test(w); });
+      if (!words.length) words = all;
+      if (!words.length) return true;
+      var drawing = findDrawingByName(String(item).toLowerCase());
+      if (drawing) words = words.concat(DRAWING_WORDS[drawing]); // other names for the same thing, in English and Arabic
+      return words.some(function (w) {
+        if (!/^[a-z0-9 -]+$/.test(w)) return low.indexOf(w) !== -1;
+        return new RegExp('\\b' + w.replace(/(es|s)$/, '') + '(e?s)?\\b').test(low) || new RegExp('\\b' + w + '\\b').test(low);
+      });
+    }
+
+    function stepTexts(list) {
+      return cleanSteps(list).map(function (s) { return s.text; });
+    }
+
+    // The things from the photo that the steps forgot
+    function forgottenItems(raw, items) {
+      var setup = stepTexts(raw.setup).join(' ');
+      var turn = setup + ' ' + stepTexts(raw.turn).join(' ');
+      var solo = stepTexts(raw.soloTurn).length ? setup + ' ' + stepTexts(raw.soloTurn).join(' ') : turn;
+      return items.filter(function (item) { return !isItemNamed(item, turn) || !isItemNamed(item, solo); });
+    }
+
+    function gameItems(raw, items) {
+      var list = items && items.length ? items : raw.materials;
+      return Array.isArray(list) ? list.filter(function (x) { return typeof x === 'string' && x.trim(); }) : [];
+    }
+
+    // What is wrong with this game, in words the AI can use to fix it
+    function gameProblems(raw, items) {
+      var problems = [];
+      var forgotten = forgottenItems(raw, gameItems(raw, items));
+      if (forgotten.length) problems.push('These items are not named in the steps, and every item must have a real job: ' + forgotten.join(', '));
+      [['turn', stepTexts(raw.turn)], ['soloTurn', stepTexts(raw.soloTurn)]].forEach(function (part) {
+        var text = part[1].join(' ');
+        if (part[1].length < 3) problems.push('"' + part[0] + '" needs 3 or 4 clear steps');
+        if (!/\bpoints?\b|نقطة/i.test(text)) problems.push('The last step of "' + part[0] + '" must say what earns 1 point');
+        if (/\b(2|two|double|extra|lose (a|one|1)) points?\b|\brisky\b|\bsafe (or|vs|spot|throw|shot|zone)/i.test(text)) problems.push('"' + part[0] + '" must have only ONE way to score, worth 1 point, with no safe-or-risky choice');
+      });
+      return problems;
+    }
+
+    // Asks the AI for a game. If the game has a problem, asks one more time and keeps the better one.
+    async function askForGame(prompt, notes, imageBase64, mimeType, options, items, isAlive) {
+      var result = await askKidventureAI(prompt, notes, imageBase64, mimeType, options);
+      if (!result.ok || !result.data || !isAlive() || planHasUnsafeItem(result.data)) return result;
+      var problems = gameProblems(result.data, items);
+      if (problems.length) {
+        console.info('[game-inventor] Asking again:', problems);
+        var again = await askKidventureAI(prompt + ' YOUR LAST DRAFT HAD THESE MISTAKES, FIX EVERY ONE: ' + problems.join('. ') + '.', notes, imageBase64, mimeType, options);
+        if (again.ok && again.data && !planHasUnsafeItem(again.data) && gameProblems(again.data, items).length < problems.length) result = again;
+      }
+      mendGame(result.data, items);
+      return result;
+    }
+
+    // Still something missing after the second try: add it here, in lines Hoot already knows
+    function mendGame(raw, items) {
+      var all = gameItems(raw, items);
+      if (!Array.isArray(raw.materials)) raw.materials = [];
+      all.forEach(function (item) { if (!isItemNamed(item, raw.materials.join(' '))) raw.materials.push(item); });
+      if (!Array.isArray(raw.setup)) raw.setup = [];
+      if (!stepTexts(raw.turn).length) return; // an empty game is handled in makeGamePlan
+      if (stepTexts(raw.soloTurn).length < 2) raw.soloTurn = []; // one lonely step is not a game: use the turn steps instead
+
+      var forgotten = forgottenItems(raw, all);
+      if (forgotten.length) {
+        var names = forgotten.map(function (x) { return x.trim().toLowerCase(); });
+        var last = names.pop();
+        var list = names.length ? names.join(', ') + ' and ' + last : last;
+        raw.setup = raw.setup.slice(0, 5).concat({
+          text: hootLanguage === 'ar' ? 'ضع على الأرض: ' + list + '. هنا تبدأ!' : 'Put the ' + list + ' on the floor. That is your start spot!',
+          hoot: { say: hootLineSet().photoLast[0], ask: '', pause: 3, praise: '' }, scene: []
+        });
+      }
+      // A turn is always worth 1 point
+      var onePoint = function (x) { return typeof x === 'string' ? x.replace(/\b(2|two|double) points?\b/gi, '1 point') : x; };
+      raw.turn = raw.turn.map(function (s) { return typeof s === 'string' ? onePoint(s) : Object.assign({}, s, { text: onePoint(s.text) }); });
+      raw.soloTurn = raw.soloTurn.map(onePoint);
+      var pointLine = hootLineSet().pointRule[0];
+      var saysPoint = function (list) { return /\bpoints?\b|نقطة/i.test(stepTexts(list).join(' ')); };
+      if (!saysPoint(raw.turn)) raw.turn = raw.turn.slice(0, 5).concat({ text: pointLine, hoot: { say: pointLine, ask: '', pause: 2, praise: '' }, scene: [] });
+      if (raw.soloTurn.length && !saysPoint(raw.soloTurn)) raw.soloTurn = raw.soloTurn.slice(0, 5).concat(pointLine);
+    }
+
     // Calls the real AI to create or modify a game while the Discovery Room is open
     async function runGameAI() {
       activeRequestId = activeRequestId + 1;
       var myRequestId = activeRequestId;
       var ageGroup = user.ageGroup || '6-8';
+
+      var isAlive = function () { return myRequestId === activeRequestId && gameState.step === 'loading'; };
 
       // Reading level and wording get simpler for younger children
       var readingRule = 'Write at a Grade 4 reading level or lower, under 15 words per step.';
@@ -2260,7 +2394,8 @@
       // Hoot hosts the game like an interactive kids' TV show (original style, no TV characters)
       var showRule =
         'HOOT\'S SHOW: Hoot the owl hosts the game like an interactive kids\' TV show, talking straight to the players. ' +
-        'Split the game into "setup" (1 or 2 steps everyone does together, once) and "turn" (2 to 4 steps that ONE player does on their turn; players take turns). ' +
+        'Split the game into "setup" (1 or 2 steps everyone does together, once) and "turn" (3 or 4 steps that ONE player does on their turn; players take turns). ' +
+        'The "turn" steps go in this order: where to start, what to do, what must happen, and LAST a step that says "You get 1 point if ... before the time runs out!". "soloTurn" is the same game for one child alone: the same number of steps, in the same order, with the same last step. ' +
         'Every step has "text" (the clear, kid-friendly written rule with zero jargon — never say "non-dominant hand"; say "the hand you don\'t usually write with" only if you ever use it) and "hoot" with 4 beats: ' +
         '"say" (Hoot ACTUALLY explains the rule in a warm, excited, engaging storyteller voice so kids understand exactly what to do just by listening!), ' +
         '"ask" (a short question or call to action for the child, like "Can you point to it?" or "Count with me: one, two, three!"), ' +
@@ -2269,8 +2404,9 @@
         'Hoot\'s own moves: "Owl Eyes!" (look closely), "Wing high-five!" (celebrate) and "Yalla!" (let\'s go). Use them sometimes. ' +
         'Count out loud together, repeat key words, and invite small movements like flapping wings or standing up. ' +
         'Every Hoot line is under 20 words. Never mention TV shows, cartoon characters, or their catchphrases. ' +
-        '"goal": the first player to 3 points wins, so "points" is always 3; "how" says what earns one point. ' +
-        '"timer" is how many seconds a player gets on their turn (10 to 60) ONLY if the game is a race against time, like "find it before time runs out". Otherwise "timer" is 0. If there is a timer, the turn steps must say how long it is. ' +
+        '"goal": the first player to 3 points wins, so "points" is always 3; "how" finishes the sentence "You get a point for ..." and says the same thing as the last step. ' +
+        '"timer" is how many seconds one turn really needs (15 to 60). EVERY turn has a timer: the child must FINISH before it runs out to get the point. NEVER make a game where you win by lasting until the time ends, and NEVER write the number of timer seconds in a step: write "before the time runs out". ' +
+        '"objective" says what you do and how you win, like "Slide the ___ onto the ___ before the time runs out." NEVER write "score points alone" or a long list of actions. ' +
         '"makeItHarder" is one short twist the child can change or invent. "finale" is Hoot\'s short celebration when someone wins. ';
 
       // Send only drawing names that genuinely match the game's objects so unrelated items are never suggested
@@ -2340,12 +2476,12 @@
 
       // The JSON shape shared by "create" and "modify" (uses neutral placeholders so the AI never copies example objects)
       var showJsonShape =
-        '"goal": {"points": 3, "how": "short phrase saying what earns one point"}, ' +
-        '"timer": 0, ' +
+        '"goal": {"points": 3, "how": "short phrase that finishes: You get a point for ..."}, ' +
+        '"timer": 30, ' +
         '"cartoonItems": [{"id": "item1", "look": "drawing", "drawing": "exact ready drawing name if matched, otherwise omit this item", "name": "exact name of recognized object"}], ' +
         '"setup": [{"text": "Place your first object in the middle of the floor.", "hoot": {"say": "Hoo-hoo! Let\'s set up your game!", "ask": "Ready to place it?", "pause": 3, "praise": "Awesome setup!"}, "scene": [{"do": "appear", "actor": "item1"}, {"do": "point", "actor": "player", "target": "item1"}]}], ' +
         '"turn": [{"text": "Describe a real physical action + challenge using the player\'s uploaded object(s).", "hoot": {"say": "{player}, it\'s your turn!", "ask": "What move will you try?", "pause": 3, "praise": "Nice move! Owl Eyes everyone!"}, "scene": [{"do": "point", "actor": "player", "target": "item1"}, {"do": "wobble", "actor": "item1"}, {"do": "cheer", "actor": "player"}]}], ' +
-        '"soloTurn": ["True 1-player physical challenge with ONLY the real objects alone: NEVER mention Hoot picking/answering, NEVER ask yes-or-no questions, NEVER require another person."], ' +
+        '"soloTurn": ["Where to start, alone", "What to do with the real items", "What must happen", "You get 1 point if ... before the time runs out!"], ' + // no partner, no Hoot, no yes-or-no questions
         '"makeItHarder": "1 short physical twist", ' +
         '"finale": "Wing high-five! What a great game!", ';
 
@@ -2354,6 +2490,7 @@
         var croppedBase64 = '';
         var mimeType = '';
         var scannedImages = [];
+        var photoItems = [];
 
         if (gameState.images && gameState.images.length > 0) {
           var scanResult = await scanAndCropImages(gameState.images);
@@ -2373,13 +2510,14 @@
               return;
             }
             objectsText = safeObjects.join(', ');
+            photoItems = safeObjects;
           }
           croppedBase64 = scanResult.croppedBase64;
           mimeType = scanResult.mimeType;
           scannedImages = scanResult.images || [];
         }
 
-        var ageStyle = getAgeCriteria(ageGroup);
+        var ageStyle = gameAgeRules(ageGroup);
 
 
         // Every game gets its own random recipe so games are different each time
@@ -2398,7 +2536,7 @@
           'Create ONE original, offline, real-world game using ONLY these items: ' + objectsText + '. ' +
           'Stay strictly accurate to what is actually shown or named: never misidentify, swap, or invent items that are not there, and match every rule to each item\'s real size, shape, and behavior. ' +
           'If the child explicitly typed safe toys or objects in CHILD NOTES (like "Barbie" or "doll"), include them too even if a purple privacy patch covered them in the photo. ' +
-          'Use ALL of the uploaded or named safe items as real parts of the game whenever possible (if an item truly cannot fit into the rules, leave it out of BOTH "materials" and "cartoonItems"). Never use anything that is not listed. ' +
+          'EVERY ITEM MUST BE USED (CRITICAL): each of these items must be in "materials" AND must be named in the steps with a real job (a target, a base, a wall, a prize, the thing you move...): ' + objectsText + '. This counts for "turn" and also for "soloTurn". Never use anything that is not listed. ' +
           'Also allowed: floor space, the players\' hands, bodies, and voices, and a parent, friend, or sibling. ' +
           'Paper can be folded, crumpled, or torn by hand, but NEVER cut. ' +
 
@@ -2415,7 +2553,7 @@
           'AVOID these overused ideas: throwing items into cups or bowls for points, sorting socks by color, matching pairs of items, walking along a path, plain "hot and cold" hide-and-seek, and any game that is only "do it faster". ' +
 
           'WHAT MAKES A BRAIN-HOOKING, WHOLE-CHILD GAME: Calibrate to ages ' + ageGroup + '. Combine real physical play with mental curiosity, creative invention, and emotional bounce-back—NEVER a passive craft or dull toss. ' +
-          'Include ALL FOUR pillars: (1) a clear goal + curiosity hook ("predict, crack, or discover" before testing), (2) a rule that creates a real trade-off choice (safe vs. daring, speed vs. precision, order, or resource limit), (3) a dramatic test/reveal + way to score and escalate each round, and (4) a fair, low-stakes miss/rebound rule (losing a streak, adjusting your strategy, or facing a tougher next move) so failure feels exciting, not discouraging. ' +
+          'Include ALL FOUR pillars: (1) a clear goal + curiosity hook ("predict, crack, or discover" before testing), (2) one thing the player must think about or decide (which item goes first, where to start, or what order), (3) a fun test that shows right away if it worked, and (4) a friendly miss: just try again next turn. Keep it SIMPLE: one idea played well beats three ideas mixed together. ' +
           'Study each item\'s real properties (shape, weight, texture, sound, size, stability, rolling, hiding, stacking) and use them authentically—or let players imaginatively repurpose them in the story. ' +
           'Perspectives: always blend thinking (logic, memory, self-control, rule-switching, or spatial prediction) AND creativity (playful theme, surprising object use, or player-made twist). Emphasize ONE lead spotlight skill: physical (balance, precision, timing), social (active teamwork/non-verbal sync or beat-your-own-record in solo), or emotional (patience, calm under countdown, rebounding after a miss). ' +
           getGameDesignGuide(ageGroup) +
@@ -2434,10 +2572,10 @@
           showRule +
           buildCartoonRule(objectsText + ' ' + gameState.notes) +
           languageRule() +
-          'BEFORE YOU REPLY, check: (a) every step uses the real uploaded objects physically and never cuts anything, ' +
+          'BEFORE YOU REPLY, check: (a) EVERY item is named in the steps of both "turn" and "soloTurn", every step is something you really do, and nothing is ever cut, ' +
           '(b) ZERO steps ask Hoot to pick a secret, answer questions, or play—the screen goes DOWN during play, ' +
           '(c) "soloTurn" works 100% alone with only the real objects and no partner, ' +
-          '(d) the game hooks curiosity (predict/reveal), gives a real trade-off choice, blends body + brain + creativity + resilience, and escalates each round, ' +
+          '(d) the game hooks curiosity (predict/reveal), has only ONE way to get 1 point, and is simple enough to explain in one breath, ' +
           '(e) it avoids "non-dominant hand", is clearly different from earlier games, and passes all 7 fun tests + SAFETY RULES, ' +
           '(f) REAL-WORLD SENSE CHECK: pretend to play it yourself! A solo player NEVER hides/makes a secret and then "guesses" their own secret, ZERO random filler steps (like "cover the box with a sock and check your score"), every step physically leads to the next, and it clearly says how you win 1 point. ' +
           'If any check fails, redesign the game. ' +
@@ -2453,7 +2591,7 @@
           showJsonShape +
           '"difficulty": "Ages ' + ageGroup + ' - Medium"}';
 
-        var aiResult = await askKidventureAI(createPrompt, gameState.notes, croppedBase64, mimeType, { wantVoice: true, images: scannedImages });
+        var aiResult = await askForGame(createPrompt, gameState.notes, croppedBase64, mimeType, { wantVoice: true, images: scannedImages }, photoItems, isAlive);
         if (myRequestId !== activeRequestId || gameState.step !== 'loading') {
           return;
         }
@@ -2478,6 +2616,7 @@
           usedGameMechanics.shift();
         }
         gameState.gamePlan = makeGamePlan(created, ageGroup, null, aiResult.voiceTokens);
+        startVoiceForPlan();
         gameState.saved = false;
         gameState.step = 'result';
         drawGamePage();
@@ -2539,15 +2678,15 @@
             prevSummary +
             (extraStrict ? 'CRITICAL: Your last draft repeated an earlier game! Invent a COMPLETELY DIFFERENT game with a new title, new core action, and new way to score. ' : '') +
             playerCountRule +
-            'Invent a BRAND-NEW, clearly different offline game using ONLY these same items: ' + (lastPlan.materials || []).join(', ') + '. Do NOT add any new objects. ' +
+            'Invent a BRAND-NEW, clearly different offline game using ONLY these same items: ' + (lastPlan.materials || []).join(', ') + '. Do NOT add any new objects. EVERY one of these items must be named in the steps with a real job, in "turn" and also in "soloTurn". ' +
             'Also allowed: floor space, the players\' hands, bodies, and voices. Paper can be folded or crumpled, but NEVER cut. ' +
             'You MUST use this new type of game (not the previous type): ' + nextMechanic + '. ' +
             'It must spotlight a FRESH perspective and mainly train this skill: ' + newSkill.name + ' (' + newSkill.about + '). Put "' + newSkill.name + '" in "skills". ' +
-            'Make it feel genuinely different in mood and brain feel—switch up which skill leads (remembering spots, freezing/waiting, switching rules, guessing distance, silly story remix, or safe vs. risky choice) and always use simple, everyday kid words (NO "hand-span", "spoon-length", "shoe-length", "accurately", "trick-shot angle", "creative path", or "non-dominant hand")! ' +
+            'Make it feel genuinely different in mood and brain feel—switch up which skill leads (remembering spots, freezing/waiting, switching rules, guessing distance, or silly story remix) and always use simple, everyday kid words (NO "hand-span", "spoon-length", "shoe-length", "accurately", "trick-shot angle", "creative path", or "non-dominant hand")! ' +
             FUN_RULES +
             playerCountRule +
             grownUpRule +
-            getAgeCriteria(ageGroup) + ' ' +
+            gameAgeRules(ageGroup) + ' ' +
             readingRule + ' Do NOT put "Step 1:" inside the instructions text. ' +
             showRule +
             'REAL-WORLD SENSE CHECK: Silently pretend to play it yourself from start to finish! A solo player NEVER makes a secret and then "guesses" their own secret, ZERO random filler steps (like "cover the box with a sock and check your score"), every step connects logically to the next, and it clearly says what earns 1 point. If ANY step sounds confusing or silly in real life, rewrite it! ' +
@@ -2565,7 +2704,7 @@
           );
         }
 
-        var nextResult = await askKidventureAI(buildNextPrompt(false), '', '', '', { wantVoice: true, temperature: 0.95 });
+        var nextResult = await askForGame(buildNextPrompt(false), '', '', '', { wantVoice: true, temperature: 0.95 }, lastPlan.materials, isAlive);
         if (myRequestId !== activeRequestId || gameState.step !== 'loading') {
           return;
         }
@@ -2574,7 +2713,7 @@
           var seenNorms = usedGameTitles.map(normTitle);
           if (gotNorm && seenNorms.indexOf(gotNorm) !== -1) {
             nextMechanic = pickFresh('mechanic', mechPool);
-            var retryResult = await askKidventureAI(buildNextPrompt(true), '', '', '', { wantVoice: true, temperature: 1.0 });
+            var retryResult = await askForGame(buildNextPrompt(true), '', '', '', { wantVoice: true, temperature: 1.0 }, lastPlan.materials, isAlive);
             if (myRequestId !== activeRequestId || gameState.step !== 'loading') {
               return;
             }
@@ -2601,6 +2740,7 @@
         nextPlan.newSkill = newSkill.name;
         rememberGame(nextPlan);
         gameState.gamePlan = nextPlan;
+        startVoiceForPlan();
         gameState.saved = false;
         gameState.step = 'result';
         drawGamePage();
@@ -2637,7 +2777,7 @@
         showJsonShape +
         '"difficulty": "Ages ' + ageGroup + ' - Medium"}';
 
-      var modifyResult = await askKidventureAI(modifyPrompt, gameState.changeRequest, '', '', { wantVoice: true });
+      var modifyResult = await askForGame(modifyPrompt, gameState.changeRequest, '', '', { wantVoice: true }, null, isAlive);
       if (myRequestId !== activeRequestId || gameState.step !== 'loading') {
         return;
       }
@@ -2658,6 +2798,7 @@
       var modifiedPlan = makeGamePlan(updated, ageGroup, gameState.gamePlan, modifyResult.voiceTokens);
       modifiedPlan.appliedModification = gameState.changeRequest.trim();
       gameState.gamePlan = modifiedPlan;
+      startVoiceForPlan();
       gameState.changeRequest = '';
       gameState.saved = false;
       gameState.step = 'result';

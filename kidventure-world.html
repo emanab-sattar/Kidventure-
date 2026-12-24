@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kidventure World | Kidventure</title>
+  <meta name="description" content="Dream of a job with Hoot, earn coins, spend them in Kidventure Town and play brain games in Hoot's Big Lab." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&family=Pacifico&family=Cherry+Bomb+One&family=Mali:wght@700&display=swap" />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./adventures.css" />
+  <link rel="stylesheet" href="./inventors-lab.css" />
+  <link rel="stylesheet" href="./world/jobkit.css" />
+  <link rel="stylesheet" href="./world/desk.css" />
+  <link rel="stylesheet" href="./world/bakery.css" />
+  <link rel="stylesheet" href="./world/florist.css" />
+  <link rel="stylesheet" href="./world/teacher.css" />
+  <link rel="stylesheet" href="./world/doctor.css" />
+  <link rel="stylesheet" href="./world/fashion.css" />
+  <link rel="stylesheet" href="./world/architect.css" />
+  <link rel="stylesheet" href="./world/robot.css" />
+  <link rel="stylesheet" href="./world/music.css" />
+  <link rel="stylesheet" href="./world/lab.css" />
+  <link rel="stylesheet" href="./world/space.css" />
+  <link rel="stylesheet" href="./world/elevator.css" />
+  <link rel="stylesheet" href="./world/world.css" />
+  <link rel="stylesheet" href="./world/map.css" />
+  <style>
+    /* on phones the games use the whole width */
+    .adventure-page { padding-top: 16px; }
+    @media (max-width: 620px) { .adventure-page { padding: 8px 0 40px; } }
+    /* the map on the first page fills the whole width */
+    .adventure-page:has(.is-home) { max-width: none; padding: 0; }
+  </style>
+</head>
+
+<body>
+  <!-- Main page wrapper with shared header, Kidventure World, and footer -->
+  <div class="page-wrapper">
+    <div id="skip-link"></div>
+    <header id="site-header"></header>
+    <main id="main-content" class="page-content">
+      <section class="adventure-page"><div id="world-root"></div></section>
+    </main>
+    <footer id="site-footer"></footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+  <script src="./supabase-client.js"></script>
+  <script src="./shared.js"></script>
+  <script src="./adventures.js"></script>
+  <script src="./town.js"></script>
+  <script src="./loading-adventure.js"></script>
+  <script src="./lab-hq-lines.js"></script>
+  <script src="./lab-hq.js"></script>
+  <script src="./world/art.js"></script>
+  <script src="./world/jobkit.js"></script>
+  <script src="./world/animals.js"></script>
+  <script src="./world/desk.js"></script>
+  <script src="./world/bakery.js"></script>
+  <script src="./world/flowers.js"></script>
+  <script src="./world/florist.js"></script>
+  <script src="./world/teacher.js"></script>
+  <script src="./world/doctor.js"></script>
+  <script src="./world/clothes.js"></script>
+  <script src="./world/fashion.js"></script>
+  <script src="./world/houses.js"></script>
+  <script src="./world/architect.js"></script>
+  <script src="./world/robot.js"></script>
+  <script src="./world/music.js"></script>
+  <script src="./world/lab.js"></script>
+  <script src="./world/space.js"></script>
+  <script src="./world/elevator.js"></script>
+  <script src="./world/map.js"></script>
+  <script src="./world/world.js"></script>
+  <script src="./world/world-account.js"></script>
+  <script>
+    (async function () {
+      loadHeaderAndFooter('world');
+      var root = document.getElementById('world-root');
+      root.innerHTML = '<div class="panel-card"><p class="panel-subtitle">Opening Kidventure World...</p></div>';
+      var user = await requireSignedInUser(); // each child profile has its own coins and stars
+      if (!user) return;
+      drawHeader();
+      startWorld(root, worldAccount(user));
+    })();
+  </script>
+</body>
+
+</html>

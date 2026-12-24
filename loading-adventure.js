@@ -1044,6 +1044,7 @@ function startLoadingAdventure(panel, worldName, opts) {
   // ----- the big cake: tap it to make your own. Your animal carries the finished cake -----
   var BIG_CAKE_X = 236 / 6.4;
   function makeCake() {
+    if (!state.busy && !canPay(7)) return; // the biggest cake: 3 layers and a top
     if (state.busy) return;
     state.busy = state.making = true;
     state.mode = 'shop';
@@ -1095,6 +1096,7 @@ function startLoadingAdventure(panel, worldName, opts) {
     });
     // the baker hands you the box
     function handOver() {
+      spend(price);
       bakerTo(Math.max(240, Math.min(452, heroX + 50)));
       boxTo(heroX, 145, .3);
       stage.classList.add('is-serving');
@@ -1116,9 +1118,10 @@ function startLoadingAdventure(panel, worldName, opts) {
   }
   function serveTreat(el) {
     if (state.busy) return;
-    state.busy = true;
     var treat = el.getAttribute('data-treat');
     var price = TOWN_TREAT_PRICE[treat] || 2;
+    if (!canPay(price)) return;
+    state.busy = true;
     var baker = stage.querySelector('.town-baker-walk');
     var moving = stage.querySelector('.town-bake-moving');
     var register = stage.querySelector('.town-register');
@@ -1163,6 +1166,7 @@ function startLoadingAdventure(panel, worldName, opts) {
     });
     // 3. the baker hands the treat to you, and it goes in your bag
     function handOver() {
+      spend(price);
       bakerTo(heroX); pieceTo(Math.max(200, Math.min(500, heroX)), 146, 1.15); stage.classList.add('is-serving'); // over the counter to you
       later(600, function () { pieceTo(heroX + (hero.classList.contains('is-facing-left') ? 19 : -19), 222, 0.5); }); // ...and down into your bag
       later(1050, function () {
@@ -1181,10 +1185,21 @@ function startLoadingAdventure(panel, worldName, opts) {
       });
     }
   }
+  // ----- real coins: a page can set townPurse = { coins(), spend(n) }. Without it, shopping stays pretend -----
+  function canPay(n) {
+    if (typeof townPurse === 'undefined' || !townPurse || townPurse.coins() >= n) return true;
+    var more = n - townPurse.coins();
+    playHootSound('wobble');
+    say('You need ' + more + ' more ' + (more === 1 ? 'coin' : 'coins') + '. Do a job to earn some!');
+    return false;
+  }
+  function spend(n) { if (typeof townPurse !== 'undefined' && townPurse) townPurse.spend(n); }
+  function itemPrice(item) { return (TOWN_ITEMS[item] && TOWN_ITEMS[item].price) || 1; }
   // ----- the supermarket: food goes in the cart, then the cashier scans each thing at the checkout -----
   function renderCart() { if (cartEl) cartEl.innerHTML = townCartSvg(state.cart); }
   function pickItem(el) {
     if (state.cart.length >= 10) { say('Cart full! Time to pay.'); return; }
+    if (!canPay(state.cart.reduce(function (sum, item) { return sum + itemPrice(item); }, itemPrice(el.getAttribute('data-item'))))) return;
     state.cartParked = false; // the cart comes with you again
     state.cart.push(el.getAttribute('data-item'));
     showSum(stage.querySelector('.town-market-sum'), ''); // new shopping: the old sum goes away
@@ -1318,6 +1333,7 @@ function startLoadingAdventure(panel, worldName, opts) {
       });
     });
     function finish(right) {
+      spend(total);
       stage.classList.remove('is-scanning');
       stage.classList.add('is-paid', 'is-serving');
       if (till) till.textContent = 'Paid!';

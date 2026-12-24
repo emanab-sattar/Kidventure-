@@ -1,0 +1,28 @@
+/* Hoot's Science Lab */
+.jg-scientist{--bg:#FBE8BF;--a:#8CCFA0;--ink:#6B5423}
+.sc-drops{display:flex;gap:10px}
+.jg .sc-drops button{display:grid;justify-items:center;gap:1px;width:78px;padding:5px 4px 6px;border:3px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 4px 0 #D9CDB4;font-size:15px;font-weight:600}
+.jg .sc-drops button:active{transform:translateY(3px);box-shadow:none}
+.jg .sc-drops button:disabled{opacity:.45}
+.jg .sc-things button{width:96px;min-height:88px}
+.sc-tank{width:min(100%,540px)}
+.sc-fall{transition:transform .8s ease-in-out}
+.sc-jar{width:150px}
+.sc-hill{width:320px}
+.sc-room{width:min(100%,430px)}
+.jg .sc-pups button{width:84px;min-height:80px}
+.sc-recipe{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;margin:0;padding:3px 10px;border:2.5px solid #8CCFA0;border-radius:18px;background:#E8F6EA;font-size:16px;font-weight:600}
+.sc-recipe span{display:inline-flex;align-items:center}
+.sc-pick{display:grid;justify-items:center;gap:4px;font-size:16px}
+.sc-pick>div{display:flex;gap:5px}
+.jg .sc-pick button{width:42px;height:42px;padding:0;border:2.5px solid var(--line);border-radius:12px;background:#fff;font-size:18px;font-weight:700}
+.jg .sc-pick .is-on{background:#FFCF5C}
+.sc-puff{animation:sc-puff 1.4s ease-in-out infinite alternate}
+@keyframes sc-puff{to{transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.sc-puff{animation:none}.sc-fall{transition:none}}
+@media (max-width:620px){
+.jg-scientist .dk-side{gap:9px}
+.sc-jar{width:124px}
+.sc-hill{width:min(100%,250px)}
+.jg .sc-things button{width:calc(33.3% - 6px);min-height:84px}
+}

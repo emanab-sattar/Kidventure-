@@ -749,7 +749,9 @@
         }
         var powers = fb.powers && typeof fb.powers === 'object' ? fb.powers : {};
         function power(value) { var n = Math.round(Number(value)); return n >= 2 && n <= 4 ? n : 3; }
-        var drawing = await drawInvention(fb.parts, { data: croppedBase64, mimeType: mimeType }, lab.photoObjects);
+        // The sample picture is always the same, so it is drawn exactly as it is
+        var onlySample = lab.images.length > 0 && lab.images.every(function (img) { return img.source === 'sample'; });
+        var drawing = onlySample ? cleanShapes(SAMPLE_PHOTO.shapes, LAB_MAX_SHAPES) : await drawInvention(fb.parts, { data: croppedBase64, mimeType: mimeType }, lab.photoObjects);
         if (!stillWaiting()) return;
         lab.voiceTokens = evalResult.voiceTokens || {};
         lab.review = {
@@ -1825,7 +1827,7 @@
         images: lab.images,
         buttonAccentClass: 'button-peach',
         uploadLabel: 'Upload Invention Photo',
-        sampleLabel: 'Use sample cardboard barrier picture',
+        sampleLabel: 'Use sample cups & socks picture',
         onChange: function (chosen) {
           lab.images = chosen;
           lab.submitError = '';

@@ -1,0 +1,38 @@
+/* the desk that the newer job games share */
+.dk-guest.is-in{animation:jg-soft .45s ease-out}
+.dk-desk{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:270px;padding:15px 14px;border:3px solid var(--line);border-radius:20px;background:#FFFDF8;box-shadow:inset 0 0 0 5px #FFFDF8,inset 0 0 0 7px var(--gold)}
+.dk-desk p{margin:0;font-size:17px;font-weight:600;text-align:center}
+.dk-desk [role=button]{cursor:pointer}
+.dk .jg-btn{font-weight:700}
+.dk .jg-btn:disabled{background:#EDEAF2;box-shadow:none;color:#6F6188;cursor:default}
+.dk .jg-btn.is-plain{background:#fff;box-shadow:0 4px 0 #CFC8DE}
+.dk-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
+.dk-side{display:flex;align-items:center;justify-content:center;gap:26px;width:100%}
+.dk-side>div{display:flex;flex-direction:column;align-items:center;gap:12px}
+.dk-opts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.dk .dk-tile{display:grid;place-items:center;min-width:62px;min-height:54px;padding:4px 12px;border:3px solid var(--line);border-radius:15px;background:linear-gradient(#FFF0C0,#FFDC83);box-shadow:0 4px 0 #D5A544;font-size:24px;font-weight:700}
+.dk .dk-tile:active{transform:translateY(3px);box-shadow:none}
+.dk .dk-tile:disabled{opacity:.4;box-shadow:none}
+.dk-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.dk .dk-tiles button{display:grid;justify-items:center;align-content:center;gap:3px;width:112px;min-height:100px;padding:6px 3px;border:2.5px solid #BFCBEA;border-radius:16px;background:#F3F6FE;font-size:15px;font-weight:600;line-height:1.12}
+.dk .dk-tiles .is-on{border-color:var(--line);background:#FFEDB5}
+.dk .dk-tiles button:disabled{opacity:.5}
+.dk-tabs{display:flex;gap:7px}
+.dk .dk-tabs button{min-width:84px;height:38px;padding:0 10px;border:2.5px solid var(--line);border-radius:19px;background:#fff;font-size:15.5px;font-weight:600}
+.dk .dk-tabs .is-set{background:#D9F0DF}
+.dk .dk-tabs .is-on{background:#FFD978}
+.jk-card.dk-show{width:min(100%,640px);padding:16px 16px 20px}
+.dk-show>svg{display:block;width:100%;height:auto;border:3px solid #514168;border-radius:18px;box-sizing:border-box}
+.jk-card .dk-name{margin:10px 0 12px;font-size:19px;font-weight:600}
+.dk-show .jk-go:disabled{opacity:.4;cursor:default}
+@media (max-width:620px){
+.dk .jg-say{text-align:center}
+.dk .jg-say p{font-size:16px}
+.dk .jg-say::after{left:var(--tail,82%);top:auto;bottom:-9.5px;border-width:0 3px 3px 0}
+.dk-desk{min-height:330px;padding:14px 9px;gap:11px}
+.dk-side{flex-direction:column;gap:11px}
+.dk .dk-tiles button{width:calc(33.3% - 6px);max-width:112px;min-height:94px;font-size:14px}
+.dk-tabs{gap:4px;width:100%;justify-content:center}
+.dk .dk-tabs button{flex:1;min-width:0;padding:0 2px;font-size:14px}
+}
+@media (min-width:621px){.dk .jg-say::after{left:24%;top:auto;bottom:-9.5px;border-width:0 3px 3px 0}}

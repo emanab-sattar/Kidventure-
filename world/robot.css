@@ -1,0 +1,46 @@
+/* Hoot's Robot Lab */
+.jg-software{--bg:#C9EAE6;--a:#6FCFC4;--ink:#2C6660}
+.rb-grid{display:block;width:auto;height:226px;touch-action:manipulation}
+.rb-bot{transition:transform .38s ease-in-out}
+.rb-code{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;width:296px;min-height:62px;padding:8px;border:3px solid var(--line);border-radius:16px;background:#EAF7F5;box-sizing:border-box}
+.jg .rb-code button,.rb-code i{position:relative;box-sizing:border-box;display:grid;place-items:center;width:50px;height:42px;padding:0;border:2.5px solid var(--line);border-radius:11px;background:var(--f)}
+.rb-code i{border:2.5px dashed #A9CFCB;background:none}
+.jg .rb-code .is-now{outline:3.5px solid #F28F4E}
+.jg .rb-code .is-bug{animation:rb-bug .5s 2}
+@keyframes rb-bug{50%{background:#F9937F}}
+.rb-code b{position:absolute;right:-6px;top:-8px;min-width:22px;padding:0 3px;border:2px solid var(--line);border-radius:10px;background:#fff;font-size:13px;line-height:17px;box-sizing:border-box}
+.rb-pad{display:flex;gap:8px}
+.jg .rb-pad button{display:grid;place-items:center;width:54px;height:50px;padding:0;border:3px solid var(--line);border-radius:14px;background:var(--f);box-shadow:0 4px 0 rgba(81,65,104,.35)}
+.jg .rb-pad button:active{transform:translateY(3px);box-shadow:none}
+.jg .rb-pad button:disabled{opacity:.45}
+.rb-moves{display:flex;gap:6px}
+.jg .rb-moves button{width:58px;height:58px;padding:0;border:3px solid var(--line);border-radius:14px;background:#F3F6FE;display:grid;place-items:center}
+.jg .rb-moves button.is-full{background:#FFEDB5}
+.jg .rb-moves button.is-now{outline:3.5px solid #F28F4E}
+.jg .rb-try{width:92px!important;min-height:84px!important}
+.rb-hop{animation:rb-hop .55s ease-in-out infinite alternate}
+@keyframes rb-hop{to{transform:translateY(-7px)}}
+.rb-light{opacity:.25;animation:rb-light 1.2s ease-in-out infinite alternate}
+.rb-light:nth-child(2n){animation-delay:-.6s}
+@keyframes rb-light{to{opacity:1}}
+.rb-how{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:0;padding:0;list-style:none}
+.rb-how li{display:flex;align-items:center;gap:6px;padding:4px 12px 4px 5px;border:2.5px solid #BFDCD8;border-radius:18px;background:#fff;font-size:15.5px;font-weight:600;line-height:1.15}
+.rb-how b{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:#D5EFEB}
+.rb-how .is-now{border-color:var(--line);background:#FFE9A6}
+.rb-how .is-now b{background:#FFCF5C}
+.rb-how .is-goal{border-color:#8CCFA0;background:#E8F6EA}
+.rb-how .is-goal b{background:none}
+.rb-field{width:min(100%,430px)}
+.rb-set{display:grid;justify-items:center;gap:5px;font-size:17px}
+.rb-pow{display:flex;gap:5px}
+.jg .rb-pow button{display:flex;align-items:center;justify-content:center;gap:2px;width:44px;height:44px;padding:0;border:2.5px solid var(--line);border-radius:12px;background:#fff;font-size:18px;font-weight:700}
+.jg .rb-pow .is-wide{width:auto;padding:0 9px 0 5px;font-size:15px}
+.jg .rb-pow .is-on{background:#FFCF5C}
+@media (prefers-reduced-motion:reduce){.rb-hop,.rb-light{animation:none;opacity:1}.rb-bot{transition:none}}
+@media (max-width:620px){
+.jg-software .rb-grid{height:184px}
+.rb-code{width:min(100%,330px);min-height:60px}
+.rb-moves{gap:4px}.jg .rb-moves button{width:50px;height:52px}
+.jg .rb-try{width:calc(33.3% - 6px)!important}
+}
+@media (max-width:620px){.rb-how{gap:5px}.rb-how li{padding:3px 9px 3px 4px;font-size:14px}.rb-how b{width:21px;height:21px}}

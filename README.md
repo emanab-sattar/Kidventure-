@@ -12,13 +12,17 @@ GitHub: https://github.com/emanab-sattar/Kidventure-
 
 ## Problem
 
-Children aged 6 to 12 spend too much time staring at screens. Kidventure turns short screen moments into safe, real-world games and building challenges using everyday things at home, without saving children's photos or voice recordings.
+Screens are part of children's lives, but a lot of screen time leads nowhere. Kidventure does not try to lower screen time. It guides it in the right direction: children aged 6 to 12 learn something on screen, then use it in real life with everyday things at home. We never save their photos or voice recordings.
 
 ## Key Features
 
-* **AI Game Inventor:** kids show or describe everyday objects and get a custom offline game. Hoot the Owl hosts it with a cartoon, a scoreboard and a timer, for 1 to 8 players or 2 to 4 teams, in English or Arabic, on Easy, Medium or Hard.
+* **AI Game Inventor:** kids show or describe everyday objects and get a custom game to play in real life. Hoot the Owl hosts it with a cartoon, a scoreboard and a timer, for 1 to 8 players or 2 to 4 teams, in English or Arabic, on Easy, Medium or Hard.
 * **AI Young Inventors Lab:** kids get a mission from an animal client, then plan, build, test, show and improve an invention. They earn badges, and two teams can play Build Battle.
 * **Career Quest:** a short interactive story as a Doctor, Engineer, Astronaut or Scientist.
+* **Kidventure World:** an island map with three places.
+  * **Hoot's Dream Lift:** Hoot dreams of one of 10 jobs. Kids do the job, earn coins, and get an idea to try in real life. The next job opens after 24 hours.
+  * **Kidventure Town:** kids spend their coins.
+  * **Hoot's Big Lab:** brain games, just for fun.
 * **Waiting games:** kids explore Kidventure Town or play Hoot's Adventure while the AI works.
 * **Progress page:** finished missions and five skills: Think, Create, Move, Team Up, and Feel & Grow.
 * **Adult-managed accounts:** a parent or educator creates and controls the account.
@@ -34,7 +38,7 @@ Children aged 6 to 12 spend too much time staring at screens. Kidventure turns s
 
 * HTML, CSS and plain JavaScript
 * Vercel Serverless Functions
-* Supabase (accounts, progress and Hoot's saved voice lines)
+* Supabase (accounts, progress, coins and Hoot's saved voice lines)
 * Google Gemini (games and Hoot's voice) and Groq (safety checks)
 * Google MediaPipe (covers people in photos)
 
@@ -59,6 +63,12 @@ Opening `index.html` from a folder shows the pages, but the AI features only wor
 
 3. Put your own Supabase address and publishable key in `supabase-client.js`, and your site address in `ALLOWED_ORIGIN` in the `api/` files.
 
+4. In the Supabase SQL Editor, run this once so Kidventure World can save coins:
+
+```sql
+alter table public.profiles add column if not exists world jsonb;
+```
+
 If Google's daily voice limit is reached, Hoot uses the browser's voice until it resets.
 
 ## How to Test
@@ -67,7 +77,8 @@ If Google's daily voice limit is reached, Hoot uses the browser's voice until it
 2. **Game Inventor:** add a photo or use the sample, create a game, then press **Let's Play!** and score a few turns. Try typing `knife` to see the safety check.
 3. **Young Inventors Lab:** finish a solo mission and check **My Workshop**.
 4. **Career Quest:** complete both scenes.
-5. **Progress and Profile:** open a finished mission, then change the nickname or avatar.
+5. **Kidventure World:** do the job Hoot dreams of, then spend the coins in the town.
+6. **Progress and Profile:** open a finished mission, then change the nickname or avatar.
 
 ## Credits
 

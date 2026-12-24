@@ -28,7 +28,7 @@ var OWL_MESSAGES = [
   "Whooo's ready for an adventure?",
   "Pick up something nearby, like cups, socks, or a box, and let's invent a game!",
   "Remember: no photos or voices are ever saved here.",
-  "Step away from the screen and build something amazing!"
+  "Learn it here, then try it in real life!"
 ];
 
 // List of small button and menu icon file names
@@ -979,6 +979,7 @@ function drawHeader() {
   var activitiesClass = 'top-link' + (activePageName === 'adventures' ? ' active' : '');
   var progressClass = 'top-link' + (activePageName === 'progress' ? ' active' : '');
   var helpClass = 'top-link' + (activePageName === 'help' ? ' active' : '');
+  var worldClass = 'top-link' + (activePageName === 'world' ? ' active' : '');
 
   var streakProfileId = user ? user.profileId : '';
   var headerStreak = getDailyStreak(streakProfileId);
@@ -1059,6 +1060,7 @@ function drawHeader() {
         '<nav class="mobile-menu-links">' +
           '<a href="./index.html" class="' + homeClass + '">Home</a>' +
           '<a href="./index.html#features" class="top-link">Adventures</a>' +
+          '<a href="./kidventure-world.html" class="' + worldClass + '">Kidventure World</a>' +
           '<a href="./progress.html" class="' + progressClass + '">My Progress</a>' +
           (user ? '<a href="./profile.html" class="top-link">My Profile</a>' : '') +
           '<a href="./help.html" class="' + helpClass + '">Help</a>' +
@@ -1075,6 +1077,7 @@ function drawHeader() {
       '<nav class="top-links">' +
         '<a href="./index.html" class="' + homeClass + '">Home</a>' +
         '<a href="./index.html#features" class="' + activitiesClass + '">Adventures</a>' +
+        '<a href="./kidventure-world.html" class="' + worldClass + '">World</a>' +
         '<a href="./progress.html" class="' + progressClass + '">My Progress</a>' +
         '<a href="./help.html" class="' + helpClass + '">Help</a>' +
         '<a href="./index.html#adults" class="top-link">For Adults</a>' +

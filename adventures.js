@@ -113,8 +113,8 @@ var CAREER_SCENARIOS = {
         profession: 'Doctor',
         stepNumber: 2,
         scenario: 'Smart hygiene! Washing your hands first kept germs away, and your patient tells you their knee hurts at a 2 out of 5 when they bend it.',
-        objective: 'Give clear advice so they heal smoothly away from screens.',
-        question: 'Next step: What offline recovery mission do you prescribe?',
+        objective: 'Give clear advice so they heal safely and smoothly.',
+        question: 'Next step: What real-life recovery mission do you prescribe?',
         choices: [
           {
             id: 'drawing-badge',
@@ -247,7 +247,7 @@ var CAREER_SCENARIOS = {
         profession: 'Astronaut',
         stepNumber: 2,
         scenario: 'Smart energy planning! Power-Save mode kept the rover heaters warm all night, and now you need to brush dust off the panels from inside your habitat.',
-        objective: 'Test a lightweight tool idea away from the screen.',
+        objective: 'Test a lightweight tool idea in real life.',
         question: 'How will you test a dust-clearing helper in your room?',
         choices: [
           {
@@ -1258,7 +1258,7 @@ function getCareerOutcome(profession, choiceId) {
     profession: profession,
     stepNumber: 3,
     scenario: outcomeMessage,
-    objective: 'Celebrate what you learned and try an offline version of this role!',
+    objective: 'Celebrate what you learned and try this role in real life!',
     question: '',
     choices: [],
     outcomeMessage: outcomeMessage
@@ -1492,6 +1492,16 @@ function makeJpegBase64(img, box) {
 }
 
 // Helper 6: Check photo safety, identify objects (AI-04), and crop to the objects (AI-05)
+// What is really in images/sample-everyday-objects.svg: its things, and the same picture as shapes for the Inventors Lab
+var SAMPLE_PHOTO = {
+  objects: ['blue paper cup', 'pink paper cup', 'yellow rolled sock'],
+  shapes: [
+    { s: 'poly', points: [[2, 94], [8.5, 61.7], [27.8, 61.7], [34.3, 94]], color: 'blue' },
+    { s: 'poly', points: [[38.8, 94], [44.3, 67.9], [62.2, 67.9], [67.7, 94]], color: 'pink' },
+    { s: 'ellipse', x: 84.2, y: 85.7, rx: 13.8, ry: 8.3, color: 'yellow' }
+  ]
+};
+
 async function scanAndCropImage(imageObj) {
   if (!imageObj || !imageObj.previewUrl) {
     return { ok: true, objects: [], croppedBase64: '', mimeType: '' };
@@ -1500,7 +1510,7 @@ async function scanAndCropImage(imageObj) {
   if (imageObj.source === 'sample') {
     return {
       ok: true,
-      objects: ['paper cups', 'rolled socks', 'cardboard'],
+      objects: SAMPLE_PHOTO.objects,
       croppedBase64: '',
       mimeType: ''
     };
@@ -1735,11 +1745,13 @@ var HOOT_FIXED_LINES = {
     'Practice done! Let\'s play for points! Yalla!'
   ],
   timeUp: [
-    'Ding, ding! Time\'s up! Tap a button to tell me how it went!',
-    'Time\'s up! Did you make it? Tap a button!',
-    'Whoa, time\'s up! Tell me what happened!',
-    'Beep, beep! Time\'s up! How did it go?'
+    'Ding, ding! Time\'s up! No point this time. Tap Missed It!',
+    'Time\'s up! So close! Tap Missed It, and try again next time!',
+    'Whoa, time\'s up! No point this turn. Tap Missed It!',
+    'Beep, beep! Time\'s up! Tap Missed It, and get ready for another try!'
   ],
+  photoLast: ['One more thing from your photo! Put it on the floor. That is your start spot!'],
+  pointRule: ['Do it before the time runs out, and you get 1 point!'],
   goPlay: [
     'Go play with your real things! Then tap a button to tell me how it went!',
     'Time to play for real! Come back and tap to tell me what happened!',
@@ -1818,6 +1830,10 @@ var HOOT_FIXED_LINES = {
     'Safe mode is back! Get it right for one point!'
   ],
   bonusTwists: [
+    'Bonus twist! Use only one hand for your whole turn!',
+    'Bonus twist! Swap hands! Use your other hand this time!',
+    'Bonus twist! Hum a happy song for your whole turn!',
+    'Bonus twist! Flap your wings like Hoot three times before you go!',
     'Bonus twist! Stand on your tiptoes for your whole turn!',
     'Bonus twist! Count down from five out loud before you go!',
     'Bonus twist! Freeze like a statue for three seconds after your move!',
@@ -1941,10 +1957,12 @@ var HOOT_FIXED_LINES_AR = {
     'فهمتها! حان وقت اللعبة الحقيقية!'
   ],
   timeUp: [
-    'دينغ دينغ! انتهى الوقت! اضغط زرًا وأخبرني كيف جرى الأمر!',
-    'انتهى الوقت! هل نجحت؟ اضغط زرًا!',
-    'بيب بيب! انتهى الوقت! كيف كانت المحاولة؟'
+    'دينغ دينغ! انتهى الوقت! لا نقطة هذه المرة. حاول في الدور القادم!',
+    'انتهى الوقت! كدت تنجح! حاول مرة أخرى في الدور القادم!',
+    'بيب بيب! انتهى الوقت! استعد لمحاولة جديدة!'
   ],
+  photoLast: ['بقي شيء من صورتك! ضعه على الأرض. هنا تبدأ!'],
+  pointRule: ['افعلها قبل انتهاء الوقت لتحصل على نقطة!'],
   goPlay: [
     'اذهب والعب بأغراضك الحقيقية! ثم اضغط زرًا وأخبرني!',
     'حان وقت اللعب الحقيقي! عُد واضغط زرًا لتخبرني!',
@@ -2372,6 +2390,7 @@ var hootVoiceAheadBusy = 0; // how many of them are downloading now
 function preloadHootVoice(items) {
   if (!Array.isArray(items) || !items.length) return;
   if (items[0].player) hootLastPlayer = items[0].player;
+  if (hootGameVoice === 'browser') { hootVoiceAhead = []; return; } // Leda isn't used in this game
   hootVoiceAhead = items.map(function (item) {
     return { text: item.text, token: item.token, player: item.player, spoken: fillHootPlayer(item.text, item.player), asked: false };
   });
@@ -2415,7 +2434,23 @@ function pickFriendlyBrowserVoice() {
   return voices[0] || null;
 }
 
+// ----- One voice for a whole game -----
+// Hoot starts with Leda. If Leda can't say a line, the browser voice reads that line AND the rest of the game,
+// so the two voices never take turns. The next game tries Leda again.
+var hootGameVoice = 'leda'; // 'leda' or 'browser'
+
+// A new game is ready: try Leda again. The game's first line is asked for now, so if Leda is resting
+// Hoot knows before the show starts and uses one voice from the first word.
+function startGameVoice(text, token, playerLabel) {
+  hootGameVoice = 'leda';
+  if (!text || !token) return;
+  loadHootClip(text, token, playerLabel).then(function (url) {
+    if (!url) hootGameVoice = 'browser';
+  });
+}
+
 // Backup plan: read the line with the browser's own voice (never while Leda audio is playing)
+var hootBrowserLine = null; // kept here so the browser doesn't lose the line before it ends
 function speakWithBrowserVoice(text, myPlayId) {
   return new Promise(function (resolve) {
     if (!('speechSynthesis' in window) || myPlayId !== hootVoicePlayId) return resolve();
@@ -2433,13 +2468,25 @@ function speakWithBrowserVoice(text, myPlayId) {
       utterance.rate = HOOT_TALK_SPEED - 0.03; // browser voices run a little fast
       utterance.volume = hootVoiceLevel();
       utterance.pitch = 1.1; // a little brighter, but not a squeaky baby voice
-      var safetyTimer = setTimeout(resolve, 15000);
+      var safetyTimer = setTimeout(resolve, 5000 + text.length * 120);
       utterance.onend = utterance.onerror = function () {
         clearTimeout(safetyTimer);
         resolve();
       };
+      // Some browsers start a line late, even after it was stopped. Never let that one talk over a newer line.
+      utterance.onstart = function () {
+        if (myPlayId !== hootVoicePlayId) window.speechSynthesis.cancel();
+      };
+      hootBrowserLine = utterance;
       window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(utterance);
+      // A tiny wait, because a line sent right after "cancel" can get lost
+      setTimeout(function () {
+        if (myPlayId !== hootVoicePlayId) {
+          clearTimeout(safetyTimer);
+          return resolve();
+        }
+        window.speechSynthesis.speak(utterance);
+      }, 60);
     } catch (err) {
       resolve();
     }
@@ -2469,7 +2516,7 @@ async function hootSayNow(text, token, playerLabel, onlyLedaMs) {
   var spoken = fillHootPlayer(text, playerLabel);
 
   var url = '';
-  if (token || isHootFixedLine(text)) {
+  if (hootGameVoice === 'leda' && (token || isHootFixedLine(text))) {
     var clip = loadHootClip(text, token, playerLabel);
     hootLineReached(spoken); // now get the lines after this one ready
     url = await waitForHootClip(clip, isHootFixedLine(text), onlyLedaMs);
@@ -2477,7 +2524,8 @@ async function hootSayNow(text, token, playerLabel, onlyLedaMs) {
   if (myPlayId !== hootVoicePlayId) return;
 
   if (!url) {
-    if (onlyLedaMs) return;
+    if (onlyLedaMs && hootGameVoice === 'leda') return;
+    hootGameVoice = 'browser'; // from here to the end of this game, only this voice
     return speakWithBrowserVoice(spoken, myPlayId);
   }
 
@@ -2497,6 +2545,7 @@ async function hootSayNow(text, token, playerLabel, onlyLedaMs) {
       audio.onended = audio.onerror = null;
       if (hootVoiceFinish === finish) hootVoiceFinish = null;
       if (myPlayId !== hootVoicePlayId) return resolve();
+      hootGameVoice = 'browser';
       speakWithBrowserVoice(spoken, myPlayId).then(resolve);
     }
     if ('speechSynthesis' in window) {
@@ -2512,7 +2561,11 @@ async function hootSayNow(text, token, playerLabel, onlyLedaMs) {
     audio.volume = hootVoiceLevel();
     var playing = audio.play();
     if (playing && playing.catch) {
-      playing.catch(useBackupVoice);
+      playing.catch(function (err) {
+        // Stopped by a newer line, or the page wasn't tapped yet: stay quiet, never start a second voice
+        if (err && (err.name === 'AbortError' || err.name === 'NotAllowedError')) finish();
+        else useBackupVoice();
+      });
     }
   });
 }
