@@ -289,7 +289,7 @@
       dot(278, 690, 44, EDGE) + dot(278, 684, 43, WHITE) + dot(278, 684, 33, DARK) + many(range(8), function (i) { return line('M278 656v5', 3.4, i % 2 ? GLOW : WHITE, ' transform="rotate(' + i * 45 + ' 278 684)"'); }) + '<g class="ct-wind" style="transform-origin:278px 684px">' + shape('M278 660L287 700L278 693L269 700Z', YELLOW, 3) + '</g>' +
       '<ellipse cx="936" cy="728" rx="34" ry="7" fill="#5B6B8C" opacity=".28"/>' + line('M960 690q20 0 18 14t-22 12', 11) + line('M960 690q20 0 18 14t-22 12', 4, CORAL) + shape('M910 676H962L958 720Q936 730 914 720Z', CORAL) + '<ellipse cx="936" cy="676" rx="26" ry="7" fill="#B98A66" stroke="' + INK + '" stroke-width="4"/>' + line('M922 688V708', 5, '#FBD3CD') + line('M928 658q-6 -9 0 -17M944 658q6 -9 0 -17', 4, WHITE) +
       name(150, 772, called(WHO.tower2 || 'controlNina')) + name(1044, 772, called(WHO.tower || 'control')) +
-'<g class="ck-omar">' + omarSays(ROOM.hello) + '</g><g class="ck-ctalk"></g>' + label(118, 48, 'Back', 'back') + '</g>';
+'<g class="ck-omar">' + omarSays(ROOM.hello) + '</g><g class="ck-ctalk"></g>' + label(1066, 440, 'Hang up', 'back') + '</g>';
   }
   function call(kind) {
     return '<g class="ck-out"><rect class="ck-shade" width="1200" height="900" fill="#2A3B62" opacity=".45"/>' +
@@ -300,7 +300,7 @@
         '<g class="ck-card" data-tap="call-control" tabindex="0" role="button" aria-label="Call flight control"><rect x="122" y="598" width="726" height="160" rx="30" fill="' + WHITE + '" stroke="' + INK + '" stroke-width="4.5"/>' + face(WHO.tower || 'control', 206, 678, '#D8F0E2', .66) + '<text x="290" y="668" font-family="Fredoka, sans-serif" font-weight="600" font-size="29" fill="' + INK + '">Flight control</text><text x="290" y="704" font-family="Nunito, sans-serif" font-weight="600" font-size="23" fill="' + INK + '">' + called(WHO.tower || 'control') + ' sees every plane.</text>' + box(650, 653, 168, 50, 25, MINT) + words(734, 687, 27, 'Call') + '</g>' + label(986, 678, 'Close', 'hangup') + '</g>' +
       // outside, high above the clouds
       '<g class="ck-sky">' + outsideView(kind) + look({ id: 'bumps' }) + '<g class="ck-route">' + line('M330 540C180 500 60 400 130 330S330 262 420 262', 8, WHITE, ' stroke-dasharray="1 19"') + '</g>' + many(PILOTS, look) + '<g class="ck-mine"><g class="ck-easy">' + at(330, 640, 0, planeAway('mine', WHITE, CORAL), .82) + '</g>' + sign(330, 774, 'My plane', '10,000 m', 'ck-my-high') + '</g>' +
-        many(PILOTS, function (p) { return '<g class="ck-look ck-look-' + p.id + '">' + '<g class="ck-says">' + bubble(600, 104, 352, p.says, true) + '</g>' + face(p.who, 1076, 158, p.color, 1, p.id === 'amira' ? 'worried' : 'smile') + '</g>'; }) + '<g class="ck-talk"></g><g class="ck-incall">' + label(136, 48, 'Hang up', 'back') + '</g><g class="ck-nocall">' + label(118, 48, 'Back', 'back') + '</g></g>' +
+        many(PILOTS, function (p) { return '<g class="ck-look ck-look-' + p.id + '">' + '<g class="ck-says">' + bubble(600, 104, 352, p.says, true) + '</g>' + face(p.who, 1076, 158, p.color, 1, p.id === 'amira' ? 'worried' : 'smile') + '</g>'; }) + '<g class="ck-talk"></g><g class="ck-incall">' + label(1076, 292, 'Hang up', 'back') + '</g><g class="ck-nocall">' + label(118, 48, 'Back', 'back') + '</g></g>' +
       // the room on the ground where Omar works. His radar shows us from above
       controlRoom() + '</g>';
   }
@@ -363,16 +363,16 @@
     function choices(list) { if (H) return H.choices(list.map(function (q) { return q[0]; }), speak); one('.ck-talk').innerHTML = many(list, function (q, i) { return label(830, (list.length > 1 ? 752 : 786) + i * 68, q[0], 'say-' + i); }); }
     function next() {
       var T = TALK[talk.id], left = T.ask.filter(function (q) { return talk.asked.indexOf(q) < 0; });
-      talk.now = talk.step === 'ask' ? left.concat([['Thank you, that helps.']]).slice(left.length === 2 ? 0 : 0, left.length === 2 ? 2 : 3) : talk.step === 'back' ? T.mine : [['Bye!']];
+      talk.now = H && !left.length ? [['Thank you. Bye!']] : H ? left : talk.step === 'ask' ? left.concat([['Thank you, that helps.']]).slice(left.length === 2 ? 0 : 0, left.length === 2 ? 2 : 3) : talk.step === 'back' ? T.mine : [['Bye!']];
       choices(talk.now);
     }
     function speak(i) {
       var q = talk.now[i], id = talk.id, T = TALK[id], w = q[0].length * 14.6 + 48; if (!q || talk.wait) return;
-      if (talk.step === 'bye') { if (H) H.called(talk.id, talk.asked.length); list(); return tell('Good to know! Call someone else, or ask flight control.'); }
+      if (talk.step === 'bye' || (H && !q[1])) { if (H) H.called(talk.id, talk.asked.length); list(); return tell('Good to know! Call someone else, or ask flight control.'); }
       talk.wait = true; if (H) H.mine(q[0]); else one('.ck-talk').innerHTML = shape('M474 754H' + (450 + w) + 'Q' + (474 + w) + ' 754 ' + (474 + w) + ' 778V796Q' + (474 + w) + ' 820 ' + (450 + w) + ' 820H474Q450 820 450 796L424 788L450 776Q450 754 474 754Z', WHITE) + words(462 + w / 2, 797, 28, q[0]);
       ringing = setTimeout(function () {
         if (q[1]) says(id, q[1]);
-        if (talk.step === 'ask') { if (q[1]) talk.asked.push(q); else { talk.step = 'back'; says(id, T.back); tell(pilot(id).name + ' asks you something too. What do you say?'); } }
+        if (talk.step === 'ask') { if (q[1]) { talk.asked.push(q); if (H) H.parts[id] = talk.asked.length; } else { talk.step = 'back'; says(id, T.back); tell(pilot(id).name + ' asks you something too. What do you say?'); } }
         else talk.step = 'bye';
         ringing = setTimeout(function () { talk.wait = false; next(); }, 1100);
       }, 1200);
@@ -381,7 +381,7 @@
     var DESK = (H && H.room) || ROOM;
     function omar(t, spot) { if (H) H.says(WHO.tower || 'control', t.join(' ')); else one('.ck-omar').innerHTML = omarSays(t); pic.classList.toggle('has-tip', !!spot); if (spot) ['cx', 'cy', 'r'].forEach(function (k, i) { one('.ck-tipring').setAttribute(k, spot[i]); }); }
     function deskRow() {
-      var left = DESK.ask.filter(function (q) { return desk.asked.indexOf(q) < 0; }).slice(0, 2);
+      var left = DESK.ask.filter(function (q) { return desk.asked.indexOf(q) < 0; }).slice(0, H && desk.asked.length >= (H.asks || 1) ? 1 : 2);
       desk.now = desk.step === 'ask' ? left.concat(H && desk.asked.length < (H.asks || 1) ? [] : [[H ? 'Thank you, ' + called(WHO.tower || 'control') + '. That’s all.' : 'I’m ready to choose.']]) : desk.step === 'choose' ? ROOM.ways : desk.way[2] === 'is-high' ? [[desk.way[3], 1], [desk.way[4], 0]] : [[desk.way[4], 0], [desk.way[3], 1]];
       if (H) { desk.wait = false; return H.choices(desk.now.map(function (q) { return q[0]; }), askOmar); }
       one('.ck-ctalk').innerHTML = row(desk.now.map(function (q) { return q[0]; }), 846); desk.wait = false;
@@ -394,7 +394,7 @@
         if (step === 'back' && q[1]) return decide(desk.way[2]);
         if (step === 'back') { omar(desk.way[5]); tell('Listen to Omar again. Then say the same as he does.'); }
         else if (step === 'choose') { desk.way = q; desk.step = 'back'; omar(q[1]); tell('Pilots say it back. Then flight control knows they heard it right.'); }
-        else if (q[1]) { desk.asked.push(q); if (H) H.asked = desk.asked.length; omar(q[1], q[2]); }
+        else if (q[1]) { desk.asked.push(q); if (H) { H.asked = desk.asked.length; H.parts.control = H.asked; } omar(q[1], q[2]); }
         else { desk.step = 'choose'; omar(ROOM.choose); tell('You’re the captain, so you choose.'); }
         ringing = setTimeout(deskRow, 900);
       }, 1100);
@@ -407,6 +407,8 @@
       pic.querySelectorAll('.ck-card[data-pilot]').forEach(function (c) { c.classList.toggle('is-busy', c.dataset.pilot === busy || !!(H && H.only)); });
       go(['at-list']); pic.classList.add('is-calling'); tell('Other pilots can tell us what the air is like where they are.');
     }
+    // Hanging up is fine after two questions. Before that, the call doesn't count yet
+    function hang() { var id = talk ? talk.id : desk ? 'control' : '', n = (talk || desk || { asked: [] }).asked.length; list(); if (H && id) { if (n >= 2) H.called(id, n); else H.early(id); } }
     function list() { go(['at-list']); tell(Object.keys(heard).length ? 'You can call someone else, or ask flight control.' : 'Who do you want to call?'); }
     function ring(who) {
       if (who === busy || (H && H.only && who !== H.only)) return tell(pilot(who).name + ' is talking to someone else. Try another pilot.');
@@ -425,7 +427,7 @@
       rough.setAttribute('transform', 'translate(' + (drift(t, 610, 340, 210) * 8).toFixed(2) + ' ' + (drift(t + 500, 330, 190, 110) * 19).toFixed(2) + ') rotate(' + (drift(t + 200, 560, 310, 170) * 5).toFixed(2) + ' 800 420)');
       under.forEach(function (c, i) { c.z -= .0075 * d * Math.max(.3, c.z / 2.4); if (c.z < .3) { c.z = 6.8; c.x = (Math.random() - .5) * 1900; puffs2[i].parentNode.insertBefore(puffs2[i], puffs2[i].parentNode.firstChild); } puffs2[i].setAttribute('transform', placeUnder(c)); puffs2[i].setAttribute('opacity', seeUnder(c)); });
     }
-    function tap(e) { var f = e.target.closest('[data-tap]'); if (f && /^call-/.test(f.dataset.tap)) return ring(f.dataset.tap.slice(5)); if (f && f.dataset.tap === 'radio') return radio(true); if (f && f.dataset.tap === 'hangup') return radio(false); if (f && f.dataset.tap === 'back') return list(); if (f && f.dataset.tap === 'more') { var w = pilot(f.dataset.pilot); return tell(pic.classList.toggle('has-more') ? w.inside : w.look); } if (f && /^say-/.test(f.dataset.tap)) return speak(+f.dataset.tap.slice(4)); if (f && /^omar-/.test(f.dataset.tap)) return askOmar(+f.dataset.tap.slice(5)); if (f && SAYS[f.dataset.tap]) return flip(f.dataset.tap); if (!skip && e.target.closest('[data-tap=speed]')) nextSpeed(e); }
+    function tap(e) { var f = e.target.closest('[data-tap]'); if (f && /^call-/.test(f.dataset.tap)) return ring(f.dataset.tap.slice(5)); if (f && f.dataset.tap === 'radio') return radio(true); if (f && f.dataset.tap === 'hangup') return radio(false); if (f && f.dataset.tap === 'back') return hang(); if (f && f.dataset.tap === 'more') { var w = pilot(f.dataset.pilot); return tell(pic.classList.toggle('has-more') ? w.inside : w.look); } if (f && /^say-/.test(f.dataset.tap)) return speak(+f.dataset.tap.slice(4)); if (f && /^omar-/.test(f.dataset.tap)) return askOmar(+f.dataset.tap.slice(5)); if (f && SAYS[f.dataset.tap]) return flip(f.dataset.tap); if (!skip && e.target.closest('[data-tap=speed]')) nextSpeed(e); }
     pic.addEventListener('click', tap);
     pic.addEventListener('keydown', function (e) { var y = e.target.closest('[data-yoke],[data-tap=yoke]'), k = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (y && k) { e.preventDefault(); wantLean = k[0]; wantUp = k[1]; } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(e); } });
     var letGo = 0; pic.addEventListener('keydown', function () { clearTimeout(letGo); }, true); pic.addEventListener('keyup', function () { clearTimeout(letGo); letGo = setTimeout(function () { wantLean = wantUp = 0; }, 700); });
@@ -933,16 +935,25 @@
   // The words at the top of a close-up. They change while the child plays
   function note(x, y, w) { return '<g class="fun-note" pointer-events="none">' + box(x - w / 2, y - 29, w, 58, 29, WHITE, 4) + words(x, y + 10, 27, '') + '</g>'; }
   function tellIn(g) { var n = g.querySelector('.fun-note'), t = n.querySelector('text'); return function (s, loud) { if (t.textContent === s && !loud) return; t.textContent = s; t.setAttribute('font-size', s.length > 42 ? 24 : s.length > 35 ? 25 : 27); again(n, loud ? 'is-loud' : 'is-new'); n.classList.remove(loud ? 'is-new' : 'is-loud'); }; }
+  var evas = 0;
+  function eva(x, y, size, cls) { var id = 'mp-eva-' + (++evas); return '<g class="' + cls + '"><clipPath id="' + id + '"><circle cx="' + x + '" cy="' + y + '" r="' + (size - 2) + '"/></clipPath>' + dot(x, y, size, '#F1E7FB', 4) + '<g clip-path="url(#' + id + ')"><g transform="translate(' + x + ' ' + y + ') scale(' + size / 62 + ') translate(-120 -78)">' + A.owlArt('happy').replace('<svg ', '<svg x="-4" y="-14" width="248" height="246" overflow="visible" ') + '</g></g>' + dot(x, y, size, 'none', 4) + '</g>'; }
+  var POINTER = shape('M-10 8C-10 -6 12 -6 12 8V52C16 44 32 44 34 56C40 48 54 50 55 62C62 56 74 60 74 72V104C74 132 56 146 30 146C6 146 -4 136 -16 118L-42 80C-50 66 -34 56 -24 66L-10 82Z', WHITE, 5) + line('M12 52V78M34 58V80M55 64V82', 4);
+  // The first thing the child sees: what this game is about
+  function intro(n) {
+    return '<g class="mp-intro"><rect x="70" y="118" width="1060" height="726" rx="20" fill="' + INK + '" opacity=".5"/>' + box(250, 250, 700, 430, 40, WHITE, 5) + eva(374, 384, 84, 'mp-big') +
+      many(['You are the pilot today!', n + ' people want to fly', 'with you.'], function (t, i) { return words(690, 336 + i * 48, i ? 34 : 38, t); }) + many(['Pick them up. Then bring them to the place', 'they want to go. I’ll show you every step!'], function (t, i) { return words(600, 514 + i * 42, 30, t); }) +
+      hit('go', 'Let’s go', box(480, 594, 240, 66, 33, YELLOW, 5) + words(600, 638, 32, 'Let’s go!')) + '</g>';
+  }
   function map(wet, age) {
     var P = 'M92 164L300 146L510 168L720 146L920 166L1108 148V790L920 808L720 788L510 810L300 788L92 806Z', old = age === '11-12';
     return '<clipPath id="mp-c"><path d="' + P + '"/></clipPath>' + flat('M100 176L300 160L1120 162V802L300 802L104 818Z', INK, .16) + '<g class="mp-map" clip-path="url(#mp-c)"><rect x="80" y="130" width="1040" height="700" fill="#A9DCF1"/>' + flat('M80 420C240 380 330 470 480 420S760 360 880 440S1060 420 1130 400V560C1000 600 900 500 760 560S420 620 300 540S140 560 80 580Z', '#9BD3EC', .55) +
       many([[500, 262], [1040, 224], [520, 520], [650, 676], [1052, 500], [118, 520]], function (w) { return line('M' + w[0] + ' ' + w[1] + 'q12 -10 24 0t24 0', 5, WHITE); }) + many([], function (x, i) { return flat('M' + x + ' 130H' + (x + (i % 2 ? 60 : -60)) + 'V830H' + x + 'Z', i % 2 ? WHITE : INK, i % 2 ? .22 : .05) + line('M' + x + ' 140V820', 2.6, '#94C6E0'); }) +
       many(placesFor(age), function (p) { return hit('to-' + p.id, 'Fly to ' + p.name, '<g transform="translate(' + p.x + ' ' + p.y + ')"><rect x="-140" y="-110" width="280" height="210" fill="transparent"/><g transform="scale(.92)">' + p.art + '</g>' + (old && PUMPS.indexOf(p.id) >= 0 ? pump(p.id === 'city' ? 112 : -108, p.id === 'city' ? 18 : 26, 1) : '') + '<text y="' + p.ly + '" font-family="Fredoka, sans-serif" font-weight="600" font-size="30" text-anchor="middle" fill="' + INK + '" stroke="#fff" stroke-width="8" paint-order="stroke" stroke-linejoin="round">' + p.name + '</text></g>', 'mp-place mp-' + p.id); }) +
-      many([0], function () { return '<g class="mp-storm" pointer-events="none">' + storm() + '</g>'; }) + '<g class="mp-aim" pointer-events="none" opacity="0"><circle r="24" fill="none" stroke="#EE7F7F" stroke-width="6" stroke-dasharray="12 9"/></g><g class="mp-plane" pointer-events="none"><g class="mp-shake">' + FROM_ABOVE + '</g></g><g class="mp-waits" pointer-events="none"></g>' +
+      many([0], function () { return '<g class="mp-storm" pointer-events="none">' + storm() + '</g>'; }) + '<g class="mp-aim" pointer-events="none" opacity="0"><circle r="24" fill="none" stroke="#EE7F7F" stroke-width="6" stroke-dasharray="12 9"/></g><g class="mp-plane" pointer-events="none"><g class="mp-shake">' + FROM_ABOVE + '</g></g><g class="mp-next" pointer-events="none" opacity="0"><ellipse class="mp-ring" cy="-22" rx="146" ry="98" fill="none" stroke="#FFC93C" stroke-width="11"/><g class="mp-hand"><g transform="translate(48 -34) scale(.6)">' + POINTER + '</g></g></g><g class="mp-waits" pointer-events="none"></g>' +
       '</g>' + shape(P, 'none', 5).replace('/>', ' pointer-events="none"/>') +
       // who is on board, and how much fuel is left
-      '<g class="mp-seats" pointer-events="none">' + box(old ? 380 : 446, 712, old ? 398 : 306, 80, 28, WHITE, 5) + many([0, 1], function (i) { return dot((old ? 424 : 490) + i * 144, 752, 30, '#E6EBF3', 4); }) + '<g class="mp-aboard"></g>' + (old ? pump(694, 756, .72) + box(714, 738, 58, 28, 9, '#E6EBF3', 4) + '<rect class="mp-fuel" x="717" y="741" width="52" height="22" rx="7" fill="#7FD3A8"/>' : '') + '</g>' + note(600, 168, 560) +
-      '<g class="mp-more">' + hit('more', 'Fly with new people', box(472, 610, 236, 66, 33, YELLOW, 5) + words(590, 653, 30, 'New people')) + '</g>';
+      '<g class="mp-seats" pointer-events="none">' + box(old ? 380 : 446, 712, old ? 398 : 306, 80, 28, WHITE, 5) + many([0, 1], function (i) { return dot((old ? 424 : 490) + i * 144, 752, 30, '#E6EBF3', 4); }) + '<g class="mp-aboard"></g>' + (old ? pump(694, 756, .72) + box(714, 738, 58, 28, 9, '#E6EBF3', 4) + '<rect class="mp-fuel" x="717" y="741" width="52" height="22" rx="7" fill="#7FD3A8"/>' : '') + '</g>' + note(650, 168, 560) + '<g pointer-events="none">' + eva(334, 166, 46, 'mp-eva') + '</g>' +
+      '<g class="mp-more">' + hit('more', 'Fly with new people', box(472, 610, 236, 66, 33, YELLOW, 5) + words(590, 653, 30, 'New people')) + '</g>' + intro(age === '6-8' ? 'Three' : 'Four');
   }
   function playMap(g, point, host, age) {
     var ALL = placesFor(age), one_ = function (q) { return g.querySelector(q); }, plane = one_('.mp-plane'), aim = one_('.mp-aim'), tell = tellIn(g), storms = Array.from(g.querySelectorAll('.mp-storm')), old = age === '11-12';
@@ -955,6 +966,16 @@
       if (shown && shown.at === q && shown.p === p) { shown.t = clock; return; }
       shown = { at: q, p: p, t: clock };
       one_('.mp-waits').innerHTML = '<g data-at="' + q.id + '" transform="translate(' + q.x + ' ' + (q.y - 32) + ')"><g class="mp-pop">' + dot(0, 0, 88, WHITE, 5) + dot(0, 0, 77, p.ring, 0) + at(0, -4, 0, face(p.id, mood, .6)) + box(-p.name.length * 8.5 - 22, 58, p.name.length * 17 + 44, 46, 23, WHITE, 4) + words(0, 90, 27, p.name) + '</g></g>';
+    }
+    // THE NEXT STEP: the owl says it, and a ring and a hand show it. The child may still fly anywhere else
+    var next = null, sign = one_('.mp-next');
+    function closest(l) { return l.slice().sort(function (m, n) { return Math.hypot(m.x - x, m.y - y) - Math.hypot(n.x - x, n.y - y); })[0]; }
+    function guide(quiet) {
+      var on = people.filter(function (p) { return p.is === 'flies'; }), off = people.filter(function (p) { return p.is === 'waits'; });
+      next = old && warned ? closest(PUMPS.map(place)) : on.length ? closest(on.map(function (p) { return p.to; })) : off.length ? closest(off.map(function (p) { return p.from; })) : null;
+      if (!next) return; sign.setAttribute('transform', 'translate(' + next.x + ' ' + next.y + ')');
+      var who = (on.length ? on.filter(function (p) { return p.to === next; }) : off.filter(function (p) { return p.from === next; }))[0], where = next === home ? 'our airport' : next.name;
+      if (!quiet && who) tell('Tap ' + where + '. ' + (on.length ? 'Fly ' + who.name + ' there!' : who.name + ' is waiting!'));
     }
     function waiting(q) { return people.filter(function (p) { return p.is === 'waits' && p.from === q; })[0]; }
     function draw() {
@@ -969,7 +990,7 @@
       left = n; g.classList.remove('is-all'); hide(); draw();
     }
     function land(p) {
-      spot = p; v = 0; goal = null;
+      spot = p; v = 0; goal = null; next = null;
       var off = people.filter(function (q) { return q.is === 'flies' && q.to === p; }), said = '';
       off.forEach(function (q) { q.is = 'home'; left--; }); if (off.length) { said = off.map(function (q) { return q.name; }).join(' and ') + (off.length > 1 ? ' are' : ' is') + ' here. Thank you, Captain!'; pop(p, off[0], 'happy'); wait = clock + .9; }
       if (old && PUMPS.indexOf(p.id) >= 0 && fuel < 97) { fuel = 100; warned = dry = false; if (!said) said = 'The tank is full again.'; }
@@ -978,10 +999,10 @@
       if (!left) later(g, function () { if (left) return; tell('Everyone is there. Well flown, Captain!'); g.classList.add('is-all'); }, 1900);
     }
     function board(p, said) {
-      var who = waiting(p); if (!who) { if (!said && left) tell('Nobody is waiting here.'); return; }
-      pop(p, who, 'smile'); if (people.filter(function (q) { return q.is === 'flies'; }).length > 1) return tell('Both seats are full. Bring someone home first.', true);
-      tell(who.name + ' wants to go to ' + (who.to === home ? 'our airport' : who.to.name) + '.'); wait = clock + 1.2;
-      later(g, function () { if (who.is !== 'waits' || spot !== p) return; who.is = 'flies'; hide(); draw(); }, 1300);
+      var who = waiting(p); if (!who) { if (!said && left) tell('Nobody is waiting here.'); later(g, function () { if (spot === p && left) guide(); }, said ? 60 : 1500); return; }
+      pop(p, who, 'smile'); if (people.filter(function (q) { return q.is === 'flies'; }).length > 1) { tell('Both seats are full. First drop someone off.', true); later(g, function () { if (spot === p) guide(); }, 2200); return; }
+      tell(who.name + ' wants to go to ' + (who.to === home ? 'our airport' : who.to.name) + '.'); wait = clock + 1.6;
+      later(g, function () { if (who.is !== 'waits' || spot !== p) return; who.is = 'flies'; hide(); draw(); guide(); }, 1700);
     }
     function step(t) {
       if (!g.isConnected) return; var d = Math.min(3, (t - (last || t)) / 16.7); last = t; clock += d / 60;
@@ -993,12 +1014,13 @@
         rough = storms.some(function (s) { return Math.hypot(s.x - x, s.y - y) < 62; });
         a += Math.max(-1, Math.min(1, turn)) * (.09 + 5 / (far + 20)) * d; var want = Math.min(4.4, Math.max(1, far / 15)) * (Math.abs(turn) > 1.1 ? .35 : 1) * (rough ? .4 : 1) * (dry ? .55 : 1); v += (want - v) * .12 * d;
         var go = Math.min(far, v * d); x += Math.cos(a) * go; y += Math.sin(a) * go; if (far < 14) { x = goal.x; y = goal.y; }
-        if (old && !dry) { fuel -= go * (rough ? .075 : .027); draw.n = (draw.n || 0) + 1; if (draw.n % 8 === 0) draw(); if (fuel < 28 && !warned) { warned = true; tell('Not much fuel left. Fly to a red pump!', true); } if (fuel <= 0) { fuel = 0; var q = PUMPS.map(place).sort(function (m, n) { return Math.hypot(m.x - x, m.y - y) - Math.hypot(n.x - x, n.y - y); })[0]; fly(q, q); dry = true; held = false; draw(); tell('The tank is empty! We glide to a pump.', true); } }
+        if (old && !dry) { fuel -= go * (rough ? .075 : .027); draw.n = (draw.n || 0) + 1; if (draw.n % 8 === 0) draw(); if (fuel < 28 && !warned) { warned = true; guide(true); tell('Not much fuel left. Fly to a red pump!', true); } if (fuel <= 0) { fuel = 0; var q = PUMPS.map(place).sort(function (m, n) { return Math.hypot(m.x - x, m.y - y) - Math.hypot(n.x - x, n.y - y); })[0]; fly(q, q); dry = true; held = false; draw(); tell('The tank is empty! We glide to a pump.', true); } }
         if (rough && clock - bumped > 3) { bumped = clock; tell('Bumpy! Fly around the storm clouds.', true); }
         if (far < 14 && goal) { if (goal.at) land(goal.at); else if (!held) { goal = null; v = 0; } }
       }
       size += ((spot ? 1 : 1.32) - size) * .1 * d;
       plane.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + (a * 180 / Math.PI + 90).toFixed(1) + ') scale(' + size.toFixed(3) + ')'); plane.classList.toggle('is-rough', rough);
+      sign.setAttribute('opacity', next && spot !== next && !(goal && goal.at === next) ? 1 : 0);
       aim.setAttribute('opacity', goal && !spot ? 1 : 0); if (goal) aim.setAttribute('transform', 'translate(' + (goal.at ? goal.at.x - 96 : goal.x) + ' ' + goal.y + ')');
       ALL.forEach(function (p) { one_('.mp-' + p.id).classList.toggle('is-here', Math.hypot(p.x - 50 - x, p.y - y) < 130); });
       requestAnimationFrame(step);
@@ -1007,8 +1029,8 @@
     sea.addEventListener('pointerdown', function (e) { e.preventDefault(); held = true; g.setPointerCapture(e.pointerId); fly(point(e)); });
     g.addEventListener('pointermove', function (e) { if (held) fly(point(e)); });
     function up() { held = false; } g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
-    fresh(); tell(old ? 'Tap an island. Who is there? Watch the fuel!' : 'Tap an island. Who is waiting there?'); later(g, function () { if (spot === home && !goal && !people.some(function (p) { return p.is === 'flies'; })) land(home); }, 2600); requestAnimationFrame(step);
-    return function (id, e, key) { if (id === 'more') { fresh(); if (spot) land(spot); } else if (key && !id.indexOf('to-')) { var p = place(id.slice(3)); fly(p, p); } };
+    fresh(); tell('Tap “Let’s go!”'); requestAnimationFrame(step);
+    return function (id, e, key) { var card = one_('.mp-intro'); if (id === 'go') { if (card) card.remove(); land(home); return; } if (card) return; if (id === 'more') { fresh(); if (spot) land(spot); } else if (key && !id.indexOf('to-')) { var p = place(id.slice(3)); fly(p, p); } };
   }
 
   // =====================================================================
@@ -1175,14 +1197,14 @@
       many(FLIGHTS, function (f, i) {
         var y = 184 + i * 78, own = f.id === 'ours', st = own ? our[1] : wet ? 'Late' : i ? 'On time' : 'Open', late = st === 'Late' || st === 'Wait';
         function t(x, v, c) { return '<text x="' + x + '" y="' + (y + 46) + '" font-family="Fredoka, sans-serif" font-weight="600" font-size="34" fill="' + c + '">' + v + '</text>'; }
-        return hit('fl-' + f.id, f.time + ', ' + f.to + ', ' + f.gate + ', ' + st, '<rect class="fb-row" x="92" y="' + y + '" width="1016" height="68" rx="16"/><g class="fb-flip" style="animation-delay:' + i * 90 + 'ms">' + t(122, own ? our[0] : f.time, '#9BE8D2') + t(292, f.to, WHITE) + t(690, f.gate, YELLOW) + '<rect x="926" y="' + (y + 11) + '" width="156" height="46" rx="16" fill="' + (late ? '#FF9D92' : '#A5E3C1') + '"/>' + words(1004, y + 43, 27, st) + '</g>', 'fb-line');
+        return hit('fl-' + f.id, f.time + ', ' + f.to + ', ' + f.gate + ', ' + st, '<rect class="fb-row" x="92" y="' + y + '" width="1016" height="68" rx="16"/><g class="fb-flip" style="animation-delay:' + i * 90 + 'ms">' + t(122, own ? our[0] : f.time, '#9BE8D2') + t(292, f.to, WHITE) + t(690, f.gate, YELLOW) + '<rect x="926" y="' + (y + 11) + '" width="156" height="46" rx="16" fill="' + (late ? '#FF9D92' : '#A5E3C1') + '"/>' + words(1004, y + 43, 27, st) + '</g><g class="fb-go" style="animation-delay:' + (900 + i * 260) + 'ms">' + dot(868, y + 34, 21, YELLOW, 4) + line('M862 ' + (y + 24) + 'L873 ' + (y + 34) + 'L862 ' + (y + 44), 5) + '</g><rect class="fb-glow" style="animation-delay:' + (900 + i * 260) + 'ms" x="92" y="' + y + '" width="1016" height="68" rx="16"/>', 'fb-line');
       }) + '<g class="fb-note"></g>';
   }
   function playFlights(g, point, host, age, ask) {
     var note = g.querySelector('.fb-note'), svg = g.ownerSVGElement;
     function blank() { note.innerHTML = box(92, 590, 1016, 220, 26, PAPER, 4) + words(600, 712, 34, ask ? 'Where is our flight to Sunny Island? Tap it.' : 'Tap a flight to see where it goes.'); } blank();
     return function (id, e) {
-      if (id.indexOf('fl-')) return; id = id.slice(3); var f = FLIGHTS.filter(function (x) { return x.id === id; })[0], own = id === 'ours', our = mine(svg);
+      if (id.indexOf('fl-')) return; g.classList.add('is-used'); id = id.slice(3); var f = FLIGHTS.filter(function (x) { return x.id === id; })[0], own = id === 'ours', our = mine(svg);
       g.querySelectorAll('.fb-line').forEach(function (r) { r.classList.toggle('is-on', r === e); });
       note.innerHTML = '<clipPath id="fb-c"><rect x="92" y="590" width="1016" height="220" rx="26"/></clipPath>' + box(92, 590, 1016, 220, 26, '#DFF1FC', 4) + '<g clip-path="url(#fb-c)">' + cloud(470, 744, .42) + cloud(720, 774, .34) + '</g>' + words(600, 636, 32, own ? (ask ? 'That’s our flight: ' + our[0] + ', and it’s late!' : 'Our flight! It’s ' + f.far + ' to Sunny Island.') : 'This plane goes to ' + f.to + '. It’s ' + f.far + ' away.') +
         line('M260 734H880', 5, BLUE, ' stroke-dasharray="4 16"') + at(180, 744, 0, line('M0 44V-6', 16) + line('M0 44V-6', 8, WHITE) + shape('M-30 -8L-38 -40H38L30 -8Z', SKY, 4) + shape('M-42 -40Q0 -60 42 -40Z', '#6F92D0', 4), .9) + at(980, 736, 0, PLACE[id], .92) + '<g class="fb-fly">' + at(270, 734, 90, shape('M0 -34C8 -34 10 -17 10 -11L36 9V20L10 11L8 28L19 37V43L0 39L-19 43V37L-8 28L-10 11L-36 20V9L-10 -11C-10 -17 -8 -34 0 -34Z', own ? YELLOW : WHITE, 4)) + '</g>' + box(92, 590, 1016, 220, 26, 'none', 4);
@@ -1346,7 +1368,7 @@
   // ---- WHAT THE THINGS LOOK LIKE IN THE ROOMS, and where their label is
   var ROOMS = {
     cockpit: [
-      { id: 'map', tag: 'Map', x: 412, y: 380, color: '#7DA0DC', title: 'Who wants to fly with you?', draw: map, play: playMap, art: at(412, 456, -4, '<ellipse cx="0" cy="34" rx="64" ry="7" fill="' + INK + '" opacity=".22"/>' + shape('M-62 -38L-22 -48L20 -36L62 -46V24L20 34L-22 22L-62 32Z', '#CFEAF7') + flat('M-22 -48L20 -36V34L-22 22Z', '#B4DDF2') + shape('M-50 -14C-46 -28 -24 -26 -26 -12C-28 2 -48 2 -50 -14Z', '#BFE3B4', 3) + shape('M26 -14C32 -28 52 -24 50 -8C48 8 28 4 26 -14Z', '#F7E3B0', 3) + line('M-34 10Q-6 -20 30 4', 4.5, '#EE7F7F', ' stroke-dasharray="1 9"') + line('M-22 -48V22M20 -36V34', 3) + shape('M-62 -38L-22 -48L20 -36L62 -46V24L20 34L-22 22L-62 32Z', 'none')) },
+      { id: 'map', tag: 'Map', x: 412, y: 380, color: '#7DA0DC', title: 'Pick up and drop off', draw: map, play: playMap, art: at(412, 456, -4, '<ellipse cx="0" cy="34" rx="64" ry="7" fill="' + INK + '" opacity=".22"/>' + shape('M-62 -38L-22 -48L20 -36L62 -46V24L20 34L-22 22L-62 32Z', '#CFEAF7') + flat('M-22 -48L20 -36V34L-22 22Z', '#B4DDF2') + shape('M-50 -14C-46 -28 -24 -26 -26 -12C-28 2 -48 2 -50 -14Z', '#BFE3B4', 3) + shape('M26 -14C32 -28 52 -24 50 -8C48 8 28 4 26 -14Z', '#F7E3B0', 3) + line('M-34 10Q-6 -20 30 4', 4.5, '#EE7F7F', ' stroke-dasharray="1 9"') + line('M-22 -48V22M20 -36V34', 3) + shape('M-62 -38L-22 -48L20 -36L62 -46V24L20 34L-22 22L-62 32Z', 'none')) },
       { id: 'photos', tag: 'Photos', x: 862, y: 366, color: '#B9A8E6', title: 'Photos of our flight', draw: photos, play: playPhotos, art: at(862, 446, 5, '<ellipse cx="2" cy="42" rx="56" ry="7" fill="' + INK + '" opacity=".22"/>' + CAMERA) }],
     hangar: [
       { id: 'tools', tag: 'Tools', x: 1122, y: 400, color: '#F9B27C', title: 'Put every tool back in its place', draw: board, play: playTools, art: '<g transform="translate(0 -20)">' + box(1058, 424, 128, 124, 12, '#9CC3E8') + many([[1082, 'wrench', .4], [1122, 'driver', .4], [1162, 'hammer', .4]], function (t) { return at(t[0], 488, 0, TOOLS.filter(function (q) { return q.id === t[1]; })[0].art.replace(/stroke-width="[^"]*"/g, 'stroke-width="8"'), t[2]); }) + dot(1068, 434, 3, INK, 0) + dot(1176, 434, 3, INK, 0) + '</g>' },
@@ -1504,12 +1526,13 @@
     }
 
     // ---- THE RADIO: the picture shows who is talking, and the words are next to it
-    var hook = { calls: {}, last: null, only: '', asks: 1, room: fresh ? fresh.room : o.age === '11-12' ? FOG : null,
+    var hook = { calls: {}, parts: {}, told: false,
+      early: function (who) { hook.told = true; later(function () { say('Ask ' + ({ amira: 'Captain Amira', ben: 'Captain Ben', mei: 'Captain Mei' }[who] || (root.KidventureKids.adults.filter(function (k) { return k.id === (fresh && fresh.tower || 'control'); })[0] || { name: 'Omar' }).name) + ' two questions first. Then you can hang up.', 'smile'); }, 0); }, last: null, only: '', asks: 1, room: fresh ? fresh.room : o.age === '11-12' ? FOG : null,
       says: function (who, t) { hook.last = { who: who, says: t, mood: who === 'pilotAmira' ? 'worried' : 'smile', mine: hook.said }; hook.said = ''; chat({}); },
       said: '', mine: function (t) { hook.said = t; if (hook.last) chat({ says: '…', mine: t }); },
       choices: function (list, pick) { chat({ ask: 'What do you say?', options: list, pick: pick }); },
       called: function (who, n) {
-        hook.calls[who] = n; hook.last = null; hook.said = ''; if (o.onChat) o.onChat(null); var c = Object.keys(hook.calls);
+        hook.told = true; hook.calls[who] = n; hook.last = null; hook.said = ''; if (o.onChat) o.onChat(null); var c = Object.keys(hook.calls);
         if (hook.first && c.indexOf(hook.first) < 0) later(function () { say('That helps. Now call Captain Amira. She’s right in the bumpy air!', 'smile'); }, 0);
         else if (hook.first && c.every(function (k) { return k === hook.first || k === 'control'; })) later(function () { say('Good to know! Now call one more pilot. Maybe it’s calm somewhere else.', 'smile'); }, 0);
         else if (hook.first && c.indexOf('control') < 0) later(function () { say('Only flight control is left. Tap Call under Omar.', 'smile'); }, 0);
@@ -1519,11 +1542,11 @@
 
     var ACTS = {
       radio: function (t) {
-        hook.calls = {}; hook.asked = 0; hook.only = t.only || ''; hook.first = t.first || ''; hook.need = t.calls || 1; hook.asks = t.asks || 1;
-        act.bar = function () { if (hook.only) return range(hook.asks).map(function (i) { return [i ? 'One more question' : 'Your first question', 'control' in hook.calls || hook.asked > i]; }).concat([['Say thank you', 'control' in hook.calls]]); var c = Object.keys(hook.calls), p = c.filter(function (k) { return k !== 'control' && k !== hook.first; }); return [['Captain Amira', hook.first in hook.calls], [p.length ? { ben: 'Captain Ben', mei: 'Captain Mei' }[p[0]] : 'One more pilot', p.length], ['Flight control', 'control' in hook.calls]]; };
+        hook.calls = {}; hook.parts = {}; hook.asked = 0; hook.only = t.only || ''; hook.first = t.first || ''; hook.need = t.calls || 1; hook.asks = t.asks || 2;
+        act.bar = function () { if (hook.only) return range(hook.asks).map(function (i) { return [i ? 'One more question' : 'Your first question', 'control' in hook.calls || hook.asked > i]; }).concat([['Say thank you', 'control' in hook.calls]]); var c = Object.keys(hook.calls), p = c.filter(function (k) { return k !== 'control' && k !== hook.first; }); var two = p[0] || (hook.parts.ben ? 'ben' : hook.parts.mei ? 'mei' : ''); function full(k) { return Math.min(1, (hook.parts[k] || 0) / 2); } return [['Captain Amira', hook.first in hook.calls, full(hook.first)], [two ? { ben: 'Captain Ben', mei: 'Captain Mei' }[two] : 'One more pilot', p.length, full(two)], ['Flight control', 'control' in hook.calls, full('control')]]; };
         act.quiet = true;
         allow(['radio', 'call-amira', 'call-ben', 'call-mei', 'call-control', 'hangup', 'back']);
-        host.addEventListener('click', act.click = function (e) { var k = (e.target.closest('[data-tap]') || { dataset: {} }).dataset.tap; hook.said = ''; if (k === 'back') { hook.last = null; o.onChat(null); later(function () { act && act.list(); }, 0); }
+        host.addEventListener('click', act.click = function (e) { var k = (e.target.closest('[data-tap]') || { dataset: {} }).dataset.tap; hook.said = ''; if (k === 'back') { hook.last = null; o.onChat(null); if (!hook.told) later(function () { act && act.list(); }, 0); } hook.told = false;
           if (k === 'hangup') later(function () { if (act && act.list && !one('.ck.is-calling') && !act.over && Object.keys(hook.calls).length < hook.need) act.list(); }, 0);
           if (k === 'radio') say(t.only ? 'Tap Call next to flight control.' : whom(), 'smile');
           if (/^call-/.test(k)) { if (one('.ck.at-list')) say('This pilot is talking to someone else. Call another one.', 'thinking'); else say('Ring, ring…', 'smile'); } });
@@ -1744,7 +1767,7 @@
     // It always shows what is done and what is still missing
     var barClock = 0, barWas = '';
     function bar() {
-      if (!act || !act.bar || !o.onSteps) return; var list = act.bar().map(function (b) { return { text: b[0], done: !!b[1] }; }), now = JSON.stringify(list); if (now === barWas) return; barWas = now; list.capsule = true; o.onSteps(list);
+      if (!act || !act.bar || !o.onSteps) return; var list = act.bar().map(function (b) { return { text: b[0], done: !!b[1], part: b[1] ? 1 : b[2] || 0 }; }), now = JSON.stringify(list); if (now === barWas) return; barWas = now; list.capsule = true; o.onSteps(list);
     }
     function leave() { if (!act) return; clearInterval(barClock); barWas = ''; var a = act; if (a.end) a.end(); act = null; host.classList.remove('is-flying'); allow([]); if (o.onChat) o.onChat(null); if (o.onSteps) o.onSteps(null); }
 

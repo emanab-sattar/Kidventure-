@@ -114,7 +114,7 @@
       more: 'Before you decide something important, look for proof. Compare, check your notes, and ask someone who knows more.',
       first: 'look',
       acts: { test: { type: 'legs', title: 'Examine both legs', job: 'Compare both legs. Tap three places where the sore leg looks different.', after: 'grandma:worried|Is it broken?' },
-        tell: { type: 'compare', title: 'Read the X-ray', job: 'Compare the two X-rays. Tap the place that is different. Then decide what it shows.', after: 'grandma:worried|Can I go home now?' } },
+        tell: { type: 'compare', title: 'Read the X-ray', job: 'First, tap the place where Grandma’s leg looks different. Then choose what it shows.', after: 'grandma:worried|Can I go home now?' } },
       q: {
         look: { ask: 'You want to examine Grandma’s leg. She holds it with one hand and looks worried. What do you do?', options: [
           { say: 'Press on it to find the pain', then: ['grandma:cross|Ouch! Stop! You didn’t ask me!'], next: 'no', hurt: 8, tricky: 'You wanted to find the sore place fast. But you pressed on it without asking, and that hurt Grandma.', tip: 'Always ask before you touch a patient. First look, then touch very gently.' },
@@ -191,7 +191,7 @@
       start: [['teacher', 'This is your patient, Tama. He fell at swimming. Tap Tama!'],
         ['tama', 'My arm hurts a lot when I move it. What’s wrong with it?'],
         ['teacher', 'That’s your job, doctor. Look at his X-ray and tell me what you see.']],
-      job: 'Compare Tama’s arm with the healthy arm. Then tell Dr. Samira what’s wrong.',
+      job: 'First, tap the place where Tama’s arm looks different. Then choose what’s wrong with it.',
       after: ['tama:worried|It’s broken? Oh no! What happens now?', 'tama:worried|You looked really carefully. So it’s broken? What happens now?'],
       close: 'teacher:smile|Good work, doctor! Your bone is strong again, Tama.',
       more: 'When you have to decide something, look for proof first. Then explain your decision, so the other person understands it.',
@@ -845,6 +845,7 @@
     function answer(c, typed) {
       var me = game; hush(); quiet(); me.past.push(c);
       me.log.push({ question: me.now.ask, choice: c.say, typed: Boolean(typed), ready: true, kind: c.tricky ? 'mistake' : 'helps', reply: spoken(c.then).map(function (l) { return (NAMES[l.who] || 'Dr. Samira') + ' said: ' + l.words.join(' '); }).join(' ') });
+      if (root.CareerSounds && /mistake|unkind/.test(c.tricky ? 'mistake' : '')) root.CareerSounds.play('oops'); // this answer didn't help
       var next = c.next;
       if (next === 'next') { Object.assign(me.dress, (P(me).stage.gets || {})[me.plan.shift()]); next = me.plan[0]; } // this problem is solved, and what they got stays on
       enterStep(me, c.then, next, c.tricky ? (c.hurt >= 5 ? 'worried' : 'thinking') : 'smile');
@@ -1007,6 +1008,7 @@
         // The last answer hurt somebody: the story does not end like that. The child can put it right first.
         if (last && !full && /^(mistake|unkind)$/.test(s.kind)) { me.now.solved = false; idea(me, text, typed); return; }
         me.log.push({ question: me.now.ask, choice: text, typed: typed, kind: s.kind, reply: (NAMES[s.who] || 'Dr. Samira') + ' said: ' + s.says });
+        if (root.CareerSounds && /mistake|unkind/.test(s.kind)) root.CareerSounds.play('oops'); // this answer didn't help
         if (tooMean(me)) { takeOver(me, s); return; }
         if (waitsForJob(me) && (s.kind !== 'mistake' && s.kind !== 'unkind' || me.log.filter(function (l) { return !l.off; }).length > 3)) { if (s.fact) me.known.push(s.fact); toJob(me, { who: s.who, mood: s.mood, words: [s.says] }); return; }
         if (last) finishAI(me, s); else goOn(me, s);

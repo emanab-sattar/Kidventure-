@@ -203,9 +203,9 @@
             ['Say sorry to @name', '@|It’s okay. Can I go first next time?', 'smile', '@:smile:down', 'quiet', 'You said sorry to @name. That was brave, and it helped!'],
             ['Say “Maybe next time”', '@|You always say that.', 'worried', '@:sad:down', 'still', ['“Next time” did not help @name. It felt like nobody cared.', 'Do one small thing right now to make it fair. Even a small thing helps!']]]],
           still: ['@name is still sad. What will you do now?', [
-            ['Make a new part to colour', '@|A red sun! I can do that!', 'happy', '@:happy:cheer', 'quiet', 'You tried again when it did not work. Then @name got a turn too!'],
-            ['Ask @name what would help', '@|I want to pick the next colour.', 'happy', '@:smile:raise', 'quiet', 'You asked @name what would help. That was kind, and it worked!']]],
-          quiet: ['Adam doesn’t like the new colours. What will you do?', [
+            ['Make a new part to color', '@|A red sun! I can do that!', 'happy', '@:happy:cheer', 'quiet', 'You tried again when it did not work. Then @name got a turn too!'],
+            ['Ask @name what would help', '@|I want to pick the next color.', 'happy', '@:smile:raise', 'quiet', 'You asked @name what would help. That was kind, and it worked!']]],
+          quiet: ['Adam doesn’t like the new colors. What will you do?', [
             ['Ask him why', 'kai|The house was my idea. Nobody said so.', 'happy', 'kai:sad:down', 'idea', 'You asked Adam why he was sad. Then he could tell you what was wrong!'],
             ['Show him a nice part', 'kai|Oh! The kite does look good.', 'happy', 'kai:smile:down', 'rule', 'You helped Adam see something nice in it. That made him feel better!'],
             ['Tell him to stop it', 'kai|But I’m not being bad. I’m sad.', 'worried', 'kai:sad:down', 'sad', ['Adam was sad, but nobody asked him why. He felt all alone.', 'First ask “What is wrong?” Then listen. You can do that!']]]],
@@ -404,17 +404,17 @@
   var START = {
     'math-corner': {
       '6-8': ['Adam has 6 apples and 2 baskets. Both baskets need the same number of apples.', 'He put 4 in one and 2 in the other. He used all the apples, so he can’t see what is wrong.', 'Make both baskets the same, so Adam can see how.'],
-      '9-10': ['Adam has a question: which slice is bigger, 1/2 of a pizza or 1/3 of a pizza?', 'He says 1/3, because 3 is bigger than 2. Really it’s 1/2. But Adam is sure, and he wants to go out and play.', 'Cut the pizzas, so Adam can see it for himself.'],
-      '11-12': ['Adam has a puzzle. The bag and 3 apples weigh the same as 8 apples. So how many apples are in the bag?', 'The answer is 5, but Adam says 8. He forgot about the 3 apples. The rest of your class is next door. They have finished, and they are waiting for you.', 'Get Adam started. You decide how much you show him, and how much you leave for him.']
+      '9-10': ['Adam has a question: which slice is bigger, 1/2 of a pizza or 1/3 of a pizza?', 'He says 1/3, because 3 is bigger than 2. Really it’s 1/2. But Adam is sure, and he wants to go out and play.', 'Cut one pizza into 2 slices and the other into 3, so Adam can see which slice is bigger.'],
+      '11-12': ['Adam has a puzzle. The bag and 3 apples weigh the same as 8 apples. So how many apples are in the bag?', 'The answer is 5, but Adam says 8. He forgot about the 3 apples. The rest of your class is next door. They have finished, and they are waiting for you.', 'Take one apple off each side to get Adam started. Then you can stop, or show him more.']
     },
     'group-table': {
-      '6-8': ['Adam, Zuri, Mika and Ravi are making one poster. They have only one red marker.', 'Adam has the marker and will not share it. The others are waiting.', 'Choose who colours each part. Tap a child, then tap a part.'],
+      '6-8': ['Adam, Zuri, Mika and Ravi are making one poster. They have only one red marker.', 'Adam has the marker and will not share it. The others are waiting.', 'Choose who colors each part. Tap a child, then tap a part.'],
       '9-10': ['These four had a lemonade stand and got 12 coins. Adam had the idea. Zuri sold 6 cups, and the others sold 2 each.', 'Adam wants more coins because it was his idea. Zuri wants more because she sold the most.', 'Share the 12 coins in a way that feels fair to you.'],
       '11-12': ['Your class is going on a trip. A ticket costs 5 coins. Ravi has only 1 coin, and he hasn’t told anyone. The others have 3 or 4.', 'There are 8 extra coins to share. Adam wants to give everyone 2. But then Ravi has only 3, and he can’t go.', 'Share the 8 extra coins. Then the class will ask you about it.']
     },
     classroom: {
       '6-8': ['You are teaching your class how a plant grows. This is new for them.', 'There are a lot of hard words on the board. Adam and Mika are lost, and Isla and Malik are bored.', 'Water the plant, so the class can see it grow.'],
-      '9-10': ['You are teaching your class why plants need light.', 'Isla and Malik know it already, so they are bored. Adam and Mika are lost.', 'Tap a child to hear their guess. Then show the class both plants.'],
+      '9-10': ['You are teaching your class why plants need light.', 'Isla and Malik know it already, so they are bored. Adam and Mika are lost.', 'Ask the children for their guesses. You can ask all four. Then show them both plants.'],
       '11-12': ['Today’s lesson is about plants. Mika grew one at home, and the class was going to look at it.', 'But the pot just fell over and broke. It was nobody’s fault. The class is waiting, and you have only ten minutes.', 'Make a new lesson with two things that are still in the room.']
     }
   };
@@ -454,7 +454,7 @@
       '9-10': { zoom: 'pizzas', tap: 'board', act: 'board', steps: [
         ['Adam has a question about pizza. Tap the board to see it.'],
         ['Here are two pizzas. One gets cut into 2 slices, and the other into 3.', [], 'close'],
-        ['Which slice is bigger, 1/2 or 1/3? Adam says 1/3, because 3 is bigger than 2.', [], 'close'],
+        ['Which slice is bigger, 1/2 or 1/3? Adam says 1/3, because 3 is bigger than 2.', [], 'close', [2, 3]],
         ['It’s really 1/2. But Adam is sure, and he wants to go out and play.', [], ADAM]] },
       '11-12': { zoom: 'balance', tap: 'board', act: 'board', steps: [
         ['Adam has a puzzle. Tap the board to see it.'],
@@ -1063,6 +1063,7 @@
     }
     function wrote(me, answer, step, off) {
       me.log.push({ question: me.now.question, open: me.now.open || '', choices: (me.now.choices || []).slice(), choice: /^(real|help)$/.test(step.answer) ? '(something about their own life)' : step.answer === 'unsafe' ? '(something unsafe)' : step.answer === 'private' ? '(something private)' : answer.text, typed: Boolean(answer.typed), off: off, reply: step.reply, speaker: step.speaker, face: step.speaker === 'teacher' ? step.mood : ((step.people || {})[step.speaker] || {}).mood || me.moods[step.speaker], kind: step.answer || '', fact: step.fact || '', wants: step.wants || '', does: step.does || '' });
+      if (root.CareerSounds && /mistake|unkind/.test(step.answer)) root.CareerSounds.play('oops'); // this answer didn't help
     }
 
     // Sends the answer, then shows the next step
@@ -1083,6 +1084,7 @@
           var own = /kid-friendly|safety check|log in/i.test(r.why) ? null : unkindStep(me, answer.text);
           if (own) {
             me.log.push({ question: me.now.question, open: me.now.open || '', choices: (me.now.choices || []).slice(), choice: own.label, typed: true, reply: own.reply, speaker: own.speaker, face: own.people[own.speaker].mood, kind: 'unkind' });
+            if (root.CareerSounds && /mistake|unkind/.test('unkind')) root.CareerSounds.play('oops'); // this answer didn't help
             remember(me, own.words); me.played = ''; enterStep(me, tooMean(me) ? takeOver(me, own) : own); return;
           }
           me.draft = answer.text;

@@ -748,6 +748,7 @@
     function answer(c, typed) {
       var me = game; hush(); quiet(); me.past.push(c);
       me.log.push({ question: me.now.ask, choice: c.say, typed: Boolean(typed), ready: true, kind: c.tricky ? 'mistake' : 'helps', reply: spoken(c.then).map(function (l) { return (NAMES[l.who] || 'Captain Eva') + ' said: ' + l.words.join(' '); }).join(' ') });
+      if (root.CareerSounds && /mistake|unkind/.test(c.tricky ? 'mistake' : '')) root.CareerSounds.play('oops'); // this answer didn't help
       var next = c.next;
       if (next === 'next') { Object.assign(me.dress, (P(me).stage.gets || {})[me.plan.shift()]); next = me.plan[0]; } // this problem is solved, and what they got stays on
       if (c.show && scene.show) scene.show(c.show);
@@ -844,7 +845,7 @@
     }
 
     // Shows what is done and what is still missing. It fills up while the child works
-    function capsule(list) { return '<ol class="story-steps story-capsule" aria-label="What is done">' + list.map(function (s) { return '<li' + (s.done ? ' class="is-done"' : '') + '><span>' + safe(s.text) + (s.done ? '<span class="sr-only"> (done)</span>' : '') + '</span></li>'; }).join('') + '</ol>'; }
+    function capsule(list) { return '<p class="story-capsule-name">What you need to do to finish</p><ol class="story-steps story-capsule" aria-label="What you need to do to finish">' + list.map(function (s) { return '<li' + (s.done || s.part === 1 ? ' class="is-done"' : s.part ? ' class="is-half"' : '') + '><span>' + safe(s.text) + (s.done ? '<span class="sr-only"> (done)</span>' : '') + '</span></li>'; }).join('') + '</ol>'; }
     // The activity: the picture is live, and the job stays next to it until the child is done
     function activity(me, side) {
       var line = me.line || [], words = P(me).words, job = me.job ? words.acts[me.job].job : words.job;
@@ -923,6 +924,7 @@
         // The last answer hurt somebody: the story does not end like that. The child can put it right first.
         if (last && !full && /^(mistake|unkind)$/.test(s.kind)) { me.now.solved = false; idea(me, text, typed); return; }
         me.log.push({ question: me.now.ask, choice: text, typed: typed, kind: s.kind, reply: (NAMES[s.who] || 'Captain Eva') + ' said: ' + s.says });
+        if (root.CareerSounds && /mistake|unkind/.test(s.kind)) root.CareerSounds.play('oops'); // this answer didn't help
         if (tooMean(me)) { takeOver(me, s); return; }
         if (waitsForJob(me) && (s.kind !== 'mistake' && s.kind !== 'unkind' || me.log.filter(function (l) { return !l.off; }).length > 3)) { if (s.fact) me.known.push(s.fact); toJob(me, { who: s.who, mood: s.mood, words: [s.says] }); return; }
         if (last) finishAI(me, s); else goOn(me, s);

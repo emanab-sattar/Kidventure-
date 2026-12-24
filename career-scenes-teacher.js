@@ -256,7 +256,7 @@
   // The drawings that every job shares (career-props.js). Our own drawing wins when there are two of the same thing.
   var MORE = root.CareerProps || {};
   Object.keys(MORE).forEach(function (id) {
-    if (PROPS[id]) return;
+    if (PROPS[id] || ITEMS[id]) return; // the room keeps its own whiteboard, tables and globe
     var p = MORE[id], big = p[0] === 'floor' ? 1.9 : 1.1;
     PROPS[id] = [p[0], 6, p[2], 'more']; NAMED[id] = p[2];
     if (p[1]) TOO_YOUNG.push(id);
@@ -365,7 +365,7 @@
         { id: 'soft-board', item: 'softBoard', x: 610, y: 62, tap: 'Look at what the class made', tag: [828, 72, 'Look'], zoom: 'classWork' },
         { id: 'people' },
         { id: 'table', item: 'longTable', x: 585, y: 872, w: 810 },
-        { id: 'poster', item: 'tablePoster', x: 585, y: 698, tap: 'Colour the poster together', tag: [585, 822, 'Colour'], zoom: 'poster' }
+        { id: 'poster', item: 'tablePoster', x: 585, y: 698, tap: 'Color the poster together', tag: [585, 822, 'Color'], zoom: 'poster' }
       ],
       cast: [{ who: 'teacher', spot: 'teacher', mood: 'thinking' }, { who: 'kai', spot: 'seat-1', mood: 'cross', arms: 'hold', holds: 'redMarker' }, { who: 'zuri', spot: 'seat-2', mood: 'worried', arms: 'down' }, { who: 'mika', spot: 'seat-3', mood: 'confused', arms: 'chin' }, { who: 'ravi', spot: 'seat-4', mood: 'sad', arms: 'down' }],
       names: { teacher: [1064, 846], 'seat-1': [288, 750], 'seat-2': [486, 750], 'seat-3': [684, 750], 'seat-4': [882, 750] },
@@ -532,7 +532,7 @@
     plan.props.forEach(function (p) { taken[p.spot] = true; });
     function put(first) {
       var t = Object.assign({}, first, (changes.things || {})[first.id], { age: o.age }), spot = t.spot ? findSpot(place, t.spot) : [t.x, t.y, 1];
-      if (t.tag && !used[t.id]) tags += tag(t);
+      if (t.tag && t.tap !== '') tags += tag(t.id === 'door' && o.open ? Object.assign({}, t, { tag: [t.tag[0], t.tag[1], 'Close'] }) : t); // the label stays: everything can be used again
       var art = thing(t.id, at(spot[0], spot[1], 0, item(t), (t.size || 1) * spot[2]), t.tap, t.id === 'door' && o.open);
       return t.also ? art.replace('data-thing=', 'data-tap="' + t.also + '" style="cursor:pointer" data-thing=') : art;
     }
@@ -698,7 +698,7 @@
     poster: {
       title: 'The poster', hello: 'What if they spoil my house?', who: 'kai', mood: 'worried',
       art: function () {
-        function part(id, label, art) { return '<g class="zoom-tap pencil-part" data-colour="' + id + '" role="button" tabindex="0" aria-label="Colour the ' + label + '">' + art + '</g>'; }
+        function part(id, label, art) { return '<g class="zoom-tap pencil-part" data-colour="' + id + '" role="button" tabindex="0" aria-label="Color the ' + label + '">' + art + '</g>'; }
         var f = function (x, y) { return dot(x, y, 26, RED, 0) + many([0, 72, 144, 216, 288], function (a) { return at(x, y, a, '<ellipse cx="0" cy="-26" rx="15" ry="19" fill="' + RED + '" stroke="' + INK + '" stroke-width="4.5"/>'); }); };
         return backdrop(WOOD, '#E7C195') + at(600, 318, 0, shape('M-540 -286Q-260 -294 0 -286T540 -290L534 268Q260 276 0 268T-536 272Z', PAPER)) +
           flat('M74 580V470Q280 420 480 462T860 456T1126 462V580Z', MINT) + line('M74 470Q280 420 480 462T860 456T1126 462', 5) +
@@ -719,12 +719,12 @@
           if (focus) stuff.querySelector('[data-kid="' + focus + '"]').focus({ preventScroll: true });
         }
         function press(g, key) {
-          if (g.dataset.kid) { now = g.dataset.kid; paint(key && now); z.say(turns[now] && waiting().length ? name(now) + ' had a turn. Is someone still waiting?' : name(now) + ' has the marker. Tap a part to colour.', turns[now] && waiting().length ? 'thinking' : 'smile'); return; }
+          if (g.dataset.kid) { now = g.dataset.kid; paint(key && now); z.say(turns[now] && waiting().length ? name(now) + ' had a turn. Is someone still waiting?' : name(now) + ' has the marker. Tap a part to color.', turns[now] && waiting().length ? 'thinking' : 'smile'); return; }
           if (!g.dataset.colour || g.classList.contains('is-coloured')) return;
           if (!now) { z.say('Who goes first? Tap a child.', 'smile'); return; }
           g.classList.add('is-coloured'); var just = now; turns[now]++; now = null; paint();
           var left = waiting(), done = !z.picture.querySelector('[data-colour]:not(.is-coloured)');
-          if (done) z.done(left.length ? 'left' : 'all', left[0], left.length ? left.map(name).join(' and ') + ' did not get a turn with the marker.' : 'Every child coloured one part of the poster.');
+          if (done) z.done(left.length ? 'left' : 'all', left[0], left.length ? left.map(name).join(' and ') + ' did not get a turn with the marker.' : 'Every child colored one part of the poster.');
           if (!left.length) z.say('Everyone had a turn!', 'excited');
           else if (done) z.say('I didn’t get a turn.', 'sad', left[0]);
           else if (turns[just] > 1) z.say('I’m still waiting.', 'sad', left[0]);
@@ -781,24 +781,25 @@
 
     // AGES 9-10: cut two pizzas so Adam can see that more slices means smaller slices
     pizzas: {
-      title: 'The board', hello: 'My guess is 1/3. Go on, cut them!', who: 'kai',
+      title: 'The board', hello: 'My guess is 1/3. Cut one pizza into 2 and the other into 3, and show me!', who: 'kai',
       art: function () { return backdrop('#EFF9F3', '#E7F5ED') + box(40, 34, 1120, 800, 34, MINT) + box(78, 72, 1044, 724, 16, PAPER, 5) + '<g class="zoom-stuff"></g>' + box(20, 806, 1160, 40, 20, MINT); },
       start: function (z) {
         var cut = z.demo || [1, 1], stuff = z.picture.querySelector('.zoom-stuff');
         function pizza(n) {
           var x = n ? 860 : 340, c = cut[n], circle = at(x, 320, 0, c === 1 ? dot(0, 0, 219, '#E3B27C') + dot(0, 0, 210, PAPER, 4) + dot(-70, -60, 20, RED, 3) + dot(80, -30, 20, RED, 3) + dot(-20, 90, 20, RED, 3) : slices(210, c, [0]));
-          return '<g data-pizza="' + n + '">' + button('data-cut="' + n + '"', (n ? 'Right' : 'Left') + ' pizza, ' + (c === 1 ? 'whole' : c + ' slices') + '. ' + (c === 4 ? 'Start again' : 'Cut it'), circle + '<g class="zoom-do">' + pill(x, 744, 250, c === 1 ? 'Cut in 2' : c === 4 ? 'New pizza' : 'Cut in ' + (c + 1)) + '</g>') +
+          return '<g data-pizza="' + n + '">' + button('data-cut="' + n + '"', (n ? 'Right' : 'Left') + ' pizza, ' + (c === 1 ? 'whole' : c + ' slices') + '. ' + (c === 3 ? 'Start again' : 'Cut it'), circle + '<g class="zoom-do">' + pill(x, 744, 250, c === 3 ? 'New pizza' : 'Cut in ' + (c + 1)) + '</g>') +
             (c > 1 ? words(x - 24, 640, 60, '1') + words(x + 24, 640, 60, c) + line('M' + (x + 8) + ' 592L' + (x - 8) + ' 646', 6) : words(x, 640, 48, 'Whole')) + '</g>';
         }
         function paint(focus) { stuff.innerHTML = pizza(0) + pizza(1); if (focus !== undefined) stuff.querySelector('[data-cut="' + focus + '"]').focus({ preventScroll: true }); }
         function press(g, key) {
-          var n = +g.dataset.cut; cut[n] = cut[n] === 4 ? 1 : cut[n] + 1; paint(key ? n : undefined);
+          var n = +g.dataset.cut; cut[n] = cut[n] === 3 ? 1 : cut[n] + 1; paint(key ? n : undefined); // 2 and 3 slices are all we need
           var small = Math.min(cut[0], cut[1]), big = Math.max(cut[0], cut[1]);
           z.done(small === 2 && big === 3 && 'saw', '', 'They cut two pizzas, one into 2 and one into 3, and Adam saw that the 1/3 slice is smaller.');
-          if (small === 1) z.say(big === 1 ? 'Now they are both whole again.' : 'So one slice is 1/' + big + '. What about the other pizza?', 'thinking', 'kai');
-          else if (small === big) z.say('Those slices are the same size.', 'smile', 'kai');
-          else if (small === 2 && big === 3) { z.say('Oh! The 1/3 slice is smaller. More slices means smaller ones.', 'happy', 'kai'); z.room({ people: { kai: { mood: 'happy', arms: 'cheer' } } }); }
-          else z.say('So 1/' + big + ' is smaller than 1/' + small + '. What about 1/3 and 1/2?', 'thinking', 'kai');
+          // every line says what is still missing
+          if (big === 1) z.say('Cut one pizza into 2 slices and the other into 3.', 'smile');
+          else if (small === 1) z.say('One slice is 1/' + big + '. Now cut the other pizza into ' + (big === 2 ? 3 : 2) + ' slices.', 'smile');
+          else if (small === big) z.say(big === 2 ? 'Both have 2 slices. Cut one of them into 3.' : 'Both have 3 slices. Tap New pizza, and cut that one into 2.', 'thinking');
+          else { z.say('Oh! The 1/3 slice is smaller. More slices means smaller ones.', 'happy', 'kai'); z.room({ people: { kai: { mood: 'happy', arms: 'cheer' } } }); }
         }
         paint();
         z.on('click', function (e) { var g = e.target.closest('[data-cut]'); if (g) press(g); });
@@ -880,7 +881,7 @@
     // AGES 9-10: two plants, one grown by the window and one in a cupboard. The child picks who guesses, then shows them.
     // In the dark a young plant grows long, pale and weak, because it is looking for light.
     lab: {
-      title: 'The two plants', hello: 'Which plant do you think grew taller? Let the class guess first.',
+      title: 'The two plants', hello: 'Which plant grew taller? Let the class guess first. You can ask everyone with a question mark.',
       art: function () { return '<rect width="1200" height="900" fill="' + PEACH + '"/><g class="zoom-stuff"></g>'; },
       start: function (z) {
         var kids = ['kai', 'mika', 'isla', 'malik'], guessed = {}, shown = false, stuff = z.picture.querySelector('.zoom-stuff');
@@ -897,7 +898,7 @@
               (shown ? n ? inDark(x, 512) : byWindow(x, 512) : box(x - 120, 170, 240, 342, 22, CREAM, 5) + words(x, 380, 110, '?')) + '</g>';
           }) + many(kids, function (k, i) {
             var x = 180 + i * 280;
-            return button('data-guess="' + k + '" aria-pressed="' + Boolean(guessed[k]) + '"', 'Let ' + name(k) + ' guess', '<circle cx="' + x + '" cy="752" r="86" fill="' + (guessed[k] ? '#A7E8C6' : PAPER) + '" stroke="' + INK + '" stroke-width="5"/>' + at(x, 754, 0, root.KidventureKids.draw(k, { mood: guessed[k] ? GUESS[k][1] : z.startMoods[k], place: 'face', mark: false }), 0.6) + words(x, 882, 40, name(k)));
+            return button('data-guess="' + k + '" aria-pressed="' + Boolean(guessed[k]) + '"', 'Let ' + name(k) + ' guess', '<circle cx="' + x + '" cy="752" r="86" fill="' + (guessed[k] ? '#A7E8C6' : PAPER) + '" stroke="' + INK + '" stroke-width="5"/>' + at(x, 754, 0, root.KidventureKids.draw(k, { mood: guessed[k] ? GUESS[k][1] : z.startMoods[k], place: 'face', mark: false }), 0.6) + words(x, 882, 40, name(k)) + (guessed[k] || shown ? '' : '<g class="zoom-do">' + dot(x + 70, 692, 28, '#FFE58F', 5) + words(x + 70, 705, 38, '?') + '</g>'));
           }) + (Object.keys(guessed).length && !shown ? button('data-show="1"', 'Show the plants', pill(600, 602, 380, 'Show the plants')) : '');
           if (focus) stuff.querySelector(focus).focus({ preventScroll: true });
         }
@@ -1145,11 +1146,10 @@
       var t = place.things.filter(function (x) { return x.id === id; })[0];
       if (!t || picture.classList.contains('zooming') || (changes.things[id] || {}).tap === '') return; // '' = this activity is over
       used[id] = true;
-      var tag = picture.querySelector('.scene-tag[data-tap="' + id + '"]'); if (tag) tag.remove();
       var g = picture.querySelector('[data-thing="' + id + '"]');
       if (t.zoom) { zoom(t, picture); return; }
       if (id === 'globe') { var land = g.querySelector('.globe-land'); land.classList.remove('is-spinning'); void land.getBoundingClientRect(); land.classList.add('is-spinning'); }
-      if (id === 'door') { state.open = !state.open; g.classList.toggle('is-open', state.open); }
+      if (id === 'door') { state.open = !state.open; g.classList.toggle('is-open', state.open); var word = picture.querySelector('.scene-tag[data-tap="door"] text'); if (word) word.textContent = state.open ? 'Close' : 'Open'; }
       if (o.onTap) o.onTap(id, state.open);
     }
     function zoom(t, picture) {

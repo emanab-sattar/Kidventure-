@@ -44,7 +44,7 @@
 .is-story .ck-says { display: none; }
 .story-steps .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .is-story .ck-omar { display: none; }
-.is-boarded .ck-tag { display: none; }
+.is-boarded .ck-tag:is([data-tap=door], [data-tap=weigh], [data-tap=seats], [data-tap=who]) { display: none; }
 .story-side > .story-mine:first-child { margin-top: auto; }
 @media (max-width: 600px) { .is-story > .gt-in .ck-tag, .is-story .ck-in .ck-tag, .is-story.hg .ck-tag, .is-story.ap .ck-tag { transform-box: fill-box; transform-origin: 50% 50%; scale: 1.45; } }
 .is-told .gt-who:not(.is-happy) .kid-mark { display: none; }
@@ -277,3 +277,22 @@
 @keyframes sky-drift { from { transform: translateX(-16px); } to { transform: translateX(34px); } }
 .gt.no-scale .gt-scale { display: none; }
 @media (prefers-reduced-motion: reduce) { .has-paper .hg-paper { animation: none; } }
+
+.story-steps.story-capsule li { background-clip: padding-box; }
+.story-steps.story-capsule li.is-half { background-position: 50% 0; }
+@media (min-width: 1000px) and (max-height: 760px) { .story-side:has(> .story-mine) { row-gap: 7px; } .story-side:has(> .story-mine) .story-mine { padding-top: 6px; padding-bottom: 6px; } }
+.story-side:has(> .story-mine) .story-capsule-name { margin: 0 0 -4px; }
+.story-capsule-name { display: block; margin: 6px 0 -2px; font-size: 16px; font-weight: 700; color: #514168; }
+
+/* the flights light up one after the other until the child taps one */
+.fb-go { transform-box: fill-box; transform-origin: 50% 50%; animation: fb-go 3s ease-in-out infinite; }
+.fb-glow { fill: none; stroke: #FFE07A; stroke-width: 5; opacity: 0; pointer-events: none; animation: fb-glow 3s ease-in-out infinite; }
+.is-used .fb-go, .is-used .fb-glow { animation: none; }
+@keyframes fb-go { 0%, 24%, 100% { transform: none; } 10% { transform: translateX(7px) scale(1.18); } }
+@keyframes fb-glow { 0%, 24%, 100% { opacity: 0; } 10% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .fb-go, .fb-glow { animation: none; } }
+
+/* the map shows the next step: a ring around the place and a hand */
+.mp-ring { animation: mp-ring 1.2s ease-in-out infinite; } @keyframes mp-ring { 50% { stroke-width: 18px; stroke-opacity: .6; } }
+.mp-hand { animation: mp-hand 1.2s ease-in-out infinite; } @keyframes mp-hand { 50% { transform: translate(8px, 12px); } }
+@media (prefers-reduced-motion: reduce) { .mp-ring, .mp-hand { animation: none; } }

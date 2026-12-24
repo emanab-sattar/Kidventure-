@@ -381,7 +381,7 @@
     plan.props.forEach(function (p) { taken[p.spot] = true; });
     function put(first) {
       var t = Object.assign({}, first, (changes.things || {})[first.id], { age: o.age }), spot = t.spot ? findSpot(place, t.spot) : [t.x, t.y, 1];
-      if (t.tag && !used[t.id]) tags += tag(t);
+      if (t.tag && t.tap !== '') tags += tag(t.id === 'door' && o.open ? Object.assign({}, t, { tag: [t.tag[0], t.tag[1], 'Close'] }) : t); // the label stays: everything can be used again
       var art = thing(t.id, at(spot[0], spot[1], 0, item(t), (t.size || 1) * spot[2]), t.tap, t.id === 'door' && o.open);
       return t.also ? art.replace('data-thing=', 'data-tap="' + t.also + '" style="cursor:pointer" data-thing=') : art;
     }
@@ -1441,7 +1441,7 @@
       (crack ? line('M-22 -12L-6 -26L2 -14L16 -30L21 -26', 7) : '');
   }
   CLOSEUPS.compare = {
-    title: 'Two X-rays', hello: 'One leg is healthy, and one is Grandma’s. Can you see a difference?',
+    title: 'Two X-rays', hello: 'One leg is healthy. Tap the place where Grandma’s leg looks different.',
     art: function () { return wall('#EFFAF8', '#D3EFEA', '#A4DCD5', 700) + box(60, 36, 1080, 700, 30, STEEL, 6) + '<g class="zoom-stuff"></g>'; },
     start: function (z) {
       var P = [336, 864], stuff = z.picture.querySelector('.zoom-stuff'), found = false, right = false, miss = '';
@@ -1449,12 +1449,12 @@
       function paint(key) {
         stuff.innerHTML = '<g class="front">' + many(P, function (x, i) { return box(x - 236, 70, 472, 560, 18, '#6F86C6', 5) + clip('leg-in-' + i, x - 233, 73, 466, 554, at(x - 26, 376, 0, legPicture(i === 1), 1)) + words(x, 694, 40, i ? 'Grandma’s leg' : 'Healthy leg'); }) + '</g>' +
           many([0, 1], function (i) { return many(Object.keys(AREA), function (k) { var a = AREA[k], id = i + k, x = P[i] - 26 + a[0], on = id === '1crack' && found; return button('data-look="' + id + '"', (i ? 'Grandma’s leg' : 'Healthy leg') + ', ' + { top: 'top of the bone', crack: 'middle of the bone', ankle: 'ankle', foot: 'foot' }[k] + (on ? ', a thin line' : ''), '<ellipse cx="' + x + '" cy="' + (376 + a[1]) + '" rx="' + a[2] + '" ry="' + a[3] + '" fill="transparent"' + (on ? ' stroke="#FFC93C" stroke-width="10"' : miss === id ? ' stroke="#DDE4FA" stroke-width="6" stroke-dasharray="12 11"' : '') + '/>'); }); }) +
-          (found ? button('data-say="no"', 'Nothing is broken', right ? '' : pill(336, 806, 430, 'Nothing is broken', WHITE)) + button('data-say="yes"', 'The bone has a crack', pill(864, 806, 470, 'The bone has a crack', right ? '#BFEBD0' : WHITE)) : '');
+          (found ? button('data-say="no"', 'Nothing is broken', right ? '' : pill(336, 806, 430, 'Nothing is broken', WHITE)) + button('data-say="yes"', 'The bone has a crack', pill(864, 806, 470, 'The bone has a crack', right ? '#BFEBD0' : WHITE)) : '<g class="front">' + words(600, 820, 40, 'Step 1: Tap the place that looks different.') + '</g>');
         refocus(z, key, key);
       }
       function press(g, key) {
         if (right) return;
-        if (g.dataset.look) { var k = g.dataset.look; if (k === '1crack') { found = true; miss = ''; paint(key && '[data-say="no"]'); z.say('You found something. What does it show?', 'thinking'); return; } miss = k; paint(key && '[data-look="' + k + '"]'); z.say(k === '0crack' || k.charAt(0) === '0' ? 'That is the healthy leg. Is Grandma’s leg the same there?' : 'The healthy leg has that too. Keep looking.', 'thinking'); return; }
+        if (g.dataset.look) { var k = g.dataset.look; if (k === '1crack') { found = true; miss = ''; paint(key && '[data-say="no"]'); z.say('You found a thin line. Step 2: choose what it shows.', 'thinking'); return; } miss = k; paint(key && '[data-look="' + k + '"]'); z.say(k === '0crack' || k.charAt(0) === '0' ? 'That is the healthy leg. Is Grandma’s leg the same there?' : 'The healthy leg has that too. Keep looking.', 'thinking'); return; }
         if (g.dataset.say === 'no') { nope(z, g); z.say('Look at the line again. Does the healthy bone have one?', 'thinking'); return; }
         right = true; paint(key && '[data-say="yes"]'); z.done('crack', '', 'They compared the X-rays and found a small crack in the bone.'); z.say('I see it too. That’s a small crack.', 'smile');
       }
@@ -1576,13 +1576,13 @@
   WEAR.scratch = function () { return line('M-29 161L-20 165M-27 168L-18 172', 3.4, '#E0705F'); };
   WEAR.knee = function () { return at(-23, 167, -10, thin(plaster(23), 0.8)); };
 
-  // WHAT IS WRONG WITH THIS ARM? The child decides, and can say it right away or look around first.
+  // WHAT IS WRONG WITH THIS ARM? Step 1: find the place. Step 2: say what is wrong. The answers come only when the place is found.
   function wholeArm() {
     var B = '#F4F8FF';
     return shape('M-470 -106Q-200 -126 0 -112T470 -100V104Q200 124 0 112T-470 106Z', '#8DA1DC', 0.1) + shape('M-240 -21H240Q268 -21 280 -34Q322 -38 318 0Q322 38 280 34Q268 21 240 21H-240Q-268 21 -280 34Q-322 38 -318 0Q-322 -38 -280 -34Q-268 -21 -240 -21Z', B, 5);
   }
   CLOSEUPS.armxray = {
-    title: 'The X-ray', hello: 'The top one is a healthy arm. Now look at Tama’s. What do you see, doctor?',
+    title: 'The X-ray', hello: 'The top arm is healthy. Tap the place where Tama’s arm looks different.',
     art: function () { return ROOMS.ward() + box(40, 30, 1120, 586, 30, STEEL, 6) + '<g class="zoom-stuff"></g>'; },
     start: function (z) {
       var stuff = z.picture.querySelector('.zoom-stuff'), found = false, right = false, tried = false, miss = '', no = '', CX = 742, K = 0.86, ROW = [178, 456];
@@ -1591,8 +1591,8 @@
       function paint(key) {
         stuff.innerHTML = '<g class="front">' + many([0, 1], function (i) { var y = ROW[i]; return box(66, y - 122, 1068, 246, 18, '#6F86C6', 5) + clip('arm-in-' + i, 69, y - 119, 1062, 240, at(CX, y, 0, thin(i ? armBone(0) : wholeArm(), 0.8), K)) + box(88, y - 34, 236, 66, 33, i ? '#FFE58F' : WHITE, 5) + words(206, y + 11, 33, i ? 'Tama’s arm' : 'Healthy arm'); }) + '</g>' +
           many([0, 1], function (i) { return many(Object.keys(AREA), function (k) { var a = AREA[k], id = i + k, x = CX + a[0] * K, y = ROW[i] + a[1] * K, on = id === '1mid' && found; return button('data-look="' + id + '"', (i ? 'Tama’s arm' : 'Healthy arm') + ', ' + { left: 'left end of the bone', mid: 'middle of the bone', right: 'right end of the bone' }[k] + (on ? ', a gap' : ''), '<ellipse cx="' + x + '" cy="' + y + '" rx="' + a[2] * K + '" ry="' + a[3] * K + '" fill="transparent"' + (on ? ' stroke="#FFC93C" stroke-width="10"' : miss === id ? ' stroke="#DDE4FA" stroke-width="6" stroke-dasharray="12 11"' : '') + '/>'); }); }) +
-          '<g class="front">' + words(600, 676, 40, 'What do you tell Dr. Samira?') + '</g>' +
-          many(Object.keys(SAY), function (k, i) { return button('data-say="' + k + '" aria-pressed="' + (right && k === 'broken') + '"', SAY[k], pill(224 + i * 376, 752, 344, SAY[k], right && k === 'broken' ? '#BFEBD0' : no === k ? '#FBD5CF' : WHITE)); });
+          '<g class="front">' + (found ? words(600, 676, 40, 'Step 2: What’s wrong with Tama’s arm?') : words(600, 712, 40, 'Step 1: Tap the place that looks different.')) + '</g>' +
+          many(found ? Object.keys(SAY) : [], function (k, i) { return button('data-say="' + k + '" aria-pressed="' + (right && k === 'broken') + '"', SAY[k], pill(224 + i * 376, 752, 344, SAY[k], right && k === 'broken' ? '#BFEBD0' : no === k ? '#FBD5CF' : WHITE)); });
         refocus(z, key, key);
       }
       function done(key) { right = true; no = ''; paint(key); z.done(tried ? 'again' : 'seen', '', 'They compared the X-rays and found out that the bone is broken.'); z.say('Yes, I see it too. The bone is in two parts, so it’s broken.', 'smile'); }
@@ -1600,16 +1600,15 @@
         if (right) return;
         if (g.dataset.look) {
           var k = g.dataset.look, me = key && '[data-look="' + k + '"]'; no = '';
-          if (k === '1mid') { found = true; miss = ''; paint(me); z.say('You found something! There’s a gap. What does that mean?', 'surprised'); return; }
+          if (k === '1mid') { found = true; miss = ''; paint(me); z.say('You found it! There’s a gap in the bone. Now choose what’s wrong with his arm.', 'surprised'); return; }
           miss = k; tried = true; paint(me); z.say(k.charAt(0) === '0' ? 'That’s the healthy arm. Does Tama’s arm look the same there?' : 'Both arms look the same there. Keep looking.', 'thinking'); return;
         }
         var s = g.dataset.say, at_ = key && '[data-say="' + s + '"]';
-        if (s === 'broken' && found) { done(at_); return; }
-        if (s === 'broken') { no = ''; paint(at_); z.say('You could be right. Show me where! Tap the place on his X-ray.', 'thinking'); return; }
+        if (s === 'broken') { done(at_); return; }
         tried = true; no = s; paint(at_);
-        nope(z, g); z.say(s === 'well' ? (found ? 'Look at the gap again. Does the healthy arm have one?' : 'Are you sure? Look at the middle of both arms.') : 'A scratch is on the skin, so an X-ray doesn’t show it. What do you see in the bone?', 'thinking');
+        nope(z, g); z.say(s === 'well' ? 'Look at the gap again. Does the healthy arm have one?' : 'A scratch is on the skin, so an X-ray doesn’t show it. What do you see in the bone?', 'thinking');
       }
-      z.help(function () { z.say(found ? 'You found a gap in the bone. Now tell me what’s wrong.' : 'Follow the bone from left to right, first on the healthy arm and then on Tama’s.', 'thinking'); });
+      z.help(function () { z.say(found ? 'You found the gap. Now tap one of the three answers under the X-ray.' : 'First find the place that looks different. Follow the bone from left to right, first on the healthy arm and then on Tama’s.', 'thinking'); });
       paint(); presses(z, press);
     }
   };
@@ -1871,11 +1870,10 @@
       var t = place.things.filter(function (x) { return x.id === id; })[0];
       if (!t || picture.classList.contains('zooming') || (changes.things[id] || {}).tap === '') return; // '' = this activity is over
       used[id] = true;
-      var tag = picture.querySelector('.scene-tag[data-tap="' + id + '"]'); if (tag) tag.remove();
       var g = picture.querySelector('[data-thing="' + id + '"]');
       if (t.zoom) { zoom(t, picture); return; }
       if (/skeleton|ambulance/.test(id)) { var part = g.querySelector('.bone-arm, .siren-light'); part.classList.remove('is-moving'); void part.getBoundingClientRect(); part.classList.add('is-moving'); }
-      if (id === 'door') { state.open = !state.open; g.classList.toggle('is-open', state.open); }
+      if (id === 'door') { state.open = !state.open; g.classList.toggle('is-open', state.open); var word = picture.querySelector('.scene-tag[data-tap="door"] text'); if (word) word.textContent = state.open ? 'Close' : 'Open'; }
       if (o.onTap) o.onTap(id, state.open);
     }
     function zoom(t, picture) {
