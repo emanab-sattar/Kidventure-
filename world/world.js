@@ -34,6 +34,7 @@ function startWorld(box, cloud) {
   if (cloud) document.addEventListener('visibilitychange', async function () { // another device may have played, so look again
     if (document.hidden) { if (later) send(); return; } look(); if (later || sending) return; try { if (await fetchNew(at0())) refresh(); } catch (err) {}
   });
+  window.addEventListener('online', function () { if (later) send(); }); // the internet is back: send what was earned without it
   read(); var began = at0(), seen = began;
   // the same child also shopped in the town of the loading screen (another page): count those coins here
   function look() { if (!cloud || at0() <= seen) return; seen = at0(); read(); refresh(); }
@@ -182,7 +183,7 @@ function startWorld(box, cloud) {
   else { // wait a moment for the account, but never keep a child waiting when the internet is slow
     show('wait'); room.innerHTML = '<p class="kw-wait">Getting your coins...</p>'; var opened = false;
     var open = function () { if (!opened) { opened = true; home(); } };
-    setTimeout(open, 5000); fetchNew(began).then(function (fresh) { if (opened && fresh) home(); if (!fresh && at0()) changed(); }).catch(function () {}).then(open);
+    setTimeout(open, 5000); fetchNew(began).then(function (fresh) { if (opened && fresh) home(); if (!fresh && at0()) changed(); }).catch(function () { if (!later) later = setTimeout(send, 15000); }).then(open); // no internet: try again later
   }
   return { state: w, place: function () { return place; }, game: function () { return game; } };
 }

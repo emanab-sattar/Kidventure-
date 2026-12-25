@@ -4,11 +4,12 @@
 function worldAccount(user) {
   if (!supabaseClient || !user || !user.profileId) return null;
   var id = user.profileId;
+  function online() { if (navigator.onLine === false) throw new Error('No internet'); } // the World keeps it on this device and tries again
   function check(result) { if (result.error) throw result.error; return result.data; }
   return {
     child: id,
-    load: async function () { return check(await supabaseClient.from('profiles').select('world').eq('id', id).single()).world; },
-    save: async function (packet) { check(await supabaseClient.from('profiles').update({ world: packet }).eq('id', id).select('id').single()); }
+    load: async function () { online(); return check(await supabaseClient.from('profiles').select('world').eq('id', id).single()).world; },
+    save: async function (packet) { online(); check(await supabaseClient.from('profiles').update({ world: packet }).eq('id', id).select('id').single()); }
   };
 }
 

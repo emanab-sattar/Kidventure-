@@ -126,6 +126,7 @@ function setActiveProfileId(profileId) {
       }
     }
     authStateCache.activeProfile = match;
+    keepOfflineChild();
   } else {
     authStateCache.activeProfile = null;
   }
@@ -200,6 +201,46 @@ async function getAccessToken() {
   return '';
 }
 
+// Kidventure World also opens without internet. For that, this device remembers which child played last:
+// only ids, the age group and the avatar. No name, email or password. It is removed when the adult logs out.
+var OFFLINE_CHILD_KEY = 'kidventure_offline_child';
+
+function keepOfflineChild() {
+  var user = authStateCache.session && authStateCache.session.user;
+  var profile = authStateCache.activeProfile;
+  if (!user || !profile) return;
+  try {
+    localStorage.setItem(OFFLINE_CHILD_KEY, JSON.stringify({
+      account: user.id,
+      role: authStateCache.role,
+      profile: { id: profile.id, profile_type: profile.profile_type, age_group: profile.age_group, avatar: profile.avatar }
+    }));
+  } catch (error) {}
+}
+
+// Without internet: uses the child who played last, but only while the adult is still signed in on this device
+function useOfflineChild() {
+  try {
+    if (!/(\/|\/index(\.html)?|\/kidventure-world(\.html)?)$/.test(window.location.pathname)) return null; // only the World and the home page
+    var kept = JSON.parse(localStorage.getItem(OFFLINE_CHILD_KEY));
+    var signedIn = JSON.parse(localStorage.getItem('sb-' + new URL(SUPABASE_URL).hostname.split('.')[0] + '-auth-token'));
+    if (!kept || !signedIn || !signedIn.user || signedIn.user.id !== kept.account) return null;
+    var chosen = getActiveProfileId();
+    if (chosen && chosen !== kept.profile.id) return null; // another child was chosen: never mix up their coins
+    sessionStorage.setItem(ACTIVE_PROFILE_KEY, kept.profile.id);
+    kept.profile.name = 'Explorer';
+    authStateCache.session = { user: { id: kept.account } };
+    authStateCache.role = kept.role;
+    authStateCache.profiles = [kept.profile];
+    authStateCache.activeProfile = kept.profile;
+    authStateCache.loaded = true;
+    authStateCache.promise = null;
+    return buildCurrentUserObject();
+  } catch (error) {
+    return null;
+  }
+}
+
 // Loads Supabase session, account role, and profiles once per page (or refreshes when forced)
 async function loadAuthContext(forceRefresh) {
   if (!supabaseClient) {
@@ -213,10 +254,20 @@ async function loadAuthContext(forceRefresh) {
     return authStateCache.promise;
   }
 
+  if (navigator.onLine === false) {
+    var offlineUser = useOfflineChild();
+    if (offlineUser) return offlineUser;
+  }
+
   authStateCache.promise = (async function () {
     try {
       var sessionRes = await supabaseClient.auth.getSession();
       var session = sessionRes && sessionRes.data ? sessionRes.data.session : null;
+      // the sign-in could not be checked because the internet does not answer
+      if (!session && sessionRes && sessionRes.error) {
+        var waitingUser = useOfflineChild();
+        if (waitingUser) return waitingUser;
+      }
       authStateCache.session = session;
 
       if (!session || !session.user) {
@@ -237,12 +288,24 @@ async function loadAuthContext(forceRefresh) {
         .eq('user_id', session.user.id)
         .maybeSingle();
 
+      // status 0: the internet does not answer
+      if (roleRes && roleRes.error && !roleRes.status) {
+        var keptUser = useOfflineChild();
+        if (keptUser) return keptUser;
+      }
+
       authStateCache.role = roleRes && roleRes.data ? roleRes.data.role : null;
 
       var profilesRes = await supabaseClient
         .from('profiles')
         .select('id, created_at, profile_type, name, age_group, avatar')
         .order('created_at', { ascending: true });
+
+      // status 0: the internet does not answer
+      if (profilesRes && profilesRes.error && !profilesRes.status) {
+        var lastUser = useOfflineChild();
+        if (lastUser) return lastUser;
+      }
 
       var profiles = profilesRes && profilesRes.data ? profilesRes.data : [];
       authStateCache.profiles = profiles;
@@ -267,6 +330,7 @@ async function loadAuthContext(forceRefresh) {
       }
 
       authStateCache.activeProfile = active;
+      keepOfflineChild();
       authStateCache.loaded = true;
       authStateCache.promise = null;
       return buildCurrentUserObject();
@@ -277,7 +341,17 @@ async function loadAuthContext(forceRefresh) {
     }
   })();
 
-  return authStateCache.promise;
+  // Very slow internet: after 5 seconds the child who played last can start. The sign-in goes on in the background
+  var signingIn = authStateCache.promise;
+  return Promise.race([signingIn, new Promise(function (done) {
+    setTimeout(function () {
+      if (authStateCache.promise !== signingIn) return;
+      var early = useOfflineChild();
+      if (!early) return;
+      signingIn.then(function (found) { if (found && document.getElementById('site-header')) drawHeader(); });
+      done(early);
+    }, 5000);
+  })]);
 }
 
 // Signs out cleanly from Supabase and clears sessionStorage active profile id
@@ -300,6 +374,7 @@ async function signOutCurrentUser() {
   }
   try {
     sessionStorage.removeItem('kidventure_password_recovery');
+    localStorage.removeItem(OFFLINE_CHILD_KEY);
   } catch (e) {}
   clearAuthCache();
   clearActivityChoice();

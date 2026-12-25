@@ -102,3 +102,33 @@
 .kw-ask{margin-bottom:12px}
 }
 @media (prefers-reduced-motion:reduce){.kw-door,.kw-door *{animation:none!important;transition:none!important}.kw-rider{left:44%}.kw-walker{left:18%}}
+/* phones: small buttons at the top, so the pictures come first. The space around them still counts as a tap */
+@media (max-width:620px),(max-height:500px){
+.kw .kw-top{gap:6px}
+.kw .kw-top>*{height:34px;padding:0 9px;gap:5px;border-width:2px;font-size:15px}
+.kw .kw-top>* svg{max-height:20px}
+.kw .kw-top>.kw-exit{width:118px;height:36px;padding:0;border:0}
+.kw .kw-top>.kw-exit svg{width:100%;height:100%;max-height:none}
+.kw .kw-exit span{padding:0 5px 3px 12px;font-size:13.5px}
+.kw .kw-place::after{content:"";position:absolute;inset:-5px}
+.kw .kw-top>.kw-place{position:relative}
+.kw .kw-top>.kw-mix{height:auto;padding:0;border:0;gap:6px}
+.kw .kw-mix .mix-control{height:32px;min-height:0;padding:3px 7px 3px 3px;gap:6px;border-width:2px}
+.kw .kw-mix .mix-toggle{min-height:0;height:100%;padding:0 8px;font-size:12px}
+.kw .kw-mix .mix-slider{width:44px}
+.kw .kw-mix .mix-slider::-webkit-slider-thumb{width:17px;height:17px}
+.kw .kw-mix .mix-slider::-moz-range-thumb{width:13px;height:13px}
+}
+/* both rows are equally wide and in the middle, so their edges line up */
+@media (max-width:620px){
+.kw .kw-top{width:310px;max-width:calc(100% - 12px);margin-left:auto!important;margin-right:auto!important}
+.kw .kw-top>*{justify-content:center}
+.kw .kw-top>.kw-exit{width:124px;height:38px;margin:0 -1px 0 -3px;top:1.5px}
+.kw.is-home .kw-top>.kw-stars,.kw.is-home .kw-top>.kw-purse{flex:1 1 auto;padding:0 6px;white-space:nowrap}
+.kw .kw-top>.kw-mix{width:100%}
+.kw .kw-mix .mix-control{flex:1 1 0;justify-content:space-between}
+.kw .kw-mix .mix-toggle{flex:0 0 88px;box-sizing:border-box;padding:0 4px}
+.kw .kw-mix .mix-slider{flex:1 1 0;width:0;min-width:0;max-width:60px}
+}
+@media (max-width:340px){.kw .kw-top>.kw-exit{width:112px;height:35px}.kw .kw-exit span{font-size:12.5px}.kw .kw-top>*{font-size:14px}}
+@media (max-width:620px){.kw.is-home .kw-title{font-size:clamp(30px,9.4vw,40px)!important;white-space:nowrap}.kw.is-home .kw-ask{font-size:clamp(17px,4.9vw,20px)!important}}

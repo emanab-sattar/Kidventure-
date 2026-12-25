@@ -86,6 +86,14 @@
       if (!user) return;
       drawHeader();
       startWorld(root, worldAccount(user));
+
+      // After signing in, keep a copy of the World on this device, so it also opens without internet
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+        navigator.serviceWorker.ready.then(function (worker) { worker.active.postMessage('keep-sounds'); });
+      }
+      // The internet is back: sign in again in the background
+      window.addEventListener('online', function () { loadAuthContext(true).then(function (found) { if (found) drawHeader(); }); });
     })();
   </script>
 </body>
