@@ -957,6 +957,7 @@
         plot = newPlot(me.place, age); prompt = startPrompt(me, plot);
         var mine = plot;
         return ask(prompt, '').then(function (r) {
+          if (r.ok && r.data && Array.isArray(r.data.scene)) r.data.scene = r.data.scene.map(function (l) { return BASE.plain(l); });
           var made = r.ok ? checkStart(r.data, me, mine) : null;
           if ((!made || BASE.told(r.data, mine.cast)) && again && !late && !/log in/i.test(r.error || '')) { var first = made ? { made: made, begun: prompt, kind: mine.kind, why: '', raw: r.data } : null; return one(false).then(function (second) { return second.made || !first ? second : first; }); }
           return { made: made, begun: prompt, kind: mine.kind, why: r.ok ? 'Gemini answered, but the story could not be used.' : r.error, raw: r.data };
@@ -1050,16 +1051,16 @@
     // Asks Gemini for the next step, and once more if it is not good enough
     function getStep(me, answer, last) {
       if (me.writing && me.whole === undefined) return me.writing.then(function () { return getStep(me, answer, last); });
-      var w = me.whole, told = w && BASE.wholeStep(w, answer, last ? { full: me.log.filter(function (l) { return !l.off; }).length + 1 >= MOST_TURNS } : null, me.log.length ? null : w.opens);
+      var w = me.whole, told = w && BASE.wholeStep(w, answer, last ? { full: me.log.filter(function (l) { return !l.off; }).length + 1 >= MOST_TURNS + 3 } : null, me.log.length ? null : w.opens);
       if (told) return Promise.resolve({ step: checkStep(told, me, last, Boolean(answer), false), why: '', raw: told, prompt: '' });
       if (answer && answer.typed && BASE.ownCheck(answer.text) && me.now.choices.length) {
         var safe_ = checkStep({ answer: BASE.ownCheck(answer.text) }, me, false, true, true);
         return Promise.resolve({ step: safe_, why: '', raw: 'Our own check. Gemini was not asked.', prompt: '' });
       }
-      var prompt = makePrompt(me, answer, last) + (w && answer ? BASE.wholeHint(w, last) : '');
+      var prompt = makePrompt(me, answer, last) + (w && answer ? BASE.wholeHint(w, last, answer.typed ? answer.text : '') : '');
       function one(again, first, why) {
         return ask(prompt + (why ? '\n\nYOUR FIRST TRY WAS NOT GOOD ENOUGH: ' + why : ''), answer && answer.typed ? answer.text : '').then(function (r) {
-          var step = r.ok ? checkStep(w && answer ? BASE.wholeTyped(w, r.data, last, answer.typed && BASE.newWords(answer.text, tale(me))) : r.data, me, last, Boolean(answer), Boolean(answer && answer.typed)) : null;
+          var step = r.ok ? checkStep(w && answer ? BASE.wholeTyped(w, r.data, last, answer.typed && BASE.newWords(answer.text, tale(me)), answer.typed ? answer.text : '') : r.data, me, last, Boolean(answer), Boolean(answer && answer.typed)) : null;
           if (step && again && step.answer === 'unkind' && step.speaker === 'teacher') return one(false, null, 'After something unkind, one of the children speaks, not Ms. Hannah.'); // the child must say how it feels, not the owl
           if (r.ok && !step && again) return one(false, null, 'Fields were missing, or somebody was named who is not in the story. Fill in every field.');
           var weak = step && again && answer && !w ? dull(step, me) : '';
@@ -1082,7 +1083,7 @@
       // A short story ("most") goes on with our own words after our own choices. An idea of the child changes it, with Gemini.
       var most = (!me.made && sceneOf(me).story.most) || 0, ours = most && answer && !answer.typed && pickedFrom(me, answer.text),
           full = Boolean(most && answer && !ours && turns >= most);
-      var last = !ours && (early || full || (Boolean(answer) && (Boolean(end) || (me.solved && !(answer.typed && me.whole)) || turns >= MOST_TURNS))), began = Date.now();
+      var last = !ours && (early || full || (Boolean(answer) && (Boolean(end) || (me.solved && !(answer.typed && me.whole)) || turns >= MOST_TURNS + (me.whole ? 3 : 0)))), began = Date.now();
       // After Gemini failed once in this story, ready choices no longer wait for it
       var job = ours ? Promise.resolve({ step: null, why: 'Our own story.', prompt: '' }) : me.ready && !me.made && !last && !(answer && answer.typed) ? Promise.resolve({ step: null, why: me.why, prompt: '' }) : getStep(me, answer, last);
       return job.then(function (r) {
@@ -1110,7 +1111,7 @@
         me.missed = false;
         var step = r.step || readyStep(me, answer, early || full);
         // The last answer hurt somebody: the story does not end like that. The child can put it right first.
-        if (r.step && last && !early && !full && turns < MOST_TURNS && /^(mistake|unkind)$/.test(step.answer)) { me.solved = false; me.busy = 'Let’s see what happens.'; show(); return next(me, answer, false); }
+        if (r.step && last && !early && !full && turns < MOST_TURNS + (me.whole ? 3 : 0) && /^(mistake|unkind)$/.test(step.answer)) { me.solved = false; me.busy = 'Let’s see what happens.'; show(); return next(me, answer, false); }
         step.gemini = Boolean(r.step);
         var off = Boolean(step.still);
         if (off) sameQuestion(me, step); // eating the apple does not change the story

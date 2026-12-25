@@ -538,12 +538,22 @@
   function pickOne(list) { return list[Math.floor(Math.random() * list.length)]; }
   function few(list, n) { return mix(list.slice()).slice(0, n); }
   // Who is in the story, and what is different in the room this time. The room itself stays the same.
+  // What a problem in the air can be about, so that it is always the captain's own work and not always the same
+  var lastArea = '', IN_THE_AIR = ['a change of the plan because of the weather outside, and passengers for whom the time of landing matters', 'what the passengers believe about something that they see, hear or feel because of the weather outside', 'something that the passengers want to do right now, although the flight asks for something else first', 'two safe ways to go on with the flight, and what each of them means for the passengers', 'what the passengers do because nobody has told them yet what is going on outside'];
+  var THIS_TIME = {
+    hangar: ['somebody who saw something on the plane and did not tell it, and why', 'somebody for whom it matters today when the plane leaves, although a check takes its time', 'something that one person did not know, because nobody had told them yet', 'somebody who is sure that everything is fine, and what makes them so sure'],
+    gate: ['how the waiting changes the day of one person, and what they could do about it', 'something that a passenger believes about flying, or about the place where the plane goes, and that is not so', 'somebody who does not dare to get on, and what they think will happen', 'something that a passenger left somewhere, forgot or packed, and needs before the plane goes', 'something that a passenger wants to do before the flight, and the reason why it matters to them']
+  };
+  // How a small story in the air fits together
+  var AIR = {"title":"The Quiet Engines","facts":"The plane has to fly slower, because two other planes land first. Slow engines are quiet. The passengers hear that, and they think that the engines have stopped.","truth":"The passengers think that the engines have stopped, because it is so quiet now.","issue":"The passengers call the crew again and again and do not sit back.","part":"The captain learns that two planes land first.","left":"The passengers still do not sit back, although the plane is fine and only waits for its turn to land.","first":"We have to fly slower now, Captain. Nobody has told us why.","other":"The passengers call me again and again. They don’t sit back.","after":"Two planes land first, and then it is our turn. But the passengers still don’t sit back.","goals":["Find out why the passengers do not sit back.","Tell them why it is so quiet.","Everybody sits back, and the plane can land."]};
   function newPlot(place, can, crew) {
     can = can || pickOne(FITS[place].filter(function (c) { return c !== lastCan(); }));
     var w = CAN[can], plot = { can: can, sky: w.sky }, cast;
     if (place === 'cockpit') { cast = [pickOne(PILOTS), pickOne(CABIN)]; plot.copilot = cast[0]; if (can === 'omar') { plot.tower = few(TOWER, 2); cast.push(plot.tower[0]); } }
     if (place === 'hangar') { cast = [pickOne(FIXERS), pickOne(crew === 'cabin' || Math.random() < 0.6 ? CABIN : GROUND)]; plot.mechanic = cast[0]; if (can === 'look') plot.finds = few(Object.keys(FINDS), 3); if (can === 'check') plot.bad = pickOne(Object.keys(BAD)); plot.low = can === 'tires' || plot.bad === 'tires' ? pickOne(['left', 'front', 'right']) : can === 'flaps' ? pickOne(Object.keys(STUCK)) : 'none'; }
     if (place === 'gate') { do { cast = few(KIDS, 1 + Math.floor(Math.random() * 2)); cast = mix(cast.concat(few(BIG, 3 - cast.length))); } while (cast.some(function (a, i) { return cast.some(function (b, j) { return i !== j && NAMES[a] === NAMES[b]; }); })); plot.kilos = mix(pickOne(KILOS).slice()); }
+    if (place === 'cockpit') { plot.area = pickOne(IN_THE_AIR.filter(function (a) { return a !== lastArea; })); lastArea = plot.area; }
+    else if (THIS_TIME[place]) { plot.area = pickOne(THIS_TIME[place].filter(function (a) { return a !== lastArea; })); lastArea = plot.area; }
     plot.cast = cast; return plot;
   }
   // The names and the fixed things in our own sentences
@@ -599,26 +609,35 @@
       '\nMake up any everyday problem that a real captain can have in ' + ROOM[place] + ', as long as the child needs these three skills to solve it. Choose what is going on, how it began, and what matters to each person today. It is small, and a child who has never been in a plane understands it. The simpler the story, the better.\n' +
       (used.length ? 'STORIES THAT WERE PLAYED ALREADY: ' + used.map(function (u) { return u.split('|')[0]; }).concat(newest).slice(-16).join(' / ') + '. This one must be a really different story: another problem, another reason, another question behind it.\n' : '') +
       '\nWHO IS IN THE STORY: ' + plot.cast.map(about).join(', and ') + '. And Captain Eva. No other names of people or places, and nobody else comes in.\n' +
-      'THIS IS FIXED, because the picture shows it: ' + fill(can.truth).replace(/\{K\}/g, 'one person') + (place === 'gate' ? ' This is Gate 4.' : '') + ' The flight goes to Sunny Island.' + '\n' +
+      'THIS IS FIXED, because the picture shows it: ' + fill(can.truth).replace(/\{K\}/g, 'one person') + (place === 'gate' ? ' This is Gate 4. Every door, light, clock, screen and machine here works as it should, so the trouble is never about one of them: it is about what a person believes, needs, forgot or does not dare. Everybody knows what time it is. The passengers do not quarrel, and their seats are fixed. The captain gives them what a captain can give: the truth about the flight, a decision, or a little time.' : '') + ' The flight goes to Sunny Island.' + (place === 'hangar' ? ' ' + P + ' and ' + C + ' are grown-ups who like their work and get on well: they never quarrel or blame each other, and the captain talks with them about the plane and the flight.' : '') + (place === 'cockpit' ? ' The captain sits in the cockpit until the plane has landed: from there the captain looks, steers, talks with ' + P + ', and calls on the phone or the radio. Whatever has to be done in the cabin is done by ' + C + '. ' + P + ' and ' + C + ' are grown-ups who know their work and do it well. So a wish, a worry or a wrong idea belongs to the passengers, and ' + C + ' tells the captain about it. The plane itself is in good order, nothing touches it from outside, and high up there is only sky, weather and other planes.' + (can.act === 'radio' ? ' Flight control knows the weather, the runway and the other planes, and nothing about the people in this plane. So THE REASON is not in the answers on the radio: it is about the passengers, and the child finds it out after the call.' : '') : '') + '\n' +
+      (plot.area ? 'THIS TIME IT IS ABOUT: ' + plot.area + '.\n' : '') +
       'RIGHT AFTER THE START THE CHILD DOES THIS WITH THE HANDS: "' + fill(can.job) + '" It is for ' + fill(can.use) + '. What the people say in the start must lead to it, but nobody says yet what the child will find there. Captain Eva explains it herself with these words: ' + JSON.stringify(fill(can.owl)) + '\n' +
       '\nFILL IN THESE FIELDS IN THIS ORDER. Each one follows from the ones before it, and they never disagree.\n' +
       'title: 2 to 4 words.\n' +
       'facts: 2 or 3 sentences for yourself. What really happened: what is wrong, how it began, and what each person wants today. It includes what is fixed. What is fixed stays the cause of what is fixed. One small reason explains what the people do about it or need because of it, and it could really happen. The captain finds this step by step.\n' +
-      'truth: that small reason, in one sentence. It is why a person here does, needs or believes something. It is not a secret: nobody has asked about it yet. It is never one of the fixed things. It changes what the captain should do, and the child can find it out by using the main skill.\n' +
+      'truth: that small reason, in one sentence. It is why a person here does, needs or believes something. It is not a secret: nobody has asked about it yet. It is never one of the fixed things, and it is more than the issue in other words: it tells what a person here did, needs or believes, ' + (place === 'cockpit' ? 'and here that is the passengers: something ordinary happened outside or in the plane, and they understand it in their own way, or it matters for their day' : 'and that person is one of those who speak in the start') + '. When the work with the hands already shows why the plane waits, that is known then, and the reason is about the person: what the waiting means for them, or what they think because of it. It changes what the captain should do, and the child can find it out by using the main skill.\n' +
       'issue: the problem as everyone can see it, in one plain sentence, as short as LANGUAGE says. A child who hears only this sentence can say what the problem is and whom it touches. It does not tell the cause, and it does not tell what the child will find in the activity.\n' + BASE.LEFT +
       'first: what ' + P + ' says to the captain first. It says the issue in ' + P + '\'s own words, so that a child knows at once what is going on.\nfirstMood: one of worried, thinking, confused, surprised, sad. Someone with a problem never smiles.\n' +
-      'other: what ' + C + ' says then. One thing that the captain did not know, or what ' + C + ' needs.' + (away ? ' ' + C + ' is not in this room and talks on the phone. The name is said already, so begin with the message.' : '') + '\n' +
+      'other: what ' + C + ' says then. What they see now, or what ' + C + ' needs because of the same problem. They do not know the reason, and do not say it.' + (away ? ' ' + C + ' is not in this room and talks on the phone. The name is said already, so begin with the message.' : '') + '\n' +
       (plot.can === 'omar' ? 'radio: 3 things that the captain can ask ' + NAMES[plot.tower[0]] + ', and the answers. ask = a short question about the issue, 7 words at most. answer = what flight control sees or knows about it, in one or two short sentences. Every answer helps to decide, and together they do not say what to do. The child may ask only two of the three, in any order, so every answer makes sense on its own.\n' : '') +
       (plot.can === 'ask' ? 'clues: what each person knows, one short line for each, in this order: ' + names.join(', ') + '. Each one knows another small part. All three together show what is going on. The child can tap the people in any order, so every line makes sense on its own and does not answer another line.\n' : '') +
       (keyed ? 'suitcases: what each person says about their suitcase, one or two short sentences for each, in this order: ' + names.map(function (n, i) { return n + ' (' + plot.kilos[i] + ' kilos)'; }).join(', ') + '. It tells what is inside and exactly when it is needed. The three times are different, so that a child can compare them. Nothing alive, nothing dangerous and no medicine is inside. The child chooses which suitcase waits. So facts, truth and goals are true for each of the three, and every suitcase can still come in time when it flies tomorrow at 8 in the morning.\n' : '') +
       (keyed ? '' : 'after: what ' + P + ' says when the job is done. It says in plain words what is known now. What the child just found is only found, not fixed yet, unless it is written that it is fixed. The line leads to "left".' + (plot.can === 'omar' ? ' It says again, in short, what everyone must know from the radio, because the child may not have asked it.' : '') + '\nafterMood: smile, thinking, worried or surprised.\n') +
       'goals: 3 short steps towards "left" that the captain should reach after the work with the hands. None of them does that work again. In order: what gets found out about it, what gets decided or done about it, and what shows that it is solved. After each one the story is in a new place. The first needs the main skill, the others need the mini skills.\n' +
-      BASE.EXAMPLE + '\n' + BASE.WHOLE + CLEAR + 'LANGUAGE: ' + LANGUAGE[age] + '\nEach line is at most ' + most + ' words' + (plot.can === 'omar' ? ', only "after" may have ' + (most + 6) : '') + ', and the line of one person never repeats what somebody else said. Words that only people at an airport know are explained or left out. No emojis. No exclamation marks unless someone is really excited. Nobody has to say "captain" to the player: they say "you".\n' +
+      (place === 'cockpit' ? BASE.EXAMPLE.slice(0, BASE.EXAMPLE.lastIndexOf('{"title"')) + JSON.stringify(AIR) + '\n' : BASE.EXAMPLE) + '\n' + BASE.WHOLE + CLEAR + 'LANGUAGE: ' + LANGUAGE[age] + '\nEach line is at most ' + most + ' words' + (plot.can === 'omar' ? ', only "after" may have ' + (most + 6) : '') + ', and the line of one person never repeats what somebody else said. Words that only people at an airport know are explained or left out. No emojis. No exclamation marks unless someone is really excited. Nobody has to say "captain" to the player: they say "you".\n' +
       '\nReturn only JSON in this form:\n{"title":"","facts":"","truth":"","issue":"","part":"","left":"","first":"","firstMood":"","other":"",' + (plot.can === 'omar' ? '"radio":[{"ask":"","answer":""},{"ask":"","answer":""},{"ask":"","answer":""}],' : '') + (plot.can === 'ask' ? '"clues":["","",""],' : '') + (keyed ? '"suitcases":["","",""],' : '"after":"","afterMood":"",') + '"goals":["","",""]}';
   }
   // Gives back a story that can be played, or null
+  // Nobody speaks about themselves by name, and a clock is never the reason
+  function amiss(d, plot) {
+    function own(x, id) { return new RegExp('\\b' + NAMES[id].replace('.', '\\.') + '\\b').test(String(x || '').replace(/\b(this is|I am|I’m|I'm) [A-Z]\w+/gi, '')); }
+    if (own(d.first, plot.cast[0]) || own(d.after, plot.cast[0])) return NAMES[plot.cast[0]] + ' says "first" and "after", and does not speak about themselves by name: people say "I" and "my".';
+    if (own(d.other, plot.cast[1])) return NAMES[plot.cast[1]] + ' says "other", and does not speak about themselves by name: people say "I" and "my".';
+    if (/\b(clocks?|watch|watches|o[’']clock|10:\d\d)\b/i.test(String(d.truth))) return 'The reason is about a clock or about reading the time. Everybody here knows what time it is and when the plane leaves. Take another reason.';
+    return '';
+  }
   function checkStart(d, place, age, plot) {
-    if (!d || typeof d !== 'object') return null;
+    if (!d || typeof d !== 'object' || amiss(d, plot)) return null;
     var long = age === '6-8' ? 110 : 170, s = { title: clean(d.title, 40).replace(/[."“”]/g, ''), facts: clean(d.facts, 500), truth: clean(d.truth, 240), left: clean(d.left, 220), issue: clean(d.issue, 190), goals: (Array.isArray(d.goals) ? d.goals : []).map(function (g) { return clean(g, 160); }).filter(Boolean).slice(0, 3) }, bad = false;
     function say(x, most) { var t = clean(x, most || long).replace(/^["“”']+|["“”']+$/g, ''); if (!t || /…$/.test(t) || /[{}]/.test(t) || stranger(t, plot.cast) || PASSENGER.test(t)) bad = true; return t; }
     function one(x, list, or) { x = String(x || '').toLowerCase().trim(); return list.indexOf(x) >= 0 ? x : or; }
@@ -966,20 +985,20 @@
     // The whole story is written while the child looks at the start and does the work with the hands
     function writeRest(me) { if (me.writing || !me.made || !me.made.begun || o.noAI || me.made.keyed && !me.key) return; var mine = me.writing = BASE.writeWhole(me.made.begun).then(function (w) { if (me.writing === mine) me.whole = w; return w; }); }
     // Our own start has a first question already. The written story takes its place only when it is there in time.
-    function inTime(me) { if (!me.made || !me.made.own || !me.writing) return; if (me.whole) me.made.own = ''; else { me.writing = null; me.whole = null; } }
+    function inTime(me) { if (!me.made || !me.made.own || !me.writing) return; if (me.whole !== null) me.made.own = ''; }
     function firstLine(me) { // the question follows right after this line
       var p = me.made.words, l = me.made.askFirst && !me.did.job ? [p.start[1][0] + ':' + p.start[1][2] + '|' + p.start[1][1]] : me.made.askFirst ? [p.acts.job.after] : [p.after[Math.max(0, me.made.stage.keys.indexOf((me.result || {}).key))]], one = spoken(l)[0];
       return { who: one.who, mood: one.mood, line: one.words.join(' ') };
     }
     function getStep(me, answer, last) {
       if (me.writing && me.whole === undefined) return me.writing.then(function () { return getStep(me, answer, last); });
-      var w = me.whole, told = w && BASE.wholeStep(w, answer, last ? { full: me.log.filter(function (l) { return !l.off; }).length >= MOST_TURNS - 1 } : null, answer ? null : firstLine(me));
+      var w = me.whole, told = w && BASE.wholeStep(w, answer, last ? { full: me.log.filter(function (l) { return !l.off; }).length >= MOST_TURNS - 1 + (me.whole ? 3 : 0) } : null, answer ? null : firstLine(me));
       if (told) return Promise.resolve({ step: checkStep(told, tale(me), answer, last), why: '' });
       if (answer && answer.typed && BASE.ownCheck(answer.text)) return Promise.resolve({ step: checkStep({ answer: BASE.ownCheck(answer.text) }, tale(me), answer, false) }); // our own check, Gemini is not asked
-      var g = tale(me), prompt; if (w && answer && w.q[w.at] && answer.typed) g.offers = w.q[w.at].list.filter(function (c) { return me.now.options.some(function (x) { return x.say === c.say; }); }).map(function (c) { return { say: c.say }; }); prompt = storyPrompt(g, answer, last) + (w && answer ? BASE.wholeHint(w, last) : '');
+      var g = tale(me), prompt; if (w && answer && w.q[w.at] && answer.typed) g.offers = w.q[w.at].list.filter(function (c) { return me.now.options.some(function (x) { return x.say === c.say; }); }).map(function (c) { return { say: c.say }; }); prompt = storyPrompt(g, answer, last) + (w && answer ? BASE.wholeHint(w, last, answer.typed ? answer.text : '') : '');
       function one(again, why, first) {
         return ask(prompt + (why ? '\n\nYOUR FIRST TRY WAS NOT GOOD ENOUGH: ' + why : ''), answer && answer.typed ? answer.text : '').then(function (r) {
-          var step = r.ok ? checkStep(w && answer && !(+(r.data || {}).same >= 1) ? BASE.wholeTyped(w, r.data, last, answer.typed && BASE.newWords(answer.text, g)) : r.data, g, answer, last) : null, weak = '';
+          var step = r.ok ? checkStep(w && answer && (last || !(+(r.data || {}).same >= 1)) ? BASE.wholeTyped(w, r.data, last, answer.typed && BASE.newWords(answer.text, g), answer.typed ? answer.text : '') : r.data, g, answer, last) : null, weak = '';
           if (r.ok && !step && again) return one(false, 'Fields were missing, or somebody was named who is not in the story. Fill in every field.');
           if (step && again && !w) weak = dull(step, g);
           if (step && again && step.kind === 'unkind' && step.who === 'teacher') weak = 'After something unkind, the person it touches speaks, not Captain Eva.';
@@ -1004,7 +1023,7 @@
     // An idea of the child, or a choice that Gemini wrote
     function idea(me, text, typed, end) {
       hush(); quiet(); me.busy = 'Let’s see what happens.'; me.problem = ''; me.draft = ''; show(); root.scrollTo({ top: 0, behavior: 'instant' });
-      var full = me.log.filter(function (l) { return !l.off; }).length >= MOST_TURNS - 1, last = full || Boolean(end) || (Boolean(me.now.solved) && !(typed && me.whole));
+      var full = me.log.filter(function (l) { return !l.off; }).length >= MOST_TURNS - 1 + (me.whole ? 3 : 0), last = full || Boolean(end) || (Boolean(me.now.solved) && !(typed && me.whole));
       getStep(me, { text: text, typed: typed }, last).then(function (r) {
         if (!alive || game !== me) return;
         var s = r.step; if (!s) { lost(me, r.why, function () { idea(me, text, typed); }, text); return; }
@@ -1093,10 +1112,10 @@
       function write() {
         me.busy = 'I’m thinking of a new story for you.'; me.stuck = null; show();
         if (o.noAI) { play(ownStart(id, age)); return; }
-        function one(again) {
-          return ask(startPrompt(id, age, plot), '').then(function (r) {
+        function one(again, why) {
+          return ask(startPrompt(id, age, plot) + (why ? '\n\nYOUR FIRST TRY WAS NOT GOOD ENOUGH: ' + why + ' Write all fields again.' : ''), '').then(function (r) {
             var s = r.ok ? checkStart(r.data, id, age, plot) : null;
-            if ((!s || BASE.told(r.data, plot.cast)) && again && !late && !/log in/i.test(r.error || '')) return one(false).then(function (second) { return second.start || !s ? second : { start: s, data: r.data, why: '' }; });
+            if ((!s || BASE.told(r.data, plot.cast)) && again && !late && !/log in/i.test(r.error || '')) return one(false, !r.ok ? '' : s ? 'The start names the reason already, or the reason is only the issue in other words, or the first goal is the work with the hands again, or "left" is about something new. What the work with the hands shows is known after it. The reason and all three goals are about what a person here did, needs or believes.' : r.data && amiss(r.data, plot) || 'A field was missing, too long, or named somebody who is not in the story.').then(function (second) { return second.start || !s ? second : { start: s, data: r.data, why: '' }; });
             return { start: s, data: r.data, why: String(r.error || '') };
           });
         }

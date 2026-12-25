@@ -99,16 +99,17 @@
   function ask(prompt, typed, most) {
     if (typeof root.askKidventureAI !== 'function') return Promise.resolve({ ok: false, error: 'The AI file is not loaded.' });
     var timer, late = new Promise(function (done) { timer = setTimeout(function () { done({ ok: false, error: 'Gemini took too long.' }); }, most || WAIT_MS); });
-    // When Gemini is busy, one more quiet try. A blocked text or a login problem is not tried again.
+    // When Gemini is busy, or its answer cannot be read, one more quiet try. A blocked text or a login problem is not tried again.
     function send(again) {
       return root.askKidventureAI(prompt, typed || '').then(function (r) {
-        if (!again || !r || r.ok || !/quick nap/i.test(r.error || '')) return r;
+        if (!again || !r || r.ok || !/quick nap|scrambled/i.test(r.error || '')) return r;
         return new Promise(function (go) { setTimeout(go, 1500); }).then(function () { return send(false); });
       });
     }
+    prompt = String(prompt).replace(/\bkai\b/g, 'adam'); // the picture is called "kai", but the child is called Adam: Gemini took them for two children
     return Promise.race([send(true), late])
       .catch(function () { return { ok: false, error: 'Could not reach the AI.' }; })
-      .then(function (r) { clearTimeout(timer); return r || { ok: false, error: 'Empty answer.' }; });
+      .then(function (r) { clearTimeout(timer); if (r && r.ok && r.data) { try { r.data = JSON.parse(JSON.stringify(r.data).replace(/"adam"/g, '"kai"')); } catch (e) { /* stays as it is */ } } return r || { ok: false, error: 'Empty answer.' }; });
   }
 
   // Something that has nothing to do with the story: the owl says so, and the child can try again
@@ -268,7 +269,7 @@
   }
 
     // For the start of a new story: what the activity solves is over, and the questions are about the rest
-    var LEFT = 'part: for yourself, one sentence. What the work with the hands puts right or shows, and nothing more. When it is done, that is over for good. It never shows or solves the reason in ' + (J.who === 'teacher' ? '"why"' : '"truth"') + ': that comes to light only afterwards, when the ' + J.who + ' looks, listens or asks.\n' +
+    var LEFT = 'part: for yourself, one sentence. What the work with the hands puts right or shows, exactly as that work is described above, and nothing more. No other treatment, repair or washing happened. When it is done, that is over for good. It never shows or solves the reason in ' + (J.who === 'teacher' ? '"why"' : '"truth"') + ': that comes to light only afterwards, when the ' + J.who + ' looks, listens or asks.\n' +
       'left: one plain sentence. What is still open about the issue after that work, and why it matters to a person here. It is the same trouble of the same person as in the issue, one step further, and never a new wish or a new thing. ' + (J.stake || '') + 'It is something else than the work with the hands, and it does not say that work again. It is not easy, because what somebody here wants or believes does not fit with what is good or possible today. A real ' + J.who + ' solves it by finding out, deciding and explaining, with these people, in this room.\n';
     var EXAMPLE = J.example ? '\nNOBODY GIVES THE REASON AWAY: what people say in the start shows the problem, and nobody names what is behind it. The child finds that out later.\nNO LOOSE ENDS: everything that anybody says in the start belongs to the one problem in "issue". Nobody brings a second trouble of their own, unless people wait in the same room, and then it is small and can be solved in one sentence. A thing that causes the problem is still there until the ' + J.who + ' finds it, and nobody speaks as if it were gone.' + '\nAN EXAMPLE, to see how the parts of one story fit together. Yours is about something completely different, with other people, another problem and another reason. Take nothing from it but the care:\n' + JSON.stringify(J.example.start) + '\n' : '';
     var WHOLE = 'ONE TRUTH: every thing belongs to the same person in every field, and every time, place and number stays the same. Nobody asks for something that they have, and nobody knows something before it is found out.\n';
@@ -286,13 +287,14 @@
         (opens ? 'opens: what one person says right after the work with the hands. It tells what is still open, from "left", in their own words, and not the reason behind it.\n' : '') +
         'q1 = the ' + W + ' does not know the reason yet and wants to find it out. q2 = the reason is known, and the ' + W + ' decides or explains what to do about it. q3 = that is done and it works, and the ' + W + ' makes sure that it stays good after today. Each question has these fields:\n' +
         '- ask: one or two short sentences to the ' + W + ' who plays, ' + n[2] + ' words at most. First where things stand, by name, and only what is true after EVERY answer before it. Then a real question with "you": "What do you do?" or "How do you ...?". It asks the ' + W + ' what to do, and never asks a person in the story. It asks what you do, say or ask now, never why. A child who picked ANY of the answers before understands it, so it never speaks of something that only one answer brought up.\n' +
-        '- good1 and good2: two good answers to "ask". They are two different actions, not one action in two wordings: one looks at or tries something, the other asks or explains something. So the person reacts to them in two different ways.\n' +
+        '- good1 and good2: two good answers to "ask". They are two different actions, not one action in two wordings: one looks at or tries something, the other asks or explains something. So the person reacts to them in two different ways. To tell somebody to do a thing and to ask somebody to do the same thing are ONE action: then one of the two has to be something else.\n' +
         '- wrong: a mistake that a careful child could really make, because it is quick, nice or easy, or leaves out one step. A grown-up ' + W + ' in a hurry could do the same. Something goes a little wrong because of it, and "line" shows what. Nobody would laugh at it, it is not mean, and it is never something that everyone knows is bad or not safe.\n' +
         'From the words alone nobody can tell which of the three is the mistake. All three are things that a real ' + W + ' does or says at this moment, answer exactly "ask", and are about the same length.\n' +
         '- fixAsk: what went wrong because of "wrong", and then "What do you do?", like in ask.\n- fix1 and fix2: two good answers to fixAsk that put it right.\n' +
-        'Each answer has: say = the answer on the button, ' + n[0] + ' words at most, beginning with a verb. who = the person who reacts, one of the people in the story. mood = their face, one of smile, happy, proud, thinking, confused, surprised, worried, sad, cross. line = what this person says because of exactly this answer, ' + n[1] + ' words at most. you = one sentence for the end of the story, ' + n[3] + ' words at most, beginning with "You": what the ' + W + ' did here and what it did for a person. "wrong" has "you" too: what the ' + W + ' did and what went wrong at that moment, without blame. It was put right later, so it never says that something did not happen in the end. And it has tip = one sentence, ' + n[3] + ' words at most: what to do next time, as advice to the child.\n' +
-        'IT ALL FITS, WHICHEVER WAY THE CHILD GOES. The lines of good1, good2, fix1 and fix2 in q1 each tell the reason in clear words, so everybody knows it before q2. The line of "wrong" does not tell it. In the same way, all four good lines in q2 lead to the same result, so that q3 fits all of them. After each good line in q3 nothing is left to do, and the line sounds like the end of a story.\n' +
+        'Each answer has: say = the answer on the button, ' + n[0] + ' words at most, beginning with a verb. who = the person who reacts, one of the people in the story. mood = their face, one of smile, happy, proud, thinking, confused, surprised, worried, sad, cross. line = what this person says because of exactly this answer, ' + n[1] + ' words at most. It fits the words on the button exactly: what was asked for is what happens, the person who was asked does it, and nobody else has done it instead. you = one sentence for the end of the story, ' + n[3] + ' words at most, beginning with "You": what the ' + W + ' did here and what it did for a person. "wrong" has "you" too: what the ' + W + ' did and what went wrong at that moment, without blame. It was put right later, so it never says that something did not happen in the end. And it has tip = one sentence, ' + n[3] + ' words at most: what to do next time, as advice to the child.\n' +
+        'IT ALL FITS, WHICHEVER WAY THE CHILD GOES. The lines of good1, good2, fix1 and fix2 in q1 each tell the reason in clear words, so everybody knows it before q2. The line of "wrong" does not tell it. In the same way, all four good lines in q2 lead to the same result, so that q3 fits all of them. The question of q3 begins with what is solved now, and nobody wants, fears or believes any more what q2 has put right. After each good line in q3 nothing is left to do, and the line sounds like the end of a story.\n' +
         'NOBODY IS FORGOTTEN. Whoever asked for something in the start gets an answer before the end. The person with the problem speaks most. Somebody who has said nothing yet speaks only when the answer on the button names them.\nNOTHING HAPPENS BY MAGIC. A sore arm is still sore, a thing is only fixed after somebody fixed it, and what "after" says is true from then on. A person who agreed to something still agrees.\nTHE BUTTONS DO NOT GIVE THE REASON AWAY: no answer in q1 names what is only found out by it. good1 and good2 are never the same thing in other words, and the same goes for fix1 and fix2.\n' +
+        'THE WORK WITH THE HANDS IS NOT A BUTTON: ' + (waits ? 'q2 and q3 come after it' : 'it is done') + ', so no answer does it, starts it or repeats it.\n' +
         'NOTHING IS SAID TWICE. No line asks for something that the person has or knows already. What the work with the hands solved stays solved. No line and no answer speaks of a thing or a person that was not in the story before.\n' +
         'more: one sentence of advice for the child\'s own life, ' + n[3] + ' words at most. It comes from the main skill and does not name it.\n';
     }
@@ -304,7 +306,7 @@
       var top = prompt.slice(0, cut > 0 ? cut : end).replace('WRITE THE START OF A NEW STORY.', 'WRITE THE REST OF A STORY. Its start is written already, and you go on with exactly this story.').split('\n').filter(function (l) { return !/^(Make up any|STORIES THAT WERE PLAYED|THE LAST NEW STORIES|Tell exactly this problem|WHAT THE TEACHER LEARNS)/.test(l); }).join('\n');
       var said = [].concat(d.scene || d.start || [], d.patient || d.first || [], d.other || [], d.clues || [], d.suitcases || [], (d.radio || []).map(function (r) { return r.ask + ' ' + r.answer; })).filter(Boolean);
       return top + '\n\nTHIS IS THE STORY. Everything you write is about it.\nThe child has heard: ' + JSON.stringify(said) + '\nThe problem: ' + (d.issue || said[0]) + '\nWhat really happened: ' + d.facts + '\nTHE REASON, which nobody has said yet: ' + (d.truth || d.why) + '\n' +
-        (d.part ? 'Solved by the work with the hands: ' + d.part + '\n' : '') + (d.decided ? d.decided + '\n' : '') + (d.after ? 'Then somebody says: ' + JSON.stringify(d.after) + '\n' : '') + 'Still open: ' + d.left + '\n' +
+        (d.part ? 'Solved by the work with the hands: ' + d.part + '\n' : '') + (d.decided ? d.decided + '\n' : '') + (d.after ? 'Then somebody says: ' + JSON.stringify(d.after) + ' From here on things stand as this line says. What it calls done, found or repaired is never again as it was in the start, in no question and in no line. What the child found with the hands was seen by everybody who is there, so nobody finds it a second time or is surprised by it.\n' : '') + 'Still open: ' + d.left + '\n' +
         ((d.goals || []).length > 2 ? 'q1 gets here: ' + d.goals[0] + ' q2 gets here: ' + d.goals[1] + ' q3 gets here: ' + d.goals[2] + '\n' : '') + '\n' + wholeFields(age, waits, opens) +
         (J.example ? '\nAN EXAMPLE, written for ages 9 to 10. It goes with this start: ' + JSON.stringify(J.example.start) + '\nand this is how its rest was written. Yours is about THIS IS THE STORY, not about the example. Take nothing from it but the care: every line answers its own button, and every question fits every way to get there.\n' + JSON.stringify(J.example.rest) + '\n' : '') +
         (tail > 0 ? prompt.slice(tail, end) : '') + '\nReturn only JSON in this form:\n{' + WHOLE_FORM.replace('OPENS', opens ? '"opens":{"who":"","mood":"","line":""},' : '') + '}';
@@ -317,48 +319,100 @@
     // The start must not give the reason away, or there is nothing left to find out. Only asked about a first try
     function told(d, cast) {
       var said = core([].concat(d.scene || [], d.patient || d.first || [], d.other || [], d.issue || []).join(' '), cast), why = core(d.truth || d.why, cast).filter(function (w, i, all) { return all.indexOf(w) === i; });
-      return why.length > 1 && why.filter(function (w) { return said.indexOf(w) >= 0; }).length / why.length > 0.6;
+      var both = why.filter(function (w) { return said.indexOf(w) >= 0; }).length, truth = String(d.truth || d.why || '');
+      // The first goal after the work with the hands is not that work again
+      var goal = d.truth ? core((d.goals || [])[0], cast) : [], work = core(d.part, cast), again = goal.filter(function (w) { return work.indexOf(w) >= 0; }).length;
+      if (again > 1 && again / goal.length >= 0.5) return true;
+      // A reason without any person in it, which says the problem once more, leaves nothing to find out
+      if (both > 1 && !/\b(he|she|they|his|her|their|people|passengers?|children|someone|somebody|nobody|crew)\b/i.test(truth) && !cast.some(function (id) { return new RegExp('\\b' + J.names[id] + '\\b').test(truth); })) return true;
+      if (why.length > 1 && both / why.length > 0.5) return true;
+      // Nobody tells it on the side either: one line that brings two new words of the reason
+      var shown = core([d.issue || '', d.patient || d.first || ''].join(' '), cast);
+      if ([].concat(d.other || [], d.scene || []).some(function (line) { return core(line, cast).filter(function (w, i, all) { return all.indexOf(w) === i && why.indexOf(w) >= 0 && shown.indexOf(w) < 0; }).length > 1; })) return true;
+      // The answers on the radio and what people know already do not tell it either
+      var more = core([].concat(d.after || [], (d.radio || []).map(function (r) { return r.answer; }), d.clues || []).join(' '), cast).concat(said);
+      return Boolean(d.truth) && why.length > 2 && why.filter(function (w) { return more.indexOf(w) >= 0; }).length / why.length > 0.5;
+    }
+    // What is still open belongs to this story and is not a new trouble. Only asked about a first try
+    function strays(d, cast) {
+      var known = core([d.issue, d.facts, d.truth || d.why].join(' '), cast), left = core(d.left, cast).filter(function (w, i, all) { return all.indexOf(w) === i; });
+      return left.length > 2 && left.filter(function (w) { return known.indexOf(w) >= 0; }).length / left.length < 0.2;
     }
     // Every line is checked. Gives back the questions, or what is wrong with them ("bad")
-    function checkWhole(d, cast, opens, start) {
+    function plain(t) { return String(t).replace(/\b([a-z]+)([A-Z][a-z]+)([A-Z][a-z]+)?\b/g, function (x, a, b, c) { return (a + ' ' + b + (c ? ' ' + c : '')).toLowerCase(); }); } // "greenMarker" is the name of a picture
+    // The people whom the child has met in the start. Nobody else turns up later
+    function met(d, cast) {
+      var said = [].concat(d.scene || [], d.patient || d.first || [], d.other || [], d.issue || [], d.after || [], d.left || [], d.truth || d.why || []).join(' '), all = d.clues || d.suitcases;
+      return cast.filter(function (id, i) { return all || (!d.scene && (i === 0 || i === 1 && d.other || d.radio)) || new RegExp('\\b' + J.names[id] + '\\b').test(said); });
+    }
+    function checkWhole(d, cast, opens, start, last, job) {
       var bad = '', ids = ['q1', 'q2', 'q3'], q = {}, all = []; d = d || {};
       function no(why) { bad = bad || why; }
-      function who(x) { x = String(x || '').toLowerCase().trim(); return cast.filter(function (id) { return id.toLowerCase() === x || J.names[id].toLowerCase() === x; })[0] || 'teacher'; }
-      function text(x, most, name) { var t = clean(x, most).replace(/^["“”']+|["“”']+$/g, ''); if (!t || /…$|[{}]/.test(t)) no(name + ' is missing or too long'); else if (J.stranger(t, cast)) no(name + ' names somebody who is not in the story'); return t; }
-      function ask_(x, name) { var a = text(x, 260, name); if (!/\?/.test(a)) no(name + ' has no question'); if (new RegExp('^(' + cast.map(function (id) { return J.names[id]; }).join('|') + '),').test(a) || !/\byou\b/i.test(a) || /\bwhy (do|did|must|should|are|can|will|is|were|have) you\b/i.test(a) || J.notPlayer && J.notPlayer.test(a)) no(name + ' has to ask what you do, say or ask, and never why. It never asks somebody in the story. It has to ask the ' + J.who + ' who plays'); return a; }
+      function who(x, say) { // a name with a small mistake in it still counts, and then the person whom the button names
+        function bare(n) { return String(n || '').toLowerCase().replace(/[^a-z ]/g, '').trim(); } x = bare(x); function name(id) { return bare(J.names[id]); }
+        return cast.filter(function (id) { return id.toLowerCase() === x || name(id) === x; })[0] || cast.filter(function (id) { return x.length > 2 && (x.indexOf(name(id)) >= 0 || name(id).indexOf(x) >= 0); })[0] || (new RegExp('^' + J.owl.toLowerCase().split(' ').pop() + '$').test(x.split(' ').pop()) ? 'teacher' : '') || cast.filter(function (id) { return say && new RegExp('\\b' + J.names[id] + '\\b').test(say); })[0] || '';
+      }
+      function text(x, most, name) { var t = plain(clean(x, most).replace(/^["“”']+|["“”']+$/g, '')); if (!t || /…$|[{}]/.test(t)) no(name + ' is missing or too long'); else if (J.stranger(t, cast)) no(name + ' names somebody who is not in the story'); return t; }
+      var heard = start ? [].concat(start.scene || [], start.first || [], start.patient || [], start.other || [], start.after || []).map(function (h) { return String(h).toLowerCase(); }) : [];
+      function asksOther(a) { return !/\?/.test(a) || new RegExp('^(' + cast.map(function (id) { return J.names[id]; }).join('|') + '),(?! (and|' + cast.map(function (id) { return J.names[id]; }).join('|') + ')\\b)').test(a) || !/\byou\b/i.test(a) || /\bwhy (do|did|must|should|are|can|will|is|were|have) you\b/i.test(a) || J.notPlayer && J.notPlayer.test(a); }
+      // Where things stand is kept. Only a question that does not ask the player is put right here, so Gemini is not asked again for it
+      function ask_(x, name) {
+        var a = text(x, 260, name); if (a && asksOther(a)) { var told = (a.match(/(?:\b(?:Mrs|Mr|Ms|Dr)\.|[^.!?])+[.!?]+/g) || [a]).filter(function (l) { return !/\?/.test(l); }).join('').trim(); if (told && !/[.!]$/.test(told)) told += '.'; if (told) a = told + ' What do you do?'; }
+        // What somebody said, or what the child already did, is not said again in the question
+        var bits = a.match(/(?:\b(?:Mrs|Mr|Ms|Dr)\.|[^.!?])+[.!?]+/g) || [a], asked = bits.filter(function (l) { return /\byou\b[^?]*\?/i.test(l) || /\bdo you\b/i.test(l); }).pop();
+        if (asked) {
+          var spoken = /\bsays?:|\bthe owl\b|\b(I|my|me|I’m|I'm)\b/i, copied = bits.some(function (l) { return spoken.test(l); });
+          var kept = bits.filter(function (l) { return l !== asked && !/\?/.test(l) && !spoken.test(l) && !(copied && heard.some(function (h) { return h.indexOf(l.trim().toLowerCase()) >= 0; })) && !/^\s*(put|tap|take|clean|read|use|help|first|don[’']t|decide)\b/i.test(l) && !(job && sameWords(l, job)); });
+          while (kept.length > 1 && kept.join('').split(' ').length > 18) kept.shift();
+          a = (kept.join('').trim() + ' ' + asked.trim()).trim(); if (kept.length < bits.length - 1) a = a.replace(/^But (.)/, function (m, c) { return c.toUpperCase(); });
+        }
+        if (asksOther(a)) no(name + ' has to ask what you do, say or ask, and never why. It never asks somebody in the story. It has to ask the ' + J.who + ' who plays'); return a;
+      }
       function one(a, wrong, next, name) {
-        a = a || {}; var line = text(a.line, 240, name + ' line'), you = clean(a.you, 230); if (!/^You\b/.test(you) || J.stranger(you, cast)) you = ''; // the last page then takes the words of another answer
-        if (all.some(function (l) { return l.toLowerCase() === line.toLowerCase(); })) no(name + ' has a line that was said before'); all.push(line);
-        return { say: text(a.say, 110, name + ' say').replace(/[.]$/, ''), who: who(a.who), mood: a.mood, line: line, next: next, you: you, wrong: wrong, tip: wrong ? text(a.tip, 230, name + ' tip') : '' };
+        a = a || {}; var line = text(a.line, 240, name + ' line'), you = clean(a.you, 230); if (!/^You\b/.test(you) || J.stranger(you, cast)) { you = ''; if (!last && wrong) no(name + ' has no good "you"'); } // the last page then takes the words of another answer
+        if (all.some(function (l) { return l[1].toLowerCase() === line.toLowerCase() && !(l[0].slice(0, 2) === name.slice(0, 2) && /good/.test(l[0]) && /fix/.test(name)); })) no(name + ' has a line that was said before'); all.push([name, line]);
+        var by = who(a.who, a.say); if (!by) no(name + ' needs "who", a person of this story'); else if (by !== 'teacher' && new RegExp('\\b' + J.names[by] + '\\b').test(line.replace(/\b(This is|I am|I’m|I\'m) \w+/, ''))) no(name + ' line is said by ' + J.names[by] + ', who does not say their own name');
+        return { say: text(a.say, 110, name + ' say').replace(/[.]$/, ''), who: by || cast[0], mood: a.mood, line: line, next: next, you: you, wrong: wrong, tip: wrong ? text(a.tip, 230, name + ' tip') : '' };
       }
       function list(id, some, least) { // an answer that is not good enough is left out, when the question works without it
         var was = bad, out = [], why = '';
-        some.forEach(function (s) { bad = ''; var before = all.length, a = one(d[id + s[0]], s[1], s[2], id + s[0]); if (!bad && out.some(function (o) { return sameWords(o.say, a.say) || o.say.toLowerCase() === a.say.toLowerCase(); })) bad = id + ' has two answers that are nearly the same'; if (bad) { why = why || bad; all.length = before; } else out.push(a); });
+        some.forEach(function (s) { bad = ''; var before = all.length, a = one(d[id + s[0]], s[1], s[2], id + s[0]); if (!bad && new RegExp('\\b' + J.owl.split(' ').pop() + '\\b').test(a.say)) bad = id + ' has an answer that asks ' + J.owl + ', who is not in the story and only helps the child'; if (!bad && job && sameWords(a.say, job)) bad = id + ' offers the work with the hands again, but that is done: ' + a.say; if (!bad && out.some(function (o) { return !last && sameWords(o.say, a.say) || o.say.toLowerCase() === a.say.toLowerCase(); })) bad = id + ' has two answers that are nearly the same'; if (bad) { why = why || bad + ': ' + a.say; all.length = before; } else out.push(a); });
         bad = was; if (out.length < least || !out.some(function (o) { return !o.wrong; })) no(why || id + ' has too few answers'); return out;
       }
       ids.forEach(function (id, i) {
         var next = ids[i + 1] || 'end', fix = id + 'fix';
         q[id] = { ask: ask_(d[id + 'ask'], id + 'ask'), list: list(id, [['good1', false, next], ['good2', false, next], ['wrong', true, fix]], 2) };
-        if (q[id].list.some(function (o) { return o.wrong; })) q[fix] = { ask: ask_(d[id + 'fixAsk'], id + 'fixAsk'), list: list(id, [['fix1', false, next], ['fix2', false, next]], 2) };
+        if (q[id].list.some(function (o) { return o.wrong; })) q[fix] = { ask: ask_(d[id + 'fixAsk'], id + 'fixAsk'), list: list(id, [['fix1', false, next], ['fix2', false, next]], last ? 1 : 2) };
+        // Never only one button: then a good answer of the question before is there too, and it leads to the same place
+        if (q[fix] && q[fix].list.length === 1) q[fix].list = q[fix].list.concat(q[id].list.filter(function (o) { return !o.wrong && o.say.toLowerCase() !== q[fix].list[0].say.toLowerCase(); }).slice(0, 1));
       });
       // Two answers with nearly the same words that matter are one answer
-      ids.concat(ids.map(function (i) { return i + 'fix'; })).forEach(function (id) { if (!q[id]) return; q[id].list.forEach(function (o, k) { q[id].list.forEach(function (u, m) { if (m >= k || o.wrong || u.wrong) return; var x = core(o.say, cast), y = core(u.say, cast), both = x.filter(function (w) { return y.indexOf(w) >= 0; }).length; if (both > 1 && both >= Math.min(x.length, y.length) * 0.75) no(id + ' has two good answers that are the same action in other words: ' + o.say + ' / ' + u.say); }); }); });
+      ids.concat(ids.map(function (i) { return i + 'fix'; })).forEach(function (id) { if (!q[id]) return; q[id].list.forEach(function (o, k) { q[id].list.forEach(function (u, m) { if (m >= k || o.wrong || u.wrong) return; var x = core(o.say, cast), y = core(u.say, cast), both = x.filter(function (w) { return y.indexOf(w) >= 0; }).length; if (!last && both > 1 && both >= Math.min(x.length, y.length) * 0.75) no(id + ' has two good answers that are the same action in other words: ' + o.say + ' / ' + u.say); }); }); });
       // The reason from the start has to come to light, not another one
-      if (start && !bad) { var why = core((start.truth || start.why) + ' ' + start.facts, cast), way = q.q1.list.concat((q.q1fix || { list: [] }).list).filter(function (o) { return !o.wrong; }); if (!way.some(function (o) { return core(o.line, cast).some(function (w) { return why.indexOf(w) >= 0; }); })) no('q1 does not tell THE REASON of this story: ' + (start.truth || start.why)); }
+      if (start && !bad && !last) { var known = core([].concat(start.scene || [], start.first || start.patient || [], start.other || [], start.issue || [], start.after || []).join(' '), cast), why = core(start.truth || start.why, cast), fresh = why.filter(function (w) { return known.indexOf(w) < 0; }); if (fresh.length) why = fresh; var way = q.q1.list.concat((q.q1fix || { list: [] }).list).filter(function (o) { return !o.wrong; }); if (!way.some(function (o) { return core(o.line, cast).some(function (w) { return why.indexOf(w) >= 0; }); })) no('q1 does not tell THE REASON of this story: ' + (start.truth || start.why)); }
       var open = d.opens || {};
-      return { bad: bad, q: q, more: text(d.more, 230, 'more'), plan: clean(d.plan, 600), opens: opens ? { who: who(open.who), mood: open.mood, line: text(open.line, 240, 'opens') } : null, bad2: bad };
+      return { bad: bad, q: q, more: text(d.more, 230, 'more'), plan: clean(d.plan, 600), opens: opens ? { who: who(open.who) || cast[0], mood: open.mood, line: text(open.line, 240, 'opens') } : null, bad2: bad };
     }
     // Writes it. Gives the story, or null: then the story goes on step by step, as before.
     function writeWhole(w) {
-      var began = Date.now(), prompt = restPrompt(w.prompt, w.data, w.age, w.waits, w.opens);
-      function one(again, why) {
-        return ask(prompt + (why ? '\n\nYOUR FIRST TRY WAS NOT GOOD ENOUGH: ' + why + '. Write all of it again.' : ''), '', 50000 - (Date.now() - began)).then(function (r) {
-          var s = r.ok ? checkWhole(r.data, w.cast, w.opens, w.data) : { bad: String(r.error || 'nothing came') };
+      var began = Date.now(), cast = met(w.data, w.cast), job = (w.prompt.match(/WITH THE HANDS: "([^"]+)"/) || [])[1] || '', prompt = restPrompt(w.prompt, w.data, w.age, w.waits, w.opens) + '\nThe only people who speak, or who are named, are ' + cast.map(function (id) { return J.names[id]; }).join(' and ') + '. Everything else that was asked for before still counts.', have = null, s0 = '', often = {}, lost = 0; // lost = tries without any answer: a second one ends it, so that a busy day does not use up the limit
+      function fields(id) { return PARTS.map(function (k) { return id + k; }); }
+      function one(tries, why) {
+        // Only the question with the fault is written again. The good ones stay as they are
+        var id = have && (String(why).match(/^q[123]/) || [''])[0], more = '';
+        if (id) more = '\n\nYOU WROTE THIS ALREADY: ' + JSON.stringify(have) + '\nAll of it is good, only ' + id + ' is not: ' + why + '. Write only ' + id + ' again. It follows the same plan and fits everything before and after it. Fill in every field of it. Return only JSON with these fields: ' + fields(id).join(', ') + '. They have the same form as before.';
+        else if (why) more = '\n\nYOUR FIRST TRY WAS NOT GOOD ENOUGH: ' + why + '. Write all of it again.';
+        return ask(prompt + more, '', 50000 - (Date.now() - began)).then(function (r) {
+          var d = r.ok ? r.data : null;
+          if (d && id) { var mended = Object.assign({}, have); fields(id).forEach(function (k) { if (d[k]) mended[k] = d[k]; }); d = mended; }
+          var s = d ? checkWhole(d, cast, w.opens, w.data, tries < 2 || Boolean(id && (often[id] > 1 || /the same action|nearly the same/.test(why))), job) : { bad: String(r.error || 'nothing came') };
           if (!s.bad) return { q: s.q, more: s.more, plan: s.plan, opens: s.opens, at: 'q1', truth: w.data.truth || w.data.why || '', done: [], said: '' };
-          return again && Date.now() - began < 32000 ? one(false, r.ok ? s.bad : '') : null;
+          if (d) { have = d; s0 = s.bad; var q = (s0.match(/^q[123]/) || [''])[0]; if (q) often[q] = (often[q] || 0) + 1; } // the same question again and again: then it is good enough without its weakest answer
+          if (!d && ++lost > 1) return null;
+          return (tries > 1 || !d && have) && Date.now() - began < 36000 ? one(d ? tries - 1 : Math.max(tries, 1), d ? s.bad : have && s0) : null;
         });
       }
-      return one(true);
+      return one(4);
     }
     // One step of the written story, in the same form as an answer of Gemini. null = Gemini has to answer this itself
     function wholeStep(w, answer, last, first) {
@@ -378,27 +432,29 @@
       w.at = hit.next; return asks(o);
     }
     // What the child typed is answered by Gemini, and then the written story goes on
-    function wholeHint(w, last) {
+    function wholeHint(w, last, said) {
       var n = w.q[w.at], next = n && n.list[0].next, q = w.q[next];
-      return '\n\nFIRST fill in "about", "does" and "answer" from the child\'s own words alone, as if you did not know what comes now. The plan is no reason to call an idea helpful.\nTHIS STORY HAS A PLAN, and it stays the same whatever the child types: ' + w.plan + '\n' + (last ? '' : 'Three more fields, at the end of the JSON:\n' +
-        '"moves": true when "does" is a real answer to the question that you asked, so the story can go on. false when it is only something small on the side, or when it caused a problem.\n' +
-        (q ? 'When "moves" is true, "says" is the reaction to the child\'s action and also makes clear: ' + (/^q1/.test(w.at) ? w.truth : n.list[0].line) + ' After that the game asks: ' + JSON.stringify(q.ask) + ' When it is false, "says" is only the reaction, and the game asks its question again.\n' : '')) +
+      return (said ? '\n\nTHE NEW IDEA, the only one that is judged now: ' + JSON.stringify(said) + '. What the child typed or chose before is over and was answered already.' : '') + '\n\nFIRST fill in "about", "does" and "answer" from the child\'s own words alone, as if you did not know what comes now. The plan is no reason to call an idea helpful.\nTHIS STORY HAS A PLAN, and it stays the same whatever the child types: ' + w.plan + '\n' + (last ? '' : 'Three more fields, at the end of the JSON:\n' +
+        '"moves": the game asked the child: ' + JSON.stringify(n.ask) + ' This step is only over when ' + (/^q1/.test(w.at) ? 'the ' + J.who + ' did something that brings out the reason, by asking, looking or listening' : 'the ' + J.who + ' did something with the same result as this: ' + JSON.stringify(n.list[0].you || n.list[0].say)) + '. true when "does", by itself and right now, brings the story there. false when the ' + J.who + ' only asks about something that is known already, does something small on the side, or causes a problem. A nice idea that does not get there is false.\n' +
+        (q ? 'When "moves" is true, "says" is the reaction to the child\'s action and also makes clear: ' + (/^q1/.test(w.at) ? w.truth : n.list[0].line) + ' After that the game asks: ' + JSON.stringify(q.ask) + ' When it is false, "says" is only the reaction to what was typed. It never complains that something was asked before, and the game asks its question again.\n' : '')) +
         '"you": one short sentence for the end of the story, beginning with "You": what the child did here and what it did for a person.\n"tip": one short sentence of advice for next time, if it caused a problem.';
     }
-    function wholeTyped(w, d, last, strange) {
+    function wholeTyped(w, d, last, strange, said) {
+      if (d && !/^q1/.test(w.at) && /\b(ask|find out|wonder)\b.*\b(what|why|how|who|where)\b/i.test(said || '')) { d.moves = false; if (d.answer === 'mistake') d.answer = 'helps'; } // to ask about it once more is kind, but nothing is done yet
+      if (last && w.agreed && d) d.answer = 'helps'; // it was judged already, and the ending does not judge it a second time
       // Not one word belongs to the story, and it is no answer to the question either: nothing happens
       if (strange && d && /^(helps|mistake)$/.test(d.answer) && String(d.moves) !== 'true' && !last) { d.answer = 'off'; return d; }
       if (!d || !/^(helps|mistake|unkind)$/.test(d.answer) || /^\W*none\W*$/i.test(String(d.about || ''))) return d;
-      var ends = !last && d.answer === 'helps' && String(d.moves) === 'true' && w.q[w.at].list[0].next === 'end'; w.finish = ends; if (ends) return d; // a real answer to the last question: now the ending is written
+      var ends = !last && d.answer === 'helps' && String(d.moves) === 'true' && w.q[w.at].list[0].next === 'end'; w.finish = w.agreed = ends; if (ends) return d; // a real answer to the last question: now the ending is written
       var bad = d.answer !== 'helps', you = clean(d.you, 230); if (/^You\b/.test(you)) w.done.push({ you: you, wrong: bad, tip: clean(d.tip, 230) });
-      if (last || bad) return d; // it has to be put right first, with the questions of Gemini
-      if (d.moves === true || String(d.moves) === 'true') { w.at = w.q[w.at].list[0].next; }
+      if (last) return d;
+      if (!bad && (d.moves === true || String(d.moves) === 'true')) { w.at = w.q[w.at].list[0].next; }
       var q = w.q[w.at]; d.whole = true; d.question = q.ask; d.choices = q.list.map(function (c) { return c.say; }); d.solved = /^q3/.test(w.at); return d;
     }
 
     // Our own check comes first, and Gemini is not asked. '' means that Gemini may read it.
     function ownCheck(text) { return notSure(text) ? 'unsure' : needsHelp(text) ? 'help' : isPrivate(text) ? 'private' : hurts(text) ? 'unsafe' : ''; }
-    return { newWords: newWords, told: told, EXAMPLE: EXAMPLE, restPrompt: restPrompt, checkWhole: checkWhole, writeWhole: writeWhole, wholeStep: wholeStep, wholeHint: wholeHint, wholeTyped: wholeTyped, LEFT: LEFT, WHOLE: WHOLE, MOST_TURNS: MOST_TURNS, LAND: LAND, LANGUAGE: LANGUAGE, CLEAR: CLEAR, FACES: FACES, OWN_LIFE: OWN_LIFE, NEED_HELP: NEED_HELP, NOT_SURE: NOT_SURE, NOT_ABOUT: NOT_ABOUT, NOT_HERE: NOT_HERE, KEEP_PRIVATE: KEEP_PRIVATE,
+    return { plain: plain, newWords: newWords, told: function (d, cast) { return told(d, cast) || strays(d, cast); }, strays: strays, EXAMPLE: EXAMPLE, restPrompt: restPrompt, checkWhole: checkWhole, writeWhole: writeWhole, wholeStep: wholeStep, wholeHint: wholeHint, wholeTyped: wholeTyped, LEFT: LEFT, WHOLE: WHOLE, MOST_TURNS: MOST_TURNS, LAND: LAND, LANGUAGE: LANGUAGE, CLEAR: CLEAR, FACES: FACES, OWN_LIFE: OWN_LIFE, NEED_HELP: NEED_HELP, NOT_SURE: NOT_SURE, NOT_ABOUT: NOT_ABOUT, NOT_HERE: NOT_HERE, KEEP_PRIVATE: KEEP_PRIVATE,
       needsHelp: needsHelp, notSure: notSure, isPrivate: isPrivate, hurts: hurts, ownCheck: ownCheck, sameWords: sameWords, clean: clean, has: has, faceFor: faceFor, ask: ask,
       partOfStory: partOfStory, dull: dull, storyPrompt: storyPrompt, writePrompt: writePrompt, checkStep: checkStep };
   }

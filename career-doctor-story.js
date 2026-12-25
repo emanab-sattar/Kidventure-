@@ -677,15 +677,18 @@
   // ---------------------------------------------------------------
   function skillText(place, age) { var s = skillSet(place, age); return 'THE SKILLS OF THIS STORY. They are fixed, and the whole story exists to practise them.\nMain skill: ' + s.main[0] + '. The doctor ' + s.main[1] + '.\nMini skill 1: ' + s.mini[0][0] + '. The doctor ' + s.mini[0][1] + '.\nMini skill 2: ' + s.mini[1][0] + '. The doctor ' + s.mini[1][1] + '.\nNever name a skill in the story.\n'; }
   function about(id) { var k = root.KidventureKids.list.concat(root.KidventureKids.adults).filter(function (x) { return x.id === id; })[0]; return NAMES[id] + ' (' + they(id).he + ', ' + (root.KidventureKids.list.indexOf(k) >= 0 ? 'a child' : 'a grown-up') + ')'; }
+  // Where the trouble of a new story is, so that not every story is about the same thing. It never comes twice in a row
+  var AREAS = ['the tummy', 'the throat', 'one ear', 'the head', 'the nose', 'the skin', 'the back', 'the feet', 'the eyes', 'the mouth or the teeth', 'sleeping at night', 'being tired all day', 'being thirsty or hot', 'being cold'], area = '';
   function newPlot(place) {
     var can = pickOne(FITS[place].filter(function (c) { return c !== lastCan(); }));
-    return { can: can, limb: can === 'cast' ? limbOf(Math.random() < 0.5) : '', cast: newCast(place, false) };
+    area = /measure|needs/.test(can) ? pickOne(AREAS.filter(function (a) { return a !== area; })) : '';
+    return { can: can, area: area, limb: can === 'cast' ? limbOf(Math.random() < 0.5) : '', cast: newCast(place, false) };
   }
   function helpful() { var F = root.CareerProps || {}; return Object.keys(F).filter(function (id) { return !F[id][4] && OTHER.indexOf(id) < 0 && !/toy|injection|medicine|syrup|pill|tweezers|scissors|knife|puppy|kitten|rabbit|hamster|parrot|turtle|pet|bone|leash|toolbox|cape|pirate|ambulance|frontDesk|waitingSeats/i.test(id); }); }
   function startPrompt(place, age, plot) {
     var P = NAMES[plot.cast[0]], most = { '6-8': 10, '9-10': 15, '11-12': 20 }[age], can = CAN[plot.can], part = partOf(plot.limb);
     return HEADER + 'WRITE THE START OF A NEW STORY.\n\n' + skillText(place, age) + DOCTOR +
-      '\nMake up any problem that a doctor can have in ' + ROOM[place] + ', as long as the child needs these three skills to solve it. ' + (place === 'waiting' ? 'More people need something here, and the doctor cannot do everything at once. ' : '') + 'Choose what is wrong, how it began, and what matters to the patient today. It is a small, everyday thing that children know. The simpler the story, the better.\n' +
+      '\nMake up any problem that a doctor can have in ' + ROOM[place] + ', as long as the child needs these three skills to solve it. ' + (place === 'waiting' ? 'More people need something here, and the doctor cannot do everything at once. ' : '') + 'Choose what is wrong, how it began, and what matters to the patient today. It is a small, everyday thing that children know. The simpler the story, the better.\n' + (plot.area ? 'THIS TIME IT IS ABOUT: ' + plot.area + '. Everything that is wrong has to do with that.\n' : '') +
       (used.length ? 'STORIES THAT WERE PLAYED ALREADY: ' + used.map(function (u) { return u.split('|')[0]; }).concat(newest).slice(-16).join(' / ') + '. This one must be a really different story: another problem, another reason, another question behind it.\n' : '') +
       '\nWHO IS IN THE STORY: the patient ' + about(plot.cast[0]) + (plot.cast.length > 1 ? ', and ' + plot.cast.slice(1).map(about).join(' and ') + (place === 'waiting' ? ', who wait in the same room' : ', who came along') : '') + '. And Dr. Samira. No other names, and nobody else comes in.\n' +
       (asksFirst(plot.can) ? 'AFTER THE START THE DOCTOR ASKS ' + P + ' WHAT HAPPENED. So the start only tells what hurts, and leaves it open how it happened.\nLATER THE CHILD DOES THIS WITH THE HANDS: "' : 'RIGHT AFTER THE START THE CHILD DOES THIS WITH THE HANDS: "') + can[1].replace('{P}', P).replace('{L}', part) + '" It is for ' + can[2].replace('{L}', part) + '. ' + (plot.limb ? 'Only the ' + part + ' is hurt. Never say if it is the left or the right one.' : '') + ' It must be exactly the right thing for this patient, and what the people say must lead to it. Dr. Samira explains it herself with these words: ' + JSON.stringify(OWL[plot.can].replace('{P}', P)) + '\n' +
@@ -695,7 +698,7 @@
       'truth: that one cause, in one sentence. It is a small, human reason that nobody has said yet. It changes what the doctor should do, and the child can find it out by using the main skill.\n' +
       'issue: the problem as everyone in the room can see it, in one plain sentence of ' + most + ' words at most. A child who hears only this sentence can say what the problem is and who needs help. It does not tell the cause.\n' + BASE.LEFT +
       'patient: what ' + P + ' says to the doctor first. It says the issue in ' + P + '\'s own words, so that a child knows at once what is wrong.\npatientMood: one of worried, sad, thinking, bored, confused. Someone with a problem never smiles.\n' +
-      (plot.cast.length > 1 ? 'other: what ' + NAMES[plot.cast[1]] + ' says then. One thing that the doctor did not know, or what ' + NAMES[plot.cast[1]] + ' needs.\n' : '') +
+      (plot.cast.length > 1 ? 'other: what ' + NAMES[plot.cast[1]] + ' says then. What they see now, or a worry or a wish because of the same problem. They do not know what it comes from, and they do not say what happened before it' + (place === 'waiting' ? ', or something small that ' + NAMES[plot.cast[1]] + ' waits for' : '') + '.\n' : '') +
       (plot.can === 'measure' ? 'found: what the three tools show. It fits the facts. heart is good or fast. eyes is good, tired or red. heat is fine, high or low. says = what ' + P + ' says during that check, 7 words at most.\n' : '') +
       (plot.can === 'needs' ? 'needs: 3 things that ' + P + ' needs right now. note = the need, as a doctor writes it down, 3 words and 15 letters at most. item = the one thing from LIST that clearly helps with it, and three different things. Copy its name exactly. When a thing is not in LIST, choose another need. says = Dr. Samira says why it helps, 9 words at most.\nLIST: ' + helpful().join(', ') + '\n' : '') +
       'after: what ' + P + ' says when the job is done. It shows that "part" is over and leads to "left". ' + (plot.can === 'measure' ? 'The three tools only find something out, so nothing feels better because of them: the line says what is known now.' : '') + ' It mentions nothing that was not said in the start.\nafterMood: smile, thinking, worried or surprised.\n' +
@@ -710,6 +713,24 @@
   function near(id, list) {
     function plain(x) { return String(x || '').toLowerCase().replace(/[^a-z]/g, '').replace(/s$/, ''); }
     return list.indexOf(id) >= 0 ? id : list.filter(function (x) { return plain(x) === plain(id); })[0] || id;
+  }
+  // The three tools make nothing better, and nobody speaks about themselves by name
+  // The part of the body which the child takes care of with the hands is the one that hurts
+  var BODY = { hand: /\b(hands?|fingers?|palms?|thumbs?|fists?)\b/i, arm: /\b(arms?|elbows?|wrists?)\b/i, leg: /\b(legs?|knees?|ankles?|shins?)\b/i, foot: /\b(foot|feet|toes?|heels?)\b/i };
+  function otherPart(d, plot) {
+    var job = String(CAN[plot.can].job || '').replace(/with (the|your) hands?/i, ''), part = Object.keys(BODY).filter(function (k) { return BODY[k].test(job); })[0], said = [d.patient, d.issue].join(' ');
+    return part && !BODY[part].test(said) && Object.keys(BODY).some(function (k) { return k !== part && BODY[k].test(said); }) ? 'The child takes care of the ' + part + ' in the picture, so it is the ' + part + ' that hurts, and nothing else.' : '';
+  }
+  function untrue(d, plot) {
+    if (otherPart(d, plot)) return otherPart(d, plot);
+    if (plot.can === 'measure' && /\b(feels?|is|are|am|warm\w*|clean|cool\w*)\b[^.?!]*\b(better|good|nice|clean|warm|cool|cozy|soft)\b|\bhelp(s|ed)\b/i.test(String(d.after))) return 'In "after", nothing feels better yet: the three tools only found something out. The line says what is known now and what is still wrong.';
+    return plot.cast.slice(0, 2).some(function (id, i) { return new RegExp('\\b' + NAMES[id] + '\\b').test(String((i ? d.other : d.patient) || '')); }) && !/^(Mom|Dad|Grandma|Grandpa|Nurse)$/.test(NAMES[plot.cast[1]] || '') ? 'Somebody speaks about themselves by name. People say "I" and "my".' : '';
+  }
+  // What a second try has to do better
+  function faulty(d, plot) {
+    if (d && untrue(d, plot)) return untrue(d, plot);
+    var ok = helpful(), wrong = plot.can === 'needs' ? (Array.isArray(d && d.needs) ? d.needs : []).map(function (n) { return String((n || {}).item || ''); }).filter(function (x) { return ok.indexOf(near(x, ok)) < 0; }) : [];
+    return wrong.length ? 'These are not in LIST: ' + wrong.join(', ') + '. Take other things that are in LIST.' : 'A field was missing, too long, or named somebody who is not in the story.';
   }
   // Gives back a story that can be played, or null
   function checkStart(d, place, age, plot) {
@@ -727,6 +748,7 @@
       if (s.needs.length < 3) bad = true;
     }
     if (plot.limb && againstPicture(s.issue, partOf(plot.limb))) bad = true;
+    if (untrue(d, plot)) bad = true;
     if (bad || !s.title || !s.facts || !s.truth || s.goals.length < 3) return null;
     return s;
   }
@@ -993,20 +1015,20 @@
     // The whole story is written while the child looks at the start and does the work with the hands
     function writeRest(me) { if (me.writing || !me.made || !me.made.begun || o.noAI) return; var mine = me.writing = BASE.writeWhole(me.made.begun).then(function (w) { if (me.writing === mine) me.whole = w; return w; }); }
     // Our own start has a first question already. The written story takes its place only when it is there in time.
-    function inTime(me) { if (!me.made || !me.made.own || !me.writing) return; if (me.whole) me.made.own = ''; else { me.writing = null; me.whole = null; } }
+    function inTime(me) { if (!me.made || !me.made.own || !me.writing) return; if (me.whole !== null) me.made.own = ''; }
     function firstLine(me) { // the question follows right after this line
       var p = me.made.words, l = me.made.askFirst && !me.did.job ? [p.start[1][0] + ':' + p.start[1][2] + '|' + p.start[1][1]] : me.made.askFirst ? [p.acts.job.after] : [p.after[Math.max(0, me.made.stage.keys.indexOf((me.result || {}).key))]], one = spoken(l)[0];
       return { who: one.who, mood: one.mood, line: one.words.join(' ') };
     }
     function getStep(me, answer, last) {
       if (me.writing && me.whole === undefined) return me.writing.then(function () { return getStep(me, answer, last); });
-      var w = me.whole, told = w && BASE.wholeStep(w, answer, last ? { full: me.log.filter(function (l) { return !l.off; }).length >= MOST_TURNS - 1 } : null, answer ? null : firstLine(me));
+      var w = me.whole, told = w && BASE.wholeStep(w, answer, last ? { full: me.log.filter(function (l) { return !l.off; }).length >= MOST_TURNS - 1 + (me.whole ? 3 : 0) } : null, answer ? null : firstLine(me));
       if (told) return Promise.resolve({ step: checkStep(told, tale(me), answer, last), why: '' });
       if (answer && answer.typed && BASE.ownCheck(answer.text)) return Promise.resolve({ step: checkStep({ answer: BASE.ownCheck(answer.text) }, tale(me), answer, false) }); // our own check, Gemini is not asked
-      var g = tale(me), prompt; if (w && answer && w.q[w.at] && answer.typed) g.offers = w.q[w.at].list.filter(function (c) { return me.now.options.some(function (x) { return x.say === c.say; }); }).map(function (c) { return { say: c.say }; }); prompt = storyPrompt(g, answer, last) + (w && answer ? BASE.wholeHint(w, last) : '');
+      var g = tale(me), prompt; if (w && answer && w.q[w.at] && answer.typed) g.offers = w.q[w.at].list.filter(function (c) { return me.now.options.some(function (x) { return x.say === c.say; }); }).map(function (c) { return { say: c.say }; }); prompt = storyPrompt(g, answer, last) + (w && answer ? BASE.wholeHint(w, last, answer.typed ? answer.text : '') : '');
       function one(again, why, first) {
         return ask(prompt + (why ? '\n\nYOUR FIRST TRY WAS NOT GOOD ENOUGH: ' + why : ''), answer && answer.typed ? answer.text : '').then(function (r) {
-          var step = r.ok ? checkStep(w && answer && !(+(r.data || {}).same >= 1) ? BASE.wholeTyped(w, r.data, last, answer.typed && BASE.newWords(answer.text, g)) : r.data, g, answer, last) : null, weak = '';
+          var step = r.ok ? checkStep(w && answer && (last || !(+(r.data || {}).same >= 1)) ? BASE.wholeTyped(w, r.data, last, answer.typed && BASE.newWords(answer.text, g), answer.typed ? answer.text : '') : r.data, g, answer, last) : null, weak = '';
           if (r.ok && !step && again) return one(false, 'Fields were missing, or somebody was named who is not in the story. Fill in every field.');
           if (step && again && !w) weak = dull(step, g);
           if (step && again && step.kind === 'unkind' && step.who === 'teacher') weak = 'After something unkind, the person it touches speaks, not Dr. Samira.';
@@ -1031,7 +1053,7 @@
     // An idea of the child, or a choice that Gemini wrote
     function idea(me, text, typed, end) {
       hush(); quiet(); me.busy = 'Let’s see what happens.'; me.problem = ''; me.draft = ''; show(); root.scrollTo({ top: 0, behavior: 'instant' });
-      var full = me.log.filter(function (l) { return !l.off; }).length >= MOST_TURNS - 1, last = full || Boolean(end) || (Boolean(me.now.solved) && !(typed && me.whole));
+      var full = me.log.filter(function (l) { return !l.off; }).length >= MOST_TURNS - 1 + (me.whole ? 3 : 0), last = full || Boolean(end) || (Boolean(me.now.solved) && !(typed && me.whole));
       getStep(me, { text: text, typed: typed }, last).then(function (r) {
         if (!alive || game !== me) return;
         var s = r.step; if (!s) { lost(me, r.why, function () { idea(me, text, typed); }, text); return; }
@@ -1120,10 +1142,10 @@
       function write() {
         me.busy = 'I’m thinking of a new story for you.'; me.stuck = null; show();
         if (o.noAI) { play(ownStart(id, age)); return; }
-        function one(again) {
-          return ask(startPrompt(id, age, plot), '').then(function (r) {
+        function one(again, why) {
+          return ask(startPrompt(id, age, plot) + (why ? '\n\nYOUR FIRST TRY WAS NOT GOOD ENOUGH: ' + why + ' Write all fields again.' : ''), '').then(function (r) {
             var s = r.ok ? checkStart(r.data, id, age, plot) : null;
-            if ((!s || BASE.told(r.data, plot.cast)) && again && !late && !/log in/i.test(r.error || '')) return one(false).then(function (second) { return second.start || !s ? second : { start: s, data: r.data, why: '' }; });
+            if ((!s || BASE.told(r.data, plot.cast)) && again && !late && !/log in/i.test(r.error || '')) return one(false, !r.ok ? '' : s ? 'The start names the reason already, or "left" is about something new.' : faulty(r.data, plot)).then(function (second) { return second.start || !s ? second : { start: s, data: r.data, why: '' }; });
             return { start: s, data: r.data, why: String(r.error || '') };
           });
         }
