@@ -72,7 +72,8 @@ var HQ_PARTS = {
   bulb: '<path d="M0-11a7 7 0 0 0-4.5 12.4V4h9V1.4A7 7 0 0 0 0-11z" fill="#FFE14D" ' + HQ_THIN + '/><rect x="-4" y="4" width="8" height="5" rx="1.5" fill="#AEB9CC" ' + HQ_THIN + '/><path d="M-2 0l2-3 2 3" fill="none" stroke="#FF9A3D" stroke-width="1.4"/>',
   spring: '<path d="M-6-10h12M-6-10l12 4-12 4 12 4-12 4 12 4M-6 10h12" fill="none" stroke="#4C8DF0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
   screw: '<rect x="-7" y="-11" width="14" height="5" rx="2" fill="#C9D3E3" ' + HQ_THIN + '/><path d="M-3-6h6v12l-3 4-3-4z" fill="#AEB9CC" ' + HQ_THIN + '/><path d="M-3-2l6-2M-3 2l6-2M-3 6l6-2" stroke="#514168" stroke-width="1.2"/>',
-  magnifier: '<circle cx="-2.5" cy="-2.5" r="6.5" fill="#E9F6FF" stroke="#514168" stroke-width="2.6"/><path d="M2.5 2.5l7 7" stroke="#B9845A" stroke-width="4" stroke-linecap="round"/><path d="M-5-4q1-3 4-3" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>',
+  magnifier: '<path d="M2.6 2.6l2.6 2.6" stroke="#514168" stroke-width="3.6"/><path d="M5 5l4.4 4.4" stroke="#514168" stroke-width="6.2" stroke-linecap="round"/><path d="M5 5l4.4 4.4" stroke="#E0A060" stroke-width="3.2" stroke-linecap="round"/>' +
+    '<circle cx="-2.6" cy="-2.6" r="7.4" fill="#FFD23F" ' + HQ_THIN + '/><circle cx="-2.6" cy="-2.6" r="5" fill="#CFEBFF" ' + HQ_THIN + '/><path d="M-5.4-3.2q.4-2.4 2.8-2.7" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>',
   tube: '<path d="M-4-11h8v17a4 4 0 0 1-8 0z" fill="#FFFFFF" ' + HQ_THIN + '/><path d="M-4 0h8v6a4 4 0 0 1-8 0z" fill="#9B6BF2"/><path d="M-5.5-11h11" stroke="#514168" stroke-width="2" stroke-linecap="round"/>',
   wrench: '<path d="M5-11a6 6 0 0 0-6 8l-7 7a2.4 2.4 0 0 0 3.4 3.4l7-7a6 6 0 0 0 8-6l-3.5 3-3-1-1-3z" fill="#9AA3B8" ' + HQ_THIN + '/>'
 };
