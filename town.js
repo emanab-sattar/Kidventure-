@@ -285,16 +285,6 @@ function drawTownArt() {
     '</g></g>' +
     townPlant(154, 204, 0.55) +
 
-    // the tree: a brown trunk with branches and a fluffy green top (tap it: the birds fly)
-    '<g class="adv-tap town-tree" data-tap="tree"><rect x="188" y="82" width="56" height="122" fill="transparent"/>' +
-    '<path d="M208 204q5-24 3-52l-9-12M212 170l-6-8M224 204q-5-24-1-52l8-12M221 166l7-7" fill="#9C6B4B" stroke="#514168" stroke-width="1.4" stroke-linejoin="round"/>' +
-    '<path d="M207 204q5-26 4-58h10q-3 30 3 58z" fill="#9C6B4B" ' + L + '/><path d="M213 196q2-14 1-30M218 190v-12" stroke="#7E5238" stroke-width="1.4" stroke-linecap="round"/>' +
-    '<path d="M211 152l-10-12M221 150l9-11" stroke="#9C6B4B" stroke-width="4" stroke-linecap="round"/>' +
-    '<g class="town-leaves"><circle cx="201" cy="140" r="12" fill="#5DB65C" stroke="#514168" stroke-width="3.2"/><circle cx="231" cy="140" r="12" fill="#5DB65C" stroke="#514168" stroke-width="3.2"/><circle cx="216" cy="124" r="20" fill="#5DB65C" stroke="#514168" stroke-width="3.2"/><circle cx="202" cy="118" r="12" fill="#5DB65C" stroke="#514168" stroke-width="3.2"/><circle cx="230" cy="116" r="12" fill="#5DB65C" stroke="#514168" stroke-width="3.2"/><circle cx="216" cy="100" r="14" fill="#5DB65C" stroke="#514168" stroke-width="3.2"/><circle cx="201" cy="140" r="12" fill="#5DB65C"/><circle cx="231" cy="140" r="12" fill="#5DB65C"/><circle cx="216" cy="124" r="20" fill="#5DB65C"/><circle cx="202" cy="118" r="12" fill="#5DB65C"/><circle cx="230" cy="116" r="12" fill="#5DB65C"/><circle cx="216" cy="100" r="14" fill="#5DB65C"/><circle cx="198" cy="136" r="7.4" fill="#86D46F"/><circle cx="228" cy="136" r="7.4" fill="#86D46F"/><circle cx="213" cy="120" r="12.4" fill="#86D46F"/><circle cx="199" cy="114" r="7.4" fill="#86D46F"/><circle cx="227" cy="112" r="7.4" fill="#86D46F"/><circle cx="213" cy="96" r="8.7" fill="#86D46F"/><circle cx="206" cy="128" r="2.4" fill="#FF8CB8"/><circle cx="226" cy="122" r="2.4" fill="#FF8CB8"/><circle cx="216" cy="142" r="2.4" fill="#FFE066"/><circle cx="232" cy="140" r="2.4" fill="#FF8CB8"/><circle cx="212" cy="104" r="2.2" fill="#FFE066"/></g>' +
-    '<g class="town-bird"><path d="M206 80q3-3 6 0q3-3 6 0" fill="none" stroke="#514168" stroke-width="1.8" stroke-linecap="round"/></g>' +
-    '<g class="town-bird town-bird-2"><path d="M226 76q2.5-2.5 5 0q2.5-2.5 5 0" fill="none" stroke="#514168" stroke-width="1.8" stroke-linecap="round"/></g>' +
-    '</g>' +
-
     // the supermarket (go inside and shop!)
     '<rect x="244" y="124" width="120" height="80" fill="#C7F0D6" ' + L + '/>' +
     '<rect x="240" y="118" width="128" height="9" rx="2" fill="#2FAF6E" ' + L + '/>' +
@@ -312,27 +302,22 @@ function drawTownArt() {
     '<g class="town-door-left"><path d="M254 160h16v44h-16z" fill="#CDEBFD" fill-opacity=".82" stroke="#514168" stroke-width="1.3"/><path d="M258 168l5-5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/></g>' +
     '<g class="town-door-right"><path d="M270 160h16v44h-16z" fill="#CDEBFD" fill-opacity=".82" stroke="#514168" stroke-width="1.3"/><path d="M274 168l5-5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/></g></g>' +
 
+    // the tree, the same one as on the World picture (tap it: the birds fly). It stands in front, so no roof cuts it.
+    '<g class="adv-tap town-tree" data-tap="tree"><rect x="186" y="82" width="56" height="122" fill="transparent"/>' +
+    '<g class="adv-abs" transform="translate(214.5 195.3) scale(.62)"><path d="M-9 -80C-8 -50 -9 -22 -19 14H19C9 -22 8 -50 9 -80Z" fill="#B98560" stroke="#514168" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-3 -52C-3 -38 -4 -26 -6 -14M4 -34C4 -24 5 -16 7 -8" fill="none" stroke="#8F6245" stroke-width="2" stroke-linecap="round"/><g class="town-leaves"><path d="M-30 -76C-52 -74 -58 -98 -44 -108C-52 -126 -36 -144 -20 -139C-14 -158 14 -158 20 -139C36 -144 52 -126 44 -108C58 -98 52 -74 30 -76C22 -64 6 -64 0 -72C-6 -64 -22 -64 -30 -76Z" fill="#7CC98A" stroke="#514168" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-37 -106C-42 -122 -30 -132 -16 -129C-10 -146 8 -147 14 -134C4 -136 -2 -130 -5 -122C-18 -124 -28 -118 -28 -106C-32 -109 -35 -108 -37 -106Z" fill="#A5DFAA"/><path d="M-36 -86C-28 -82 -22 -84 -18 -89M8 -84C16 -79 26 -81 30 -88M14 -112C20 -108 28 -110 31 -116" fill="none" stroke="#5DAE70" stroke-width="2.2" stroke-linecap="round"/><g class="adv-abs" transform="translate(-24 -100)"><g fill="#FFB3CF"><circle cx="0" cy="-2.3" r="2.3"/><circle cx="2.3" cy="-.6" r="2.3"/><circle cx="1.38" cy="1.95" r="2.3"/><circle cx="-1.38" cy="1.95" r="2.3"/><circle cx="-2.3" cy="-.6" r="2.3"/></g><circle r="1.49" fill="#FFE58F"/></g><g class="adv-abs" transform="translate(4 -104)"><g fill="#FFFFFF"><circle cx="0" cy="-2.3" r="2.3"/><circle cx="2.3" cy="-.6" r="2.3"/><circle cx="1.38" cy="1.95" r="2.3"/><circle cx="-1.38" cy="1.95" r="2.3"/><circle cx="-2.3" cy="-.6" r="2.3"/></g><circle r="1.49" fill="#FFE58F"/></g><g class="adv-abs" transform="translate(34 -98)"><g fill="#FFB3CF"><circle cx="0" cy="-2.3" r="2.3"/><circle cx="2.3" cy="-.6" r="2.3"/><circle cx="1.38" cy="1.95" r="2.3"/><circle cx="-1.38" cy="1.95" r="2.3"/><circle cx="-2.3" cy="-.6" r="2.3"/></g><circle r="1.49" fill="#FFE58F"/></g><g class="adv-abs" transform="translate(18 -126)"><g fill="#FFB3CF"><circle cx="0" cy="-2.3" r="2.3"/><circle cx="2.3" cy="-.6" r="2.3"/><circle cx="1.38" cy="1.95" r="2.3"/><circle cx="-1.38" cy="1.95" r="2.3"/><circle cx="-2.3" cy="-.6" r="2.3"/></g><circle r="1.49" fill="#FFE58F"/></g><g class="adv-abs" transform="translate(-4 -86)"><g fill="#FFB3CF"><circle cx="0" cy="-2.3" r="2.3"/><circle cx="2.3" cy="-.6" r="2.3"/><circle cx="1.38" cy="1.95" r="2.3"/><circle cx="-1.38" cy="1.95" r="2.3"/><circle cx="-2.3" cy="-.6" r="2.3"/></g><circle r="1.49" fill="#FFE58F"/></g><g class="adv-abs" transform="translate(-22 -120)"><g fill="#FFFFFF"><circle cx="0" cy="-2.3" r="2.3"/><circle cx="2.3" cy="-.6" r="2.3"/><circle cx="1.38" cy="1.95" r="2.3"/><circle cx="-1.38" cy="1.95" r="2.3"/><circle cx="-2.3" cy="-.6" r="2.3"/></g><circle r="1.49" fill="#FFE58F"/></g></g></g>' +
+    '<g class="town-bird"><path d="M206 80q3-3 6 0q3-3 6 0" fill="none" stroke="#514168" stroke-width="1.8" stroke-linecap="round"/></g>' +
+    '<g class="town-bird town-bird-2"><path d="M226 76q2.5-2.5 5 0q2.5-2.5 5 0" fill="none" stroke="#514168" stroke-width="1.8" stroke-linecap="round"/></g>' +
+    '</g>' +
+
     // the sidewalk and the road
     '<rect x="0" y="204" width="640" height="24" fill="#F1EAFA" ' + L + '/>' +
     advRepeat(16, function (i) { return '<path d="M' + (i * 40 + 20) + ' 204v24" stroke="#DCD2EE" stroke-width="1.3"/>'; }) +
     '<rect x="0" y="228" width="640" height="32" fill="#B3ACCB" ' + L + '/>' +
     advRepeat(8, function (i) { return '<path d="M' + (i * 80 + 20) + ' 245h40" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>'; }) +
 
-    // the fountain in front of the supermarket
-    '<g class="adv-tap town-fountain" data-tap="fountain">' +
-    '<ellipse cx="332" cy="214" rx="36" ry="4.5" fill="#A9D9FA" opacity=".5"/>' +
-    '<path d="M298 198h68v10a5 5 0 0 1-5 5h-58a5 5 0 0 1-5-5z" fill="#E6E0F4" ' + L + '/>' +
-    '<path d="M304 203h56" stroke="#D2C9E8" stroke-width="1.2"/>' +
-    '<ellipse cx="332" cy="198" rx="34" ry="4" fill="#7FD3FA" ' + L + '/>' +
-    '<rect x="328" y="174" width="8" height="24" rx="2" fill="#E6E0F4" ' + L + '/>' +
-    '<path d="M314 174h36l-5 6h-26z" fill="#E6E0F4" ' + L + '/>' +
-    '<ellipse cx="332" cy="174" rx="18" ry="2.8" fill="#7FD3FA" ' + L + '/>' +
-    '<rect x="329.5" y="160" width="5" height="14" rx="2" fill="#E6E0F4" ' + L + '/>' +
-    '<circle cx="332" cy="158" r="4" fill="#A9D9FA" ' + L + '/>' +
-    '<g class="town-jets" fill="none" stroke="#5CC4F5" stroke-width="2.6" stroke-linecap="round">' +
-    '<path class="town-jet" d="M332 155c-6-11-17-5-20 19"/><path class="town-jet" d="M332 155c6-11 17-5 20 19"/>' +
-    '<path class="town-jet" d="M315 174c-6 2-10 9-12 22"/><path class="town-jet" d="M349 174c6 2 10 9 12 22"/></g>' +
-    '<g class="town-sprinkles"><circle cx="306" cy="194" r="1.8" fill="#CDEBFD"/><circle cx="358" cy="194" r="1.8" fill="#CDEBFD"/><circle cx="320" cy="196" r="1.4" fill="#FFFFFF"/><circle cx="344" cy="196" r="1.4" fill="#FFFFFF"/></g>' +
+    // the fountain in front of the supermarket, the same one as on the World picture
+    '<g class="adv-tap town-fountain" data-tap="fountain"><rect x="304" y="184" width="46" height="40" fill="transparent"/>' +
+    '<g class="adv-abs" transform="translate(327 216) scale(.56)"><path d="M-34 -19C-34 0 -26 14 -16 16H16C26 14 34 0 34 -19Z" fill="#EDE7FA" stroke="#514168" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-27 -7C-25 0 -22 5 -18 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><ellipse cy="-19" rx="34" ry="6" fill="#EDE7FA" stroke="#514168" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cy="-18.6" rx="28" ry="3.8" fill="#8AD5FA"/><path d="M-5 -18C-3 -26 -3 -34 -4 -41H4C3 -34 3 -26 5 -18Z" fill="#DCD2F2" stroke="#514168" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-18 -46C-16 -37 -8 -35 0 -35C8 -35 16 -37 18 -46Z" fill="#EDE7FA" stroke="#514168" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cy="-46" rx="18" ry="3.6" fill="#8AD5FA" stroke="#514168" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -50C-9 -56 -7 -64 -2 -63C-1 -63 0 -62 0 -61C0 -62 1 -63 2 -63C7 -64 9 -56 0 -50Z" fill="#FFB3CF" stroke="#514168" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><g fill="none" stroke="#5CC4F5" stroke-width="2.6" stroke-linecap="round"><path class="town-jet" stroke-dasharray="9 3" d="M-15 -46C-23 -44 -24 -32 -24 -20"/><path class="town-jet" stroke-dasharray="9 3" d="M15 -46C23 -44 24 -32 24 -20"/></g></g>' +
     '</g>' +
     townLamp('street', 374, 216, false) +
 
