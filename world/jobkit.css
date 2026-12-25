@@ -69,3 +69,48 @@
 .jg-work{padding:0 10px 14px}
 }
 @media (prefers-reduced-motion:reduce){.jg *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+/* the puzzle table of the bakery and the flower shop */
+.ip{display:flex;align-items:center;justify-content:center;gap:22px;margin:12px 14px 18px;padding:16px;border:3px solid #514168;border-radius:20px;background:#FFFDF8;box-shadow:inset 0 0 0 5px #FFFDF8,inset 0 0 0 7px #E9BE62;color:#514168}
+.ip[hidden]{display:none!important}
+.ip-f{width:100%;height:auto;flex:0 1 440px;min-width:0;touch-action:manipulation}
+.ip-f [role=button]{cursor:pointer;outline:none}
+.ip-f [role=button]:focus-visible{filter:drop-shadow(0 0 3px #3F78B5) drop-shadow(0 0 2px #3F78B5)}
+.ip>div{display:grid;justify-items:center;gap:11px;flex:0 0 318px;min-width:0}
+.ip-r{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px}
+.ip .ip-t{display:grid;justify-items:center;align-content:center;gap:1px;width:73px;min-height:70px;padding:5px 2px;border:2.5px solid #514168;border-radius:15px;background:#fff;box-shadow:0 3px 0 rgba(81,65,104,.3);box-sizing:border-box;font-size:14px;line-height:1.1}
+.ip .ip-t.is-on{background:#FFE9A6;outline:3px solid #F2B84B}
+.ip .ip-t:disabled{opacity:.4;box-shadow:none}
+.ip-t b{font-weight:600}
+.ip-bits .ip-t{width:auto!important;min-width:54px;min-height:54px!important;padding:7px!important}
+.ip-two{display:grid;gap:5px}
+.ip .ip-less{min-height:32px;padding:0;border:2.5px solid #514168;border-radius:12px;background:#FFF3DC;font-size:16px;font-weight:700}
+.ip .ip-less:disabled{border-color:#CFC6DA;background:#fff;color:#8A7F9C;opacity:1}
+.ip .ip-seg button{min-height:38px;padding:4px 13px;border:2.5px solid #514168;border-radius:19px;background:#fff;font-size:15px;font-weight:600}
+.ip .ip-seg button[aria-pressed=true]{background:#CDB9F2}
+.ip .ip-go{min-height:44px;padding:6px 24px;border:3px solid #514168;border-radius:18px;background:linear-gradient(#FFE08A,#FFC94A);font-size:18px;font-weight:700;box-shadow:0 4px 0 #C98F2E}
+.ip .ip-go.is-plain{background:#fff;box-shadow:0 4px 0 rgba(81,65,104,.3)}
+.ip .ip-go:disabled{background:#EEE9F3;color:#8A7F9C;box-shadow:none}
+.ip p{margin:0;font-size:16px;font-weight:600;text-align:center}
+.ip p.ip-big{font-size:20px;font-weight:700}
+.ip-w{display:grid;gap:6px;width:100%;margin:0;padding:0;list-style:none}
+.ip-w li{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border:2.5px solid #514168;border-radius:14px;background:#fff;font-size:15.5px;font-weight:600;line-height:1.15}
+.ip-w i{flex:none;box-sizing:border-box;width:16px;height:16px;border:2.5px solid #514168;border-radius:50%;background:#fff}
+.ip-w .is-ok{background:#DDF4E2}.ip-w .is-ok i{background:#57B877}
+.ip-w .is-no{background:#FFE1DB}.ip-w .is-no i{background:#F4766F}
+.ip-w .is-eye{background:#EAF3FD}.ip-w .is-eye i{background:#8DB6F4}
+.is-puzzle .bk-work,.is-puzzle .fl-work,.is-puzzle .bk-give,.is-puzzle .fl-give,.is-puzzle .bk-in,.is-puzzle .fl-front{display:none!important}
+/* five or six cards sit in two even rows */
+.ip-r:not(.ip-bits):has(>:nth-child(5):last-child),.ip-r:not(.ip-bits):has(>:nth-child(6):last-child){max-width:250px}
+@media (max-width:860px){.ip{gap:14px;padding:14px}.ip>div{flex-basis:300px}}
+@media (max-width:720px){.ip{flex-direction:column;gap:11px;margin:4px 10px 16px;padding:12px}.ip-f{flex:none}.ip>div{flex:none;width:100%}.ip-w{max-width:330px;gap:5px}.ip-w li{padding-block:4px;font-size:15px}.ip>div{gap:9px}.ip .ip-t{min-height:60px;padding:3px 2px}.ip .ip-t svg{max-height:38px}.ip .ip-bits svg{max-height:none}}
+/* friends at the puzzle table smile, and jump when everyone is happy */
+.ip-f .bk-worry,.ip-f .bk-open{display:none}
+/* the pipes turn, the building plan is a small grid */
+.ip-spin{animation:ip-spin .22s ease-out}@keyframes ip-spin{from{transform:rotate(-90deg)}}
+@media (prefers-reduced-motion:reduce){.ip-spin{animation:none}}
+.ip-plan{display:grid;grid-template-columns:repeat(var(--n),46px);gap:5px;padding:7px;border:2.5px solid #514168;border-radius:15px;background:#E9D3B0}
+.ip .ip-plan button{height:42px;padding:0;border:2.5px solid #514168;border-radius:10px;background:#fff;font-size:18px;font-weight:700}
+.ip .ip-plan .is-up{background:#FFE9A6}
+.ip p.ip-front{margin-top:-7px;font-size:14px}
+/* very narrow phones: the day, the dots and the coins fit on one line */
+@media (max-width:360px){.bk .bk-day,.fl .fl-day,.jg .jg-day,.bk .bk-purse,.fl .fl-purse,.jg .jg-purse{min-width:0;padding-inline:8px;font-size:15px;white-space:nowrap}.bk .bk-dots,.fl .fl-dots,.jg .jg-dots{padding-inline:7px;gap:4px}.bk .bk-top,.fl .fl-top,.jg .jg-top{padding-inline:6px;gap:5px}}

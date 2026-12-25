@@ -1,7 +1,79 @@
 // Hoot's Building Yard: read the drawing, design the house, then build and test something for the whole town. In the evening the little street lights up.
 // One short day of 5 customers, then it is closed for 12 hours (jobkit.js).
+
+// ----- the two puzzle customers: the water pipes, and a building seen from two sides. They get harder every day -----
+var ARCHITECT_GAMES = (function () {
+  var P = JOB.puzzle, A = ART, K = A.K, M = P.M, S = P.S, p = A.p, r = A.r, c = A.c, e = A.e, ln = A.ln, at = A.at, many = A.many, any = JOB.any, shuffle = JOB.shuffle, T = P.text;
+  var GO = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // up, right, down, left. A pipe is four numbers: 1 = open on that side
+
+  // === the pipes: they start as one working net, then every piece is turned ===
+  function turned(a) { return [a[3], a[0], a[1], a[2]]; }
+  function wet(q) { var on = {}, l = [q.from]; on[q.from] = 1; while (l.length) { var i = l.pop(); GO.forEach(function (g, k) { var x = i % q.w + g[0], y = Math.floor(i / q.w) + g[1], j = y * q.w + x; if (x < 0 || y < 0 || x >= q.w || y >= q.h || on[j]) return; if (q.pipe[i][k] && q.pipe[j][(k + 2) % 4]) { on[j] = 1; l.push(j); } }); } return on; }
+  var pipes = {
+    make: function (d) {
+      var w = d < 3 ? 3 : d < 6 ? 4 : d < 10 ? 5 : d < 15 ? 6 : 7, h = d < 4 ? 2 : d < 13 ? 3 : 4, n = w * h, q = { kind: 'pipes', w: w, h: h, text: 'Our houses have no water! Can you join the pipes?' };
+      do { q.pipe = Array.from({ length: n }, function () { return [0, 0, 0, 0]; }); q.from = any(h) * w; var got = [q.from], seen = {}; seen[q.from] = 1;
+        while (got.length < n) { var i = got[any(2) ? got.length - 1 : any(got.length)], k = any(4), x = i % w + GO[k][0], y = Math.floor(i / w) + GO[k][1], j = y * w + x; if (x < 0 || y < 0 || x >= w || y >= h || seen[j] || q.pipe[i].filter(Boolean).length > 2) { if (got.every(function (m) { return q.pipe[m].filter(Boolean).length > 2; })) break; continue; } q.pipe[i][k] = 1; q.pipe[j][(k + 2) % 4] = 1; seen[j] = 1; got.push(j); }
+        q.home = q.pipe.map(function (a, m) { return a.filter(Boolean).length === 1 && m !== q.from ? 1 : 0; });
+      } while (got.length < n || q.home.reduce(function (a, b) { return a + b; }, 0) < 2);
+      q.answer = q.pipe.map(function (a) { return a.slice(); });
+      do { q.pipe = q.pipe.map(function (a, m) { for (var t = m === q.from && d < 3 ? 0 : any(4); t; t--) a = turned(a); return a; }); } while (this.dry(q) < Math.min(2, n / 3)); return q;
+    },
+    dry: function (q) { var on = wet(q); return q.home.filter(function (x, i) { return x && !on[i]; }).length; },
+    draw: function (q, api, spun) {
+      var G = Math.min(68, 200 / q.h, 420 / q.w), ox = 220 - q.w * G / 2, oy = 112 - q.h * G / 2, on = wet(q), all = q.home.filter(Boolean).length, dry = this.dry(q), art = r(0, 0, 440, 224, 0, '#BFE0AE', '') + many(14, function (i) { return ln('M' + (14 + i * 32) + ' ' + (12 + A.mix(i, 3) * 200) + ' l-2 -5 m5 5 l2 -5', '#8CC47F', 2); }) + r(ox - 7, oy - 7, q.w * G + 14, q.h * G + 14, 12, '#C99A6B', S);
+      art += q.pipe.map(function (a, i) {
+        var x = ox + (i % q.w + .5) * G, y = oy + (Math.floor(i / q.w) + .5) * G, z = G / 60, f = on[i] ? '#6FC0F0' : '#E4DFEA', arms = a.map(function (o, k) { return o ? 'M0 0 L' + GO[k][0] * 29 + ' ' + GO[k][1] * 29 : ''; }).join(' ');
+        return P.tap('data-id="p' + i + '" data-pipe="' + i + '"', (i === q.from ? 'Water tower' : q.home[i] ? 'House' : 'Pipe') + (on[i] ? ', has water' : ', dry') + '. Open: ' + a.map(function (o, k) { return o ? ['up', 'right', 'down', 'left'][k] : ''; }).filter(Boolean).join(', ') + '. Tap to turn', r(x - G / 2 + 1.5, y - G / 2 + 1.5, G - 3, G - 3, 7, on[i] ? '#F3E3C4' : '#E3C79A', '') + at(x, y, z, '<g' + (spun === i ? ' class="ip-spin"' : '') + '>' + ln(arms, K, 17) + ln(arms, f, 11) + (q.home[i] || i === q.from ? '' : c(0, 0, 5.5, f, '')) + '</g>' +
+          (i === q.from ? p('M-13 21 L-9 2 M13 21 L9 2', 'none', S) + r(-17, -20, 34, 24, 6, '#6FC0F0', S) + p('M-20 -18 L0 -31 L20 -18 Z', '#F9937F', S) + ln('M-9 -9 q4 -4 9 0 t9 0', '#fff', 2.6) : q.home[i] ? r(-15, -8, 30, 24, 3, on[i] ? '#FFF6D8' : '#EDE7F3', S) + p('M-20 -6 L0 -24 L20 -6 Z', on[i] ? '#F9937F' : '#B9AFCB', S) + r(-5, 2, 10, 14, 2, on[i] ? '#FFCF5C' : '#CFC6DA', M) : '')));
+      }).join('');
+      api.draw(P.field(art, 'Water pipes and ' + all + ' houses'), '<p class="ip-big">' + (all - dry) + ' of ' + all + ' houses have water</p>' + P.wishes([['Tap a piece to turn it', 'is-eye'], ['Start at the water tower', 'is-eye']]) + (dry ? '' : '<p>Splash! It works!</p>'));
+      if (spun === undefined) api.hint('Turn the pieces so the water reaches every house.');
+    },
+    tap: function (q, api, b) { var i = Number(b.pipe), was = this.dry(q); q.pipe[i] = turned(q.pipe[i]); api.tone(api.SOUND.pop); this.draw(q, api, i); var now = this.dry(q); if (!now) api.win('Water for everyone! Thank you!'); else api.hint(now < was ? 'Yes! Another house has water.' : 'Follow the blue water. Where does it stop?'); }
+  };
+
+  // === two sides: choose how tall every part is, until it looks right from the front and from the side ===
+  function front(q, g) { return Array.from({ length: q.n }, function (z, x) { var m = 0; for (var y = 0; y < q.n; y++) m = Math.max(m, g[y * q.n + x]); return m; }); }
+  function side(q, g) { return Array.from({ length: q.n }, function (z, k) { var m = 0, y = q.n - 1 - k; for (var x = 0; x < q.n; x++) m = Math.max(m, g[y * q.n + x]); return m; }); }
+  function sum(g) { return g.reduce(function (a, b) { return a + b; }, 0); }
+  var F = ['#F9A08C', '#E57F69', '#FFC4B5'], G2 = ['#8DB6F4', '#6F92D8', '#BCD5FA'];
+  function flat(list, x, y, u, col) { return ln('M' + (x - 6) + ' ' + y + ' h' + (list.length * u + 12), K, 3) + list.map(function (h, i) { return many(h, function (j) { return r(x + i * u, y - (j + 1) * u, u, u, 1.5, col, M); }); }).join(''); }
+  var views = {
+    make: function (d) {
+      var n = d < 4 ? 2 : d < 14 ? 3 : 4, top = d < 3 ? 2 : d < 9 ? 3 : 4, q = { kind: 'views', n: n, top: top, count: d > 4, pick: 0, text: d > 4 ? 'Can you build this with just enough blocks?' : 'Can you build this? Here are two pictures of it.' }, g, tries = 0;
+      do { g = Array.from({ length: n * n }, function () { return any(3) ? any(top) + (any(3) ? 1 : 0) : 0; }); tries++; } while (tries < 400 && (Math.max.apply(0, g) !== top || front(q, g).indexOf(0) >= 0 || side(q, g).indexOf(0) >= 0 || new Set(front(q, g).concat(side(q, g))).size < 2 || sum(g) > n * n * 1.5 + (d > 8 ? 2 : 0)));
+      if (Math.max.apply(0, g) !== top || front(q, g).indexOf(0) >= 0 || side(q, g).indexOf(0) >= 0) return this.make(d);
+      q.answer = g; q.front = front(q, g); q.side = side(q, g); q.blocks = sum(g); q.now = Array(n * n).fill(0); return q;
+    },
+    draw: function (q, api, bad) {
+      var n = q.n, a = [0, 0, 25, 21, 17][n], b = a * .5, h = Math.min(a * 1.05, 128 / (q.top + n * .5)), cx = 116, cy = 196 - 2 * n * b, art = r(0, 0, 440, 224, 0, '#CDE9F8', '') + A.cloud(52, 30, 1) + A.cloud(190, 22, .8) + r(0, 128, 440, 96, 0, '#A9D9A2', '');
+      function Q(x, y, z) { return (cx + (x - y) * a).toFixed(1) + ' ' + (cy + (x + y) * b - z * h).toFixed(1); }
+      art += p('M' + Q(-.3, -.3, 0) + ' L' + Q(n + .3, -.3, 0) + ' L' + Q(n + .3, n + .3, 0) + ' L' + Q(-.3, n + .3, 0) + ' Z', '#E9D3B0', S); for (var k = 1; k < n; k++) art += ln('M' + Q(k, 0, 0) + ' L' + Q(k, n, 0) + ' M' + Q(0, k, 0) + ' L' + Q(n, k, 0), '#C9A56F', 2);
+      for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) for (var z = 0; z < q.now[y * n + x]; z++) art += p('M' + Q(x, y + 1, z) + ' L' + Q(x + 1, y + 1, z) + ' L' + Q(x + 1, y + 1, z + 1) + ' L' + Q(x, y + 1, z + 1) + ' Z', F[0], M) + p('M' + Q(x + 1, y + 1, z) + ' L' + Q(x + 1, y, z) + ' L' + Q(x + 1, y, z + 1) + ' L' + Q(x + 1, y + 1, z + 1) + ' Z', G2[0], M) + p('M' + Q(x, y, z + 1) + ' L' + Q(x + 1, y, z + 1) + ' L' + Q(x + 1, y + 1, z + 1) + ' L' + Q(x, y + 1, z + 1) + ' Z', '#FFF3D6', M);
+      art += T(48, 214, 17, 'Front') + T(188, 214, 17, 'Side');
+      [['front', 'Front', front(q, q.now), F[0]], ['side', 'Side', side(q, q.now), G2[0]]].forEach(function (v, i) { var X = 234 + i * 99, u = Math.min(20, 74 / n, 84 / q.top), ok = q[v[0]].join() === v[2].join(); art += r(X, 14, 93, 134, 10, '#FFFDF5', S) + T(X + 46, 36, 18, v[1]) + flat(q[v[0]], X + 46.5 - n * u / 2, 136, u, v[3]) + r(X + 8, 158, 77, 26, 12, ok ? '#DDF4E2' : bad ? '#FFE1DB' : '#fff', M) + T(X + 46, 177, 16, ok ? 'Matches!' : 'Not yet'); });
+      var used = sum(q.now);
+      api.draw(P.field(art, 'Your building and two pictures of it'), '<p>Tap a square to make it taller</p><div class="ip-plan" style="--n:' + n + '">' + q.now.map(function (v, i) { return '<button type="button" data-id="v' + i + '" data-spot="' + i + '" aria-label="Row ' + (Math.floor(i / n) + 1) + ', place ' + (i % n + 1) + ': ' + v + ' tall"' + (v ? ' class="is-up"' : '') + '>' + v + '</button>'; }).join('') + '</div><p class="ip-front">Front</p>' + (q.count ? '<p>Blocks: <b>' + used + '</b> (at most ' + q.blocks + ')</p>' : '') + '<div class="ip-r"><button type="button" class="ip-go is-plain" data-id="clear" data-clear' + (used ? '' : ' disabled') + '>Start over</button>' + P.go('Check it!', !used) + '</div>');
+      if (!used) api.hint('This is your building from above. Tap a square!');
+    },
+    tap: function (q, api, b) {
+      if ('clear' in b) q.now = q.now.map(function () { return 0; });
+      else if (b.spot) { var v = q.now[b.spot]; q.now[b.spot] = v >= q.top ? 0 : v + 1; api.hint(v >= q.top ? 'Back to zero.' : 'Look at both pictures. Do they match?'); }
+      else {
+        var f = q.front.join() === front(q, q.now).join(), s = q.side.join() === side(q, q.now).join(), used = sum(q.now);
+        if (!f || !s) { this.draw(q, api, 1); api.oops(!f ? 'From the front it looks different. Compare the towers from left to right.' : 'The front is right! Now look at it from the side.'); return; }
+        if (q.count && used > q.blocks) { api.oops('It looks right! But you used ' + (used - q.blocks) + ' too many. What can you take away?'); return; }
+        api.win('It looks just like my pictures!'); return;
+      }
+      api.tone(api.SOUND.pop); this.draw(q, api);
+    }
+  };
+  return { pipes: pipes, views: views, turned: turned, front: front, side: side };
+})();
+
 function startArchitect(box) {
-  var A = ART, H = HOUSES, K = A.K, T = A.T, M = H.M, S = H.S, p = A.p, r = A.r, c = A.c, e = A.e, at = A.at, ln = A.ln, many = A.many, any = JOB.any, shuffle = JOB.shuffle, SOUND = JOB.SOUND, tone = JOB.tone, keys = Object.keys;
+  var GAMES = ARCHITECT_GAMES, A = ART, H = HOUSES, K = A.K, T = A.T, M = H.M, S = H.S, p = A.p, r = A.r, c = A.c, e = A.e, at = A.at, ln = A.ln, many = A.many, any = JOB.any, shuffle = JOB.shuffle, SOUND = JOB.SOUND, tone = JOB.tone, keys = Object.keys;
   var FONT = 'font-family="Fredoka,sans-serif" font-weight="600"', STREET = JOB.world ? JOB.world.prefix + 'street' : 'kidventure-architect-street';
 
   var SHAPES = { cottage: ['Cottage', 1], tall: ['Tall house', 1], family: ['Family house', 1], tower: ['Star tower', 1], tree: ['Tree house', 2], lake: ['Lake house', 3] };
@@ -37,7 +109,7 @@ function startArchitect(box) {
   function street() { try { var l = JSON.parse(localStorage.getItem(STREET)); return Array.isArray(l) ? l.filter(function (q) { return q && (H.SHAPE[q.shape] || H.TOWN[q.town]); }) : []; } catch (err) { return []; } }
   function open(list) { return keys(list).filter(function (k) { return (list[k].day || list[k][1]) <= s.day; }); }
 
-  // ----- the day: four houses, then something for the whole town -----
+  // ----- the day: two houses and two puzzles, then something for the whole town -----
   function need(kind) { var q = { kind: kind, look: {} }, d = s.day; q.like = d > 1 && (d > 4 || any(2)) ? keys(CNAME)[any(6)] : ''; q.roof = d > 6 ? keys(RNAME)[any(5)] : ''; q.grow = d > 2 && (d > 5 || any(2)) ? ['roses', 'fence', 'pond'][any(kind === 'boat' || kind === 'fish' ? 2 : 3)] : ''; q.text = NEEDS[kind].says + (q.like && q.grow ? ' I like ' + CNAME[q.like].toLowerCase() + ' walls and ' + { roses: 'roses', fence: 'a fence', pond: 'a pond' }[q.grow] + '.' : q.like ? ' I like ' + CNAME[q.like].toLowerCase() + ' walls.' : q.grow ? ' I want ' + { roses: 'roses', fence: 'a fence', pond: 'a pond' }[q.grow] + '.' : '') + (q.roof ? ' And a ' + RNAME[q.roof].toLowerCase() + ' roof!' : ''); return q; }
   function drawing(kind) {
     var d = s.day, q = { kind: kind }, a, b;
@@ -45,12 +117,15 @@ function startArchitect(box) {
     if (kind === 'scale') { q.each = d < 2 ? 2 : d < 4 ? [2, 3][any(2)] : (d < 6 ? [2, 3, 5, 10] : d < 8 ? [3, 4, 5, 6] : [d - 3, d - 2, d - 1])[any(d < 8 ? 4 : 3)]; q.n = 3 + any(d < 3 ? 3 : 4) + (d > 6 ? 1 : 0); a = q.right = q.each * q.n; b = [a + q.each, a - q.each, q.each + q.n, a + 1].filter(function (x, i, l) { return x !== a && l.indexOf(x) === i; }); q.opts = shuffle([a].concat(shuffle(b).slice(0, d < 6 ? 2 : 3))); }
     return q;
   }
+  // two customers bring a puzzle, the others want something new
+  function puzzle(q) { work.innerHTML = '<div class="ip"></div>'; JOB.puzzle.start(work.firstChild, GAMES[q.kind], q.game, { hint: kit.hint, save: kit.save, tone: tone, SOUND: SOUND, win: function (t, ok) { clean = ok; q.solved = 1; win(t); } }); }
+  function mixed(list) { var g = shuffle(['pipes', 'views']).map(function (k) { var x = GAMES[k].make(s.day); return { kind: k, game: x, text: x.text, look: {} }; }), l = [list[0], g[0]].concat(shuffle([list[1], g[1]])); return s.day > 1 ? shuffle(l) : l; }
   function begin() {
     if (s.cast.length !== 5 || s.ask.length !== 5) {
-      var t = open(NEEDS), fresh = t.filter(function (k) { return NEEDS[k].day === s.day && s.day > 1; })[0], set = shuffle(t).slice(0, 4), d = shuffle(['shapes', 'scale', s.day > 5 ? ['shapes', 'scale'][any(2)] : '', '']); if (fresh && set.indexOf(fresh) < 0) set[any(4)] = fresh;
+      var t = open(NEEDS), fresh = t.filter(function (k) { return NEEDS[k].day === s.day && s.day > 1; })[0], set = shuffle(t).slice(0, 2), d = shuffle(['shapes', 'scale']); if (fresh && set.indexOf(fresh) < 0) set[any(2)] = fresh;
       var big = s.day % 2 ? 'bridge' : 'tower', q = { kind: 'town', town: big, text: big === 'bridge' ? 'The river is in our way! Can you build a bridge?' : 'Our town needs a clock tower. But it is so windy here!' };
       if (big === 'bridge') { var n = s.day < 4 ? 3 : s.day < 7 ? 4 : 5; q.need = Array(n).fill(1); q.need[s.day < 2 ? 1 : any(n)] = 2; if (s.day > 4) shuffle(q.need.map(function (x, i) { return i; })).slice(0, s.day < 9 ? 2 : 3).forEach(function (i) { q.need[i] = 2; }); if (s.day > 8 && any(2)) q.need[q.need.indexOf(1)] = 0; q.sticks = q.need.reduce(function (a, b) { return a + b; }, 0) + (s.day < 3 ? 1 : 0); } else { n = s.day < 3 ? 3 : s.day < 6 ? 4 : s.day < 8 ? 5 : 6; do { q.blocks = shuffle(Array.from({ length: n }, function (x, i) { return i; })); } while (q.blocks.every(function (x, i) { return x === n - 1 - i; })); }
-      s.cast = shuffle(ANIMALS.names.map(function (n, i) { return i; })).slice(0, 5); s.ask = set.map(function (k, i) { var q = need(k); q.plan = drawing(d[i]); return q; }).concat(q); s.done = []; kit.save();
+      s.cast = shuffle(ANIMALS.names.map(function (n, i) { return i; })).slice(0, 5); s.ask = mixed(set.map(function (k, i) { var q = need(k); q.plan = drawing(d[i]); return q; })).concat(q); s.done = []; kit.save();
     }
     kit.top(); next();
   }
@@ -62,7 +137,7 @@ function startArchitect(box) {
   async function next() {
     now = s.done.length; clean = true; busy = false; kit.ready = false; kit.say(''); work.innerHTML = '<div class="ac-desk"></div>'; kit.hint('Next customer!'); var q = s.ask[now];
     guest.innerHTML = at(PX, PY, .8, ANIMALS.draw(s.cast[now])); drawLot(); face('is-in'); tone(SOUND.bell); await kit.wait(500); kit.say(q.text);
-    if (q.kind === 'town') TOWN[q.town](q); else if (q.planned || !q.plan || !PLAN[q.plan.kind]) design(q); else PLAN[q.plan.kind](q.plan, function (t) { planned(q, t); }); kit.ready = true;
+    if (q.kind === 'town') TOWN[q.town](q); else if (q.game) puzzle(q); else if (q.planned || !q.plan || !PLAN[q.plan.kind]) design(q); else PLAN[q.plan.kind](q.plan, function (t) { planned(q, t); }); kit.ready = true;
   }
   async function planned(q, t) { busy = true; tone(SOUND.good); kit.hint(t); q.planned = 1; kit.save(); work.querySelectorAll('button').forEach(function (b) { b.disabled = true; }); await kit.wait(1100); busy = false; design(q); }
   function desk(html, tip) { work.innerHTML = '<div class="ac-desk">' + html + '</div>'; kit.hint(tip); }
@@ -170,12 +245,12 @@ function startArchitect(box) {
 
   // ----- the evening: every house the child ever built stands on one street, and the lights come on -----
   async function evening() {
-    kit.ready = false; var over = kit.q('.jg-over'), fresh = s.ask.map(function (q) { return q.town ? { town: q.town } : q.look; }), all = street().concat(fresh).slice(-30), W = 232, w = all.length * W + 20, first = all.length - 5;
+    kit.ready = false; var over = kit.q('.jg-over'), fresh = s.ask.filter(function (q) { return !q.game; }).map(function (q) { return q.town ? { town: q.town } : q.look; }), all = street().concat(fresh).slice(-30), W = 232, w = Math.max(all.length * W + 20, 790), gap = (w - all.length * W - 20) / 2, first = all.length - fresh.length;
     try { localStorage.setItem(STREET, JSON.stringify(all)); } catch (err) {}
-    over.innerHTML = '<div class="jk-card ac-street" role="dialog" aria-label="Your little street"><h3>Your little street</h3><div class="ac-row" tabindex="0" aria-label="All your houses. Scroll to see more."><svg viewBox="0 0 ' + w + ' 272" style="width:' + w * .84 + 'px" aria-hidden="true">' + A.grad('ace', '#B7C5F2', '#FFDDB8') + r(0, 0, w, 272, 0, 'url(#ace)', '') + many(all.length * 2, function (i) { return at(30 + i * 116 + A.mix(i, 3) * 40, 16 + A.mix(i, 6) * 34, .45, p(A.star, '#FFF6D6', '')); }) + '<path d="M0 206' + many(all.length + 1, function (i) { return ' q' + W / 4 + ' -26 ' + W / 2 + ' 0 t' + W / 2 + ' 0'; }) + ' V272 H0 Z" fill="#A9D6A8"/>' + r(0, 224, w, 48, 0, '#93CB93', '') + r(0, 250, w, 22, 0, '#E9D3B0', '') + ln('M0 250 H' + w, '#C9A56F', 2.6) + ln('M8 261 H' + w, '#fff', 3).replace('/>', ' stroke-dasharray="18 16"/>') +
-      all.map(function (q, i) { var x = 10 + W * (i + .5); return '<g class="ac-home" style="--d:' + Math.max(0, i - first) * .55 + 's">' + '<g class="ac-shine">' + A.glow('acg' + i, x, 176, 112, '#FFE9A0', .95) + '</g>' + at(x, 230, .84, q.town ? H.TOWN[q.town]() : H.lot(q)) + '</g>' + (i ? ln('M' + (x - W / 2) + ' 246 V176', K, 5) + ln('M' + (x - W / 2) + ' 246 V176', '#6F92D8', 2.4) + c(x - W / 2, 171, 8, '#FFF1B0', S) : ''); }).join('') + '</svg></div><p class="ac-name" aria-live="polite">' + (all.length > 5 ? 'You have built ' + all.length + ' things here!' : 'You built all of this today!') + '</p><button type="button" class="jk-go" data-night disabled>Good night!</button></div>';
+    over.innerHTML = '<div class="jk-card ac-street" role="dialog" aria-label="Your little street"><h3>Your little street</h3><div class="ac-row" tabindex="0" aria-label="All your houses. Scroll to see more."><svg viewBox="0 0 ' + w + ' 272" style="width:' + w * .84 + 'px" aria-hidden="true">' + A.grad('ace', '#B7C5F2', '#FFDDB8') + r(0, 0, w, 272, 0, 'url(#ace)', '') + many(Math.ceil(w / 116), function (i) { return at(30 + i * 116 + A.mix(i, 3) * 40, 16 + A.mix(i, 6) * 34, .45, p(A.star, '#FFF6D6', '')); }) + '<path d="M0 206' + many(Math.ceil(w / W) + 1, function (i) { return ' q' + W / 4 + ' -26 ' + W / 2 + ' 0 t' + W / 2 + ' 0'; }) + ' V272 H0 Z" fill="#A9D6A8"/>' + r(0, 224, w, 48, 0, '#93CB93', '') + r(0, 250, w, 22, 0, '#E9D3B0', '') + ln('M0 250 H' + w, '#C9A56F', 2.6) + ln('M8 261 H' + w, '#fff', 3).replace('/>', ' stroke-dasharray="18 16"/>') +
+      all.map(function (q, i) { var x = 10 + gap + W * (i + .5); return '<g class="ac-home" style="--d:' + Math.max(0, i - first) * .55 + 's">' + '<g class="ac-shine">' + A.glow('acg' + i, x, 176, 112, '#FFE9A0', .95) + '</g>' + at(x, 230, .84, q.town ? H.TOWN[q.town]() : H.lot(q)) + '</g>' + (i ? ln('M' + (x - W / 2) + ' 246 V176', K, 5) + ln('M' + (x - W / 2) + ' 246 V176', '#6F92D8', 2.4) + c(x - W / 2, 171, 8, '#FFF1B0', S) : ''); }).join('') + '</svg></div><p class="ac-name" aria-live="polite">' + (all.length > fresh.length ? 'You have built ' + all.length + ' things here!' : 'You built all of this today!') + '</p><button type="button" class="jk-go" data-night disabled>Good night!</button></div>';
     over.hidden = false; over.onclick = null; tone(SOUND.day); var row = over.querySelector('.ac-row'), one = W * .84, calm = matchMedia('(prefers-reduced-motion: reduce)').matches; row.scrollLeft = Math.max(0, first * one); await kit.wait(700);
-    over.querySelector('.ac-street').classList.add('is-lit'); for (var i = 0; i < 5; i++) { row.scrollTo({ left: (first + i + .5) * one - row.clientWidth / 2, behavior: calm ? 'auto' : 'smooth' }); tone([[523 + i * 66, 0, .25], [784 + i * 66, .12, .3]]); await kit.wait(850); }
+    over.querySelector('.ac-street').classList.add('is-lit'); for (var i = 0; i < fresh.length; i++) { row.scrollTo({ left: (first + i + .5) * one + gap * .84 - row.clientWidth / 2, behavior: calm ? 'auto' : 'smooth' }); tone([[523 + i * 66, 0, .25], [784 + i * 66, .12, .3]]); await kit.wait(850); }
     var b = over.querySelector('[data-night]'); b.disabled = false; b.focus({ preventScroll: true }); b.onclick = kit.endDay;
   }
   kit.start(begin);

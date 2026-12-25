@@ -1,4 +1,4 @@
-// Hoot's Robot Lab: write the steps, find the bug, test a throw, then make the robot dance.
+// Hoot's Robot Lab: a path or a bug, sort with rules, build a robot, the light code (some days a throw), then make the robot dance.
 // One short day of 5 customers, then it is closed for 12 hours (jobkit.js).
 function startSoftware(box) {
   var A = ART, K = A.K, p = A.p, r = A.r, c = A.c, e = A.e, at = A.at, ln = A.ln, many = A.many, mix = A.mix, any = JOB.any, shuffle = JOB.shuffle, SOUND = JOB.SOUND, tone = JOB.tone, keys = Object.keys;
@@ -79,12 +79,82 @@ function startSoftware(box) {
       if (fly(q, power, high).end === 'ok') return q;
     }
   }
+  // ----- the sorting robot: rules are read from the top, the first one that fits wins -----
+  // a rule or a toy: { c: colour, s: shape }. A rule may have only one of them, and none means "the rest"
+  var PAINT = { red: '#F4766F', blue: '#8DB6F4', green: '#8FD6A0', yellow: '#FFD25E' }, SHAPE = { star: 'stars', heart: 'hearts', ball: 'balls', block: 'blocks' };
+  function shape(s, f) { return s === 'star' ? at(0, 0, 1.15, p(A.star, f, M)) : s === 'heart' ? at(0, 0, 1.1, p(A.heart, f, M)) : s === 'ball' ? c(0, 0, 11.5, f, M) + ln('M-8 -3 Q0 4 8 -3', '#fff', 2.6) : r(-11, -11, 22, 22, 4, f, M) + ln('M-6 0 H6 M0 -6 V6', '#fff', 2.6); }
+  function ruleArt(q) { return q.s ? shape(q.s, q.c ? PAINT[q.c] : '#fff') : q.c ? p('M0 -14 C5 -5 11 0 11 5 A11 10 0 0 1 -11 5 C-11 0 -5 -5 0 -14 Z', PAINT[q.c], M) + ln('M-6 5 q0 4 4 5', '#fff', 2.4) : [-9, 0, 9].map(function (x) { return c(x, 0, 3.4, K, ''); }).join(''); }
+  function ruleName(q) { return q.s ? (q.c ? q.c + ' ' : '') + SHAPE[q.s] : q.c || 'the rest'; }
+  function fits(q, toy) { return (!q.c || q.c === toy.c) && (!q.s || q.s === toy.s); }
+  function sorting(d) {
+    var C = shuffle(keys(PAINT)), Z = shuffle(keys(SHAPE)), a = { c: C[0] }, s = { s: Z[0] }, both = { c: C[0], s: Z[0] }, rest = {}, box, toys, q = { kind: 'sort' };
+    q.text = 'My toys are all mixed up. Can Bolt sort them?';
+    if (d < 2) box = [a, { c: C[1] }]; else if (d < 3) box = [s, { s: Z[1] }];
+    else if (d < 5) box = any(2) ? [a, { c: C[1] }, { c: C[2] }] : [s, { s: Z[1] }, { s: Z[2] }];
+    else if (d < 7) { box = [s, a, rest]; q.text = 'Please sort my toys! The ' + ruleName(both) + ' go with the ' + ruleName(s) + '.'; }
+    else if (d < 11) { box = [both, any(2) ? a : s, rest]; q.text = 'Please sort my toys! The ' + ruleName(both) + ' get their own box.'; }
+    else { box = d < 16 || any(2) ? [both, a, s, rest] : [both, { c: C[1], s: Z[0] }, s, rest]; q.text = 'Please sort my toys! The ' + ruleName(both) + ' get their own box.'; }
+    var all = []; C.forEach(function (x) { Z.forEach(function (z) { all.push({ c: x, s: z }); }); });
+    // every box gets a toy, and the tricky toy that fits two rules is always there
+    toys = box.map(function (b, i) { return shuffle(all.filter(function (t) { return home(box, t) === i; }))[0]; }); if (d > 4 && d < 7) toys[0] = all.filter(function (t) { return t.c === both.c && t.s === both.s; })[0];
+    shuffle(all.filter(function (t) { return home(box, t) >= 0; })).forEach(function (t) { if (toys.length < Math.min(9, 3 + Math.ceil(d / 2)) && toys.indexOf(t) < 0) toys.push(t); });
+    var extra = d < 5 ? [] : [{ c: C[3] }, { s: Z[3] }].slice(0, d < 11 ? 1 : 2);
+    q.box = shuffle(box.map(function (b, i) { return i; })).map(function (i) { return { q: box[i], n: i }; }); q.toys = shuffle(toys).map(function (t) { return { t: t, n: home(box, t) }; }); q.tiles = shuffle(box.concat(extra));
+    q.rules = box.map(function () { return [-1, -1]; }); q.bye = 'All my toys are in the right box!'; return q;
+  }
+  function home(rules, toy) { for (var i = 0; i < rules.length; i++) if (fits(rules[i], toy)) return i; return -1; }
+
+  // ----- build a robot: parts cost power, and some parts can do two things -----
+  var PARTS = {
+    Wheels: [['fast'], 2, function () { return [-9, 9].map(function (x) { return c(x, 1, 8.4, '#8E9BB8', M) + c(x, 1, 2.8, '#fff', M); }).join(''); }],
+    Light: [['dark'], 1, function () { return p('M-9 6 C-14 -13 14 -13 9 6 Z', '#FFE9A0', M) + r(-7, 6, 14, 6, 2, '#A8C6E8', M); }],
+    Basket: [['carry'], 1, function () { return p('M-10 -2 C-10 -17 10 -17 10 -2', 'none', M) + p('M-14 -2 H14 L10 11 H-10 Z', '#F0C48E', M) + ln('M-12 4 H12', '#C98F4A', 2); }],
+    Umbrella: [['rain'], 2, function () { return ln('M0 -4 V10 q0 4 5 3', K, 2.6) + p('M-15 0 C-15 -18 15 -18 15 0 Q10 -4 5 0 Q0 -4 -5 0 Q-10 -4 -15 0 Z', '#F9A8C8', M); }],
+    Springs: [['high'], 2, function () { return [-7, 7].map(function (x) { return ln('M' + (x - 4) + ' -9 h8 l-8 5 h8 l-8 5 h8 l-8 5 h8', K, 5) + ln('M' + (x - 4) + ' -9 h8 l-8 5 h8 l-8 5 h8 l-8 5 h8', '#C9B8F5', 2.4); }).join(''); }],
+    Boat: [['river'], 2, function () { return p('M-16 -1 H16 C14 8 9 11 4 11 H-4 C-9 11 -14 8 -16 -1 Z', '#F4766F', M) + ln('M-12 3 H12', '#fff', 2.4); }],
+    Propeller: [['high', 'river'], 3, function () { return ln('M0 -3 V11', K, 3.6) + e(-9, -4, 9, 3.6, '#8DD9CE', M) + e(9, -4, 9, 3.6, '#8DD9CE', M) + c(0, -4, 2.8, '#FFCF5C', M); }],
+    Speaker: [['sing'], 1, function () { return p('M-12 -5 H-5 L5 -12 V12 L-5 5 H-12 Z', '#FFCF5C', M) + ln('M9 -6 q5 6 0 12', K, 2.6); }]
+  };
+  var NEED = { fast: ['race fast', 'The robot is too slow.'], dark: ['see in the dark', 'Bump! The robot cannot see.'], carry: ['carry apples', 'The apples fell down.'], rain: ['stay dry in the rain', 'Oh no, the robot got wet.'], high: ['get over a wall', 'The wall is too high.'], river: ['cross a river', 'The robot cannot cross the water.'], sing: ['sing a song', 'The robot has no sound.'] };
+  function can(parts, k) { return parts.some(function (x) { return PARTS[x][0].indexOf(k) >= 0; }); }
+  function price(q, parts) { return parts.reduce(function (n, x) { return n + q.cost[x]; }, 0); }
+  function cheapest(q) { var L = q.show, best = null; for (var i = 1; i < 1 << L.length; i++) { var a = L.filter(function (x, k) { return i >> k & 1; }); if (q.need.every(function (k) { return can(a, k); }) && (!best || price(q, a) < price(q, best))) best = a; } return best; }
+  function building(d) {
+    var q = { kind: 'build', cost: {}, parts: [] }, n = d < 3 ? 2 : d < 6 ? 3 : d < 12 ? 4 : d < 18 ? 5 : 6, easy = ['fast', 'dark', 'carry', 'rain', 'sing'];
+    q.need = d < 6 ? shuffle(d < 3 ? easy.slice(0, 4) : easy.concat('high')).slice(0, n) : shuffle(['high', 'river'].concat(shuffle(easy).slice(0, n - 2)));
+    keys(PARTS).forEach(function (x) { q.cost[x] = d < 9 ? PARTS[x][1] : 1 + any(3); }); if (d > 8) q.cost.Propeller = 2 + any(4);
+    q.show = keys(PARTS).filter(function (x) { return PARTS[x][0].some(function (k) { return q.need.indexOf(k) >= 0; }) && !(d < 6 && x === 'Propeller'); });
+    shuffle(keys(PARTS)).forEach(function (x) { if (q.show.length < (d < 3 ? 4 : d < 6 ? 6 : 8) && q.show.indexOf(x) < 0 && !(d < 6 && x === 'Propeller')) q.show.push(x); }); q.show = shuffle(q.show);
+    q.power = price(q, cheapest(q)) + (d < 4 ? 1 : 0); q.text = ['Can you build a robot for me?', 'I need a new robot. Can you build it?'][any(2)]; q.bye = 'It can do everything! I love my robot!'; return q;
+  }
+  function robot(parts, o) {
+    var has = function (x) { return parts.indexOf(x) >= 0; }, up = has('Springs') ? 20 : 0, P = function (x, X, Y, k) { return has(x) ? at(X, Y, k, PARTS[x][2]()) : ''; };
+    return (has('Springs') ? [-12, 12].map(function (x) { var w = 'M' + (x - 6) + ' -19 h12 l-12 6 h12 l-12 6 h12 l-12 6 h12'; return ln(w, K, 6) + ln(w, '#C9B8F5', 3); }).join('') : '') + '<g transform="translate(0 ' + -up + ')">' +
+      (has('Umbrella') ? ln('M50 -22 V-128', K, 4) + p('M2 -122 C2 -168 98 -168 98 -122 Q82 -132 66 -122 Q50 -132 34 -122 Q18 -132 2 -122 Z', '#F9A8C8', S) : '') + bolt(Object.assign({ id: 12, arms: [62, -62] }, o)) + (has('Propeller') ? ln('M0 -112 V-128', K, 4) + '<g class="rb-spin">' + e(-19, -129, 19, 5.4, '#8DD9CE', S) + e(19, -129, 19, 5.4, '#8DD9CE', S) + '</g>' + c(0, -129, 4.6, '#FFCF5C', M) : '') +
+      (has('Light') ? A.glow('rbh', -50, -34, 34, '#FFF0A8', .9) : '') + P('Light', -50, -34, 1.25) + P('Speaker', 46, -80, 1.15) + P('Basket', 0, -16, 1.5) + '</g>' + (has('Wheels') ? [-30, 30].map(function (x) { return c(x, -7, 13, '#8E9BB8', S) + c(x, -7, 4.6, '#fff', M); }).join('') : '') + (has('Boat') ? p('M-52 -14 H52 C48 6 34 10 20 10 H-20 C-34 10 -48 6 -52 -14 Z', '#F4766F', S) + ln('M-42 -5 H42', '#fff', 4) : '');
+  }
+  // the places where the new robot is tested
+  function place(k, ok) {
+    var sky = k === 'dark' ? '#5560A8' : k === 'rain' ? '#C4D5E8' : '#DDF1F6', land = k === 'dark' ? '#7D8CCB' : '#B9DFB4', G = 'M2 176 H438 V198 Q438 212 424 212 H16 Q2 212 2 198 Z';
+    return r(2, 2, 436, 210, 14, sky, '') + (k === 'dark' ? many(18, function (i) { return at(16 + mix(i, 2) * 408, 14 + mix(i, 5) * 90, .32, p(A.star, '#FFF6D6', '')); }) : A.cloud(110, 36, 1.4) + A.cloud(330, 30, 1.6)) + p(G, land, '') +
+      { fast: function () { return p('M2 184 H438 V204 H2 Z', '#A9B4CC', '') + ln('M14 194 H430', '#fff', 3).replace('/>', ' stroke-dasharray="16 14"/>') + ln('M398 184 V96', K, 4) + many(12, function (i) { return r(400 + i % 4 * 9, 97 + Math.floor(i / 4) * 9, 9, 9, 0, (i + Math.floor(i / 4)) % 2 ? '#fff' : K, ''); }) + r(400, 97, 36, 27, 2, 'none', M); }, dark: function () { return at(388, 176, 1.3, p('M-24 0 V-34 L0 -56 L24 -34 V0 Z', '#F2C9A0', S) + r(-7, -22, 14, 22, 3, '#8E6A4E', M) + r(-15, -36, 10, 9, 2, '#FFE27A', M)); }, carry: function () { return ln('M396 176 V120', '#B9845A', 12) + c(396, 92, 38, '#8FCFA4', S) + [[-16, -8], [10, -16], [16, 10], [-8, 12]].map(function (a) { return c(396 + a[0], 92 + a[1], 6.4, '#F4766F', M); }).join(''); }, rain: function () { return many(26, function (i) { return ln('M' + (14 + mix(i, 1) * 410) + ' ' + (50 + mix(i, 4) * 104) + ' l-4 13', '#6FA5DE', 3); }); }, high: function () { return r(214, 112, 26, 68, 3, '#F2A184', S) + many(4, function (i) { return ln('M215 ' + (126 + i * 14) + ' H239 M' + (222 + i % 2 * 9) + ' ' + (126 + i * 14) + ' v-13', '#C77660', 1.8); }); }, river: function () { return p('M150 176 H306 C300 196 298 206 304 212 H152 C158 200 156 190 150 176 Z', '#8CCBF0', '') + ln('M172 188 q8 -6 16 0 t16 0 M232 198 q8 -6 16 0 t16 0', '#fff', 3); }, sing: function () { return ok ? many(5, function (i) { var x = 300 + i % 3 * 46, y = 66 + i % 2 * 44; return ln('M' + (x + 6) + ' ' + y + ' v-24 l10 4', K, 3.4) + e(x, y, 7, 5.4, ['#F4766F', '#FFD25E', '#8DB6F4'][i % 3], M); }) : ''; } }[k]();
+  }
+
+  // ----- the light code: every lamp is worth double the next one, like in a real computer -----
+  function lights(d) {
+    var L = d < 2 ? 3 : d < 5 ? 4 : d < 12 ? 5 : 6, top = (1 << L) - 1, q = { kind: 'light', lamps: L, on: 0, round: 0, help: d < 6, code: [] }, i, n;
+    for (i = 0; i < (d < 3 ? 1 : d < 9 ? 2 : 3); i++) { do n = 3 + any(top - 2); while (!(n & n - 1) || L > 3 && n < 1 << L - 2 || q.code.some(function (x) { return x.n === n; })); q.code.push({ n: n, read: i === 1 }); if (i === 1) q.code[1].opts = shuffle([n, n + (n & 2 ? -2 : 2), n + (n & 1 ? -1 : 1), n + (n & 4 ? -4 : 4)]); }
+    q.text = q.code.length > 1 ? 'Can you send my secret light code?' : 'Can you send the number ' + q.code[0].n + ' with lights?'; q.bye = 'They got it! Thank you!'; return q;
+  }
+
   function day(d) {
     var list = shuffle(Object.keys(THINGS)), turns = d < 2 ? [2, 2] : d < 4 ? [2, 3] : d < 6 ? [3, 4] : d < 9 ? [4, 5] : [Math.min(9, 5 + Math.floor((d - 9) / 2)), Math.min(10, 6 + Math.floor((d - 9) / 2))];
     function walk(i) { var q = { kind: 'walk', map: floor(d, turns), thing: list[i], loops: d > 1 }; q.max = q.loops ? q.map.best.length : 0; q.text = q.map.key ? 'My ' + THINGS[q.thing][0] + ' is locked up! Get the key first.' : ['Can your robot fetch my ', 'Oh no, I lost my ', 'Please find my '][i % 3] + THINGS[q.thing][0] + (i % 3 ? '!' : '?'); q.bye = 'My ' + THINGS[q.thing][0] + '! Thank you, Bolt!'; return q; }
     function bug(i) { var q = { kind: 'bug', map: floor(d, turns), thing: list[i] }, ok = d > 1 ? q.map.best.map(function (b) { return b.slice(); }) : loose(q.map.best), k; for (var t = 0; t < 99; t++) { q.prog = ok.map(function (b) { return b.slice(); }); q.bugs = d < 6 ? 1 : d < 11 ? 2 : 3; shuffle(ok.map(function (b, n) { return n; })).slice(0, q.bugs).forEach(function (at) { k = shuffle(Object.keys(DIR).filter(function (x) { return x !== ok[at][0]; }))[0]; q.prog[at][0] = k; }); if (run(q.map, q.prog).why !== 'ok') break; } q.text = q.bugs > 1 ? 'My robot goes the wrong way. Can you find the ' + q.bugs + ' bugs?' : 'My robot goes the wrong way. Can you find the bug?'; q.bye = 'You fixed it! You are so clever!'; return q; }
     var so = throwing(d); so.text = so.wall ? 'A wall is in the way! Can Bolt throw my ball over it?' : 'Can Bolt throw my ball into the basket?'; so.bye = 'Right in the basket! Hooray!';
-    return shuffle([walk(0), walk(1), bug(2), so]).concat({ kind: 'dance', text: 'It is party time! Can you teach Bolt to dance?', bye: 'What a dance! Let us have a party!' });
+    // the path game every day (from day 2 it is sometimes a bug to fix), and the three others. On every third day the throw takes a turn
+    var three = [sorting(d), building(d), lights(d)]; if (d % 3 === 0) three[(d / 3 - 1) % 3] = so;
+    return shuffle([d % 2 ? walk(any(3)) : bug(2)].concat(three)).concat({ kind: 'dance', text: 'It is party time! Can you teach Bolt to dance?', bye: 'What a dance! Let us have a party!' });
   }
 
   var CELL = 52;
@@ -102,7 +172,7 @@ function startSoftware(box) {
     for (var i = 0; i < out.way.length; i++) { var a = out.way[i]; lamp(a[2]); g.style.transform = C(a[0], a[1]); tone([[440 + i * 40, 0, .1]]); await api.kit.wait(430); if (!mine()) return; if (m.key && a[0] === m.key[0] && a[1] === m.key[1]) { api.work.querySelector('.rb-key').style.opacity = 0; tone(SOUND.pop); } }
     if (out.why === 'edge') { lamp(out.at); var b = prog[out.at][0], z = out.way.length ? out.way[out.way.length - 1] : m.from; g.style.transform = C(z[0] + DIR[b][0] * .3, z[1] + DIR[b][1] * .3); await api.kit.wait(380); }
     if (out.why === 'ok') { g.innerHTML = at(0, 0, .39, bolt({ id: 7, joy: 1, arms: [140, -140] })); await api.kit.wait(300); return out; }
-    g.innerHTML = at(0, 0, .39, bolt({ id: 7, sad: 1 })); (api.first ? function (t) { api.first = false; tone(SOUND.oops); api.kit.hint(t); } : api.oops)({ edge: 'Bonk! Bolt walked off the floor.', wet: 'Splash! Robots do not like water.', key: 'It is still locked. Get the key first!', short: 'Bolt stopped too early. What is missing?' }[out.why]); await api.kit.wait(1500);
+    g.innerHTML = at(0, 0, .39, bolt({ id: 7, sad: 1 })); (api.first ? function (t) { api.first = false; tone(SOUND.oops); api.kit.hint(t); } : api.oops)({ edge: 'Bonk! Bolt walked off the floor.', wet: 'Splash! Robots do not like water.', key: 'It is still locked. Get the key first!', short: q.loops && prog.length >= q.max ? 'Bolt stopped too early, and all ' + q.max + ' arrows are used. Tap Undo and try another way!' : 'Bolt stopped too early. What is missing?' }[out.why]); await api.kit.wait(1500);
     if (!mine()) return; lamp(-1); g.style.transform = C(m.from[0], m.from[1]); g.innerHTML = at(0, 0, .39, bolt({ id: 7 })); var key = api.work.querySelector('.rb-key'); if (key) key.style.opacity = 1; await api.kit.wait(420); return out;
   }
   function blocks(prog, max, say) { return prog.map(function (b, i) { return '<button type="button" data-i="' + i + '" style="--f:' + DIR[b[0]][3] + '" aria-label="' + say + ' ' + (i + 1) + ', ' + DIR[b[0]][2] + (b[1] > 1 ? ', ' + b[1] + ' times' : '') + '">' + arrow(b[0], 27) + (b[1] > 1 ? '<b>×' + b[1] + '</b>' : '') + '</button>'; }).join('') + many(Math.max(0, max - prog.length), function () { return '<i></i>'; }); }
@@ -120,7 +190,7 @@ function startSoftware(box) {
     walk: function (q, api) {
       api.first = false; var prog = q.prog || [], most = q.loops ? q.max : 10, tip = q.map.key ? 'Take Bolt to the key first, then to the ' + THINGS[q.thing][0] + '. Stay out of the water!' : 'Take Bolt to the ' + THINGS[q.thing][0] + '. Stay out of the water!';
       api.desk(how([['Tap the arrows']].concat(q.loops ? [['Tap an arrow again to repeat it']] : [], [['Press Go']], q.map.key ? [['Get the key, then the ' + THINGS[q.thing][0]]] : [['Bolt gets the ' + THINGS[q.thing][0]]])) + '<div class="dk-side">' + drawFloor(q.map, q) + '<div><p class="rb-left"></p><div class="rb-code" aria-label="Your code"></div><div class="rb-pad">' + ['l', 'u', 'd', 'r'].map(function (k) { return '<button type="button" data-k="' + k + '" style="--f:' + DIR[k][3] + '" aria-label="' + DIR[k][2] + '">' + arrow(k, 32) + '</button>'; }).join('') + '</div><div class="dk-line"><button type="button" class="jg-btn is-plain" data-undo>Undo</button><button type="button" class="jg-btn" data-go>Go!</button></div></div></div>', tip);
-      function draw() { q.prog = prog; api.kit.save(); api.work.querySelector('.rb-code').innerHTML = blocks(prog, q.loops ? most : prog.length < 5 ? 5 : 10, 'Block'); api.work.querySelectorAll('[data-k]').forEach(function (b) { b.disabled = prog.length >= most; }); api.work.querySelector('[data-undo]').disabled = api.work.querySelector('[data-go]').disabled = !prog.length; api.work.querySelector('.rb-left').textContent = q.loops ? (prog.length < most ? 'You can use ' + (most - prog.length) + ' more ' + (most - prog.length > 1 ? 'arrows.' : 'arrow.') : 'Tap an arrow to repeat it.') : 'Bolt does these in order:'; glow(api, !prog.length || q.loops && prog.length < most ? 0 : !q.loops ? 1 : prog.some(function (b) { return b[1] > 1; }) || q.map.best.every(function (b) { return b[1] < 2; }) ? 2 : 1); }
+      function draw() { q.prog = prog; api.kit.save(); api.work.querySelector('.rb-code').innerHTML = blocks(prog, q.loops ? most : prog.length < 5 ? 5 : 10, 'Block'); api.work.querySelectorAll('[data-k]').forEach(function (b) { b.disabled = prog.length >= most; }); api.work.querySelector('[data-undo]').disabled = api.work.querySelector('[data-go]').disabled = !prog.length; api.work.querySelector('.rb-left').textContent = q.loops ? (prog.length < most ? 'You can use ' + (most - prog.length) + ' more ' + (most - prog.length > 1 ? 'arrows.' : 'arrow.') : 'All ' + most + ' arrows used. Tap one to repeat it.') : 'Bolt does these in order:'; glow(api, !prog.length || q.loops && prog.length < most ? 0 : !q.loops ? 1 : prog.some(function (b) { return b[1] > 1; }) || q.map.best.every(function (b) { return b[1] < 2; }) ? 2 : 1); }
       draw();
       api.onTap(async function (b) {
         if (b.dataset.k) { prog.push([b.dataset.k, 1]); tone(SOUND.pop); draw(); return; }
@@ -162,6 +232,82 @@ function startSoftware(box) {
         if (tries > 2) api.oops(say); else { tone(SOUND.oops); api.kit.hint(say); } await api.kit.wait(1100); if (!mine()) return; api.busy(false); draw();
       });
     },
+    sort: function (q, api) {
+      var W = 330 / q.box.length, X = function (i) { return 102 + W * (i + .5); }, w = Math.min(76, W - 12);
+      function boxArt(x) { return r(-19, -7, 38, 24, 4, '#F0C48E', M) + r(-22, -13, 44, 8, 3, '#FFE3B5', M) + at(0, 6, .62, ruleArt(x)); }
+      function tile(i, x) { return '<button type="button" data-c="' + i + '" class="rb-tile" aria-label="' + ruleName(x) + '"><svg viewBox="-17 -17 34 34" width="32" aria-hidden="true">' + ruleArt(x) + '</svg><span>' + ruleName(x) + '</span></button>'; }
+      api.desk(how([['Tap a toy tile'], ['Tap its box'], ['Press Go'], ['Every toy in the right box']]) + '<div class="dk-side"><svg class="rb-field" viewBox="0 0 440 214" role="img" aria-label="Toys on a belt and ' + q.box.length + ' boxes">' + r(2, 2, 436, 210, 14, '#DDF1F6', '') + p('M2 176 H438 V198 Q438 212 424 212 H16 Q2 212 2 198 Z', '#F2D8B4', '') + r(92, 60, 340, 15, 7, '#A8C6E8', S) + many(11, function (i) { return c(103 + i * 32, 67.500, 4, '#fff', M); }) +
+        q.box.map(function (b, i) { return r(X(i) - w / 2 + 3, 124, w - 6, 20, 2, '#C98F4A', S); }).join('') + q.toys.map(function (t, i) { return '<g class="rb-toy" data-toy="' + i + '">' + ruleArt(t.t) + '</g>'; }).join('') +
+        q.box.map(function (b, i) { return '<g class="rb-box" role="button" tabindex="0" data-b="' + i + '" aria-label="Box for ' + ruleName(b.q) + '">' + r(X(i) - w / 2, 138, w, 64, 6, '#F0C48E', S) + r(X(i) - w / 2 + 6, 146, w - 12, 48, 5, '#FFFDF5', M) + at(X(i), b.q.c || b.q.s ? 170 : 163, 1.3, ruleArt(b.q)) + (b.q.c || b.q.s ? '' : '<text x="' + X(i) + '" y="188" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="13" fill="' + K + '">the rest</text>') + '</g>'; }).join('') + '<g class="rb-sorter">' + at(48, 200, .72, bolt({ id: 14 })) + '</g>' + r(2, 2, 436, 210, 14, 'none', S) + '</svg><div>' + (q.box.length > 2 ? '<p>Bolt starts at rule 1.</p>' : '') + '<div class="rb-rules"></div><div class="rb-tiles">' + q.tiles.map(function (x, i) { return tile(i, x); }).join('') + '</div><button type="button" class="jg-btn" data-go>Go!</button></div></div>', 'Make a rule for each box.');
+      function put(i, x, y, k) { var g = api.work.querySelector('[data-toy="' + i + '"]'); if (g) g.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + (k || 1) + ')'; }
+      function line() { var gap = Math.min(50, 326 / q.toys.length); q.toys.forEach(function (t, i) { put(i, 100 + gap / 2 + i * gap, 42, Math.min(1.35, gap / 28)); }); }
+      function slot(n, k) { var v = q.rules[n][k], o = v < 0 ? null : k ? q.box[v].q : q.tiles[v]; return '<button type="button" data-x="' + n + ',' + k + '" class="rb-slot' + (o ? ' is-full' : '') + '"' + (o ? '' : ' disabled') + ' aria-label="' + (o ? (k ? 'Box for ' : '') + ruleName(o) + '. Tap to remove' : 'Empty') + '">' + (o ? '<svg viewBox="' + (k ? '-24 -15 48 34' : '-17 -17 34 34') + '" width="' + (k ? 40 : 28) + '" aria-hidden="true">' + (k ? boxArt(o) : ruleArt(o)) + '</svg>' : '?') + '</button>'; }
+      function empty(k) { for (var i = 0; i < q.rules.length; i++) if (q.rules[i][k] < 0) return i; return -1; }
+      function draw() { api.kit.save(); api.work.querySelector('.rb-rules').innerHTML = q.rules.map(function (x, n) { return '<div data-row="' + n + '"><b>' + (n + 1) + '</b>If it is ' + slot(n, 0) + ' put it in ' + slot(n, 1) + '</div>'; }).join(''); var a = empty(0), b = empty(1); api.work.querySelector('[data-go]').disabled = a >= 0 || b >= 0; glow(api, a < 0 && b < 0 ? 2 : b < 0 || a >= 0 && a <= b ? 0 : 1); }
+      function lamp(n) { api.work.querySelectorAll('[data-row]').forEach(function (x, i) { x.classList.toggle('is-now', i === n); }); }
+      line(); draw();
+      api.onTap(async function (b) {
+        if (b.dataset.x) { var z = b.dataset.x.split(','); q.rules[z[0]][z[1]] = -1; tone(SOUND.pop); draw(); return; }
+        var k = b.dataset.c ? 0 : b.dataset.b ? 1 : 2; if (k < 2) { var at0 = empty(k); if (at0 < 0) { api.kit.hint('Tap a rule to take something out first.'); return; } q.rules[at0][k] = Number(k ? b.dataset.b : b.dataset.c); tone(SOUND.pop); draw(); return; }
+        api.busy(true); var mine = api.mine(), rules = q.rules.map(function (x) { return q.tiles[x[0]]; }), count = q.box.map(function () { return 0; }), quick = q.toys.length > 6 ? .75 : 1; api.kit.hint('Watch Bolt sort!'); api.work.querySelector('.rb-field').scrollIntoView({ block: 'nearest' });
+        for (var i = 0; i < q.toys.length; i++) {
+          var t = q.toys[i], n = home(rules, t.t); put(i, 48, 100, 1.3); await api.kit.wait(480 * quick); if (!mine()) return; lamp(n);
+          if (n < 0) { api.oops('Bolt has no rule for this toy. What is missing?'); await api.kit.wait(1900); if (!mine()) return; break; }
+          var x = q.rules[n][1], s = (count[x]++ % 3 - 1) * w * .24; tone([[440 + i * 40, 0, .12]]); put(i, X(x) + s, 124, 1.1); await api.kit.wait(520 * quick); if (!mine()) return;
+          if (q.box[x].n !== t.n) { api.oops('Oops! This toy goes in the box for ' + ruleName(q.box.filter(function (y) { return y.n === t.n; })[0].q) + '. ' + (rules.length > 2 ? 'Which rule comes first?' : 'Change the rule!')); put(i, X(x) + s, 100, 1.4); await api.kit.wait(2300); if (!mine()) return; break; }
+        }
+        lamp(-1); api.busy(false); if (i === q.toys.length) { api.work.querySelector('.rb-sorter').innerHTML = at(48, 200, .72, bolt({ id: 14, joy: 1, arms: [140, -140] })); api.win(q.bye); return; } line(); draw();
+      });
+    },
+    build: function (q, api) {
+      var bit = '<svg viewBox="-7 -9 14 18" width="13" aria-hidden="true">' + p('M1 -8 L-5 1 H0 L-1 8 L5 -2 H0 Z', '#FFCF5C', M.replace('"2"', '"1.5"')) + '</svg>';
+      api.desk(how([['Pick the parts'], ['Try the robot'], ['Do not use too much power']]) + '<div class="dk-side"><svg class="rb-field" viewBox="0 0 440 214" role="img" aria-label="Your robot"></svg><div><p>The robot must:</p><ul class="rb-needs">' + q.need.map(function (k) { return '<li data-n="' + k + '"><i></i>' + NEED[k][0] + '</li>'; }).join('') + '</ul><div class="rb-tiles is-part">' + q.show.map(function (x) { return '<button type="button" class="rb-tile" data-p="' + x + '"><svg viewBox="-19 -18 38 34" width="42" aria-hidden="true">' + PARTS[x][2]() + '</svg><span>' + x + '</span><small aria-label="uses ' + q.cost[x] + ' power">' + many(q.cost[x], function () { return bit; }) + '</small></button>'; }).join('') + '</div><button type="button" class="jg-btn" data-go>Try the robot!</button></div></div>', 'You have ' + q.power + ' power. Each part uses some.');
+      function draw() {
+        api.kit.save(); var used = price(q, q.parts), n = q.power, cw = 138 / n;
+        api.work.querySelector('.rb-field').innerHTML = r(2, 2, 436, 210, 14, '#7FA6DC', '') + many(9, function (i) { return ln('M' + (i * 44 + 44) + ' 4 V210', 'rgba(255,255,255,.2)', 1.5); }) + many(4, function (i) { return ln('M4 ' + (i * 44 + 36) + ' H436', 'rgba(255,255,255,.2)', 1.5); }) + at(128, 192, 1.02, robot(q.parts)) + r(262, 82, 150, 46, 11, '#fff', S) + r(412, 95, 10, 20, 3, '#fff', S) + many(n, function (i) { return r((268 + i * cw + 1.5).toFixed(1), 89, (cw - 3).toFixed(1), 32, 4, i < used ? '#EDEAF4' : '#8FD6A0', M); }) + '<text x="338" y="156" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="19" fill="' + K + '">' + (n - used) + ' power left</text>' + r(2, 2, 436, 210, 14, 'none', S);
+        api.work.querySelectorAll('[data-p]').forEach(function (b) { var on = q.parts.indexOf(b.dataset.p) >= 0; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); }); api.work.querySelector('[data-go]').disabled = !q.parts.length; glow(api, q.need.every(function (k) { return can(q.parts, k); }) ? 1 : 0);
+      }
+      draw();
+      api.onTap(async function (b) {
+        if (b.dataset.p) { var x = b.dataset.p, i = q.parts.indexOf(x); if (i >= 0) q.parts.splice(i, 1); else if (price(q, q.parts) + q.cost[x] > q.power) { tone(SOUND.oops); api.kit.hint('Not enough power! Take a part off, or find one that does two things.'); return; } else q.parts.push(x); tone(SOUND.pop); draw(); return; }
+        api.busy(true); var mine = api.mine(), f = api.work.querySelector('.rb-field'), li = api.work.querySelectorAll('[data-n]'); li.forEach(function (x) { x.className = ''; }); f.scrollIntoView({ block: 'nearest' });
+        for (var j = 0; j < q.need.length; j++) {
+          var k = q.need[j], ok = can(q.parts, k), fly = q.parts.indexOf('Propeller') >= 0; api.kit.hint('Can it ' + NEED[k][0] + '?');
+          f.innerHTML = place(k, ok) + '<g class="rb-test' + (k === 'fast' && ok ? ' is-fast' : '') + '">' + at(0, 0, .74, robot(q.parts, ok ? {} : { sad: 1 }) + (k === 'carry' && ok ? [-9, 0, 9].map(function (x) { return c(x, -19 - (q.parts.indexOf('Springs') >= 0 ? 20 : 0), 5.4, '#F4766F', M); }).join('') : '')) + '</g>' + r(2, 2, 436, 210, 14, 'none', S);
+          var g = f.querySelector('.rb-test'), move = function (x, y) { g.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }; move(58, 190); await api.kit.wait(350); if (!mine()) return;
+          if (ok && k === 'high') { tone([[330, 0, .3, 'sine'], [660, .12, .3, 'sine']]); move(226, 110); await api.kit.wait(620); if (!mine()) return; move(360, 190); }
+          else if (ok && k === 'river') { var y = q.parts.indexOf('Boat') >= 0 ? 194 : fly ? 146 : 190; move(228, y); await api.kit.wait(620); if (!mine()) return; move(370, 190); }
+          else move(ok ? k === 'fast' ? 366 : k === 'carry' || k === 'dark' ? 306 : 220 : k === 'fast' ? 130 : k === 'high' ? 172 : k === 'river' ? 116 : 170, 190);
+          await api.kit.wait(700); if (!mine()) return;
+          if (!ok) { li[j].className = 'is-no'; api.oops(NEED[k][1] + ' Which part helps?'); await api.kit.wait(1900); if (!mine()) return; api.busy(false); draw(); return; }
+          li[j].className = 'is-yes'; tone(k === 'sing' ? [[523, 0, .2], [659, .16, .2], [784, .32, .3]] : SOUND.pop); await api.kit.wait(450); if (!mine()) return;
+        }
+        draw(); api.busy(false); api.win(q.bye);
+      });
+    },
+    light: function (q, api) {
+      var L = q.lamps, val = many(L, function (i) { return (1 << L - 1 - i) + ' '; }).trim().split(' ').map(Number), W = 412 / L, R = Math.min(31, W * .4);
+      function show() {
+        var job = q.code[q.round], read = job.read; if (read) q.on = job.n;
+        api.desk(how(read ? [['Look at the lamps'], ['Add up the lights'], ['Tap the number']] : [['Tap the lamps'], ['Press Send'], ['Lights add up to ' + job.n]]) + '<div class="dk-side"><svg class="rb-field" viewBox="0 0 440 214"></svg><div>' + (q.code.length > 1 ? '<p>Code ' + (q.round + 1) + ' of ' + q.code.length + '</p>' : '') + (read ? '<p class="rb-sum">Which number is this?</p>' + api.opts(job.opts) : '<p class="rb-make">Make <b>' + job.n + '</b></p><p class="rb-sum" aria-live="polite"></p><button type="button" class="jg-btn" data-go>Send!</button>') + '</div></div>', read ? 'A code came back! Add the lamps that are on.' : 'Computers count with lights: on or off.');
+        draw();
+        api.onTap(async function (b) {
+          var mine = api.mine();
+          if (b.dataset.l) { q.on ^= Number(b.dataset.l); tone([[b.getAttribute('aria-pressed') === 'true' ? 300 : 392 + Math.log2(Number(b.dataset.l)) * 70, 0, .16]]); draw(b.dataset.l); return; }
+          var said = b.dataset.o ? Number(b.dataset.o) : q.on;
+          if (said !== job.n) { api.oops(b.dataset.o ? 'Not that one. Add the lamps that are on.' : 'That makes ' + said + '. We need ' + job.n + '.'); return; }
+          api.busy(true); if (b.dataset.o) b.classList.add('is-right'); glow(api, read ? 2 : 2); tone([[523, 0, .14], [659, .12, .14], [784, .24, .24]]); api.work.querySelector('.rb-field').classList.add('is-sent'); await api.kit.wait(900); if (!mine()) return; api.busy(false);
+          if (q.round + 1 < q.code.length) { q.round++; q.on = 0; api.kit.save(); show(); } else api.win(q.bye);
+        });
+      }
+      function draw(focus) {
+        var job = q.code[q.round], f = api.work.querySelector('.rb-field'), lit = val.filter(function (v) { return q.on & v; }); api.kit.save();
+        f.innerHTML = r(2, 2, 436, 210, 14, '#7C86CF', '') + many(18, function (i) { return at(16 + mix(i, 2) * 408, 14 + mix(i, 5) * 44, .24 + mix(i, 7) * .22, p(A.star, '#FFF6D6', '')); }) + p('M2 178 H438 V198 Q438 212 424 212 H16 Q2 212 2 198 Z', '#A3B4E6', '') + val.map(function (v, i) { var x = 14 + W * (i + .5), on = q.on & v; return '<g class="rb-lamp" ' + (job.read ? '' : 'role="button" tabindex="0" data-l="' + v + '" aria-pressed="' + !!on + '" aria-label="Lamp worth ' + v + '"') + '>' + r(x - W / 2, 44, W, 160, 0, 'transparent', '') + (on ? A.glow('rbk' + i, x, 98, R * 1.8, '#FFF0A8', .95) : '') + ln('M' + x + ' 136 V160', K, 7) + r(x - Math.min(25, W * .42), 158, Math.min(50, W * .84), 36, 9, '#fff', S) + '<text x="' + x + '" y="184" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="24" fill="' + K + '">' + v + '</text>' + c(x, 102, R, on ? '#FFE27A' : '#C9CFEA', S) + r(x - 12, 100 + R - 3, 24, 12, 4, '#A8C6E8', M) + ln('M' + (x - R * .4) + ' ' + (102 - R * .3) + ' q4 -8 11 -9', '#fff', 3.6) + '</g>'; }).join('') + r(2, 2, 436, 210, 14, 'none', S);
+        if (job.read) { f.setAttribute('role', 'img'); f.setAttribute('aria-label', 'Lamps on: ' + lit.join(', ')); glow(api, 1); return; }
+        api.work.querySelector('.rb-sum').textContent = lit.length ? q.help ? lit.join(' + ') + (lit.length > 1 ? ' = ' + q.on : '') : lit.join(' + ') + ' = ?' : 'All lamps are off'; api.work.querySelector('[data-go]').disabled = !q.on; glow(api, q.help ? q.on === job.n ? 1 : 0 : q.on ? 1 : 0); if (focus) f.querySelector('[data-l="' + focus + '"]').focus({ preventScroll: true });
+      }
+      show();
+    },
     dance: function (q, api) {
       var seq = q.seq || [], N = 6;
       api.desk(how([['Pick 6 moves'], ['Press Play'], ['Everyone dances it tonight']]) + '<div class="rb-moves" aria-label="The dance"></div><div class="dk-tiles">' + Object.keys(MOVES).map(function (k) { return '<button type="button" class="rb-try" data-m="' + k + '"><svg viewBox="-60 -138 120 146" width="50" aria-hidden="true">' + pose(k, 20) + '</svg><span>' + MOVES[k][0] + '</span></button>'; }).join('') + '</div><button type="button" class="jg-btn" data-go>Play the dance!</button>', 'Pick 6 moves. Every dance is a good dance!');
@@ -191,5 +337,5 @@ function startSoftware(box) {
     look: function (q) { return A.shade(330, 246, 40, 5) + at(330, 244, 1.06, bolt({ id: 3 })); },
     news: function (d) { return { 2: [p('M-16 -4 C-16 -20 16 -20 16 -4', 'none', 'stroke="' + K + '" stroke-width="9" stroke-linecap="round"') + p('M-16 -4 C-16 -20 16 -20 16 -4', 'none', 'stroke="#FFCF5C" stroke-width="4.6" stroke-linecap="round"') + p('M8 -6 H25 L16 7 Z', '#FFCF5C', M) + '<text y="24" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="20" fill="' + K + '">×3</text>', 'Loops'], 3: [at(0, 0, 1.7, KEY()), 'Keys'], 4: [at(0, 24, .5, bolt({ id: 30, joy: 1 })), 'Trickier floors'] }[d]; } });
   api.start();
-  return { state: api.s, isReady: function () { return api.kit.ready && !api.busy(); }, ask: api.ask, solve: solve, loose: loose };
+  return { state: api.s, isReady: function () { return api.kit.ready && !api.busy(); }, ask: api.ask, solve: solve, loose: loose, day: day, cheapest: cheapest };
 }

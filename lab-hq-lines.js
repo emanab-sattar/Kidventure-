@@ -17,17 +17,17 @@ var HQ_MIXES = {
   'white+yellow': 'cream', 'blue+red+yellow': 'brown', 'blue+white+yellow': 'mint', 'red+white+yellow': 'peach',
   'blue+red+white': 'lavender'
 };
-// Each recipe: the colours to mix, then maybe heat and stir. It makes one of our ready drawings.
+// Each recipe: the colours to mix, then maybe heat and stir. A bottle of the new colour goes on the Invention Shelf.
 var HQ_RECIPES = [
-  { mix: ['red', 'yellow'], color: 'orange', makes: 'ball', name: 'a bouncy ball' },
-  { mix: ['blue', 'yellow'], color: 'green', makes: 'dinosaur', name: 'a little dinosaur' },
-  { mix: ['blue', 'red'], color: 'purple', heat: true, makes: 'yarn', name: 'a ball of yarn' },
-  { mix: ['red', 'white'], color: 'pink', stir: true, makes: 'teddy', name: 'a teddy bear' },
-  { mix: ['blue', 'white'], color: 'sky', heat: true, stir: true, makes: 'duck', name: 'a rubber duck' },
-  { mix: ['blue', 'red', 'yellow'], color: 'brown', stir: true, makes: 'block', name: 'a toy block' },
-  { mix: ['blue', 'white', 'yellow'], color: 'mint', heat: true, stir: true, makes: 'apple', name: 'a crunchy apple' },
-  { mix: ['red', 'white', 'yellow'], color: 'peach', heat: true, makes: 'cup', name: 'a teacup' },
-  { mix: ['blue', 'red', 'white'], color: 'lavender', stir: true, makes: 'sock', name: 'a cosy sock' }
+  { mix: ['red', 'yellow'], color: 'orange' },
+  { mix: ['blue', 'yellow'], color: 'green' },
+  { mix: ['blue', 'red'], color: 'purple', heat: true },
+  { mix: ['red', 'white'], color: 'pink', stir: true },
+  { mix: ['blue', 'white'], color: 'sky', heat: true, stir: true },
+  { mix: ['blue', 'red', 'yellow'], color: 'brown', stir: true },
+  { mix: ['blue', 'white', 'yellow'], color: 'mint', heat: true, stir: true },
+  { mix: ['red', 'white', 'yellow'], color: 'peach', heat: true },
+  { mix: ['blue', 'red', 'white'], color: 'lavender', stir: true }
 ];
 var HQ_WIRE_NAMES = ['red', 'yellow', 'green', 'blue', 'purple', 'orange'];
 var HQ_GADGETS = ['robot', 'lamp', 'radio', 'fan'];
@@ -119,8 +119,8 @@ var HQ_TALK = {
   },
   mixNowHeat: function (color) { return hqCap(HQ_PAINT_NAMES[color]) + '! Now turn the red knob to heat it up.'; },
   mixNowStir: function (color) { return hqCap(HQ_PAINT_NAMES[color]) + '! Now stir it with the glass stick.'; },
-  potionMade: function (recipe) { return 'It worked! The potion made ' + recipe.name + '! It is on your Invention Shelf.'; },
-  potionLabel: function (recipe) { return hqCap(recipe.name) + ', from the Potion Room!'; },
+  potionMade: function (recipe) { return 'It worked! You made ' + HQ_PAINT_NAMES[recipe.color] + '! The bottle is on your Invention Shelf.'; },
+  potionLabel: function (recipe) { return 'The ' + HQ_PAINT_NAMES[recipe.color] + ' you made in the Potion Room!'; },
   tapSocket: function (i) { return 'Now tap the ' + HQ_WIRE_NAMES[i] + ' socket!'; },
   whereSocket: function (i) { return 'Where was the ' + HQ_WIRE_NAMES[i] + ' socket? Tap it!'; },
   zap: function (i) { return 'Zap! That one is ' + HQ_WIRE_NAMES[i] + '. Remember it!'; },

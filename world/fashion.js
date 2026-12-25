@@ -1,7 +1,78 @@
 // Hoot's Design Studio: design an outfit that suits the place, do one sewing step, mend something loved, then watch the fashion show.
 // One short day of 5 customers, then it is closed for 12 hours (jobkit.js).
+
+// ----- the two puzzle customers: who wears what, and the quilt. They get harder every day -----
+var FASHION_GAMES = (function () {
+  var P = JOB.puzzle, A = ART, C = CLOTHES, K = A.K, M = P.M, S = P.S, r = A.r, at = A.at, ln = A.ln, any = JOB.any, shuffle = JOB.shuffle, T = P.text;
+  var COLOR = { coral: 'coral', yellow: 'yellow', green: 'green', blue: 'blue', purple: 'purple', navy: 'dark blue' }, SHAPE = { shorts: 'shorts', dress: 'a dress', coat: 'a coat', overalls: 'overalls' }, FAB = { shorts: 'cotton', dress: 'cotton', coat: 'wool', overalls: 'denim' };
+  function name(i) { return ANIMALS.names[i]; }
+  function orders(n) { var out = []; (function go(got) { if (got.length === n) { out.push(got); return; } for (var i = 0; i < n; i++) if (got.indexOf(i) < 0) go(got.concat(i)); })([]); return out; }
+
+  // === who wears what: hand out the clothes so that every clue is true. "at" means which friend (0 = left) has a thing on ===
+  function holds(z, w) { var i = w.indexOf(z[1]); return z[0] === 'is' ? w[z[2]] === z[1] : z[0] === 'not' ? w[z[2]] !== z[1] : z[0] === 'by' ? Math.abs(i - z[2]) === 1 : z[0] === 'end' ? i === 0 || i === w.length - 1 : z[0] === 'left' ? i < z[2] : z[0] === 'right' ? i > z[2] : Math.abs(i - w.indexOf(z[2])) === 1; }
+  var who = {
+    make: function (d) {
+      var n = d < 4 ? 3 : d < 10 ? 4 : 5, all = orders(n), cs = shuffle(Object.keys(COLOR)), ps = shuffle(['stripes', 'dots', 'stars', 'flowers', 'checks']), q = { kind: 'who', pick: 0, on: Array(n).fill(-1), who: shuffle(ANIMALS.names.map(function (x, i) { return i; })).slice(0, n) }, best = null;
+      q.wear = cs.slice(0, n).map(function (c0, i) { var sh = Object.keys(SHAPE)[any(4)]; return { shape: sh, fabric: FAB[sh], color: c0, pattern: ps[i], extra: 'none' }; });
+      function thing(i) { return any(2) ? COLOR[q.wear[i].color] : q.wear[i].pattern; }
+      for (var t = 0; t < 200 && !best; t++) {
+        var w = all[any(all.length)], list = [], sure = d < 3 ? 1 : d < 8 && any(2) ? 1 : 0;
+        w.forEach(function (x, i) { var f = name(q.who[i]);
+          if (sure) list.push([['is', x, i], f + ' wears ' + thing(x) + '.']);
+          for (var j = 0; j < n; j++) { if (j !== x) list.push([['not', j, i], f + ' does not wear ' + thing(j) + '.']); if (j !== i && d > 1) { if (Math.abs(j - i) === 1) list.push([['by', x, j], 'The friend in ' + thing(x) + ' is next to ' + name(q.who[j]) + '.']); if (d > 4) list.push([[i < j ? 'left' : 'right', x, j], 'The friend in ' + thing(x) + ' is ' + (i < j ? 'left' : 'right') + ' of ' + name(q.who[j]) + '.']); if (d > 6 && Math.abs(i - j) === 1) list.push([['pair', x, w[j]], 'The friend in ' + thing(x) + ' is next to the one in ' + thing(w[j]) + '.']); } }
+          if (d > 2 && (i === 0 || i === n - 1)) list.push([['end', x], 'The friend in ' + thing(x) + ' is at one end.']); });
+        var left = all, got = []; shuffle(list).forEach(function (z) { if (z[0][0] === 'is' && got.some(function (y) { return y[0][0] === 'is'; })) return; if (left.length < 2) return; var now = left.filter(function (y) { return holds(z[0], y); }); if (now.length < left.length) { left = now; got.push(z); } });
+        if (left.length > 1) continue; got = got.filter(function (z) { var rest = got.filter(function (y) { return y !== z && !y.out; }), one = all.filter(function (y) { return rest.every(function (v) { return holds(v[0], y); }); }).length === 1; if (one) z.out = 1; return !one; });
+        if (got.length > (d < 4 ? 3 : d < 10 ? 4 : 5) || got.length < 2) continue; best = [w, got];
+      }
+      if (!best) return this.make(d); q.answer = best[0]; q.clue = best[1].map(function (z) { return [z[0], z[1][0].toUpperCase() + z[1].slice(1)]; }); q.text = 'It is photo day! Who wears what?'; return q;
+    },
+    draw: function (q, api, bad) {
+      var n = q.on.length, X = 424 / n, z = Math.min(.66, X / 128), out = q.wear.map(function (x, i) { return i; }).filter(function (i) { return q.on.indexOf(i) < 0; }), art = P.wall('#F1E6F6', '#EBD3B4', 170); if (out.length && out.indexOf(q.pick) < 0) q.pick = out[0];
+      art += r(60, 12, 320, 130, 10, '#FFFDF5', S) + r(70, 22, 300, 110, 6, '#CFE5F7', M) + A.cloud(130, 52, 1.1) + A.cloud(310, 46, 1.2);
+      art += q.who.map(function (w, i) { var x = 8 + X * (i + .5), o = q.on[i]; return P.tap('data-id="w' + i + '" data-friend="' + i + '"', name(w) + (o < 0 ? ', nothing to wear yet' : ', in ' + COLOR[q.wear[o].color] + ' ' + q.wear[o].pattern), r(x - X / 2, 0, X, 224, 0, 'transparent', '') + A.shade(x, 194, 60 * z, 6) + at(x, 196 - 118 * z, z, C.person(w, o < 0 ? {} : q.wear[o])) + r(x - X / 2 + 7, 199, X - 14, 21, 9, '#FFFDF5', M) + T(x, 215, n > 4 ? 15 : 17, name(w))); }).join('');
+      api.draw(P.field(art, n + ' friends in a row'), P.wishes(q.clue.map(function (y, i) { return [y[1], bad === i ? 'is-no' : '']; })) + '<div class="ip-r">' + q.wear.map(function (x, i) { return out.indexOf(i) < 0 ? '' : '<button type="button" class="ip-t' + (q.pick === i ? ' is-on' : '') + '" data-id="o' + i + '" data-wear="' + i + '" aria-pressed="' + (q.pick === i) + '" aria-label="' + COLOR[x.color] + ', ' + x.pattern + '">' + P.svg(C.garment({ shape: x.shape, bare: 1, fabric: x.fabric, color: x.color, pattern: x.pattern }), 52, '-56 -8 112 118') + '</button>'; }).join('') + '</div>' + P.go('Take the photo!', out.length));
+      if (out.length === n) api.hint('Pick clothes, then tap a friend.');
+    },
+    tap: function (q, api, b) {
+      if (b.wear) q.pick = Number(b.wear);
+      else if (b.friend) { var i = Number(b.friend); if (q.on[i] >= 0) { q.pick = q.on[i]; q.on[i] = -1; api.hint('Tap a friend again to change their clothes.'); } else { if (q.on.indexOf(q.pick) >= 0) return; q.on[i] = q.pick; api.hint(q.on.indexOf(-1) < 0 ? 'Now check every clue.' : 'Read the clues. Who is next?'); } }
+      else { var bad = q.clue.findIndex(function (z) { return !holds(z[0], q.on); }); if (bad >= 0) { this.draw(q, api, bad); api.oops('Not yet. The clue says: ' + q.clue[bad][1]); return; } api.win('Say cheese! We look so good!'); return; }
+      api.tone(api.SOUND.pop); this.draw(q, api);
+    }
+  };
+
+  // === the quilt: every row and every column has each cloth once ===
+  function ways(g, n, max) { var i = g.indexOf(-1); if (i < 0) return 1; var sum = 0; for (var v = 0; v < n && sum < max; v++) if (free(g, n, i, v)) { g[i] = v; sum += ways(g, n, max - sum); g[i] = -1; } return sum; }
+  function free(g, n, i, v) { var y = Math.floor(i / n), x = i % n; for (var j = 0; j < n; j++) if (y * n + j !== i && g[y * n + j] === v || j * n + x !== i && g[j * n + x] === v) return false; return true; }
+  var quilt = {
+    make: function (d) {
+      var n = d < 5 ? 3 : d < 13 ? 4 : 5, gone = d < 5 ? 2 + d : d < 13 ? d + 1 : Math.min(16, d - 1), rows = shuffle(Array.from({ length: n }, function (x, i) { return i; })), cols = shuffle(rows.slice()), g = []; rows.forEach(function (a) { cols.forEach(function (b) { g.push((a + b) % n); }); });
+      var cut = g.slice(), left = gone; shuffle(g.map(function (x, i) { return i; })).forEach(function (i) { if (!left) return; var v = cut[i]; cut[i] = -1; if (ways(cut.slice(), n, 2) > 1) cut[i] = v; else left--; });
+      var cs = shuffle(['coral', 'yellow', 'green', 'blue', 'purple']), ps = shuffle(['stripes', 'dots', 'stars', 'flowers', 'checks']);
+      return { kind: 'quilt', n: n, set: cut, now: cut.slice(), pick: 0, cloth: cs.slice(0, n).map(function (c0, i) { return { color: c0, pattern: ps[i], fabric: 'cotton' }; }), text: 'My quilt is not finished. Can you help?' };
+    },
+    draw: function (q, api, bad) {
+      var n = q.n, G = Math.min(62, 196 / n), ox = 220 - n * G / 2, oy = 112 - n * G / 2, full = q.now.indexOf(-1) < 0, art = P.wall('#F6EEFB', '#EBD3B4', 176) + r(ox - 11, oy - 11, n * G + 22, n * G + 22, 12, '#FFFDF5', S) + r(ox - 6, oy - 6, n * G + 12, n * G + 12, 8, 'none', 'stroke="#F2A79B" stroke-width="2.4" stroke-dasharray="6 4"');
+      function cell(k, x, y, w) { return '<svg x="' + x + '" y="' + y + '" width="' + w + '" height="' + w + '" viewBox="-17 -17 34 34" preserveAspectRatio="xMidYMid slice">' + C.swatch(q.cloth[k]) + '</svg>'; }
+      q.now.forEach(function (v, i) { var x = ox + i % n * G, y = oy + Math.floor(i / n) * G, own = q.set[i] < 0, no = bad && bad.indexOf(i) >= 0, box = (v < 0 ? r(x + 2, y + 2, G - 4, G - 4, 6, '#fff', 'stroke="#A79CC4" stroke-width="2.4" stroke-dasharray="5 4"') + T(x + G / 2, y + G / 2 + 7, 20, '?') : cell(v, x + 2, y + 2, G - 4) + r(x + 2, y + 2, G - 4, G - 4, 5, 'none', no ? 'stroke="#E5493A" stroke-width="5"' : own ? S : M)); art += own ? P.tap('data-id="q' + i + '" data-cell="' + i + '"', 'Row ' + (Math.floor(i / n) + 1) + ', place ' + (i % n + 1) + ', ' + (v < 0 ? 'empty' : q.cloth[v].pattern), r(x, y, G, G, 0, 'transparent', '') + box) : box; });
+      api.draw(P.field(art, 'A quilt with ' + n + ' rows'), P.wishes([['Every row: each cloth once', bad && bad.row ? 'is-no' : ''], ['Every column: each cloth once', bad && !bad.row ? 'is-no' : '']]) + '<div class="ip-r">' + q.cloth.map(function (x, i) { return '<button type="button" class="ip-t' + (q.pick === i ? ' is-on' : '') + '" data-id="k' + i + '" data-cloth="' + i + '" aria-pressed="' + (q.pick === i) + '" aria-label="' + x.color + ' ' + x.pattern + '">' + P.svg(C.swatch(x), 54, '-29 -25 58 48') + '</button>'; }).join('') + '</div>' + P.go('Sew it!', !full));
+      if (q.now.join() === q.set.join()) api.hint('Pick a cloth, then tap an empty square.');
+    },
+    tap: function (q, api, b) {
+      var n = q.n; if (b.cloth) q.pick = Number(b.cloth); else if (b.cell) { q.now[b.cell] = q.now[b.cell] === q.pick ? -1 : q.pick; api.hint(q.now.indexOf(-1) < 0 ? 'All full! Check the rows and columns.' : 'Which cloth is missing in this row?'); }
+      else {
+        var bad = null; for (var k = 0; k < 2 * n && !bad; k++) { var seen = {}, l = Array.from({ length: n }, function (x, j) { return k < n ? k * n + j : j * n + k - n; }); l.forEach(function (i) { if (!bad && seen[q.now[i]] !== undefined) { bad = [seen[q.now[i]], i]; bad.row = k < n; } seen[q.now[i]] = i; }); }
+        if (bad) { this.draw(q, api, bad); api.oops('These two are the same, and they share a ' + (bad.row ? 'row' : 'column') + '.'); return; } api.win('It is so cozy! I love my quilt!'); return;
+      }
+      api.tone(api.SOUND.pop); this.draw(q, api);
+    }
+  };
+  return { who: who, quilt: quilt, holds: holds, orders: orders, ways: ways };
+})();
+
 function startFashion(box) {
-  var A = ART, C = CLOTHES, K = A.K, T = A.T, M = C.M, S = C.S, p = A.p, r = A.r, c = A.c, e = A.e, at = A.at, ln = A.ln, many = A.many, any = JOB.any, shuffle = JOB.shuffle, SOUND = JOB.SOUND, tone = JOB.tone;
+  var GAMES = FASHION_GAMES, A = ART, C = CLOTHES, K = A.K, T = A.T, M = C.M, S = C.S, p = A.p, r = A.r, c = A.c, e = A.e, at = A.at, ln = A.ln, many = A.many, any = JOB.any, shuffle = JOB.shuffle, SOUND = JOB.SOUND, tone = JOB.tone;
   var FONT = 'font-family="Fredoka,sans-serif" font-weight="600"', keys = Object.keys;
 
   // ----- where the customers are going. shapes and fabrics that suit it, and what they say when it does not -----
@@ -62,7 +133,7 @@ function startFashion(box) {
   var s = kit.s, work = kit.work, guest = kit.q('.fd-guest'), clean = true, busy = false, now = 0;
   function open(list) { return keys(list).filter(function (k) { var d = list[k]; return (Array.isArray(d) ? d[d.length - 1] : d.day) <= s.day; }); }
 
-  // ----- the day: four customers want something new, the last one brings something old -----
+  // ----- the day: two customers want something new, two bring a puzzle, the last one brings something old -----
   var ADD = { bow: 'a bow', rose: 'a rose', pearls: 'pearls', scarf: 'a scarf', sparkle: 'sparkles' };
   function trip(kind) {
     var q = { kind: kind, look: {} }, d = s.day; q.like = d > 1 && kind !== 'ball' && (d > 4 || any(2)) ? keys(C.COLORS)[any(7)] : ''; q.extra = d > 6 && kind !== 'ball' ? keys(ADD)[any(5)] : ''; q.print = d > 3 && kind !== 'ball' && (d > 5 || any(2)) ? keys(C.PATTERNS)[1 + any(5)] : ''; if (kind === 'ball') q.like = 'yellow';
@@ -77,12 +148,15 @@ function startFashion(box) {
     if (kind === 'mirror') { q.size = d < 7 ? 3 : 4; a = d < 7 ? Math.min(6, 2 + Math.floor(d / 2)) : Math.min(10, d - 2); q.on = shuffle(Array.from({ length: q.size * q.size }, function (x, i) { return i; })).slice(0, a); }
     return q;
   }
+  // two customers bring a puzzle, the others want something new
+  function puzzle(q) { work.innerHTML = '<div class="ip"></div>'; JOB.puzzle.start(work.firstChild, GAMES[q.kind], q.game, { hint: kit.hint, save: kit.save, tone: tone, SOUND: SOUND, win: function (t, ok) { clean = ok; q.solved = 1; win(t); } }); }
+  function mixed(list) { var g = shuffle(['who', 'quilt']).map(function (k) { var x = GAMES[k].make(s.day); return { kind: k, game: x, text: x.text, look: { shape: ['dress', 'shorts', 'coat', 'overalls'][any(4)], fabric: 'cotton', color: keys(C.COLORS)[any(6)], pattern: keys(C.PATTERNS)[1 + any(5)], extra: 'none' } }; }), l = [list[0], g[0]].concat(shuffle([list[1], g[1]])); return s.day > 1 ? shuffle(l) : l; }
   function begin() {
     if (s.cast.length !== 5 || s.ask.length !== 5) {
-      var t = open(TRIPS), fresh = t.filter(function (k) { return TRIPS[k].day === s.day && s.day > 1; })[0], set = shuffle(t).slice(0, 4), sew = ['measure', 'stitch', 'buttons', 'beads']; if (s.day > 3) sew.push('mirror');
-      if (fresh && set.indexOf(fresh) < 0) set[any(4)] = fresh; sew = shuffle(sew).slice(0, 4); if (s.day === 4 && sew.indexOf('mirror') < 0) sew[0] = 'mirror';
+      var t = open(TRIPS), fresh = t.filter(function (k) { return TRIPS[k].day === s.day && s.day > 1; })[0], set = shuffle(t).slice(0, 2), sew = ['measure', 'stitch', 'buttons', 'beads']; if (s.day > 3) sew.push('mirror');
+      if (fresh && set.indexOf(fresh) < 0) set[any(2)] = fresh; sew = shuffle(sew).slice(0, 2); if (s.day === 4 && sew.indexOf('mirror') < 0) sew[0] = 'mirror';
       var old = keys(OLD)[(s.day - 1 + any(2)) % 4];
-      s.cast = shuffle(ANIMALS.names.map(function (n, i) { return i; })).slice(0, 5); s.ask = set.map(function (k, i) { var q = trip(k); q.sew = sewing(sew[i]); return q; }).concat({ kind: 'mend', old: old, text: OLD[old].says, look: { shape: 'shorts', fabric: 'cotton', color: keys(C.COLORS)[any(6)], pattern: 'plain', extra: 'none' } }); s.done = []; kit.save();
+      s.cast = shuffle(ANIMALS.names.map(function (n, i) { return i; })).slice(0, 5); s.ask = mixed(set.map(function (k, i) { var q = trip(k); q.sew = sewing(sew[i]); return q; })).concat({ kind: 'mend', old: old, text: OLD[old].says, look: { shape: 'shorts', fabric: 'cotton', color: keys(C.COLORS)[any(6)], pattern: 'plain', extra: 'none' } }); s.done = []; kit.save();
     }
     kit.top(); next();
   }
@@ -92,7 +166,7 @@ function startFashion(box) {
   async function next() {
     now = s.done.length; clean = true; busy = false; kit.ready = false; kit.say(''); work.innerHTML = '<div class="fd-desk"></div>'; kit.hint('Next customer!'); var q = s.ask[now], mend = q.kind === 'mend';
     drawGuest(mend ? heldArt(q) : ''); face(mend ? 'is-sad is-in' : 'is-in'); tone(SOUND.bell); await kit.wait(500); kit.say(q.text);
-    if (mend) mending(q); else if (q.made) sew(q); else design(q); kit.ready = true;
+    if (mend) mending(q); else if (q.game) puzzle(q); else if (q.made) sew(q); else design(q); kit.ready = true;
   }
   function desk(html, tip) { work.innerHTML = '<div class="fd-desk">' + html + '</div>'; kit.hint(tip); }
   function onTap(fn) { work.firstChild.addEventListener('click', function (ev) { var b = ev.target.closest('button,[role=button]'); if (b && !b.disabled && !busy) fn(b); }); work.firstChild.addEventListener('keydown', function (ev) { var b = ev.target.closest('[role=button]'); if (b && !busy && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); fn(b); } }); }
@@ -201,7 +275,7 @@ function startFashion(box) {
     function put(g, x, y, k) { g.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + k + ')'; }
     for (var i = 0; i < 5; i++) {
       var g = document.createElementNS(svg, 'g'), q = look[i]; g.setAttribute('class', 'fd-walk is-happy'); g.innerHTML = '<g class="fd-step">' + C.person(s.cast[i], q.look) + (q.kind === 'mend' ? heldArt(q, q.done || { patch: 'heart' }) : '') + '</g>'; put(g, 240, 128, .42); line.appendChild(g); void g.getBoundingClientRect(); await kit.wait(60);
-      put(g, 240, 172, .98); name.textContent = ANIMALS.names[s.cast[i]] + ': ' + (q.kind === 'mend' ? 'Loved and mended' : TRIPS[q.kind].show); tone([[523 + i * 66, 0, .2], [659 + i * 66, .16, .3]]); await kit.wait(1900); put(g, SX[i], 214, .6); g.classList.add('is-still'); await kit.wait(500);
+      put(g, 240, 172, .98); name.textContent = ANIMALS.names[s.cast[i]] + ': ' + (q.kind === 'mend' ? 'Loved and mended' : q.kind === 'who' ? 'Ready for photo day' : q.kind === 'quilt' ? 'Has the coziest quilt' : TRIPS[q.kind].show); tone([[523 + i * 66, 0, .2], [659 + i * 66, .16, .3]]); await kit.wait(1900); put(g, SX[i], 214, .6); g.classList.add('is-still'); await kit.wait(500);
     }
     tone(SOUND.day); name.textContent = 'You made all of this!'; var b = over.querySelector('[data-bow]'); b.disabled = false; b.focus({ preventScroll: true }); b.onclick = kit.endDay;
   }

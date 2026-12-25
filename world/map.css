@@ -32,3 +32,30 @@
 .kw.is-home .kw-door b{font-size:23px}
 }
 @media (prefers-reduced-motion:reduce){.map-bike,.map-bike *,.map-drift,.map-bob,.map-shine{animation:none!important}.map-bike{offset-distance:28%}}
+/* the Town, the Big Lab and the Dream Lift: the soft sky (adventures.js) and the wooden Back sign */
+.adventure-page:has(.kw.has-sky){max-width:none;padding:0}
+.kw.has-sky{max-width:none;margin:0;padding:16px 20px 110px}
+.kw.has-sky .kw-top,.kw.has-sky .kw-room{max-width:860px;margin-left:auto;margin-right:auto}
+.kw.has-sky .kw-top{margin-bottom:18px}
+.kw-room.kw-town>*,.kw-room.kw-lab>*{box-sizing:border-box;width:100%;max-width:860px;margin:0 auto;background:#FFFDF5;border:0;border-radius:26px;box-shadow:0 0 0 3px #514168,0 8px 0 3px rgba(81,65,104,.25)}
+.kw-room.kw-town>*{max-width:760px;padding:0}
+/* the Dream Lift, its jobs and Hoot's bedroom: the same cream box */
+@media (min-width:621px){.kw.has-sky .kw-room:is(.kw-lift,.kw-game,.kw-sleep){box-sizing:border-box;max-width:860px;padding:16px;background:#FFFDF5;border-radius:26px;box-shadow:0 0 0 3px #514168,0 8px 0 3px rgba(81,65,104,.25)}
+.kw.has-sky .kw-sleep>.kw-card{border:0;border-radius:18px}}
+@media (max-width:620px){.kw.has-sky .kw-lift .lift{border:5px solid #FFFDF5;border-radius:22px;box-shadow:0 0 0 2.5px #514168,0 6px 0 2.5px rgba(81,65,104,.22)}}
+.kw-town .kw-card .adv-panel{border:0;background:none;box-shadow:none}
+.kw .kw-top>.kw-place:not(.kw-exit){order:-1;position:relative;width:124px;height:50px;margin:0;padding:0;border:0;background:none;box-shadow:none;transition:transform .2s}
+.kw .kw-top>.kw-place:not(.kw-exit):hover{transform:translateX(-4px)}
+.kw-place:not(.kw-exit) svg{position:absolute;inset:0;width:100%;height:100%;max-height:none!important}
+.kw-place:not(.kw-exit) span{position:relative;width:100%;padding:0 8px 4px 20px;text-align:center;font:400 20px/1 "Cherry Bomb One",Fredoka,sans-serif;color:#6B4FA8}
+@media (max-width:620px){
+.kw.has-sky{padding:0 10px 90px}
+.kw.has-sky .kw-top{max-width:100%;padding-top:10px;margin-bottom:14px}
+.kw .kw-top>.kw-place:not(.kw-exit){width:92px;height:38px;margin:0 -1px 0 -3px;top:1.5px}
+.kw-place:not(.kw-exit) span{padding:0 5px 3px 14px;font-size:15px}
+.kw.has-sky .kw-top>.kw-stars,.kw.has-sky .kw-top>.kw-purse{flex:1 1 auto}
+.kw.has-sky:has(.kw-game){padding:0 0 70px}
+.kw.has-sky .kw-room.kw-town>*,.kw.has-sky .kw-room.kw-lab>*{background:none;border-radius:0;box-shadow:none;overflow:visible}
+.kw.has-sky:has(.kw-town,.kw-lab) .kw-top{padding-top:16px;margin-bottom:30px;row-gap:12px}
+}
+@media (prefers-reduced-motion:reduce){.kw .kw-top>.kw-place{transition:none}}

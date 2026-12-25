@@ -5874,3 +5874,42 @@
   .cake-done { margin-left: 3px; }
 }
 @media (prefers-reduced-motion: reduce) { .cake-maker *, .cake-helper.is-new { animation: none !important; } }
+
+/* ----- the soft pastel sky (drawn in adventures.js) behind the World's places and the loading screens ----- */
+.has-sky{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;min-height:calc(100vh - 72px)}
+.place-back{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+.has-sky .map-drift{animation:sky-drift 30s ease-in-out infinite alternate}
+@keyframes sky-drift{to{transform:translateX(50px)}}
+.adventure-page.has-sky{max-width:none;padding:28px 20px 130px}
+.adventure-page.has-sky>*:not(.place-back){max-width:1000px;margin-left:auto;margin-right:auto}
+.has-sky .discovery-card{background:#FFFDF5;border:0;border-radius:26px;box-shadow:0 0 0 3px #514168,0 8px 0 3px rgba(81,65,104,.25)}
+.has-sky .discovery-card .adv-panel,.has-sky .discovery-card .hq-panel{border:0;background:none;box-shadow:none}
+/* the wooden Back sign, the same as in Kidventure World */
+.wood-back{position:relative;display:flex;align-items:center;width:124px;height:50px;padding:0;border:0;background:none;cursor:pointer;transition:transform .2s}
+.wood-back:hover{transform:translateX(-4px)}
+.wood-back:focus-visible{outline:3px solid #3F78B5;outline-offset:2px;border-radius:12px}
+.wood-back svg{position:absolute;inset:0;width:100%;height:100%}
+.wood-back span{position:relative;width:100%;padding:0 8px 4px 20px;text-align:center;font:400 20px/1 "Cherry Bomb One",Fredoka,"Trebuchet MS",sans-serif;color:#6B4FA8}
+.has-sky .discovery-card .room-footer{padding:0;border:0;background:none}
+@media (max-width:620px){.adventure-page.has-sky{padding:16px 12px 104px}}
+/* phones: no box around the game. A big picture, big buttons and air between them */
+@media (max-width:620px){
+.has-sky .discovery-card{gap:22px;padding:0;background:none;box-shadow:none;border-radius:0}
+.has-sky .discovery-card .room-error-card{background:#FFFDF5;border-radius:26px;box-shadow:0 0 0 3px #514168}
+.has-sky .adv-panel,.has-sky .hq-panel{padding:0;border-radius:0}
+.has-sky .adv-panel,.has-sky .hq,.has-sky .hq-play,.has-sky .adv-play-row{gap:28px}
+.has-sky .adv-stage,.has-sky .hq-stage{box-sizing:border-box;border:5px solid #FFFDF5;border-radius:22px;box-shadow:0 0 0 2.5px #514168,0 6px 0 2.5px rgba(81,65,104,.22)}
+.has-sky .adv-stage{width:calc(100% - 6px)}.has-sky .hq-stage{width:calc(100% - 6px);margin:0 auto}
+.has-sky .adv-help,.has-sky .hq-help{max-width:320px;margin:0 auto;font-size:15px;line-height:1.5}
+.has-sky .hq-pad{gap:12px;flex-wrap:nowrap}
+.has-sky .hq-padbtn{flex:1 1 0;min-width:0;height:56px}
+}
+@media (max-width:620px) and (min-height:700px){
+.has-sky .adv-side{flex-direction:column;gap:22px}
+.has-sky .adv-dpad{grid-template-columns:72px 62px 72px;gap:8px}
+.has-sky .adv-pad{width:100%;height:56px}
+.has-sky .adv-side .adv-btn-tag{width:206px}
+}
+/* phones: the Privacy tab would cover the game buttons. Privacy is still in the menu and at the bottom */
+@media (max-width:620px),(max-height:500px){body:has(.discovery-card) .privacy-side-button{display:none}}
+@media (prefers-reduced-motion:reduce){.has-sky .map-drift{animation:none}}

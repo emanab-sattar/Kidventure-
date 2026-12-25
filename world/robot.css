@@ -45,3 +45,29 @@
 .jg .rb-try{width:calc(33.3% - 6px)!important}
 }
 @media (max-width:620px){.rb-how{gap:5px}.rb-how li{padding:3px 9px 3px 4px;font-size:14px}.rb-how b{width:21px;height:21px}}
+/* the sorting robot, build a robot and the light code */
+.rb-toy{transition:transform .42s ease-in-out}
+.rb-rules{display:grid;gap:6px;width:min(296px,calc(100vw - 58px));margin:2px auto 8px}
+.rb-rules>div{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 9px 5px 6px;border:2.5px solid var(--line);border-radius:14px;background:#EAF7F5;font-size:15.5px;font-weight:600}
+.rb-rules>.is-now{background:#FFE9A6}
+.rb-rules b{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:#fff}
+.jg .rb-slot{display:grid;place-items:center;width:52px;height:42px;padding:0;border:2.5px solid var(--line);border-radius:11px;background:#fff;color:inherit;font:inherit;font-size:18px}
+.jg .rb-slot:disabled{border:2.5px dashed #8DBDB7;background:none;opacity:1}
+.rb-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;max-width:308px;margin:0 auto 9px}
+.jg .rb-tile{display:grid;justify-items:center;align-content:center;gap:1px;min-width:62px;min-height:62px;padding:4px 6px;border:2.5px solid var(--line);border-radius:14px;background:#fff;color:inherit;font:inherit;font-size:13.5px;font-weight:600;line-height:1.1;box-shadow:0 3px 0 rgba(81,65,104,.3)}
+.rb-box{cursor:pointer;outline:none}.rb-box:focus-visible rect{stroke-width:4.5}
+.jg .rb-tile.is-on{background:#FFE9A6;outline:3px solid #F2B84B}
+.jg .is-part .rb-tile{width:70px;padding:4px 0}
+.rb-tile small{display:flex;min-height:17px}
+.rb-needs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:308px;margin:3px auto 9px;padding:0;list-style:none}
+.rb-needs li{display:flex;align-items:center;gap:6px;padding:3px 11px 3px 5px;border:2.5px solid var(--line);border-radius:16px;background:#fff;font-size:15.5px;font-weight:600}
+.rb-needs i{width:17px;height:17px;border:2.5px solid var(--line);border-radius:50%;background:#fff;box-sizing:border-box}
+.rb-needs .is-yes{background:#DDF4E2}.rb-needs .is-yes i{background:#57B877}
+.rb-needs .is-no{background:#FFE1DB}.rb-needs .is-no i{background:#F4766F}
+.rb-test{transition:transform .62s ease-in-out}.rb-test.is-fast{transition-duration:.45s}
+.rb-lamp[role=button]{cursor:pointer;outline:none}
+.rb-lamp:focus-visible text{text-decoration:underline}
+.rb-field.is-sent .rb-lamp{animation:rb-hop .3s ease-in-out 3 alternate}
+.rb-make{font-size:20px;font-weight:600}.rb-make b{display:inline-block;min-width:44px;margin-left:4px;padding:2px 8px;border:2.5px solid var(--line);border-radius:12px;background:#FFE9A6;font-size:26px;text-align:center}
+.jg p.rb-sum{min-height:28px;margin:8px 0 12px;font-size:21px;font-weight:700}
+@media (prefers-reduced-motion:reduce){.rb-field.is-sent .rb-lamp{animation:none}}

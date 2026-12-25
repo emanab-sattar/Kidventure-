@@ -154,3 +154,33 @@ var JOB = (function () {
   }
   return { saveName: saveName, purse: purse, keep: keep, load: load, store: store, left: left, clock: clock, any: any, shuffle: shuffle, coin: coin, wake: wake, tone: tone, loud: loud, SOUND: SOUND, run: run, close: close, mission: mission, waiting: function (job) { return !!load(job); }, MISSIONS: MISSIONS, ART_FOR: ART_FOR };
 })();
+
+// ----- the puzzle table that the bakery and the flower shop share: a picture on the left, what you can tap on the right -----
+JOB.puzzle = (function () {
+  var A = ART, K = A.K, M = 'stroke="' + K + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"', S = M.replace('"2"', '"2.8"');
+  function text(x, y, size, t, side) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (side || 'middle') + '" font-family="Fredoka,sans-serif" font-weight="600" font-size="' + size + '" fill="' + K + '">' + t + '</text>'; }
+  return {
+    M: M, S: S, text: text,
+    field: function (art, label) { return '<svg class="ip-f" viewBox="0 0 440 224" role="group" aria-label="' + label + '"><clipPath id="ipc">' + A.r(2, 2, 436, 220, 16, '#000', '') + '</clipPath><g clip-path="url(#ipc)">' + art + '</g>' + A.r(2, 2, 436, 220, 16, 'none', S) + '</svg>'; },
+    wall: function (a, b, y) { return A.r(0, 0, 440, 224, 0, a, '') + A.many(8, function (i) { return A.many(3, function (j) { return A.c(30 + i * 56 + (j % 2) * 28, 24 + j * 42, 2.6, 'rgba(255,255,255,.75)', ''); }); }) + A.r(0, y || 158, 440, 90, 0, b, '') + A.ln('M0 ' + (y || 158) + ' H440', K, 2.6); },
+    tap: function (attr, name, art) { return '<g role="button" tabindex="0" ' + attr + ' aria-label="' + name + '">' + art + '</g>'; },
+    tile: function (attr, art, name, on) { return '<button type="button" class="ip-t' + (on ? ' is-on' : '') + '" ' + attr + ' aria-pressed="' + !!on + '">' + art + '<b>' + name + '</b></button>'; },
+    svg: function (art, w, view) { return '<svg viewBox="' + (view || '-22 -22 44 44') + '" width="' + w + '" aria-hidden="true">' + art + '</svg>'; },
+    wishes: function (list) { return '<ul class="ip-w">' + list.map(function (x) { return '<li class="' + (x[1] || '') + '"><i></i>' + x[0] + '</li>'; }).join('') + '</ul>'; },
+    go: function (t, off) { return '<button type="button" class="ip-go" data-go' + (off ? ' disabled' : '') + '>' + t + '</button>'; },
+    // starts a game in the panel. o: { hint, save, tone, SOUND, win(thanks, clean) }
+    start: function (panel, play, q, o) {
+      var clean = true, busy = false, live = true, keep = null;
+      var api = { hint: o.hint, tone: o.tone, SOUND: o.SOUND, save: o.save,
+        draw: function (field, side) { var f = document.activeElement && panel.contains(document.activeElement) && document.activeElement.getAttribute('data-id'); panel.innerHTML = field + '<div>' + side + '</div>'; if (f) { keep = panel.querySelector('[data-id="' + f + '"]'); if (keep && !keep.disabled) keep.focus({ preventScroll: true }); } o.save(); },
+        oops: function (t) { clean = false; o.tone(o.SOUND.oops); o.hint(t); },
+        wait: function (ms) { busy = true; return new Promise(function (ok) { setTimeout(function () { busy = false; ok(live && panel.isConnected); }, ms); }); },
+        win: function (t) { busy = true; live = false; o.win(t, clean); } };
+      function go(ev) { var b = ev.target.closest('button,[role=button]'); if (!b || !panel.contains(b) || b.disabled || busy) return; ev.preventDefault(); play.tap(q, api, b.dataset); }
+      panel.onclick = go; panel.onkeydown = function (ev) { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest('[role=button]')) go(ev); };
+      panel.hidden = false; play.draw(q, api);
+    },
+    // what a puzzle pays: a little more every day, and 1 more without mistakes
+    pay: function (day, clean) { return 3 + Math.min(9, Math.round((day - 1) * 1.3)) + (clean ? 1 : 0); }
+  };
+})();

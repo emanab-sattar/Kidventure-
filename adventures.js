@@ -418,7 +418,7 @@ function showDiscoveryRoom(container, settings) {
         '</p>' +
       '</div>' +
       '<div class="room-footer">' +
-        '<button type="button" id="room-back-btn" class="button button-white">' + drawSmallIcon('arrow-left', 'small-icon') + '<span>Back</span></button>' +
+        '<button type="button" id="room-back-btn" class="wood-back"><svg viewBox="0 0 124 50" width="124" height="50" aria-hidden="true"><path d="M4 27L22 8H112Q118 8 118 14V40Q118 46 112 46H22Z" fill="#514168" opacity=".25"/><path d="M4 23L22 4H112Q118 4 118 10V36Q118 42 112 42H22Z" fill="#F6D7A6" stroke="#514168" stroke-width="3" stroke-linejoin="round"/><path d="M25 8.500H110" stroke="#FFEBC9" stroke-width="3" stroke-linecap="round"/><g transform="translate(-48 0)"><path d="M154 43C149 37 142 38 140 44C146 48 151 47 154 43Z" fill="#8CCFA0" stroke="#514168" stroke-width="1.800" stroke-linejoin="round"/><g transform="translate(159 41) scale(.92)"><g fill="#FFB3CF" stroke="#514168" stroke-width="1.500"><circle cy="-5" r="4"/><circle cx="4.800" cy="-1.400" r="4"/><circle cx="3" cy="4.200" r="4"/><circle cx="-3" cy="4.200" r="4"/><circle cx="-4.800" cy="-1.400" r="4"/></g><circle r="3.200" fill="#FFE27A"/></g></g></svg><span>Back</span></button>' +
         continueBtnHtml +
       '</div>' +
     '</div>';
@@ -4871,3 +4871,50 @@ function setHootVolume(kind, level) {
     hootVoiceAudio.volume = hootVoiceLevel();
   }
 }
+
+// =====================================================================
+// The soft pastel sky behind Kidventure Town, Hoot's Big Lab, the Dream Lift and every loading screen.
+// It is drawn again when the page changes or the screen turns.
+// =====================================================================
+(function () {
+  const K='#514168',at=(x,y,k,h)=>`<g transform="translate(${x} ${y}) scale(${k})">${h}</g>`;
+  const bloom=(x,y,f,k=1)=>at(x,y,k,`<path d="M0 3 C1 9 0 13 0 17 M0 13 C5 12 7 9 8 6 M0 15 C-5 14 -7 11 -8 8" fill="none" stroke="#3F9A5B" stroke-width="2.4" stroke-linecap="round"/>${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-5" rx="3.8" ry="5" transform="rotate(${a})" fill="${f}" stroke="${K}" stroke-width="1.3"/>`).join('')}<circle r="3" fill="#FFD766" stroke="${K}" stroke-width="1.2"/>`);
+  const tulip=(x,y,f,k=1)=>at(x,y,k,`<path d="M0 0 V18 M0 15 C-7 13 -8 7 -8 4 M0 16 C7 14 8 8 8 5" fill="none" stroke="#3F9A5B" stroke-width="2.6" stroke-linecap="round"/><path d="M-7 -9 L-3 -5 L0 -11 L3 -5 L7 -9 C9 1 5 5 0 5 C-5 5 -9 1 -7 -9Z" fill="${f}" stroke="${K}" stroke-width="1.6" stroke-linejoin="round"/>`);
+  const patch=(x,y,k=1)=>at(x,y,k,bloom(-26,2,'#C9A6F7')+tulip(-10,-3,'#FF9E8A')+bloom(6,3,'#fff')+tulip(22,-1,'#FFC857')+bloom(37,4,'#9CC8F7'));
+  const soft=(x,y,k,o=1)=>`<g class="map-drift" opacity="${o}">${at(x,y,k,'<path d="M0 34 C-16 34 -20 12 0 10 C4 -10 34 -14 44 0 C58 -12 86 -4 84 12 C102 12 102 34 86 34 Z" fill="#fff"/>')}</g>`;
+  const hill=(W,y,h,f,a,line)=>{let d=`M-10 ${y}`;const n=Math.max(2,Math.round(W/330)),w=(W+20)/n;for(let i=0;i<n;i++){const t=h*(.65+.35*Math.sin(i*2.1+a));d+=` q${w/2} ${-t} ${w} 0`}return `<path d="${d} V3000 H-10Z" fill="${f}" ${line||''}/>`};
+  const star=(x,y,k,f)=>`<path transform="translate(${x} ${y}) scale(${k})" d="M0 -10 L3 -3 L10 0 L3 3 L0 10 L-3 3 L-10 0 L-3 -3Z" fill="${f}"/>`;
+  const grad=(id,...c)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${c.map((x,i)=>`<stop offset="${i/(c.length-1)}" stop-color="${x}"/>`).join('')}</linearGradient>`;
+  const sky=(W,H,c,ph,lilac)=>{const l=c.x/2,r=W-c.x/2;let s=`<defs>${lilac?grad('pl-p','#E3DBFB','#F1E4FB','#FDEBF1'):grad('pl-p','#D2ECFD','#EBE3FB','#FDEBF1')}</defs><rect width="100%" height="100%" fill="url(#pl-p)"/>`;
+    s+=soft(l-60,c.y+30,1.2)+soft(r-40,c.y+c.h*.16,1.35)+soft(l-90,c.y+c.h*.55,.9,.8)+soft(r-10,c.y+c.h*.62,1,.8);
+    (ph?[[.05,.82],[.94,.79],[.8,.86]]:[[.05,.2],[.12,.42],[.9,.1],[.95,.46],[.87,.5],[.08,.7],[.94,.76],[.5,.02]]).forEach((p,i)=>{s+=star(W*p[0],H*p[1]+20,i%2?1:1.4,['#FFE08A','#fff','#F8C6D6'][i%3])});
+    const g=H-(ph?44:70);s+=hill(W,g-10,ph?46:80,lilac?'#DCD0F7':'#D5EFD9',1)+hill(W,g+22,ph?30:46,lilac?'#CDBFF2':'#BCE5C6',3);
+    if(!ph)s+=patch(l-10,H-34,.95)+patch(r+4,H-34,.95)+patch(W/2,H-30,.8);else s+=patch(W/2,H-24,.6);return s};
+  function draw() {
+    let host = document.querySelector('.kw'), box = null, lilac = false;
+    if (host) { // Kidventure World: every place except the map, which has its own picture
+      const place = host.classList.contains('is-home') ? null : host.querySelector('.kw-room');
+      box = place && place.firstElementChild; lilac = !!place && place.classList.contains('kw-lab');
+    } else { // a loading screen
+      box = document.querySelector('.adventure-page .discovery-card'); host = box && box.closest('.adventure-page'); lilac = !!box && !!box.querySelector('.hq-panel');
+    }
+    document.querySelectorAll('.has-sky').forEach(function (e) { if (e !== host || !box) { e.classList.remove('has-sky'); const old = e.querySelector(':scope>.place-back'); if (old) old.remove(); } });
+    if (!host || !box) return;
+    host.classList.add('has-sky');
+    if (!document.querySelector('link[href*="Cherry+Bomb"]')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&display=swap">'); // the letters of the wooden sign
+    const old = host.querySelector(':scope>.place-back'), W = host.offsetWidth, H = host.offsetHeight, key = [lilac, W, H].join();
+    if (!W || (old && old.dataset.key === key)) return;
+    if (old) old.remove();
+    const q = host.getBoundingClientRect(), p = box.getBoundingClientRect();
+    host.insertAdjacentHTML('afterbegin', `<svg class="place-back" data-key="${key}" aria-hidden="true">${sky(W, H, { x: p.left - q.left, y: p.top - q.top, w: p.width, h: p.height }, W <= 900, lilac)}</svg>`);
+  }
+  let waiting = false;
+  function soon() { if (waiting) return; waiting = true; requestAnimationFrame(function () { waiting = false; draw(); }); }
+  function start() {
+    const main = document.querySelector('.adventure-page'); if (!main) return;
+    new MutationObserver(soon).observe(main, { childList: true, subtree: true });
+    if (window.ResizeObserver) new ResizeObserver(soon).observe(main);
+    soon();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();

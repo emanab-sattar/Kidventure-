@@ -103,15 +103,150 @@ var BAKERY = (function () {
   return { FOOD: FOOD, TOPS: TOPS, RECIPES: RECIPES, GUESTS: GUESTS, CREAMS: CREAMS, pic: pic, coin: coin, bigCake: bigCake, topping: topping, guest: guest, shop: shop, counter: counter, boxBack: boxBack, boxFront: boxFront, BOXES: BOXES, MID: MID, LOW: LOW };
 })();
 
+// ----- the three puzzle customers: follow a recipe, share fairly, pack the box. They get harder every day -----
+var BAKERY_GAMES = (function () {
+  var P = JOB.puzzle, A = ART, K = A.K, M = P.M, S = P.S, p = A.p, r = A.r, c = A.c, e = A.e, ln = A.ln, at = A.at, many = A.many, any = JOB.any, shuffle = JOB.shuffle, T = P.text, B = BAKERY;
+  function food(k, x, y, z) { return at(x, y, z, B.FOOD[k].art()); }
+
+  // === the recipe. Amounts are counted in halves, so 3 means 1½ cups ===
+  var ING = {
+    Flour: ['cup', function () { return p('M-13 16 C-17 4 -13 -6 -10 -11 H10 C13 -6 17 4 13 16 Z', '#FFF8EA', M) + p('M-10 -11 L-13 -18 H13 L10 -11 Z', '#F3DDB8', M) + c(0, 3, 6.5, '#F0C48E', M); }],
+    Sugar: ['cup', function () { return r(-12, -8, 24, 24, 5, '#DCEBFA', M) + r(-14, -15, 28, 8, 3, '#8DB6F4', M) + r(-8, 2, 16, 9, 2, '#fff', M); }],
+    Milk: ['cup', function () { return p('M-9 17 V-5 L-5 -12 V-18 H5 V-12 L9 -5 V17 Z', '#fff', M) + r(-9, 1, 18, 9, 0, '#A9D8F2', M); }],
+    Eggs: ['egg', function () { return e(-7, 3, 8, 10.5, '#FFF3E0', M) + e(8, 5, 8, 10.5, '#F6D2B0', M); }],
+    Berries: ['berry', function () { return [[-7, 4], [7, 4], [0, -7]].map(function (q) { return at(q[0], q[1], .8, p('M0 11 C-13 2 -10 -9 0 -7 C10 -9 13 2 0 11 Z', '#F4766F', M) + p('M-6 -8 L0 -4 L6 -8 L0 -12 Z', '#8CC892', M)); }).join(''); }],
+    Butter: ['spoon', function () { return p('M-16 8 V-4 L-8 -10 H16 V2 L8 8 Z', '#FFE08A', M) + ln('M-16 -4 H8 V8 M8 -4 L16 -10', K, 2); }]
+  }, WORD = { cup: ['cup', 'cups'], egg: ['egg', 'eggs'], berry: ['berry', 'berries'], spoon: ['spoon', 'spoons'] };
+  function num(h) { return (h > 1 ? Math.floor(h / 2) : '') + (h % 2 ? '½' : ''); }
+  function amount(k, h) { return num(h) + ' ' + WORD[ING[k][0]][h > 2 ? 1 : 0]; }
+  function wants(q, k) { return q.need[k] * q.by; }
+  var recipe = {
+    make: function (d, known) {
+      var n = d < 3 ? 3 : d < 7 ? 4 : d < 14 ? 5 : 6, all = ['Flour', 'Eggs'].concat(shuffle(['Sugar', 'Milk', 'Butter', 'Berries'])), q = { kind: 'recipe', food: B.RECIPES[any(known)], need: {}, mine: {}, half: d > 2, scoop: 2 };
+      q.by = d < 5 ? 1 : d < 7 ? 2 : d < 10 ? [2, .5][any(2)] : d < 14 ? [2, 3, .5][any(3)] : [3, 4, .5][any(3)];
+      all.slice(0, n).forEach(function (k) { var cup = ING[k][0] === 'cup', most = q.by > 2 ? 2 : 3; q.need[k] = q.by === .5 ? (cup && d > 7 ? 1 + any(3) : 1 + any(2)) * (cup ? 2 : 4) : cup && q.half && any(2) ? 1 + 2 * any(most) : 2 * (1 + any(most)); });
+      q.show = shuffle(all.slice(0, Math.min(6, n + 1)));
+      q.text = q.by === 1 ? 'Can you bake my ' + B.FOOD[q.food].many + '? Here is the recipe!' : q.by < 1 ? 'I have just a few guests. Can you make half of the recipe?' : q.by === 2 ? 'So many guests are coming! Make twice as much, please!' : 'A big party! Make ' + q.by + ' times as much, please!';
+      return q;
+    },
+    draw: function (q, api, done) {
+      var L = Object.keys(q.need), h = 138 / Math.max(4, L.length), sum = L.reduce(function (a, k) { return a + Math.min(4, Math.ceil((q.mine[k] || 0) / 2)); }, 0), bits = '';
+      Object.keys(q.mine).forEach(function (k, j) { for (var i = 0; i < Math.min(4, Math.ceil(q.mine[k] / 2)); i++) { var x = 262 + A.mix(i + j * 7, 3) * 100, y = 128 + A.mix(i + j * 7, 5) * 14; bits += { cup: e(x, y, 13, 6, k === 'Milk' ? '#D6EDFA' : '#fff', 'stroke="#E3CFAE" stroke-width="1.6"'), egg: e(x, y, 12, 6, '#fff', 'stroke="#E3CFAE" stroke-width="1.4"') + c(x, y - 1, 5, '#FFC93F', M), berry: c(x, y, 6, '#F4766F', M), spoon: r(x - 7, y - 5, 14, 9, 2, '#FFE08A', M) }[ING[k][0]]; } });
+      var art = P.wall('#DDF1E5', '#F6DDB8') + r(18, 14, 174, 194, 10, '#FFFDF5', S) + T(105, 38, 18, B.FOOD[q.food].name.replace(/^./, function (x) { return x.toUpperCase(); }) + ' recipe') + ln('M34 47 H176', '#E9D8B8', 2.4) + L.map(function (k, i) { var y = 66 + i * h; return at(46, y, .78, ING[k][1]()) + T(70, y + 6, 17, amount(k, q.need[k]), 'start'); }).join('') + A.shade(312, 208, 74, 7) +
+        (done ? r(236, 166, 152, 26, 8, '#C9D3E3', S) + [262, 312, 362].map(function (x) { return food(q.food, x, 152, 1.05); }).join('') + p(A.star, '#FFD25E', M + ' transform="translate(312 92) scale(2.2)"') :
+          e(312, 134, 74, 16, sum ? '#FBEFD6' : '#8FB3E0', S) + bits + p('M238 134 C240 178 266 204 312 204 C358 204 384 178 386 134 C370 156 254 156 238 134 Z', '#A9C9F0', S) + ln('M256 166 C262 180 272 188 284 192', '#fff', 5) + (sum ? '<g transform="rotate(28 352 90)">' + r(347, 40, 10, 76, 5, '#E0A872', M) + '</g>' : ''));
+      api.draw(P.field(art, 'The recipe card and a bowl'), (q.by === 1 ? '' : '<p class="ip-big">' + (q.by < 1 ? 'Make half!' : 'Make it ' + q.by + ' times!') + '</p>') + (q.half ? '<div class="ip-r ip-seg">' + [[2, '1 cup'], [1, '½ cup']].map(function (x) { return '<button type="button" data-id="s' + x[0] + '" data-scoop="' + x[0] + '" aria-pressed="' + (q.scoop === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' : '') +
+        '<div class="ip-r">' + q.show.map(function (k) { var m = q.mine[k] || 0; return '<span class="ip-two">' + P.tile('data-id="' + k + '" data-add="' + k + '"', P.svg(ING[k][1](), 44), k) + '<button type="button" class="ip-less" data-id="-' + k + '" data-less="' + k + '" aria-label="' + (num(m) || 0) + ' ' + k + ' in the bowl. Tap to take some out"' + (m ? '' : ' disabled') + '>' + (m ? '&minus; ' + num(m) : '0') + '</button></span>'; }).join('') + '</div>' + P.go('Bake it!', !sum || done));
+      if (!done && !sum) api.hint(q.half ? 'Pick the cup size, then tap what goes in the bowl.' : 'Read the card. Tap what goes in the bowl.');
+    },
+    tap: async function (q, api, b) {
+      if (b.scoop) { q.scoop = Number(b.scoop); api.tone(api.SOUND.pop); this.draw(q, api); return; }
+      if (b.add || b.less) { var k = b.add || b.less, step = ING[k][0] === 'cup' && q.half ? q.scoop : 2, m = q.mine[k] || 0; if (b.add && m >= 24) return; m = Math.max(0, m + (b.add ? step : -step)); if (m) q.mine[k] = m; else delete q.mine[k]; api.tone(api.SOUND.pop); this.draw(q, api); api.hint(m ? amount(k, m) + (ING[k][0] === 'cup' || ING[k][0] === 'spoon' ? ' of ' + k.toLowerCase() : '') + ' in the bowl.' : 'You took it out.'); return; }
+      var extra = Object.keys(q.mine).filter(function (x) { return !q.need[x]; })[0], bad = Object.keys(q.need).filter(function (x) { return (q.mine[x] || 0) !== wants(q, x); })[0];
+      if (extra) { api.oops('There is no ' + extra.toLowerCase() + ' in this recipe. Take it out.'); return; }
+      if (bad) { api.oops(((q.mine[bad] || 0) > wants(q, bad) ? 'There is too much of the ' : 'It needs more of the ') + bad.toLowerCase() + '. ' + (q.by === 1 ? 'Look at the card again.' : 'The card says ' + amount(bad, q.need[bad]) + '. ' + (q.by < 1 ? 'What is half?' : 'What is ' + q.by + ' times that?'))); return; }
+      api.tone(api.SOUND.ding); this.draw(q, api, true); api.win('They smell amazing! Thank you!');
+    }
+  };
+
+  // === fair share ===
+  var share = {
+    make: function (d) {
+      var n = d < 2 ? 2 : d < 3 ? 3 : d < 8 ? 3 + any(2) : 4 + any(2), q = { kind: 'share', who: shuffle([0, 1, 2, 3, 4, 5, 6]).slice(0, n), hand: 1, back: false, now: 0, twice: d > 7 && any(3) > 0 ? 0 : -1 }, foods = shuffle(['cookie', 'donut', 'pretzel', 'croissant']).slice(0, d > 10 ? 2 : 1), parts = n + (q.twice < 0 ? 0 : 1);
+      q.food = foods.map(function (k, i) { var each = d < 2 ? 2 + any(2) : d < 3 ? 2 : d < 8 ? 2 + any(3) : i || foods.length > 1 ? 2 + any(2) : 3 + any(d < 14 ? 2 : 3), left = d > 4 && q.twice < 0 ? any(n) : 0; return { k: k, each: each, all: each * parts + left, got: q.who.map(function () { return 0; }) }; });
+      q.steps = d > 7; q.many = q.food.some(function (f) { return f.all % parts; });
+      var say = q.food.map(function (f) { return f.all + ' ' + B.FOOD[f.k].many; }).join(' and '); q.text = q.twice < 0 ? 'We are ' + n + ' friends. Can you share ' + say + ' fairly?' : 'Share ' + say + '! ' + B.GUESTS[q.who[0]].name + ' is very hungry and gets twice as many.';
+      return q;
+    },
+    left: function (f) { return f.all - f.got.reduce(function (a, b) { return a + b; }, 0); },
+    draw: function (q, api) {
+      var me = this, n = q.who.length, W = 424 / n, z = Math.min(.86, W / 118), tray = [], art = P.wall('#DDF1E5', '#F6DDB8', 168) + r(14, 10, 412, 44, 10, '#C9D3E3', S) + r(21, 16, 398, 32, 6, '#E9EEF6', M);
+      q.food.forEach(function (f) { for (var i = me.left(f); i > 0; i--) tray.push(f.k); }); var gap = Math.min(30, 384 / Math.max(1, tray.length)); art += tray.map(function (k, i) { return food(k, 36 + i * gap, 33, .56); }).join('');
+      art += q.who.map(function (g, i) {
+        var x = 8 + W * (i + .5), all = [], w = W - 14; q.food.forEach(function (f) { for (var j = 0; j < f.got[i]; j++) all.push(f.k); }); var row = Math.ceil(all.length / (all.length > 4 ? 2 : 1)), st = Math.min(24, (w - 26) / Math.max(1, row));
+        return P.tap('data-id="p' + i + '" data-plate="' + i + '"', B.GUESTS[g].name + ', ' + q.food.map(function (f) { return f.got[i] + ' ' + B.FOOD[f.k].many; }).join(', '), r(x - W / 2, 56, W, 166, 0, 'transparent', '') + at(x, 122, z * .8, B.guest(g)) + r(x - W / 2, 169, W, 60, 0, '#F6DDB8', '') + ln('M' + (x - W / 2) + ' 168 h' + W, K, 2.6) + e(x, 194, w / 2, 21, '#fff', S) + e(x, 192, w / 2 - 12, 13, ['#FFE1D8', '#E3F0FF', '#E9E0FA', '#E3F5E8', '#FFF0C4'][i], '') +
+          all.map(function (k, j) { var up = all.length > 4 && j < row, m = all.length > 4 ? up ? row : all.length - row : row, jj = all.length > 4 && !up ? j - row : j; return food(k, x + (jj - (m - 1) / 2) * st, all.length > 4 ? up ? 181 : 194 : 187, Math.min(.68, st / 30)); }).join('') + r(x - 15, 203, 30, 19, 9, '#FFFDF5', M) + T(x, 217, 14, all.length));
+      }).join('');
+      var empty = tray.length === q.food.reduce(function (a, f) { return a + f.all; }, 0);
+      api.draw(P.field(art, 'Friends with plates, and a tray of food'), '<div class="ip-r ip-seg">' + [['', 'Give'], ['1', 'Take back']].map(function (x) { return '<button type="button" data-id="b' + x[0] + '" data-back="' + x[0] + '" aria-pressed="' + (q.back === !!x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' + (q.food.length > 1 ? '<div class="ip-r">' + q.food.map(function (f, i) { return P.tile('data-id="f' + i + '" data-food2="' + i + '"', B.pic(f.k, 40), me.left(f) + ' left', q.now === i); }).join('') + '</div>' : '') +
+        (q.steps ? '<div class="ip-r ip-seg">' + [1, 2, 3].map(function (x) { return '<button type="button" data-id="h' + x + '" data-hand="' + x + '" aria-pressed="' + (q.hand === x) + '">' + x + ' at a time</button>'; }).join('') + '</div>' : '') + '<p>' + (q.many ? 'Some may stay on the tray.' : 'The tray must be empty.') + '</p>' + P.go('Done!', empty));
+      if (empty) api.hint('Tap a friend to put food on their plate.');
+    },
+    tap: function (q, api, b) {
+      var f = q.food[q.now], me = this, parts = q.who.length + (q.twice < 0 ? 0 : 1);
+      if ('back' in b) q.back = !!b.back; else if (b.food2) q.now = Number(b.food2); else if (b.hand) q.hand = Number(b.hand);
+      else if (b.plate) {
+        var i = Number(b.plate), n = Math.min(q.hand, q.back ? f.got[i] : this.left(f)); if (!n) { api.tone(api.SOUND.oops); api.hint(q.back ? 'This plate has none to take back.' : 'The tray has no more ' + B.FOOD[f.k].many + '.'); return; }
+        f.got[i] += q.back ? -n : n; api.hint(B.GUESTS[q.who[i]].name + ' has ' + f.got[i] + '.');
+      } else {
+        var no = ''; q.food.forEach(function (x) {
+          if (no) return; var fair = x.got.map(function (g, i) { return i === q.twice ? g / 2 : g; }), lo = Math.min.apply(0, fair), hi = Math.max.apply(0, fair), name = B.FOOD[x.k].many;
+          if (lo !== hi) no = q.twice < 0 ? 'Not fair yet! ' + B.GUESTS[q.who[fair.indexOf(hi)]].name + ' has more ' + name + ' than ' + B.GUESTS[q.who[fair.indexOf(lo)]].name + '.' : x.got.slice(1).some(function (g) { return g !== x.got[1]; }) ? 'The other friends must all have the same number of ' + name + '.' : B.GUESTS[q.who[0]].name + ' needs 2 times what the others have.';
+          else if (me.left(x) >= parts) no = 'There are enough ' + name + ' left. Everyone can get more!';
+        });
+        if (no) { api.oops(no); return; } api.win('Everyone is happy! That was fair!'); return;
+      }
+      api.tone(api.SOUND.pop); this.draw(q, api);
+    }
+  };
+
+  // === pack the box: every shape comes from cutting up a full box, so there is always an answer ===
+  var TINT = ['#FFE1EC', '#FFF0C4', '#E3F0FF', '#E9E0FA', '#E3F5E8', '#FFE3D3', '#DDF3F1', '#F6E3CF'], SHAPES = { one: [[0, 0]], two: [[0, 0], [1, 0]], three: [[0, 0], [1, 0], [2, 0]], four: [[0, 0], [1, 0], [0, 1], [1, 1]], bend: [[0, 0], [0, 1], [1, 1]], hook: [[0, 0], [0, 1], [0, 2], [1, 2]], kooh: [[1, 0], [1, 1], [1, 2], [0, 2]], tee: [[0, 0], [1, 0], [2, 0], [1, 1]] };
+  function norm(l) { var x = Math.min.apply(0, l.map(function (q) { return q[0]; })), y = Math.min.apply(0, l.map(function (q) { return q[1]; })); return l.map(function (q) { return [q[0] - x, q[1] - y]; }).sort(function (a, b) { return a[1] - b[1] || a[0] - b[0]; }); }
+  function turn(l) { return norm(l.map(function (q) { return [-q[1], q[0]]; })); }
+  function big(l) { return [Math.max.apply(0, l.map(function (q) { return q[0]; })) + 1, Math.max.apply(0, l.map(function (q) { return q[1]; })) + 1]; }
+  function outline(l, G, f) { // one soft shape, also when it bends
+    var has = {}; l.forEach(function (q) { has[q] = 1; }); function body(pad, col) { return l.map(function (q) { var x = q[0] * G, y = q[1] * G; return r(x + pad, y + pad, G - 2 * pad, G - 2 * pad, 10 - pad, col, '') + (has[[q[0] + 1, q[1]]] ? r(x + G / 2, y + pad, G, G - 2 * pad, 0, col, '') : '') + (has[[q[0], q[1] + 1]] ? r(x + pad, y + G / 2, G - 2 * pad, G, 0, col, '') : '') + (has[[q[0] + 1, q[1]]] && has[[q[0], q[1] + 1]] && has[[q[0] + 1, q[1] + 1]] ? r(x + G / 2, y + G / 2, G, G, 0, col, '') : ''); }).join(''); }
+    return body(2, K) + body(4.4, f);
+  }
+  function treat(x, G) { var w = big(x.at), mid = x.at.length === w[0] * w[1] ? [w[0] / 2, w[1] / 2] : (function () { var h = {}; x.at.forEach(function (q) { h[q] = 1; }); var m = x.at.filter(function (q) { return (h[[q[0] + 1, q[1]]] || h[[q[0] - 1, q[1]]]) && (h[[q[0], q[1] + 1]] || h[[q[0], q[1] - 1]]); })[0]; return [m[0] + .5, m[1] + .5]; })(); return outline(x.at, G, TINT[x.n]) + food(x.food, mid[0] * G, mid[1] * G + 1, G / 46 * (x.at.length === w[0] * w[1] ? Math.min(w[0], w[1]) : 1)); }
+  var pack = {
+    make: function (d) {
+      var W = d < 2 ? 3 : d < 7 ? 4 : d < 14 ? 5 : 6, H = d < 4 ? 2 : d < 11 ? 3 : 4, kinds = ['one', 'two', 'three', 'four'].concat(d > 5 ? ['bend', 'bend'] : [], d > 10 ? ['hook', 'kooh', 'tee'] : []), most = d < 2 ? 3 : d < 4 ? 4 : d < 7 ? 5 : d < 11 ? 6 : 8, least = most - 1, best = null;
+      for (var t = 0; t < 900 && !best; t++) {
+        var full = {}, got = [], x, y, ones = 0, ok = true;
+        for (y = 0; y < H && ok; y++) for (x = 0; x < W && ok; x++) if (!full[[x, y]]) {
+          var done = shuffle(kinds).some(function (k) { if (k === 'one' && ones) return false; var l = norm(SHAPES[k]); for (var z = any(4); z; z--) l = turn(l); var c0 = l[0], put = l.map(function (q) { return [q[0] - c0[0] + x, q[1] - c0[1] + y]; }); if (put.some(function (q) { return q[0] < 0 || q[0] >= W || q[1] >= H || full[q]; })) return false; put.forEach(function (q) { full[q] = 1; }); if (k === 'one') ones++; got.push(l); return true; }); if (!done) ok = false;
+        }
+        if (ok && got.length >= least && got.length <= most && !(d > 5 && !got.some(function (l) { return l.length === 3 && big(l)[1] === 2 && big(l)[0] === 2; }))) best = got;
+      }
+      if (!best) { W = 4; H = 2; best = [[[0, 0], [1, 0]], [[0, 0], [1, 0]], [[0, 0], [1, 0]], [[0, 0], [1, 0]]]; }
+      var foods = shuffle(B.RECIPES); return { kind: 'pack', w: W, h: H, pick: 0, text: 'Can you fit all my treats in one box?', bits: shuffle(best).map(function (l, i) { if (d > 2) for (var z = any(4); z; z--) l = turn(l); return { at: l, n: i, food: foods[i % 8], x: -1, y: -1 }; }) };
+    },
+    cells: function (b, x, y) { return b.at.map(function (q) { return [q[0] + x, q[1] + y]; }); },
+    draw: function (q, api) {
+      var me = this, G = Math.min(50, 168 / q.h, 330 / q.w), ox = 220 - G * q.w / 2, oy = Math.max(108, 188 - G * q.h / 2 - 20) - G * q.h / 2, out = q.bits.filter(function (b) { return b.x < 0; }), art = P.wall('#DDF1E5', '#F6DDB8') + A.shade(220, oy + G * q.h + 23, G * q.w / 2 + 26, 6) + r(ox - 15, oy - 13, G * q.w + 30, G * q.h + 34, 14, '#A5DDBE', S) + r(ox - 6, oy - 5, G * q.w + 12, G * q.h + 10, 9, '#FFFDF5', S);
+      for (var y = 0; y < q.h; y++) for (var x = 0; x < q.w; x++) art += P.tap('data-id="c' + x + '-' + y + '" data-cell="' + x + ',' + y + '"', 'Row ' + (y + 1) + ', place ' + (x + 1), r(ox + x * G, oy + y * G, G, G, 0, 'transparent', '') + r(ox + x * G + 5, oy + y * G + 5, G - 10, G - 10, 8, 'none', 'stroke="#CDBFA6" stroke-width="2" stroke-dasharray="5 5"'));
+      art += q.bits.filter(function (b) { return b.x >= 0; }).map(function (b) { return P.tap('data-id="i' + b.n + '" data-in="' + b.n + '"', B.FOOD[b.food].name + ' in the box. Tap to take out', at(ox + b.x * G, oy + b.y * G, 1, treat(b, G))); }).join('') + at(220, oy + G * q.h + 13, .55, p('M-34 -8 L-4 0 L-34 12 Z M34 -8 L4 0 L34 12 Z', '#FA9E88', M) + c(0, 1, 7, '#FA9E88', M));
+      if (out.length && !out.some(function (b) { return b.n === q.pick; })) q.pick = out[0].n;
+      api.draw(P.field(art, 'A box with ' + q.w * q.h + ' places'), '<p>' + (out.length ? 'Still to pack' : 'All packed!') + '</p><div class="ip-r ip-bits">' + out.map(function (b) { var z = big(b.at), g = Math.min(30, 88 / z[0]); return '<button type="button" class="ip-t' + (q.pick === b.n ? ' is-on' : '') + '" data-id="t' + b.n + '" data-bit="' + b.n + '" aria-label="' + B.FOOD[b.food].name + ', ' + b.at.length + (b.at.length > 1 ? ' places' : ' place') + '">' + P.svg(treat(b, 50), z[0] * g, '0 0 ' + z[0] * 50 + ' ' + z[1] * 50) + '</button>'; }).join('') + '</div><button type="button" class="ip-go is-plain" data-id="turn" data-turn' + (out.length ? '' : ' disabled') + '>Turn it</button>');
+      if (out.length === q.bits.length) api.hint('Pick a treat, then tap a place in the box.');
+    },
+    tap: function (q, api, b) {
+      var bits = q.bits, one = bits.filter(function (x) { return x.n === q.pick; })[0], me = this;
+      if (b.bit) q.pick = Number(b.bit); else if ('turn' in b) one.at = turn(one.at);
+      else if (b.in) { one = bits.filter(function (x) { return x.n === Number(b.in); })[0]; one.x = one.y = -1; q.pick = one.n; }
+      else if (b.cell) {
+        var z = b.cell.split(',').map(Number), full = {}; if (one.x >= 0) return; bits.forEach(function (x) { if (x.x >= 0) me.cells(x, x.x, x.y).forEach(function (p) { full[p] = 1; }); });
+        // the place that was tapped can be any part of the treat
+        var fit = one.at.map(function (a) { return [z[0] - a[0], z[1] - a[1]]; }).filter(function (o) { return me.cells(one, o[0], o[1]).every(function (p) { return p[0] >= 0 && p[1] >= 0 && p[0] < q.w && p[1] < q.h && !full[p]; }); })[0];
+        if (!fit) { api.tone(api.SOUND.oops); api.hint('It does not fit there. Turn it, or try another place.'); return; } one.x = fit[0]; one.y = fit[1]; api.hint('Tap a treat in the box to take it out again.');
+      }
+      api.tone(api.SOUND.pop); this.draw(q, api); if (bits.every(function (x) { return x.x >= 0; })) api.win('It all fits! You are a packing star!');
+    }
+  };
+  return { recipe: recipe, share: share, pack: pack };
+})();
+
 function startBakery(box) {
-  var B = BAKERY, F = B.FOOD, SAVE = JOB.saveName('Baker', 'kidventure-bakery-preview');
+  var B = BAKERY, GAMES = BAKERY_GAMES, F = B.FOOD, SAVE = JOB.saveName('Baker', 'kidventure-bakery-preview');
   var PER_DAY = 5, CAKE = 8, STOCK_MAX = 12, BOX_MAX = 10, GOLD = 4500; // oven times in milliseconds
   function toasty() { return Math.max(6500, 11000 - (s.day - 1) * 500); } // the golden time gets shorter every day
   function burnt() { return toasty() + 4000; }
   function pace() { return s.day < 2 ? 1.5 : s.day < 3 ? 1.2 : (s.day < 10 ? Math.max(.62, 1.05 - (s.day - 3) * .06) : Math.max(.42, .62 - (s.day - 9) * .012)); } // how patient people are
   function low(k) { return Math.max(1, F[k].price - 1); } // you can go 1 coin down or 1 coin up
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var s = { coins: 0, day: 1, served: 0, known: 3, stock: { cookie: 4, croissant: 4, cupcake: 4 }, price: {}, today: 0, marks: [] };
+  var s = { coins: 0, day: 1, served: 0, known: 3, stock: { cookie: 4, croissant: 4, cupcake: 4 }, price: {}, today: 0, marks: [], plan: null };
   try { var old = JSON.parse(localStorage.getItem(SAVE)); if (old && old.day > 0 && old.stock && old.price && old.coins >= 0) Object.keys(s).forEach(function (k) { if (old[k] !== undefined) s[k] = old[k]; }); } catch (err) {}
   JOB.purse(s);
   B.RECIPES.forEach(function (k) { s.stock[k] = s.stock[k] || 0; s.price[k] = Math.max(low(k), Math.min(F[k].price + 1, s.price[k] || F[k].price)); });
@@ -121,7 +256,7 @@ function startBakery(box) {
   box.innerHTML = '<div class="bk-top"><b class="bk-day"></b><span class="bk-dots"></span><span class="bk-purse" aria-live="polite"></span></div>' +
     '<div class="bk-scene"><svg class="bk-view" role="img" aria-label="Hoot\'s bakery">' + B.shop() + '<g data-hoot transform="translate(306 90) scale(.84)">' + ART.hoot('Baker') + '</g><g class="bk-guest" data-guest></g>' + B.counter() + '<g data-back></g></svg>' +
     '<div class="bk-say" hidden><p aria-live="polite"></p><div class="bk-want"></div><div class="bk-time" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="13" r="9" fill="#fff" stroke="#514168" stroke-width="2.4"/><path d="M12 8 V13 L15.5 15 M9 2 H15" fill="none" stroke="#514168" stroke-width="2.4" stroke-linecap="round"/></svg><span><i></i></span></div></div><div class="bk-in"></div><svg class="bk-view bk-front" aria-hidden="true">' + '<g data-front></g></svg><button type="button" class="bk-give">Give it!</button><div class="bk-pay" aria-hidden="true"></div></div>' +
-    '<p class="bk-tip" aria-live="polite"></p><div class="bk-work"><section aria-label="Your shelf"><div class="bk-shelf"></div></section><section aria-label="Your ovens"><div class="bk-ovens"></div></section></div><div class="bk-over" hidden></div>';
+    '<p class="bk-tip" aria-live="polite"></p><div class="bk-work"><section aria-label="Your shelf"><div class="bk-shelf"></div></section><section aria-label="Your ovens"><div class="bk-ovens"></div></section></div><div class="ip" hidden></div><div class="bk-over" hidden></div>';
   var q = function (x) { return box.querySelector(x); };
   var say = q('.bk-say'), inBox = q('.bk-in'), shelf = q('.bk-shelf'), ovensBox = q('.bk-ovens'), over = q('.bk-over'), who = q('[data-guest]'), tip = q('.bk-tip'), give = q('.bk-give');
   var order = null, put = [], clock = null, size = 'small', party0 = false, closePick = null, ovens = [null, null, null], last = -1, ready = false, paused = false, sound = null;
@@ -208,13 +343,22 @@ function startBakery(box) {
   }
 
   // ----- the customers -----
+  // today's customers: one normal order, three puzzles in a new order every day, then the special one
+  function today() {
+    if (!s.plan || s.plan.day !== s.day || !s.plan.list) { s.plan = { day: s.day, list: JOB.shuffle(['order', 'recipe', 'share', 'pack']), jobs: {} }; if (s.day === 1) s.plan.list = ['order'].concat(s.plan.list.filter(function (k) { return k !== 'order'; })); save(); }
+    var k = s.plan.list[s.served]; return !k || k === 'order' ? null : s.plan.jobs[k] || (s.plan.jobs[k] = GAMES[k].make(s.day, s.known));
+  }
+  function puzzle(q0) {
+    paused = true; box.classList.add('is-puzzle'); bubble(q0.text); q('[data-back]').innerHTML = q('[data-front]').innerHTML = '';
+    JOB.puzzle.start(q('.ip'), GAMES[q0.kind], q0, { hint: hint, save: save, tone: tone, SOUND: SOUND, win: async function (thanks, clean) { hint(clean ? 'Perfect the first time! +1 extra coin.' : 'You fixed it! Good thinking.'); paid(JOB.puzzle.pay(s.day, clean), thanks); await wait(1700); box.classList.remove('is-puzzle'); q('.ip').hidden = true; paused = false; } });
+  }
   function newOrder() {
     var d = s.day, kinds = d < 2 ? (s.served ? 1 + any(2) : 1) : d < 3 ? 2 : d < 6 ? 2 + any(2) : d < 8 ? 2 + any(3) : 3 + any(2), most = d < 2 ? 3 : d < 4 ? 4 : 5, left = Math.min(d < 8 ? 9 : 10, 4 + d), list = {}, note = '', foods = B.RECIPES.slice(0, s.known), secs = 12, first = d === 1 && !s.served;
     while (kinds-- > 0 && left > 0) {
       var k = foods.splice(any(foods.length), 1)[0], n = Math.min(left, 1 + any(most)), dear = s.price[k] - F[k].price;
       if (dear > 0 && n > 1 && Math.random() < .6) { n = 1; note = 'Ooh, that costs a lot. Just one ' + F[k].name + ', please!'; }
       else if (dear < 0 && left > n && Math.random() < .6) { n++; note = 'What a good price! I will take one more.'; }
-      left -= n; secs += 3 + n * 3 + (F[k].tops ? n * 2.5 : 0) + (s.stock[k] < n ? 9 : 0);
+      left -= n; secs += 3 + n * 3 + (F[k].tops ? n * 2.5 : 0) + (s.stock[k] < n ? 14 : 0);
       if (F[k].tops) { var t = Object.keys(B.TOPS), a = t.splice(any(3), 1)[0], b = d > 1 && n > 1 && any(3) ? 1 + any(n - 1) : 0; list[k + ':' + a] = n - b; if (b) list[k + ':' + t[any(2)]] = b; } else list[k] = n;
     }
     var rush = d > 1 && Math.random() < (d < 6 ? .3 : .45); if (rush) note = 'I am in a hurry! Quick, please!';
@@ -232,8 +376,9 @@ function startBakery(box) {
     who.innerHTML = ART.at(92, 168, 1.1, B.guest(n, special)); who.classList.remove('is-happy', 'is-here', 'is-worried'); if (special) setBox('cake'); say.hidden = true;
     await wait(350); tone(SOUND.bell); who.classList.add('is-here'); await wait(750);
     if (special) { party(); return; }
+    var game = today(); if (game) { puzzle(game); return; }
     order = newOrder(); var many2 = Object.keys(order.list).reduce(function (n, k) { return n + order.list[k]; }, 0); setBox(many2 < 3 ? 'small' : many2 < 6 ? 'medium' : 'big'); drawBox(); startClock(order.ms); bubble(order.note || 'Hello! ' + said(order) + ', please!', order.list); ready = true; drawBox();
-    hint(s.day === 1 && s.served === 0 ? 'Tap the food they want, then tap Give it!' : s.day === 1 && s.served === 1 ? 'Running low? Tap an oven to bake more.' : (order.rush ? B.GUESTS[n].name + ' is in a hurry. Being fast pays double extra!' : 'Fill the box for ' + B.GUESTS[n].name + ' before the time runs out.'));
+    hint(s.day === 1 && s.served === 0 ? 'Tap the food they want, then tap Give it!' : Object.keys(order.list).some(function (k) { var f = k.split(':')[0]; return s.stock[f] < order.list[k]; }) ? 'You need more. Tap an oven to bake!' : (order.rush ? B.GUESTS[n].name + ' is in a hurry. Being fast pays double extra!' : 'Fill the box for ' + B.GUESTS[n].name + ' before the time runs out.'));
   }
   async function paid(amount, thanks) {
     var tip2 = clock && clock.left / clock.total > .6 ? (order && order.rush && !party0 ? 2 : 1) : 0; clock = null; party0 = false; showTime(); if (tip2) { amount += tip2; thanks = 'So fast! ' + thanks; hint('+' + tip2 + ' extra ' + (tip2 === 1 ? 'coin' : 'coins') + ' for being fast!'); }
@@ -288,7 +433,9 @@ function startBakery(box) {
     if (closePick) closePick(); paused = true; over.hidden = false; tone(SOUND.day); top();
     var fresh = s.known < B.RECIPES.length ? B.RECIPES[s.known] : null, made = s.today;
     if (fresh) { s.known++; s.stock[fresh] = 4; }
-    s.day++; s.served = 0; s.today = 0; s.marks = []; save(); JOB.close('Baker', s.day - 1);
+    // the shelf is nearly empty in the morning, so there is something to bake
+    B.RECIPES.forEach(function (k) { if (k !== fresh) s.stock[k] = Math.min(2, s.stock[k]); });
+    s.day++; s.served = 0; s.today = 0; s.marks = []; s.plan = null; save(); JOB.close('Baker', s.day - 1);
     over.innerHTML = '<div class="bk-card bk-end" role="dialog" aria-label="The day is done"><h3>Day ' + (s.day - 1) + ' is done!</h3><p class="bk-made">You made ' + B.coin(26) + ' <b>' + made + '</b></p>' + (fresh ? '<p class="bk-new">' + B.pic(fresh, 58) + '<span>New recipe:<b>' + F[fresh].many + '</b></span></p>' : '') +
       '<h4>Set your prices for tomorrow</h4><p class="bk-small">Low price: people buy more. High price: people buy less.</p><div class="bk-prices"></div><button type="button" class="bk-go" data-open>Close the shop</button></div>';
     var list = over.querySelector('.bk-prices');
@@ -327,5 +474,5 @@ function startBakery(box) {
     drawOvens();
   });
   fit(); top(); drawShelf(); drawOvens(); if (JOB.waiting('Baker')) closed(); else if (s.served >= PER_DAY) endDay(); else nextGuest();
-  return { state: s, order: function () { return order; }, isReady: function () { return ready; } };
+  return { state: s, order: function () { return order; }, isReady: function () { return ready; }, puzzle: function () { return box.classList.contains('is-puzzle') && s.plan ? s.plan.jobs[s.plan.list[s.served]] : null; } };
 }

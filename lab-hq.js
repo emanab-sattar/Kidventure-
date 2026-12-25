@@ -982,7 +982,7 @@ function startLabHQ(panel, opts) {
     var tier = potionTier();
     if (!tier) return HQ_RECIPES[potion.recipe];
     var base = HQ_RECIPES[(potion.recipe * 4) % HQ_RECIPES.length]; // a new order each time round
-    return { mix: base.mix, color: base.color, makes: base.makes, name: base.name, heat: true, stir: true, noName: true, hideCard: tier >= 2 };
+    return { mix: base.mix, color: base.color, heat: true, stir: true, noName: true, hideCard: tier >= 2 };
   }
   function startRecipe() {
     potion.poured = [];
@@ -1106,10 +1106,10 @@ function startLabHQ(panel, opts) {
     var pop = document.createElement('span');
     pop.className = 'hq-thing hq-pop';
     pop.setAttribute('style', at(296, 80, 50));
-    pop.innerHTML = drawObjectSvg(r.makes);
+    pop.innerHTML = hqBottleSvg(r.color);
     layer.appendChild(pop);
     potion.made.push(r.color);
-    addToShelf(drawObjectSvg(r.makes), HQ_TALK.potionLabel(r), 'potion');
+    addToShelf(hqBottleSvg(r.color), HQ_TALK.potionLabel(r), 'potion');
     say(HQ_TALK.potionMade(r), 3600);
     later(function () {
       potion.recipe++;
