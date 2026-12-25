@@ -533,6 +533,8 @@ function startLoadingAdventure(panel, worldName, opts) {
     return points[points.length - 1];
   }
   function clampGround(x) { return Math.max(GROUND_MIN, Math.min(GROUND_MAX, x)); }
+  var ROUND_STREET = worldName === 'town'; // in the street you can run off one end and come back in at the other
+  function freeGround(x) { return ROUND_STREET ? x : clampGround(x); }
   function sign(n) { return n > 0 ? 1 : n < 0 ? -1 : 0; }
   var pathLengths = measure(world.path);
   // Where the real climb starts (in the garden you walk along the grass first, then climb at the tree trunk)
@@ -562,7 +564,7 @@ function startLoadingAdventure(panel, worldName, opts) {
     worldName: worldName, wantAction: null, skipTap: false,
     biking: false, bikeX: world.bike, cart: [], busy: false,
     bus: { x: -16, phase: 'arrive', t: 0, rider: false }, cartParked: false, book: null, readToken: 0, autoHold: false, hint: '',
-    tag: null, tagWait: 0, catDash: null, tags: 0,
+    tag: null, tagWait: 0, catDash: null, catWrap: 0, tags: 0,
     swingAngle: 0, swingS: 0, swingC: 1, paddleTime: 0,
     marshmallows: 0, hurtWait: 0, catHurtWait: 0, wantToast: false, toastHalf: false,
     mode: 'walk', modeTime: 0, tops: 0,
@@ -698,6 +700,15 @@ function startLoadingAdventure(panel, worldName, opts) {
     if (world.room) { say('Tag is for outside!'); return; }
     state.wantAction = null;
     if (state.mode === 'swing') hopOff();
+    if (state.mode === 'bus') { // you are on the bus: the cat runs after it
+      state.tag = 'cat';
+      state.catDash = null;
+      state.meowTime = 1;
+      updateTagButton();
+      meow();
+      say('Meow! The cat is running after the bus!');
+      return;
+    }
     if (state.mode !== 'walk') return;
     if (!onTheGround()) { state.p = state.goal = 0; state.hold = 0; } // come straight down to play
     state.tag = 'cat';
@@ -717,6 +728,7 @@ function startLoadingAdventure(panel, worldName, opts) {
       return true;
     }
     if (state.tagWait > 0) { state.tagWait = state.tagWait - dt; return false; } // your head start
+    if (state.catWrap) { catGoesAround(30, dt); return true; } // you went around the street: the cat comes around after you
     // the cat chases you, a bit slower than you, so you can get away
     state.chaseTime = state.chaseTime + dt;
     state.catX = state.catX + sign(dx) * Math.min(Math.abs(dx), 22 * dt);
@@ -739,6 +751,26 @@ function startLoadingAdventure(panel, worldName, opts) {
       startChase();
     }
     return true;
+  }
+  // You are on the bus. The cat runs along behind it, out of the picture and in again on the other side
+  function catAfterBus(dt) {
+    var bus = state.bus, before = state.catX;
+    if (!state.tag) { // not playing: the cat waits in the street
+      state.catWrap = 0;
+      var home = Math.max(4, Math.min(96, state.catX));
+      state.catX = state.catX + sign(home - state.catX) * Math.min(Math.abs(home - state.catX), 26 * dt);
+    } else if (state.catWrap) catGoesAround(26, dt);
+    else {
+      if (bus.phase === 'leave' && bus.x > 88 || bus.phase === 'away') { if (state.catX > -5) state.catWrap = 1; } // the bus drove off: run after it
+      else {
+        var spot = Math.max(-6, bus.x - 17); // just behind the bus (bus.x is its middle)
+        state.catX = state.catX + sign(spot - state.catX) * Math.min(Math.abs(spot - state.catX), 19 * dt);
+      }
+      state.meowTime = (state.meowTime || 0) + dt;
+      if (state.meowTime > 2.2) { state.meowTime = 0; meow(); }
+    }
+    place(cat, [state.catX, base[1]], 'catLastX');
+    return Math.abs(state.catX - before) > 0.02;
   }
   // The cat always starts BEHIND you: on the side your animal is not facing
   function leapBehind() {
@@ -823,9 +855,9 @@ function startLoadingAdventure(panel, worldName, opts) {
     if (kind !== 'run' && (state.skipTap || world.noClimb)) { state.skipTap = false; return; } // the press already did something
     if (kind === 'run') {
       var from = state.groundGoal !== null && sign(state.groundGoal - state.groundX) === direction ? state.groundGoal : state.groundX;
-      state.groundGoal = state.biking ? from + direction * 16 : clampGround(from + direction * 10); // taps add up
-      if (state.biking && state.groundGoal > 97) state.groundGoal = Math.max(state.groundGoal, 8 + RIDE_LOOP); // ride all the way to the other end
-      if (state.biking && state.groundGoal < 3) state.groundGoal = Math.min(state.groundGoal, 92 - RIDE_LOOP);
+      state.groundGoal = state.biking ? from + direction * 16 : freeGround(from + direction * 10); // taps add up
+      if (ROUND_STREET && state.groundGoal > 97) state.groundGoal = Math.max(state.groundGoal, 8 + streetLoop()); // go all the way to the other end
+      if (ROUND_STREET && state.groundGoal < 3) state.groundGoal = Math.min(state.groundGoal, 92 - streetLoop());
       state.wantSwing = state.wantClimb = state.wantClimbAll = false;
       state.wantAction = null;
     } else if (direction > 0) {
@@ -938,7 +970,7 @@ function startLoadingAdventure(panel, worldName, opts) {
   // walk over to a spot, then do something there
   function goThenDo(x, fn) {
     if (state.mode !== 'walk') return;
-    if (state.tag) endTag('');
+    if (state.tag && fn !== boardBus && fn !== startBike) endTag(''); // the cat keeps chasing you when you hop on the bus or the bicycle
     if (!onTheGround()) { state.goal = 0; state.hold = 0; }
     state.run = 0;
     state.wantSwing = state.wantClimb = state.wantClimbAll = false;
@@ -987,34 +1019,39 @@ function startLoadingAdventure(panel, worldName, opts) {
   }
   // the bicycle: hop on, ride fast, hop off
   function startBike() {
-    if (state.tag) endTag('');
     state.biking = true;
     state.groundX = state.bikeX;
     hero.classList.add('is-biking');
     bikeEl.classList.add('is-riding');
     playHootSound('bell');
   }
-  // On the bicycle you can ride off one end of the street and come back in at the other end, like the bus
-  var RIDE_EDGE = 111, RIDE_LOOP = RIDE_EDGE * 2 - 100; // how far past the picture you go, and the jump to the other end
-  function rideAcross() {
-    var x = state.groundX;
-    var way = x > RIDE_EDGE ? 1 : x < 100 - RIDE_EDGE ? -1 : 0;
+  // You can run or ride off one end of the street and come back in at the other end, like the bus
+  function streetEdge() { return state.biking ? 111 : 105; }          // how far past the picture you go (the bicycle is longer)
+  function streetLoop() { return streetEdge() * 2 - 100; }            // the jump to the other end
+  function goAround() {
+    var x = state.groundX, edge = streetEdge(), loop = streetLoop();
+    var way = x > edge ? 1 : x < 100 - edge ? -1 : 0;
     if (way) {
-      state.groundX = x - way * RIDE_LOOP;
-      if (state.groundGoal !== null) state.groundGoal = state.groundGoal - way * RIDE_LOOP;
+      state.groundX = x - way * loop;
+      if (state.groundGoal !== null) state.groundGoal = state.groundGoal - way * loop;
       state.lastX = null; // (keep facing the same way)
-      if (!state.tag) state.catWrap = way; // the cat runs out after you, and comes in after you
+      state.catDash = null;
+      state.catWrap = state.catWrap === -way ? 0 : way; // the cat runs out after you, and comes in after you (unless you came straight back)
     }
-    // never stop where nobody can see you: keep rolling until you are back in the picture
+    // never stop where nobody can see you: keep going until you are back in the picture
     if (!state.run && state.groundGoal === null && (state.groundX > 97 || state.groundX < 3)) {
       var goingLeft = hero.classList.contains('is-facing-left');
-      if (state.groundX > 97) state.groundGoal = goingLeft ? 92 : 8 + RIDE_LOOP;
-      else state.groundGoal = goingLeft ? 92 - RIDE_LOOP : 8;
+      if (state.groundX > 97) state.groundGoal = goingLeft ? 92 : 8 + loop;
+      else state.groundGoal = goingLeft ? 92 - loop : 8;
     }
+  }
+  // the cat runs out of the picture on one side and comes back in on the other
+  function catGoesAround(speed, dt) {
+    state.catX = state.catX + state.catWrap * speed * dt;
+    if (state.catX > 106 || state.catX < -6) { state.catX = state.catWrap > 0 ? -6 : 106; state.catWrap = 0; state.catLastX = null; }
   }
   function hopOffBike(quiet) {
     state.biking = false;
-    state.catWrap = 0;
     state.groundGoal = null;
     state.groundX = clampGround(state.groundX);
     state.bikeX = state.groundX;
@@ -1545,7 +1582,8 @@ function startLoadingAdventure(panel, worldName, opts) {
   }
   function boardBus() {
     if (state.bus.phase !== 'wait') { say('Wait for the bus!'); return; }
-    if (state.tag) endTag('');
+    state.catDash = null;
+    if (state.tag) say('The cat is running after the bus!');
     if (state.biking) hopOffBike(true);
     state.mode = 'bus';
     state.run = state.hold = 0;
@@ -1566,6 +1604,13 @@ function startLoadingAdventure(panel, worldName, opts) {
     hero.classList.remove('is-hidden');
     pop(hero);
     playHootSound('bell');
+    state.lastInput = performance.now();
+    if (state.tag) { // the chase goes on: a head start first
+      state.catWrap = 0;
+      state.tagWait = 1.2;
+      state.chaseTime = state.escapeTime = 0;
+      say('Run! The cat is right behind you!');
+    }
   }
   // ----- the library: pick a book, read it in the hammock, then put it back on the shelf -----
   function pickBook(el) {
@@ -1787,7 +1832,7 @@ function startLoadingAdventure(panel, worldName, opts) {
       if (ground) {
         if (state.run) {
           state.groundX = state.groundX + state.run * RUN_SPEED * (state.biking ? 1.7 : 1) * dt;
-          if (!state.biking) state.groundX = clampGround(state.groundX);
+          state.groundX = freeGround(state.groundX);
           if (state.groundGoal !== null && sign(state.groundGoal - state.groundX) !== state.run) state.groundGoal = null; // ran past it
         } else if (state.groundGoal !== null) {
           walkToward(state.groundGoal, dt);
@@ -1803,12 +1848,12 @@ function startLoadingAdventure(panel, worldName, opts) {
         }
       }
       var rode = Math.abs(state.groundX - beforeX);
-      if (state.biking) rideAcross();
+      if (ROUND_STREET) goAround();
       if (CAMP && ground && state.mode === 'walk') {
         state.hurtWait = Math.max(0, state.hurtWait - dt);
         if (!state.hurtWait && Math.abs(state.groundX - CAMP.fire) < 3.5) ouch();
       }
-      var stepped = state.biking ? rode : Math.abs(state.groundX - beforeX);
+      var stepped = ROUND_STREET ? rode : Math.abs(state.groundX - beforeX);
       moving = Math.abs(state.p - before) > 0.0003 || stepped > 0.01;
       if (Math.abs(state.p - before) > 0.0003 && Math.abs(state.p - state.lastStep) > 0.07) { state.lastStep = state.p; playHootSound(CLIMB_SOUND); }
       state.runDist = state.runDist + stepped;
@@ -1829,8 +1874,8 @@ function startLoadingAdventure(panel, worldName, opts) {
           : state.groundX + (hero.classList.contains('is-facing-left') ? 6 : -6);
         if (CAMP && Math.abs(catTarget - CAMP.fire) < 5) catTarget = CAMP.fire + (state.groundX < CAMP.fire ? -6 : 6); // the cat keeps away from the fire
         if (state.catWrap) { // still running out of the picture
-          state.catX = state.catX + state.catWrap * 52 * dt;
-          if (state.catX > 106 || state.catX < -6) { state.catX = state.catWrap > 0 ? -6 : 106; state.catWrap = 0; state.catLastX = null; catBefore = state.catX; }
+          catGoesAround(state.biking ? 52 : 34, dt);
+          if (!state.catWrap) catBefore = state.catX;
         } else state.catX = state.catX + (Math.max(2, Math.min(98, catTarget)) - state.catX) * Math.min(1, dt * 4);
       }
       if (CAMP && state.catP <= 0) {
@@ -1847,6 +1892,8 @@ function startLoadingAdventure(panel, worldName, opts) {
         stage.classList.remove('is-window-open');
         if (!inTown) say('Back at the start! Climb again!');
       }
+    } else if (state.mode === 'bus') {
+      catMoving = catAfterBus(dt);
     } else if (state.mode === 'swing') {
       // the swing goes higher and higher; the animal rides on the seat
       var amp = Math.min(24, 8 + state.modeTime * 8);

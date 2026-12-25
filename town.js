@@ -291,12 +291,12 @@ function drawTownArt() {
     townLights(240, 121, 368, 121, 14, 5, TOWN_LIGHT_LOOKS.market) +
     '<rect x="256" y="130" width="96" height="16" rx="5" fill="#FFFFFF" ' + L + '/>' +
     '<text x="309" y="141.5" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="9" fill="#2F8F5A">SUPERMARKET</text>' +
-    '<rect x="296" y="154" width="62" height="30" rx="3" fill="#E6F6FF" ' + L + '/>' +
-    '<rect x="299" y="174" width="56" height="9" fill="#C98B5A" stroke="#514168" stroke-width="1.1"/>' +
+    '<rect x="296" y="149.5" width="62" height="26" rx="3" fill="#E6F6FF" ' + L + '/>' +
+    '<rect x="299" y="167" width="56" height="7.5" fill="#C98B5A" stroke="#514168" stroke-width="1.1"/>' +
     [[304, '#FF6B6B'], [311, '#FF9F45'], [318, '#FFE066'], [330, '#B6DB5E'], [337, '#FF6B6B'], [346, '#A17BE0']].map(function (f) {
-      return '<circle cx="' + f[0] + '" cy="172" r="3.4" fill="' + f[1] + '" stroke="#514168" stroke-width=".9"/>';
+      return '<circle cx="' + f[0] + '" cy="165" r="3.4" fill="' + f[1] + '" stroke="#514168" stroke-width=".9"/>';
     }).join('') +
-    '<rect x="300" y="157" width="18" height="8" rx="2" fill="#FF6B9A"/><text x="309" y="163.4" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="5.6" fill="#FFFFFF">OPEN</text>' +
+    '<rect x="300" y="152" width="18" height="7.6" rx="2" fill="#FF6B9A"/><text x="309" y="158" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="5.6" fill="#FFFFFF">OPEN</text>' +
     '<g class="adv-tap town-door town-slide-door" data-door="market">' +
     '<rect x="254" y="160" width="32" height="44" rx="2" fill="#4D7E6A" ' + L + '/>' +
     '<g class="town-door-left"><path d="M254 160h16v44h-16z" fill="#CDEBFD" fill-opacity=".82" stroke="#514168" stroke-width="1.3"/><path d="M258 168l5-5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/></g>' +
@@ -312,13 +312,13 @@ function drawTownArt() {
     // the sidewalk and the road
     '<rect x="0" y="204" width="640" height="24" fill="#F1EAFA" ' + L + '/>' +
     advRepeat(16, function (i) { return '<path d="M' + (i * 40 + 20) + ' 204v24" stroke="#DCD2EE" stroke-width="1.3"/>'; }) +
+    // the fountain, close to the supermarket wall so everyone walks past in front of it: the same one as on the World picture
+    '<g class="adv-tap town-fountain" data-tap="fountain"><rect x="308" y="172" width="38" height="36" fill="transparent"/>' +
+    '<g class="adv-abs" transform="translate(327 199.6) scale(.46)"><path d="M-34 -19C-34 0 -26 14 -16 16H16C26 14 34 0 34 -19Z" fill="#EDE7FA" stroke="#514168" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-27 -7C-25 0 -22 5 -18 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><ellipse cy="-19" rx="34" ry="6" fill="#EDE7FA" stroke="#514168" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cy="-18.6" rx="28" ry="3.8" fill="#8AD5FA"/><path d="M-5 -18C-3 -26 -3 -34 -4 -41H4C3 -34 3 -26 5 -18Z" fill="#DCD2F2" stroke="#514168" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-18 -46C-16 -37 -8 -35 0 -35C8 -35 16 -37 18 -46Z" fill="#EDE7FA" stroke="#514168" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cy="-46" rx="18" ry="3.6" fill="#8AD5FA" stroke="#514168" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -50C-9 -56 -7 -64 -2 -63C-1 -63 0 -62 0 -61C0 -62 1 -63 2 -63C7 -64 9 -56 0 -50Z" fill="#FFB3CF" stroke="#514168" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><g fill="none" stroke="#5CC4F5" stroke-width="2.6" stroke-linecap="round"><path class="town-jet" stroke-dasharray="9 3" d="M-15 -46C-23 -44 -24 -32 -24 -20"/><path class="town-jet" stroke-dasharray="9 3" d="M15 -46C23 -44 24 -32 24 -20"/></g></g>' +
+    '</g>' +
     '<rect x="0" y="228" width="640" height="32" fill="#B3ACCB" ' + L + '/>' +
     advRepeat(8, function (i) { return '<path d="M' + (i * 80 + 20) + ' 245h40" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>'; }) +
 
-    // the fountain in front of the supermarket, the same one as on the World picture
-    '<g class="adv-tap town-fountain" data-tap="fountain"><rect x="304" y="184" width="46" height="40" fill="transparent"/>' +
-    '<g class="adv-abs" transform="translate(327 216) scale(.56)"><path d="M-34 -19C-34 0 -26 14 -16 16H16C26 14 34 0 34 -19Z" fill="#EDE7FA" stroke="#514168" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-27 -7C-25 0 -22 5 -18 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><ellipse cy="-19" rx="34" ry="6" fill="#EDE7FA" stroke="#514168" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cy="-18.6" rx="28" ry="3.8" fill="#8AD5FA"/><path d="M-5 -18C-3 -26 -3 -34 -4 -41H4C3 -34 3 -26 5 -18Z" fill="#DCD2F2" stroke="#514168" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-18 -46C-16 -37 -8 -35 0 -35C8 -35 16 -37 18 -46Z" fill="#EDE7FA" stroke="#514168" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cy="-46" rx="18" ry="3.6" fill="#8AD5FA" stroke="#514168" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -50C-9 -56 -7 -64 -2 -63C-1 -63 0 -62 0 -61C0 -62 1 -63 2 -63C7 -64 9 -56 0 -50Z" fill="#FFB3CF" stroke="#514168" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><g fill="none" stroke="#5CC4F5" stroke-width="2.6" stroke-linecap="round"><path class="town-jet" stroke-dasharray="9 3" d="M-15 -46C-23 -44 -24 -32 -24 -20"/><path class="town-jet" stroke-dasharray="9 3" d="M15 -46C23 -44 24 -32 24 -20"/></g></g>' +
-    '</g>' +
     townLamp('street', 374, 216, false) +
 
     // the bus stop

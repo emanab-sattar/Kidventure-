@@ -7,7 +7,7 @@
 // Everything it finds is painted over with a solid colour (not a light blur, which can still show
 // who someone is). Only the covered photo is kept; the original is never stored or uploaded.
 // If the models cannot load (for example, no internet), the photo is BLOCKED, never sent.
-// The AI on the server then checks the covered photo again and rejects it if a person still shows.
+// No check like this is perfect: a person can still be missed, so children should photograph only their objects.
 // The library and the models are saved in vendor/mediapipe (Apache 2.0), so no other website is needed.
 
 var PEOPLE_COVER_COLOR = '#C9B6EA';   // a soft Kidventure purple
@@ -20,6 +20,11 @@ var PEOPLE_TOO_MUCH = 0.6;            // if people fill more than this part of t
 var PERSON_BOX_THRESHOLD = 0.62;      // EfficientDet-Lite0 min confidence for "person" on the whole photo
 var TILE_PERSON_THRESHOLD = 0.76;     // Stricter threshold on zoomed-in tiles where surrounding context is cropped out
 var TILE_HIGH_CONF_PERSON = 0.82;     // A tile-only person box with no DeepLab backing must be at least this confident
+// Less sure "person" finds. People lying down, turned away or in the dark often score low.
+var UNSURE_PERSON_MIN = 0.4;          // from here on, a find counts when a second look agrees (another view, or DeepLab)
+var LIKELY_PERSON_WHOLE = 0.5;        // from here on, it counts right away on the whole photo (normal or brightened)
+var LIKELY_PERSON_TILE = 0.65;        // the same for a zoomed-in tile
+var UNSURE_DEEPLAB_RATIO = 0.01;      // DeepLab agrees when at least 1% of that view is a person
 var FACE_BOX_THRESHOLD = 0.78;        // BlazeFace min confidence for a face (prevents stripes/patterns from triggering)
 var TILE_FACE_THRESHOLD = 0.84;       // Stricter threshold for zoomed-in tiles so tiny painted doll faces trigger less often
 var TILE_HIGH_CONF_FACE = 0.88;       // A tile-only face box with no DeepLab backing must be at least this confident
@@ -29,7 +34,10 @@ var REQUIRE_DETECTOR_FOR_DEEPLAB = true; // Only apply DeepLab pixel mask when E
 // Toy animals (like a toy dinosaur) can look like a person. A cover is taken off only when ALL of these agree:
 var TOY_ANIMAL_MIN = 0.10;            // DeepLab sees an animal in at least this much of the box
 var TOY_PERSON_MAX = 0.02;            // and practically no person in it
+var TOY_PIECE_PERSON_MAX = 0.04;      // a little more room for a zoomed-in piece of a toy that already passed
 var TOY_CLOSE_PERSON_MAX = 0.08;      // also not when it looks closely at just that box
+var TOY_CLOSE_LOOK_MAX = 0.8;         // and the person finder does not get surer up close (it does with real people)
+var TOY_BRIGHT_MIN = 0.6;             // and most of the animal is a bright toy colour (green, blue, purple), never a skin or hair colour
 var TOY_FACE_THRESHOLD = 0.3;         // and BlazeFace finds no face there, even an unsure one
 var DEBUG_PEOPLE_COVER = false;       // Set to true temporarily to see which model fired in DevTools Console
 
@@ -51,7 +59,7 @@ function loadPeopleTools() {
     var detector = await vision.ObjectDetector.createFromOptions(files, {
       baseOptions: { modelAssetPath: models + 'efficientdet_lite0.tflite' },
       runningMode: 'IMAGE',
-      scoreThreshold: PERSON_BOX_THRESHOLD,
+      scoreThreshold: UNSURE_PERSON_MIN,
       maxResults: 25,
       categoryAllowlist: ['person']
     });
@@ -112,7 +120,13 @@ function peopleLookAt(tools, source, region, found) {
   var view = document.createElement('canvas');
   view.width = Math.max(1, Math.round(region.w * zoom));
   view.height = Math.max(1, Math.round(region.h * zoom));
-  view.getContext('2d').drawImage(source, region.x, region.y, region.w, region.h, 0, 0, view.width, view.height);
+  var viewCtx = view.getContext('2d');
+  viewCtx.drawImage(source, region.x, region.y, region.w, region.h, 0, 0, view.width, view.height);
+  if (region.bright) {   // the photo added on top of itself: about twice as bright, to find people in the dark
+    viewCtx.globalCompositeOperation = 'lighter';
+    viewCtx.globalAlpha = 0.9;
+    viewCtx.drawImage(source, region.x, region.y, region.w, region.h, 0, 0, view.width, view.height);
+  }
 
   // 1. whole people and 2. faces, turned back into whole-photo pixels
   var tileBoxes = [];
@@ -121,12 +135,11 @@ function peopleLookAt(tools, source, region, found) {
       var box = d.boundingBox;
       if (!box) return;
       var score = d.categories && d.categories[0] ? d.categories[0].score : 0;
-      if (!region.whole && tag === 'OBJECT' && score < TILE_PERSON_THRESHOLD) return;
       if (!region.whole && tag === 'FACE' && score < TILE_FACE_THRESHOLD) return;
       if (DEBUG_PEOPLE_COVER) {
         console.log('[people-cover]', tag, { whole: region.whole, score: score, box: box, region: region });
       }
-      tileBoxes.push({
+      var entry = {
         x: region.x + box.originX / zoom,
         y: region.y + box.originY / zoom,
         w: box.width / zoom,
@@ -136,10 +149,14 @@ function peopleLookAt(tools, source, region, found) {
         kind: tag,
         score: score,
         region: region
-      });
+      };
+      if (tag === 'OBJECT') found.people.push(entry);
+      if (region.bright || (tag === 'OBJECT' && score < (region.whole ? PERSON_BOX_THRESHOLD : TILE_PERSON_THRESHOLD))) return;
+      tileBoxes.push(entry);
     });
   }
   keep(tools.detector.detect(view).detections || [], 0.05, 'OBJECT');
+  if (region.bright) return;   // the brightened photo is only used to look for whole people
   keep(tools.faces.detect(view).detections || [], 0.22, 'FACE');
 
   // 3. person pixels from DeepLab v3 (saved first, then checked alongside detector boxes)
@@ -168,6 +185,7 @@ function peopleLookAt(tools, source, region, found) {
       }
     }
     var ratio = labels.length > 0 ? count / labels.length : 0;
+    region.personRatio = ratio;
     var minRatio = region.whole ? DEEPLAB_WHOLE_MIN_RATIO : DEEPLAB_TILE_MIN_RATIO;
     if (ratio > minRatio) {
       deepLabConfirmed = true;
@@ -209,6 +227,32 @@ function peopleLookAt(tools, source, region, found) {
   }
 }
 
+// How much two boxes overlap, as a part of the smaller one (0 to 1)
+function peopleOverlap(a, b) {
+  var wide = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+  var tall = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+  if (wide <= 0 || tall <= 0) return 0;
+  return wide * tall / Math.max(1, Math.min(a.w * a.h, b.w * b.h));
+}
+
+// Adds the people the detector was less sure about: right away when it was fairly sure,
+// otherwise only when a second look agrees (the same person in another view, or DeepLab)
+function peopleAddUnsure(found) {
+  var wholeRatio = 0;
+  found.regions.forEach(function (region) { if (region.whole) wholeRatio = region.personRatio || 0; });
+  found.people.forEach(function (entry) {
+    if (found.boxes.indexOf(entry) !== -1) return;
+    var fullView = entry.whole || entry.region.bright;
+    var likely = entry.score >= (fullView ? LIKELY_PERSON_WHOLE : LIKELY_PERSON_TILE);
+    var agreed = likely || (fullView ? wholeRatio : entry.region.personRatio || 0) >= UNSURE_DEEPLAB_RATIO ||
+      found.people.some(function (other) { return other.region !== entry.region && peopleOverlap(entry, other) >= 0.4; });
+    if (agreed) found.boxes.push(entry);
+  });
+  found.pendingLayers.forEach(function (item) {
+    item.regionHasPersonBox = found.boxes.some(function (box) { return box.region === item.region; });
+  });
+}
+
 // Draws one part of the photo on its own small canvas for the models
 function peopleSmallView(source, x, y, w, h) {
   var zoom = Math.min(400 / w, 400 / h, 3);
@@ -219,37 +263,55 @@ function peopleSmallView(source, x, y, w, h) {
   return view;
 }
 
+// A strong green, blue or purple: a toy colour that skin and hair never have
+function peopleIsToyColor(r, g, b) {
+  var most = Math.max(r, g, b), least = Math.min(r, g, b);
+  if (most < 40 || (most - least) / most < 0.4) return false;
+  return r < most && !(r > g && r > b * 0.95);
+}
+
 // How much of a box (in parts of the view, 0 to 1) is a person, and how much is an animal
 function peopleShares(tools, view, x1, y1, x2, y2) {
   var result = tools.segmenter.segment(view);
   var mask = result.categoryMask;
   var labels = mask.getAsUint8Array();
-  var total = 0, person = 0, animal = 0;
+  var total = 0, person = 0, animal = 0, bright = 0;
+  var pixels = view.getContext('2d').getImageData(0, 0, view.width, view.height).data;
   for (var y = Math.floor(y1 * mask.height); y < y2 * mask.height && y < mask.height; y++) {
     for (var x = Math.floor(x1 * mask.width); x < x2 * mask.width && x < mask.width; x++) {
       var label = labels[y * mask.width + x];
       total++;
       if (label === tools.personLabel) person++;
-      else if (tools.animalLabels.indexOf(label) !== -1) animal++;
+      else if (tools.animalLabels.indexOf(label) !== -1) {
+        animal++;
+        var at = (Math.floor((y + 0.5) / mask.height * view.height) * view.width + Math.floor((x + 0.5) / mask.width * view.width)) * 4;
+        if (peopleIsToyColor(pixels[at], pixels[at + 1], pixels[at + 2])) bright++;
+      }
     }
   }
   if (mask.close) mask.close();
   if (result.close) result.close();
-  return total ? { person: person / total, animal: animal / total } : { person: 1, animal: 0 };
+  return total ? { person: person / total, animal: animal / total, bright: animal ? bright / animal : 0 } : { person: 1, animal: 0, bright: 0 };
 }
 
 // Is this "person" really a toy animal? Only yes when every check agrees; any doubt keeps the cover.
-function peopleIsToyAnimal(tools, source, wholeView, box, w, h) {
+function peopleIsToyAnimal(tools, source, wholeView, box, w, h, isPiece) {
   if (box.kind !== 'OBJECT') return false;
   var x1 = Math.max(0, box.x), y1 = Math.max(0, box.y);
   var x2 = Math.min(w, box.x + box.w), y2 = Math.min(h, box.y + box.h);
   if (x2 - x1 < 2 || y2 - y1 < 2) return false;
   var far = peopleShares(tools, wholeView, x1 / w, y1 / h, x2 / w, y2 / h);
-  if (far.animal < TOY_ANIMAL_MIN || far.person >= TOY_PERSON_MAX) return false;
+  if (far.animal < TOY_ANIMAL_MIN || far.person >= (isPiece ? TOY_PIECE_PERSON_MAX : TOY_PERSON_MAX)) return false;
+  if (far.bright < TOY_BRIGHT_MIN) return false;
+  if (isPiece) return true;   // the closer looks were already done on the whole toy
   var room = 0.15 * Math.max(x2 - x1, y2 - y1);
   var cx = Math.max(0, x1 - room), cy = Math.max(0, y1 - room);
   var close = peopleSmallView(source, cx, cy, Math.min(w, x2 + room) - cx, Math.min(h, y2 + room) - cy);
   if (peopleShares(tools, close, 0, 0, 1, 1).person >= TOY_CLOSE_PERSON_MAX) return false;
+  var surerUpClose = (tools.detector.detect(close).detections || []).some(function (d) {
+    return !d.categories || !d.categories[0] || d.categories[0].score >= TOY_CLOSE_LOOK_MAX;
+  });
+  if (surerUpClose) return false;
   return (tools.unsureFaces.detect(close).detections || []).length === 0;
 }
 
@@ -263,18 +325,17 @@ function peopleClearToyAnimals(tools, source, found, w, h) {
   found.boxes = found.boxes.filter(function (box) {
     if (box.whole) return toys.indexOf(box) === -1;
     var onToy = toys.some(function (toy) {
-      var wide = Math.min(box.x + box.w, toy.x + toy.w) - Math.max(box.x, toy.x);
-      var tall = Math.min(box.y + box.h, toy.y + toy.h) - Math.max(box.y, toy.y);
-      return wide > 0 && tall > 0 && wide * tall >= 0.7 * box.w * box.h;
+      return Math.min(box.x + box.w, toy.x + toy.w) - Math.max(box.x, toy.x) > 0 && Math.min(box.y + box.h, toy.y + toy.h) - Math.max(box.y, toy.y) > 0 &&
+        (Math.min(box.x + box.w, toy.x + toy.w) - Math.max(box.x, toy.x)) * (Math.min(box.y + box.h, toy.y + toy.h) - Math.max(box.y, toy.y)) >= 0.7 * box.w * box.h;
     });
-    return !(onToy && peopleIsToyAnimal(tools, source, wholeView, box, w, h));
+    return !(onToy && peopleIsToyAnimal(tools, source, wholeView, box, w, h, true));
   });
   found.pendingLayers.forEach(function (item) {
     item.regionHasPersonBox = found.boxes.some(function (box) { return box.region === item.region; });
   });
 }
 
-// The regions to look at: the whole photo, plus 4 overlapping quadrants (2 by 2),
+// The regions to look at: the whole photo, 4 overlapping quadrants (2 by 2) and a brightened whole photo,
 // keeping enough context so everyday objects (like shoes) are not mistaken for people.
 function peopleRegions(w, h) {
   var list = [{ x: 0, y: 0, w: w, h: h, whole: true }];
@@ -292,6 +353,7 @@ function peopleRegions(w, h) {
       });
     }
   }
+  list.push({ x: 0, y: 0, w: w, h: h, whole: false, bright: true });
   return list;
 }
 
@@ -317,8 +379,9 @@ async function hidePeopleInPhoto(photoUrl) {
     ctx.drawImage(img, 0, 0, w, h);
 
     // First LOOK everywhere (on the untouched photo), then PAINT everything at the end
-    var found = { pendingLayers: [], boxes: [], personPixels: 0 };
-    peopleRegions(w, h).forEach(function (region) { peopleLookAt(tools, canvas, region, found); });
+    var found = { pendingLayers: [], boxes: [], people: [], regions: peopleRegions(w, h), personPixels: 0 };
+    found.regions.forEach(function (region) { peopleLookAt(tools, canvas, region, found); });
+    peopleAddUnsure(found);
     try {
       peopleClearToyAnimals(tools, canvas, found, w, h);
     } catch (toyErr) {
@@ -353,7 +416,7 @@ async function hidePeopleInPhoto(photoUrl) {
     var biggestBox = 0;
     found.boxes.forEach(function (box) {
       var area = peopleCoverBox(ctx, box.x, box.y, box.w, box.h, box.pad, w, h);
-      if (box.whole) biggestBox = Math.max(biggestBox, area);
+      if (box.whole || box.region.bright) biggestBox = Math.max(biggestBox, area);
     });
 
     if (Math.max(found.personPixels, biggestBox) > w * h * PEOPLE_TOO_MUCH) {
