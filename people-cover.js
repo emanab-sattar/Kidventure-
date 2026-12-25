@@ -26,6 +26,11 @@ var TILE_HIGH_CONF_FACE = 0.88;       // A tile-only face box with no DeepLab ba
 var DEEPLAB_WHOLE_MIN_RATIO = 0.02;   // 2% of whole photo
 var DEEPLAB_TILE_MIN_RATIO = 0.06;    // 6% of a zoomed tile
 var REQUIRE_DETECTOR_FOR_DEEPLAB = true; // Only apply DeepLab pixel mask when EfficientDet or BlazeFace also confirms a person/face
+// Toy animals (like a toy dinosaur) can look like a person. A cover is taken off only when ALL of these agree:
+var TOY_ANIMAL_MIN = 0.10;            // DeepLab sees an animal in at least this much of the box
+var TOY_PERSON_MAX = 0.02;            // and practically no person in it
+var TOY_CLOSE_PERSON_MAX = 0.08;      // also not when it looks closely at just that box
+var TOY_FACE_THRESHOLD = 0.3;         // and BlazeFace finds no face there, even an unsure one
 var DEBUG_PEOPLE_COVER = false;       // Set to true temporarily to see which model fired in DevTools Console
 
 var peopleToolsPromise = null;
@@ -55,10 +60,18 @@ function loadPeopleTools() {
       runningMode: 'IMAGE',
       minDetectionConfidence: FACE_BOX_THRESHOLD
     });
+    // the same face finder, but it also reports faces it is unsure about (used before any cover is taken off)
+    var unsureFaces = await vision.FaceDetector.createFromOptions(files, {
+      baseOptions: { modelAssetPath: models + 'blaze_face_short_range.tflite' },
+      runningMode: 'IMAGE',
+      minDetectionConfidence: TOY_FACE_THRESHOLD
+    });
     var labels = segmenter.getLabels ? segmenter.getLabels() : [];
+    var animalLabels = ['bird', 'cat', 'cow', 'dog', 'horse', 'sheep'].map(function (name) { return labels.indexOf(name); })
+      .filter(function (label) { return label !== -1; });
     var personLabel = labels.indexOf('person');
     if (personLabel === -1) personLabel = 15;   // "person" in the DeepLab (PASCAL VOC) list
-    return { segmenter: segmenter, detector: detector, faces: faces, personLabel: personLabel };
+    return { segmenter: segmenter, detector: detector, faces: faces, unsureFaces: unsureFaces, personLabel: personLabel, animalLabels: animalLabels };
   })();
   var timeLimit = new Promise(function (resolve, reject) {
     setTimeout(function () { reject(new Error('people check took too long')); }, PEOPLE_LOAD_WAIT_MS);
@@ -121,7 +134,8 @@ function peopleLookAt(tools, source, region, found) {
         pad: pad,
         whole: region.whole,
         kind: tag,
-        score: score
+        score: score,
+        region: region
       });
     });
   }
@@ -195,6 +209,71 @@ function peopleLookAt(tools, source, region, found) {
   }
 }
 
+// Draws one part of the photo on its own small canvas for the models
+function peopleSmallView(source, x, y, w, h) {
+  var zoom = Math.min(400 / w, 400 / h, 3);
+  var view = document.createElement('canvas');
+  view.width = Math.max(8, Math.round(w * zoom));
+  view.height = Math.max(8, Math.round(h * zoom));
+  view.getContext('2d').drawImage(source, x, y, w, h, 0, 0, view.width, view.height);
+  return view;
+}
+
+// How much of a box (in parts of the view, 0 to 1) is a person, and how much is an animal
+function peopleShares(tools, view, x1, y1, x2, y2) {
+  var result = tools.segmenter.segment(view);
+  var mask = result.categoryMask;
+  var labels = mask.getAsUint8Array();
+  var total = 0, person = 0, animal = 0;
+  for (var y = Math.floor(y1 * mask.height); y < y2 * mask.height && y < mask.height; y++) {
+    for (var x = Math.floor(x1 * mask.width); x < x2 * mask.width && x < mask.width; x++) {
+      var label = labels[y * mask.width + x];
+      total++;
+      if (label === tools.personLabel) person++;
+      else if (tools.animalLabels.indexOf(label) !== -1) animal++;
+    }
+  }
+  if (mask.close) mask.close();
+  if (result.close) result.close();
+  return total ? { person: person / total, animal: animal / total } : { person: 1, animal: 0 };
+}
+
+// Is this "person" really a toy animal? Only yes when every check agrees; any doubt keeps the cover.
+function peopleIsToyAnimal(tools, source, wholeView, box, w, h) {
+  if (box.kind !== 'OBJECT') return false;
+  var x1 = Math.max(0, box.x), y1 = Math.max(0, box.y);
+  var x2 = Math.min(w, box.x + box.w), y2 = Math.min(h, box.y + box.h);
+  if (x2 - x1 < 2 || y2 - y1 < 2) return false;
+  var far = peopleShares(tools, wholeView, x1 / w, y1 / h, x2 / w, y2 / h);
+  if (far.animal < TOY_ANIMAL_MIN || far.person >= TOY_PERSON_MAX) return false;
+  var room = 0.15 * Math.max(x2 - x1, y2 - y1);
+  var cx = Math.max(0, x1 - room), cy = Math.max(0, y1 - room);
+  var close = peopleSmallView(source, cx, cy, Math.min(w, x2 + room) - cx, Math.min(h, y2 + room) - cy);
+  if (peopleShares(tools, close, 0, 0, 1, 1).person >= TOY_CLOSE_PERSON_MAX) return false;
+  return (tools.unsureFaces.detect(close).detections || []).length === 0;
+}
+
+// Takes the covers off toy animals. It starts from the whole photo; a zoomed-in cover goes only when it
+// sits on a toy animal that was already cleared in the whole photo.
+function peopleClearToyAnimals(tools, source, found, w, h) {
+  if (!found.boxes.some(function (box) { return box.whole && box.kind === 'OBJECT'; })) return;
+  var wholeView = peopleSmallView(source, 0, 0, w, h);
+  var toys = found.boxes.filter(function (box) { return box.whole && peopleIsToyAnimal(tools, source, wholeView, box, w, h); });
+  if (!toys.length) return;
+  found.boxes = found.boxes.filter(function (box) {
+    if (box.whole) return toys.indexOf(box) === -1;
+    var onToy = toys.some(function (toy) {
+      var wide = Math.min(box.x + box.w, toy.x + toy.w) - Math.max(box.x, toy.x);
+      var tall = Math.min(box.y + box.h, toy.y + toy.h) - Math.max(box.y, toy.y);
+      return wide > 0 && tall > 0 && wide * tall >= 0.7 * box.w * box.h;
+    });
+    return !(onToy && peopleIsToyAnimal(tools, source, wholeView, box, w, h));
+  });
+  found.pendingLayers.forEach(function (item) {
+    item.regionHasPersonBox = found.boxes.some(function (box) { return box.region === item.region; });
+  });
+}
+
 // The regions to look at: the whole photo, plus 4 overlapping quadrants (2 by 2),
 // keeping enough context so everyday objects (like shoes) are not mistaken for people.
 function peopleRegions(w, h) {
@@ -240,6 +319,11 @@ async function hidePeopleInPhoto(photoUrl) {
     // First LOOK everywhere (on the untouched photo), then PAINT everything at the end
     var found = { pendingLayers: [], boxes: [], personPixels: 0 };
     peopleRegions(w, h).forEach(function (region) { peopleLookAt(tools, canvas, region, found); });
+    try {
+      peopleClearToyAnimals(tools, canvas, found, w, h);
+    } catch (toyErr) {
+      console.warn('[people-cover] toy check failed, so every cover stays', toyErr);
+    }
 
     // Only keep DeepLab pixel masks that are backed up by a person/face box in THAT same region
     // (prevents a false hit in one zoomed corner tile from masking dolls or objects across the whole photo)
