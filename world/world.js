@@ -43,15 +43,18 @@ function startWorld(box, cloud) {
   // ----- music: every place has its own song. The town and the lab play what they play on the loading screens -----
   // The Musician and the Astronaut have none: there the child listens to the sounds of the taps.
   var SONGS = { home: 'world-map-1', lift: 'world-lift-1', sleep: 'world-sleep-1', Baker: 'world-baker-1', Florist: 'world-florist-1', Teacher: 'world-teacher-1', Doctor: 'world-doctor-1', 'Fashion Designer': 'world-fashion-1', Architect: 'world-architect-1', Engineer: 'world-engineer-1', Musician: '', Scientist: 'world-scientist-1', Astronaut: '' }, job = '';
+  function songNow() { return place === 'town' ? loadingMusicTrack() : place === 'lab' ? 'lab-hq-' + (lab ? lab.room() : 'hall') : SONGS[place === 'game' ? job : place]; }
+  function silent() { return !hootMusicSource || hootMusicSource.paused; }
   function music() {
-    var song = place === 'town' ? loadingMusicTrack() : place === 'lab' ? 'lab-hq-' + (lab ? lab.room() : 'hall') : SONGS[place === 'game' ? job : place];
+    var song = songNow();
     if (!song || !hootMusicOn) { stopHootMusic(); return; }
+    HOOT_MUSIC_VOLUME = song.indexOf('world-') === 0 ? .7 : .45; // the World's own songs are recorded softer, so they play louder
     if (HOOT_MUSIC_TRACK !== song) setHootMusicTrack(song);
     startHootMusic();
   }
   window.onLoadingWorldChange = function () { if (place === 'town') music(); }; // each shop in town has its own song
   // browsers only play music after a tap
-  ['pointerdown', 'click'].forEach(function (kind) { document.addEventListener(kind, function (ev) { if (hootMusicOn && !ev.target.closest('.kw-mix') && (!hootMusicSource || hootMusicSource.paused)) music(); }, true); });
+  ['pointerdown', 'click'].forEach(function (kind) { document.addEventListener(kind, function (ev) { if (hootMusicOn && !ev.target.closest('.kw-mix') && silent()) music(); }, true); });
   // the same Music and Sounds buttons as in the other adventures
   function volume(kind, label) {
     var on = kind === 'music' ? hootMusicOn : hootSoundOn, level = Math.round(hootVolume[kind] * 100);
@@ -70,7 +73,9 @@ function startWorld(box, cloud) {
   var q = function (x) { return box.querySelector(x); }, room = q('.kw-room'), clock = 0, place = '', game = null, lab = null;
   JOB.world = { prefix: PREFIX, changed: changed, coins: function () { return w.coins; }, keep: function (n) { if (place !== 'game') return; if (n === w.coins) changed(); else { w.coins = n; save(); } }, sleep: function () { if (place === 'game') sleep(); } };
   window.townPurse = { coins: function () { return w.coins; }, spend: function (n) { w.coins = Math.max(0, w.coins - n); save(); top(); var b = q('.kw-purse'); b.classList.remove('is-new'); void b.offsetWidth; b.classList.add('is-new'); } };
-  q('.kw-mix').onclick = function (ev) { var b = ev.target.closest('.mix-toggle'); if (b) setMix(b.parentNode, b.getAttribute('aria-pressed') !== 'true'); };
+  q('.kw-mix').onclick = function (ev) { var b = ev.target.closest('.mix-toggle'); if (!b) return;
+    if (b.parentNode.dataset.mix === 'music' && hootMusicOn && hootVolume.music && songNow() && silent()) { music(); return; } // it says On, but the browser was still waiting for a tap: start the song
+    setMix(b.parentNode, b.getAttribute('aria-pressed') !== 'true'); };
   q('.kw-mix').oninput = function (ev) { var mix = ev.target.closest('.mix-control'), level = Number(ev.target.value); setHootVolume(mix.dataset.mix, level / 100); setMix(mix, level > 0); };
   q('.kw-mix').onchange = function (ev) { if (ev.target.closest('[data-mix=sounds]')) playHootSound('tap'); }; // a little sample
   function starArt(size, f) { return '<svg viewBox="-11 -11 22 22" width="' + size + '" aria-hidden="true">' + p(A.star, f || '#FFC63D', M) + '</svg>'; }
