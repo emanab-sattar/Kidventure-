@@ -5283,3 +5283,18 @@
     transition-duration: 0.01s !important;
   }
 }
+
+/* The speech bubble never covers Hoot, the animal client or your own animal */
+.lab-scene > .lab-client-say {
+  top: 12px;
+  bottom: auto;
+  left: 12px;
+  max-width: calc(100% - 24px);
+  box-sizing: border-box;
+  padding: 7px 12px;
+  line-height: 1.2;
+}
+
+.lab-hero-scene .lw-client {
+  left: 62%;
+}
