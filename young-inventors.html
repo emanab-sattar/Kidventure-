@@ -1175,14 +1175,14 @@
         ? '<img src="' + planPic + '" alt="Your sketch" />'
         : '<span class="bench-noplan">Your plan<br>is in your head!</span>';
       if (lab.battle) {
-        // Build Battle: both teams' plans sit side by side inside the taped sheet, each with a small circular animal stamp
+        // Build Battle: each team's plan gets its own big sheet, one under the other, with a small circular animal stamp
         sketch = '<div class="bench-plan-duo">' + lab.teams.map(function (team, t) {
           return '<span class="bench-duo-half">' + (lab.teamSketch[t] ? '<img src="' + lab.teamSketch[t] + '" alt="' + labTeamName(team) + '\'s sketch" />' : '<span class="bench-noplan">In our<br>heads!</span>') +
             '<span class="bench-duo-who" title="' + makeTextSafe(labTeamName(team)) + '">' + labAvatar(team.animal, '') + '</span></span>';
         }).join('') + '</div>';
       }
       var busy = lab.timerStarted ? ' is-busy' : '';
-      return '<div class="lab-bench' + busy + '">' +
+      return '<div class="lab-bench' + busy + (lab.battle ? ' is-battle' : '') + '">' +
         '<div class="bench-wall">' +
         '<span class="bench-wall-base" aria-hidden="true"></span>' +
         '<div class="bench-gears" aria-hidden="true">' +
@@ -2044,7 +2044,7 @@
       else if (act === 'to-plan') goTo('plan', 'labPlan');
       else if (act === 'plan-next' || act === 'plan-next-skip') {
         // Build Battle: the first team's sketch is kept, and the pad is cleared for the second team
-        lab.teamSketch[0] = act === 'plan-next' && lab.pad && lab.pad.hasDrawing() ? lab.pad.getCroppedImage() : '';
+        lab.teamSketch[0] = act === 'plan-next' && lab.pad && lab.pad.hasDrawing() ? lab.pad.getCroppedInkImage() : '';
         lab.planTeam = 1;
         lab.planChecks = [false, false, false];
         playHootSound('whoosh');
@@ -2057,7 +2057,7 @@
         lab.sketchUrl = act === 'to-build' && lab.pad && lab.pad.hasDrawing() ? lab.pad.getImage() : '';
         lab.sketchInkUrl = act === 'to-build' && lab.pad && lab.pad.hasDrawing() ? lab.pad.getCroppedInkImage() : '';
         if (lab.battle) {
-          lab.teamSketch[1] = act === 'to-build' && lab.pad && lab.pad.hasDrawing() ? lab.pad.getCroppedImage() : '';
+          lab.teamSketch[1] = act === 'to-build' && lab.pad && lab.pad.hasDrawing() ? lab.pad.getCroppedInkImage() : '';
           lab.sketched = !!(lab.teamSketch[0] || lab.teamSketch[1]);
         }
         lab.timerStarted = false;

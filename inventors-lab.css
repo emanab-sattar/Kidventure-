@@ -1476,7 +1476,9 @@
 }
 
 /* ----- Workbench (.lab-bench & .bench-*) ----- */
+/* (the wall changes with the size of the bench itself, not only the screen) */
 .lab-bench {
+  container: bench / inline-size;
   position: relative;
   border-radius: 24px;
   border: 3px solid #514168;
@@ -1623,9 +1625,9 @@
 }
 
 .bench-plan-paper > img {
-  width: 92%;
-  max-width: 210px;
-  height: 92px;
+  width: 100%;
+  max-width: 236px;
+  height: 124px;
   padding: 6px 10px;
   box-sizing: border-box;
   object-fit: contain;
@@ -1647,35 +1649,41 @@
   text-align: center;
 }
 
-/* Build Battle: one divided white sheet with small circular animal stamps in the bottom-right corners */
-.bench-plan-duo {
+/* Build Battle: each team has its own big white sheet, one under the other, with its animal in the corner */
+.bench-plan-paper > .bench-plan-duo {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  width: 96%;
-  min-height: 96px;
-  overflow: hidden;
+  gap: 9px;
+  width: 100%;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .bench-duo-half {
   position: relative;
-  padding: 8px 8px 14px;
-  min-height: 92px;
+  height: 112px;
+  padding: 8px 26px;
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-}
-
-.bench-duo-half + .bench-duo-half {
-  border-left: 2px dashed rgba(81, 65, 104, 0.34);
+  background-color: #FFFFFF;
+  border: 2px solid #514168;
+  border-radius: 6px;
+  box-shadow: 0 3px 0 rgba(45, 78, 124, 0.2);
 }
 
 .bench-duo-half > img {
   width: 100%;
-  max-height: 66px;
+  height: 100%;
   object-fit: contain;
   display: block;
 }
+
+/* the little gears move behind the board, so the plans get their space */
+.lab-bench.is-battle .bench-wall { grid-template-columns: 34px minmax(0, 1fr) 150px; gap: 12px; }
+.lab-bench.is-battle .bench-plan-paper { padding: 16px 9px 11px; }
 
 .bench-duo-half .bench-noplan {
   width: 100%;
@@ -1684,15 +1692,15 @@
   background: transparent;
   border: none;
   box-shadow: none;
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .bench-duo-who {
   position: absolute;
-  right: 5px;
-  bottom: 5px;
-  width: 22px;
-  height: 22px;
+  right: -5px;
+  bottom: -5px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   background-color: #FFFFFF;
   border: 1.8px solid #514168;
@@ -5150,6 +5158,18 @@
   }
 }
 
+/* A small bench on a bigger screen: the kit stands upright, so the plans stay big */
+@media (min-width: 681px) {
+  @container bench (max-width: 520px) {
+    .bench-wall,
+    .lab-bench.is-battle .bench-wall { grid-template-columns: minmax(0, 1fr) 92px; gap: 14px; padding-left: 16px; padding-right: 14px; }
+    .bench-gears { display: none; }
+    .bench-hang { width: 92px; }
+    .bench-kitbox-items { flex-direction: column; }
+    .bench-light-beam { width: 120px; }
+  }
+}
+
 @media (max-width: 680px) {
   .lab-bg-options {
     grid-template-columns: 1fr;
@@ -5167,11 +5187,13 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .lab-bench.is-battle .bench-wall { grid-template-columns: 1fr; gap: 14px; }
+
   .bench-wall {
     grid-template-columns: 1fr;
     justify-items: center;
     gap: 14px;
-    padding: 18px 14px 86px;
+    padding: 58px 14px 86px;
   }
 
   .bench-gears {
@@ -5191,10 +5213,23 @@
     margin: 4px auto 0;
   }
 
+  /* On a phone the lamp hangs from the ceiling and shines on the plans; the kit is a plain card below */
   .bench-hang {
+    position: static;
+    z-index: auto; /* the glow stays behind the plans */
     margin-top: 0;
     width: 158px;
   }
+
+  .bench-lamp {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    margin-left: -41px;
+  }
+
+  .bench-light-beam { top: 46px; }
+  .bench-chains { display: none; }
 
   .bench-client {
     left: 12px;
