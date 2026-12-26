@@ -1,0 +1,506 @@
+/* The look of the installed app. Everything here needs html.is-app (set by app.js), so the normal website stays as it is.
+   The only parts for the website are the install card and the install page at the end. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+/* ----- how it feels under a finger ----- */
+html.is-app {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+html.is-app button, html.is-app a, html.is-app label { touch-action: manipulation; }
+html.is-app button, html.is-app nav a, html.is-app .button {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+html.is-app .button:active, html.is-app .top-link:active { transform: scale(0.97); }
+@media (pointer: coarse) {
+  html.is-app input, html.is-app select, html.is-app textarea { font-size: 16px; } /* smaller text makes an iPhone zoom in */
+}
+
+/* ----- room for the camera cut-out and the line at the bottom ----- */
+html.is-app .page-wrapper {
+  min-height: 100dvh;
+  padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+html.is-app .site-header { padding-top: var(--safe-top); }
+html.is-app #site-footer, html.is-app .privacy-side-button { display: none; } /* Privacy is in the menu */
+html.is-app .privacy-panel { padding-top: var(--safe-top); padding-bottom: var(--safe-bottom); }
+
+/* ----- the bar at the bottom ----- */
+#app-tabs {
+  position: fixed;
+  z-index: 40;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  padding: 6px calc(8px + var(--safe-right)) calc(6px + var(--safe-bottom)) calc(8px + var(--safe-left));
+  background: #FFFCF7;
+  border-top: 1px solid rgba(81, 65, 104, 0.18);
+}
+#app-tabs a {
+  flex: 1 1 0;
+  max-width: 150px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font: 700 12px/1.3 "Nunito", Arial, sans-serif;
+  color: #625F70;
+}
+#app-tabs span { display: grid; place-items: center; width: 58px; height: 32px; border-radius: 999px; }
+#app-tabs svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#app-tabs a:active span { background: #EFE4FC; }
+#app-tabs .is-here { color: #514168; }
+#app-tabs .is-here span { background: #FFE58F; }
+html.is-app:not(.is-playing) .page-wrapper { padding-bottom: calc(70px + var(--safe-bottom)); }
+@media (min-width: 1080px) { /* a big tablet lying down has the links at the top */
+  #app-tabs { display: none; }
+  html.is-app:not(.is-playing) .page-wrapper { padding-bottom: var(--safe-bottom); }
+}
+
+/* a phone lying down is not tall: everything that is not the game gets smaller */
+@media (max-height: 500px) {
+  html.is-app .header-inner { padding-top: 4px; padding-bottom: 4px; }
+  html.is-app .brand-logo { font-size: 20px; }
+  html.is-app .is-here, html.is-app #app-tabs a { font-size: 12px; }
+  #app-tabs a { display: flex; align-items: center; justify-content: center; gap: 4px; }
+  #app-tabs span { width: 40px; height: 34px; }
+  html.is-app:not(.is-playing) .page-wrapper { padding-bottom: calc(47px + var(--safe-bottom)); }
+}
+
+/* the menu scrolls inside itself, so "Log out" can always be reached above the bar at the bottom */
+html.is-app .site-header:has(.mobile-menu-panel) { max-height: calc(100dvh - 70px - var(--safe-bottom)); display: flex; flex-direction: column; }
+html.is-app .site-header:has(.mobile-menu-panel) > * { flex: none; width: 100%; box-sizing: border-box; }
+html.is-app .site-header .mobile-menu-panel { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+@media (max-height: 500px) {
+  html.is-app .site-header:has(.mobile-menu-panel) { max-height: calc(100dvh - 47px - var(--safe-bottom)); }
+  html.is-app .mobile-menu-links { display: grid; grid-template-columns: 1fr 1fr; }
+}
+
+/* ----- home page ----- */
+html.is-app #how, html.is-app.is-signed-in #adults, html.is-app.is-signed-in .welcome-grid, html.is-app #skills-section { display: none; }
+html.is-app .home-section:has(#skills-grid) { display: none; }
+#app-hello { display: flex; align-items: center; justify-content: center; gap: 16px; }
+#app-hello h1 { font: 700 34px/1.15 "Fredoka", "Nunito", sans-serif; }
+#app-hello p { margin-top: 4px; font-size: 17px; font-weight: 700; }
+html.is-app.is-signed-in .welcome-banner { padding: 20px 0 0; }
+html.is-app.is-signed-in .banner-wave { display: none; }
+html.is-app.is-signed-in .home-section { padding: 18px 0; }
+html.is-app.is-signed-in #features .section-header { display: none; }
+@media (max-width: 767px) {
+  html.is-app #features .three-col-grid { gap: 14px; }
+  html.is-app #features .activity-card {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    column-gap: 14px;
+    align-items: center;
+    padding: 14px;
+    border-radius: 26px;
+  }
+  html.is-app #features .activity-picture-box { grid-row: 1 / 4; height: 128px; margin: 0; padding: 6px; }
+  html.is-app #features .activity-card-tag { display: none; }
+  html.is-app #features .activity-card-title { margin: 0; font-size: 20px; line-height: 1.2; }
+  html.is-app #features .activity-card-text { margin-top: 4px; font-size: 14px; line-height: 1.35; }
+  html.is-app #features .activity-card-footer { margin: 0; padding-top: 10px; }
+}
+
+/* ----- Kidventure World: the sound buttons are big enough for a finger ----- */
+html.is-app .kw-mix .mix-toggle { min-height: 34px; }
+html.is-app .kw-mix .mix-slider { height: 12px; }
+
+/* ----- Kidventure World on a phone lying down: picture left, work right ----- */
+@media (orientation: landscape) and (max-height: 500px) {
+  html.is-app .adventure-page:has(> .kw:not(.is-home)) { max-width: none; padding: 6px 12px 0; }
+  html.is-app .kw:not(.is-home) { max-width: none; }
+  html.is-app .kw:not(.is-home) .kw-top { flex-wrap: nowrap; margin: 0 0 8px; }
+  html.is-app .kw:not(.is-home) .kw-top .kw-mix { order: 0; width: auto; margin: 0 0 0 auto; flex-wrap: nowrap; }
+  html.is-app .kw:not(.is-home) .kw-top { width: auto; max-width: none; margin-left: 0 !important; margin-right: 0 !important; }
+  html.is-app .kw:not(.is-home) .kw-mix .mix-control { flex: none; padding: 1px; }
+  html.is-app .kw:not(.is-home) .kw-mix .mix-slider { display: none; }
+  html.is-app .kw:not(.is-home) .kw-mix .mix-toggle { flex: none; padding: 0 12px; }
+  html.is-app .kw-top > * { white-space: nowrap; }
+  html.is-app .kw-game :is(.fl-give, .bk-give) { width: auto; min-width: max-content; padding-left: 7px; padding-right: 7px; white-space: nowrap; }
+  html.is-app .kw-game :is(.jg-top, .bk-top, .fl-top) { gap: 4px; padding-left: 6px; padding-right: 6px; }
+  html.is-app .kw-game :is(.jg-top, .bk-top, .fl-top) > * { flex-shrink: 0; }
+  /* Hoot sleeps: picture left, the idea right */
+  html.is-app .kw-sleep .kw-night { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; min-height: calc(100dvh - 70px); }
+  html.is-app .kw-sleep .kw-note { padding: 8px 12px; border: 0; }
+  html.is-app .kw-sleep .kw-note h3 { margin: 0 0 4px; font-size: 21px; }
+  html.is-app .kw-sleep .kw-say { margin: 0 0 8px; font-size: 15px; }
+  html.is-app .kw-sleep .jk-paper { margin: 0 0 8px; padding: 8px 10px; }
+  html.is-app .kw-sleep .jk-paper svg { width: 70px; }
+  html.is-app .kw-sleep .jk-clock { margin: 8px 0 0; }
+  html.is-app .kw-game .jg, html.is-app .kw-game .bk, html.is-app .kw-game .fl {
+    display: grid;
+    grid-template: auto auto 1fr / calc((100dvh - 110px) * 1.18) minmax(0, 1fr);
+    height: calc(100dvh - 62px - var(--safe-top) - var(--safe-bottom));
+    border-radius: 18px;
+    min-height: 0;
+  }
+  html.is-app .kw-game :is(.jg-top, .bk-top, .fl-top) { grid-area: 1 / 1; }
+  html.is-app .kw-game :is(.jg-scene, .bk-scene, .fl-scene) { grid-area: 2 / 1 / 4 / 2; align-self: start; }
+  html.is-app .kw-game :is(.jg-tip, .bk-tip, .fl-tip) { grid-area: 1 / 2; align-self: center; margin: 0; padding: 6px 12px; }
+  html.is-app .kw-game :is(.jg-work, .bk-work, .fl-work) { grid-area: 2 / 2 / 4 / 3; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  html.is-app .kw-game :is(.jg-work, .bk-work, .fl-work) { padding: 0 8px 8px; }
+  html.is-app .kw-game :is(.dk-desk, .tc-desk, .dc-desk, .ac-desk) { padding: 12px; gap: 8px; }
+  html.is-app .kw-game .jg-work > * { min-height: 100% !important; }
+  html.is-app .kw-game .dk-side { flex-direction: row; gap: 16px; }
+  html.is-app .kw-game .sp-moon { width: min(100%, 330px); }
+  html.is-app .kw-game .sp-push { min-width: 260px; min-height: 60px; }
+  html.is-app .kw-game .sc-jar { flex: 0 0 110px; width: 110px; }
+  html.is-app .kw-game .sp-dish .sp-turn { width: 48px; height: 48px; }
+  html.is-app .kw-game .sp-dish { flex-wrap: nowrap; gap: 10px; }
+  html.is-app .kw-game .sp-dish .sp-play { order: 0; flex: 0 1 470px; }
+  html.is-app .kw-game .fl-work { grid-auto-rows: max-content; align-content: start; }
+  /* the sky stays behind the game, but the frame and the wooden sign get smaller */
+  html.is-app .kw.has-sky:not(.is-home) { min-height: calc(100dvh - 6px); padding: 0; overflow: visible; }
+  html.is-app .adventure-page:has(> .kw:not(.is-home)) { padding-left: 0; padding-right: 0; }
+  html.is-app .kw.has-sky:not(.is-home) .kw-top { margin: 0 12px 8px !important; padding: 0; }
+  html.is-app .kw.has-sky .kw-room:is(.kw-game, .kw-sleep, .kw-lift) { max-width: none; margin: 0 12px; padding: 0; border-radius: 18px; }
+  html.is-app .kw.has-sky .kw-room:is(.kw-lift, .kw-game) { background: none; box-shadow: none; }
+  html.is-app .kw .kw-top > .kw-place:not(.kw-exit) { flex: none; width: 92px; height: 38px; }
+  html.is-app .kw-place:not(.kw-exit) span { padding: 0 5px 3px 14px; font-size: 15px; }
+  html.is-app .kw.has-sky .kw-room:is(.kw-town, .kw-lab) { max-width: none; margin: 0; padding: 0 12px; box-sizing: border-box; }
+  /* the puzzle table: picture and choices next to each other */
+  html.is-app .kw-game .ip:not([hidden]) { grid-area: 2 / 2 / 4 / 3; flex-direction: row; gap: 12px; margin: 0 8px 8px; padding: 12px; min-width: 0; min-height: 0; overflow-y: auto; box-sizing: border-box; }
+  html.is-app .kw-game .ip-f { flex: 1 1 60%; width: auto; }
+  html.is-app .kw-game .ip > div { flex: 1 1 40%; width: auto; }
+  html.is-app .kw-game :is(.is-puzzle, .jg:has(.jg-work :is(.rb-field, .rb-grid, .sc-jar, .sc-room, .ip))) { grid-template-columns: 27% minmax(0, 1fr); }
+  html.is-app .kw-game :is(.is-puzzle, .jg:has(.jg-work :is(.rb-field, .rb-grid, .sc-jar, .sc-room, .ip))) :is(.jg-top, .bk-top, .fl-top) { grid-area: 1 / 1 / 2 / 3; justify-self: start; }
+  html.is-app .kw-game :is(.is-puzzle, .jg:has(.jg-work :is(.rb-field, .rb-grid, .sc-jar, .sc-room, .ip))) :is(.jg-tip, .bk-tip, .fl-tip) { grid-area: 1 / 2; justify-self: end; width: calc(100% - 130px); box-sizing: border-box; }
+  html.is-app .kw-game :is(.is-puzzle, .jg:has(.jg-work :is(.rb-field, .rb-grid, .sc-jar, .sc-room, .ip))) :is(.jg-top, .bk-top, .fl-top) { height: auto; min-height: 44px; margin: 0; padding: 4px 6px; box-sizing: border-box; background: none; -webkit-mask: none; mask: none; }
+  html.is-app .kw-game :is(.is-puzzle, .jg:has(.jg-work :is(.rb-field, .rb-grid, .sc-jar, .sc-room, .ip))) :is(.jg-top, .bk-top, .fl-top)::before, html.is-app .kw-game :is(.is-puzzle, .jg:has(.jg-work :is(.rb-field, .rb-grid, .sc-jar, .sc-room, .ip))) :is(.jg-top, .bk-top, .fl-top)::after { display: none; }
+  html.is-app .kw-game :is(.is-puzzle, .jg:has(.jg-work :is(.rb-field, .rb-grid, .sc-jar, .sc-room, .ip))) :is(.jg-scene, .bk-scene, .fl-scene) { display: flex; flex-direction: column; gap: 10px; height: auto; aspect-ratio: auto; background: none; }
+  html.is-app .kw-game :is(.is-puzzle, .jg:has(.jg-work :is(.rb-field, .rb-grid, .sc-jar, .sc-room, .ip))) :is(.jg-say, .bk-say, .fl-say) { order: 2; position: relative; inset: auto; width: auto; max-width: none; margin: 0 6px; transform: none; font-size: 15px; }
+  html.is-app .kw-game :is(.is-puzzle, .jg:has(.jg-work :is(.rb-field, .rb-grid, .sc-jar, .sc-room, .ip))) :is(.jg-say, .bk-say, .fl-say)[hidden] { display: none; }
+  html.is-app .kw-game :is(.is-puzzle, .jg:has(.jg-work :is(.rb-field, .rb-grid, .sc-jar, .sc-room, .ip))) :is(.jg-say, .bk-say, .fl-say)::before, html.is-app .kw-game :is(.is-puzzle, .jg:has(.jg-work :is(.rb-field, .rb-grid, .sc-jar, .sc-room, .ip))) :is(.jg-say, .bk-say, .fl-say)::after { display: none; }
+  html.is-app .kw-game .jg-work :is(.rb-field, .sc-room) { flex: 1 1 60%; width: auto; min-width: 0; }
+  html.is-app .kw-game .jg-work .dk-side:has(.rb-field) > div { flex: 0 1 auto; }
+  html.is-app .kw-game .jg-work .ip { margin: 0; }
+  html.is-app .kw-game .jg-work .dk-side:has(.is-part) > div { flex: 0 0 316px; }
+  html.is-app .kw-game .jg-work .dk-side:has(.is-part) .rb-field { flex: 1 1 0; }
+  /* Hoot's lift is smaller, with the question beside it */
+  html.is-app .kw-lift { display: flex; align-items: center; justify-content: center; gap: 12px; }
+  html.is-app .kw-lift .lift { flex: none; width: 804px; zoom: 0.7; }
+  html.is-app .kw-lift .kw-bar { flex: 1; flex-direction: column; margin: 0; text-align: center; }
+}
+
+@media (orientation: landscape) and (max-width: 620px) {
+  html.is-app .kw-game :is(.jg-top, .bk-top, .fl-top) > * { zoom: 0.74; }
+  html.is-app .kw-sleep .jk-paper { font-size: 16px; }
+  html.is-app .kw-sleep .jk-paper svg { width: 48px; }
+}
+
+/* ----- Game Inventor and Young Inventors on phones: less room for buttons, more for the game ----- */
+@media (max-width: 600px) {
+  html.is-app .sound-mixer:not(.kw-mix) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; }
+  html.is-app .sound-mixer:not(.kw-mix) .mix-slider { display: none; } /* a tap turns it on or off; the phone has its own volume buttons */
+  html.is-app .sound-mixer:not(.kw-mix) .mix-control { min-width: 0; padding: 3px; }
+  html.is-app .sound-mixer:not(.kw-mix) .mix-toggle { width: 100%; min-width: 0; min-height: 36px; padding: 4px 2px; gap: 4px; font-size: clamp(11.5px, 3.6vw, 13px); white-space: nowrap; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  html.is-app .adventure-page { padding-top: 10px; }
+  html.is-app .top-bar-row { min-height: 44px; margin-bottom: 8px; }
+  html.is-app .lab-sound-bar, html.is-app .gi-sound-bar { width: auto; margin: -52px 190px 14px; } /* up into the bar, between "Back" and the name */
+  html.is-app .sound-mixer:not(.kw-mix) { flex-wrap: nowrap; justify-content: center; }
+  html.is-app .sound-mixer:not(.kw-mix) .mix-slider { display: none; }
+  html.is-app .sound-mixer:not(.kw-mix) .mix-control { padding: 2px; }
+  html.is-app .sound-mixer:not(.kw-mix) .mix-toggle { min-width: 96px; min-height: 36px; padding: 4px 10px; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 760px) {
+  html.is-app .lab-sound-bar, html.is-app .gi-sound-bar { margin-left: 172px; margin-right: 112px; }
+  html.is-app .sound-mixer:not(.kw-mix) .mix-toggle { min-width: 0; padding: 4px 8px; gap: 4px; font-size: 12px; white-space: nowrap; }
+}
+html.is-app [dir="rtl"] .animal-menu { left: auto; right: 0; }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  html.is-app .show-arena.is-crowd .climb-pole { flex: none; min-height: 64px; }
+  html.is-app .show-arena.is-crowd .tower-lanes { flex: none; }
+  html.is-app .show-arena.is-crowd .score-tower { contain: none; justify-content: space-between; } /* grows with the players */
+  html.is-app .lab-bg-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 761px) {
+  html.is-app .show-arena.is-crowd { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html.is-app .show-arena.is-crowd .tower-lanes { max-width: calc(var(--per-row, 4) * 90px); }
+}
+
+/* Game Inventor: the level tag never touches the sign's words; small phones keep choices in tidy rows */
+html.is-app .show-arena.is-crowd .tower-sign:has(.level-chip) { padding-top: 10px; }
+@media (min-width: 375px) {
+  html.is-app .show-arena.is-crowd .tower-lanes { width: 100%; }
+  html.is-app .show-arena.is-crowd .climb-lane { flex: 0 0 calc((100% - 6px * (var(--per-row, 4) - 1)) / var(--per-row, 4) - .1px); min-width: 0; }
+  html.is-app .show-arena.is-crowd .climb-name { padding: 2px 6px; white-space: nowrap; }
+}
+@media (min-width: 601px) and (orientation: portrait) {
+  html.is-app .show-arena.is-crowd .score-tower { contain: none; }
+  html.is-app .show-arena.is-crowd .tower-lanes { flex: 1 0 auto; }
+  html.is-app .show-arena.is-crowd .climb-pole { flex: none; min-height: 64px; }
+}
+@media (min-width: 761px) and (max-width: 1000px) and (min-height: 501px) {
+  html.is-app .show-arena.is-crowd { grid-template-columns: minmax(0, 1fr) 360px; }
+  html.is-app .show-arena.is-crowd .tower-lanes { max-width: calc(var(--per-row, 4) * 82px); }
+}
+@media (max-width: 400px) {
+  html.is-app .show-arena.is-trio .tower-lanes { gap: 6px; zoom: .84; }
+  html.is-app .show-arena.is-trio .climb-lane { flex: 1 1 0; min-width: 0; }
+  html.is-app .show-arena.is-trio .climb-name { max-width: 100%; padding: 2px 6px; font-size: 13px; }
+  html.is-app .show-arena.is-trio .score-turn-tag { display: none; } /* the purple name shows whose turn it is */
+  html.is-app .count-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  html.is-app .count-chip { width: 100%; height: 44px; border-radius: 12px; font-size: 19px; }
+  html.is-app .group-option { flex: 1; }
+  html.is-app .group-option small { display: block; }
+}
+
+/* Young Inventors: names may take two lines, colours are big enough for a finger */
+html.is-app .bench-item .bench-name { max-width: 100%; white-space: normal; border-radius: 12px; font-size: 12px; overflow-wrap: anywhere; }
+html.is-app .lab-bench, html.is-app .lab-build-side, html.is-app .lab-race-team { min-width: 0; }
+@media (max-width: 600px) { html.is-app .lab-complete-left, html.is-app .lab-complete-left ~ * { min-width: 0; max-width: 100%; } html.is-app .lab-complete:has(> .lab-complete-left) { grid-template-columns: minmax(0, 1fr); } html.is-app .lab-title { min-width: 0; } }
+@media (max-width: 400px) { html.is-app .lab-final-row { gap: 8px; padding: 8px 10px; } html.is-app .lab-final-face { width: 76px; height: auto; flex: none; } html.is-app .lab-final-who { min-width: 0; } html.is-app .lab-final-row .lab-pill { flex: none; padding: 4px 7px; font-size: 11px; } }
+html.is-app .bench-duo-half .bench-noplan { font-size: 13px; line-height: 1.05; padding: 2px 4px; }
+html.is-app .lab-race-teams { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html.is-app .lab-race-team svg { max-width: 100%; }
+html.is-app .lab-flip-front { gap: 6px; padding: 12px; }
+html.is-app .lab-flip-front .lab-flip-art { flex: 0 1 100px; min-height: 0; }
+html.is-app .lab-flip-name { font-size: 18px; line-height: 1.15; }
+html.is-app .lab-rename .lab-row { flex-wrap: nowrap; }
+html.is-app .lab-rename .text-input { flex: 1 1 0; min-width: 0; height: 46px; padding: 0 14px; border: 2px solid rgba(81, 65, 104, 0.3); border-radius: 16px; background: #FFFCF7; font: 600 16px "Nunito", Arial, sans-serif; color: #514168; }
+@media (pointer: coarse) {
+  html.is-app .pad-color { width: 34px; height: 34px; }
+  html.is-app .pad-size { width: 40px; height: 40px; }
+}
+@media (max-width: 600px) {
+  html.is-app .bench-items { gap: 4px; padding-left: 0; }
+  html.is-app .bench-item { min-width: 0; padding-left: 2px; padding-right: 2px; }
+}
+
+/* the big "AI Game Inventor" banner says nothing new once the game is made, so phones skip it */
+@media (max-width: 600px), (orientation: landscape) and (max-height: 500px) {
+  html.is-app .adventure-page .banner-card.banner-sand { display: none; }
+}
+@media (max-width: 600px) {
+  html.is-app .who-option { min-width: 0; padding-inline: 4px; }
+  html.is-app .who-option .who-avatars { display: flex; justify-content: center; gap: 2px; max-width: 100%; }
+  html.is-app .who-option .who-avatars img { flex: none; width: min(40px, 10.5vw); height: 40px; object-fit: contain; }
+  html.is-app .scene-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+}
+
+/* playing a Game Inventor game: less scrolling to "Got It" and "Missed It" */
+@media (max-width: 600px), (orientation: landscape) and (max-height: 500px) {
+  html.is-app .show-card { padding: 12px; }
+  html.is-app .show-card .turn-banner { margin-bottom: 8px; font-size: 22px; }
+  html.is-app .show-card .play-card { padding: 12px 14px; }
+  html.is-app .show-card .play-card:not([hidden]) + .anim-stage { display: none; } /* the child is playing with real things now, the cartoon waits */
+  html.is-app .show-card .play-card-steps { padding-left: 0; padding-inline-start: 24px; }
+  html.is-app .show-card .anim-controls { display: flex; flex-flow: row wrap; gap: 8px; margin-top: 10px; }
+  html.is-app .show-card .anim-controls > * { flex: 1 1 40%; width: auto; min-width: 0; min-height: 44px; margin: 0; padding: 6px 8px; font-size: 14px; }
+  html.is-app .show-card .anim-controls > p { flex-basis: 100%; min-height: 0; padding: 0; text-align: center; }
+}
+@media (max-width: 600px) {
+  html.is-app .show-card .show-main { order: 1; }
+  html.is-app .show-card .score-tower { order: 2; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  /* one or two players: the ladder stands at the right, everything else at the left. Three or more ladders keep the whole row. */
+  html.is-app .show-card .anim-panel:not(:has(.is-crowd, .is-trio, .is-teams)) { display: grid; grid-template-columns: minmax(0, 1fr) min(33%, 280px); grid-template-rows: auto auto auto auto 1fr; gap: 8px 12px; align-items: start; }
+  html.is-app .show-card .anim-panel:has(.climb-lane + .climb-lane):not(:has(.is-crowd, .is-trio, .is-teams)) { grid-template-columns: minmax(0, 1fr) min(41%, 300px); }
+  html.is-app .show-card .anim-panel:not(:has(.is-crowd, .is-trio, .is-teams)) > * { grid-column: 1; margin: 0; }
+  html.is-app .show-card .anim-panel:not(:has(.is-crowd, .is-trio, .is-teams)) .show-arena { display: contents; }
+  html.is-app .show-card .anim-panel:not(:has(.is-crowd, .is-trio, .is-teams)) .show-main { grid-column: 1; display: block; min-height: 0; height: auto; }
+  html.is-app .show-card .anim-panel:not(:has(.is-crowd, .is-trio, .is-teams)) .score-tower { grid-column: 2; grid-row: 1 / span 5; align-self: stretch; min-height: calc(100dvh - 130px); }
+  html.is-app .show-card .anim-panel:not(:has(.is-crowd, .is-trio, .is-teams)) .anim-stage { width: 100%; height: max(150px, calc(100dvh - 215px)) !important; min-height: max(150px, calc(100dvh - 215px)); max-height: none; aspect-ratio: auto; }
+  html.is-app .show-card .tower-timer { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; padding: 6px; }
+  html.is-app .show-card .tower-timer[hidden] { display: none; }
+  html.is-app .show-card .tower-timer .timer-ring { flex: none; width: 64px; height: 64px; }
+  html.is-app .show-card .tower-timer .timer-ring span { margin: 0; font-size: 24px; }
+  html.is-app .show-card .tower-timer .timer-ring small { display: none; }
+  html.is-app .show-card .tower-timer .timer-buttons { display: flex; flex-direction: column; gap: 4px; }
+  html.is-app .show-card .tower-timer .timer-btn { min-height: 36px; padding: 4px 10px; font-size: 13px; }
+  html.is-app .show-card .anim-controls > * { flex-basis: 22%; min-height: 42px; font-size: 13px; }
+  html.is-app .show-card .turn-banner { min-height: 0; margin: 0 0 6px; padding: 0; }
+}
+
+/* ----- the town and the Big Lab (in the World and on the waiting screens) on a phone lying down: buttons beside the picture ----- */
+@media (orientation: landscape) and (max-height: 500px) {
+  html.is-app .adv-panel, html.is-app .hq-panel { padding: 8px; }
+  html.is-app .adv-play-row { flex-flow: row nowrap; align-items: center; gap: 12px; }
+  html.is-app .adv-play-row .adv-stage { flex: 1 1 0; min-width: 0; max-width: calc((100dvh - 100px) * 2.46); }
+  html.is-app .adv-play-row .adv-side { flex: none; flex-direction: column; gap: 10px; }
+  html.is-app .hq-play { flex-flow: row nowrap; align-items: center; gap: 10px; }
+  html.is-app .hq-play .hq-view { flex: 1 1 0; min-width: 0; }
+  html.is-app .hq-play .hq-pad { flex: none; width: auto; flex-direction: column; }
+  html.is-app .adv-help, html.is-app .hq-help { margin: 4px 0 0; font-size: 13px; }
+}
+
+/* ----- "Leave this game?" ----- */
+.app-leave {
+  margin: auto;
+  width: min(360px, calc(100vw - 40px));
+  padding: 26px 22px;
+  border: 3px solid #514168;
+  border-radius: 28px;
+  background: #FFFCF7;
+  color: #514168;
+  text-align: center;
+}
+.app-leave::backdrop { background: rgba(81, 65, 104, 0.45); }
+.app-leave h2 { font: 700 26px/1.2 "Fredoka", "Nunito", sans-serif; }
+.app-leave p { margin: 8px 0 20px; font-weight: 700; }
+.app-leave div { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+/* ----- website: the card on the home page ----- */
+html.is-app .install-card-section { display: none; }
+.install-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 22px 26px;
+  border: 1px solid #B9DDF3;
+  border-radius: 32px;
+  background: #E0F2FE;
+}
+.install-card img { flex: none; border-radius: 20px; }
+.install-card div { flex: 1; }
+.install-card h2 { font: 700 24px/1.25 "Fredoka", "Nunito", sans-serif; }
+.install-card p { margin-top: 4px; font-weight: 600; }
+@media (max-width: 620px) {
+  .install-card { flex-direction: column; padding: 20px; text-align: center; gap: 14px; }
+  .install-card .button { width: 100%; }
+}
+
+/* ----- install-app.html ----- */
+.install-page { max-width: 960px; margin: 0 auto; padding: 32px 20px 56px; }
+.install-top { display: flex; align-items: center; gap: 24px; padding: 26px 28px; border-radius: 32px; background: linear-gradient(160deg, #D8EEFD, #EEE2FA); }
+.install-top > img { flex: none; border-radius: 28px; }
+.install-top h1 { font: 700 34px/1.15 "Fredoka", "Nunito", sans-serif; }
+.install-top p { margin-top: 8px; font-size: 17px; font-weight: 600; }
+.install-top .button { margin-top: 16px; }
+.install-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+.install-way { padding: 24px; border: 2px solid rgba(81, 65, 104, 0.14); border-radius: 28px; background: #fff; }
+.install-way.is-mine { border-color: #514168; background: #FFF9E3; }
+.install-way h2 { font: 700 23px/1.2 "Fredoka", "Nunito", sans-serif; }
+.install-way ol { list-style: none; margin-top: 14px; display: grid; gap: 14px; counter-reset: step; }
+.install-way li { counter-increment: step; display: grid; grid-template-columns: 32px 1fr; gap: 12px; font-size: 16px; font-weight: 600; }
+.install-way li::before { content: counter(step); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #FFE58F; font: 700 17px "Fredoka", sans-serif; }
+.install-way svg { width: 24px; height: 24px; vertical-align: -6px; fill: none; stroke: #514168; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.install-note { margin-top: 18px; font-size: 15px; font-weight: 600; }
+.install-code { display: none; align-items: center; gap: 22px; margin-top: 18px; padding: 20px 24px; border-radius: 28px; background: #E0F7EA; }
+.install-code h2 { font: 700 23px/1.2 "Fredoka", "Nunito", sans-serif; }
+.install-code p { margin-top: 4px; font-weight: 600; }
+.install-code img { flex: none; width: 150px; height: 150px; padding: 8px; border-radius: 18px; background: #fff; }
+@media (hover: hover) and (pointer: fine) { .install-code { display: flex; } } /* a computer: scan the code with a phone */
+@media (max-width: 720px) {
+  .install-top { flex-direction: column; text-align: center; padding: 24px 20px; gap: 16px; }
+  .install-ways { grid-template-columns: 1fr; }
+  .install-way.is-mine { order: -1; }
+}
+
+/* ----- in a game: no menu bar, every game has its own way back ----- */
+html.is-app.is-playing .site-header { display: none; }
+html.is-app.is-playing .page-wrapper { padding-top: var(--safe-top); }
+
+/* ----- Career Quest on a phone held upright: small bar, big picture, owl beside its words ----- */
+@media (max-width: 600px) and (orientation: portrait) {
+  html.is-app .cq-story-page .cq-shell { padding: 8px 10px 12px; }
+  html.is-app .cq-story-page .cq-topbar { flex-wrap: nowrap; margin-bottom: 8px; }
+  html.is-app .cq-story-page .cq-topbar:has(.career-sound) .cq-user-chip { display: none; }
+  html.is-app .story-two { gap: 8px; }
+  html.is-app .story-side { gap: 8px; padding: 10px 12px; }
+  html.is-app .story-side .story-owl { flex-direction: row; align-items: center; gap: 6px; }
+  html.is-app .story-side .story-owl svg, html.is-app .story-side .story-owl.is-child svg { width: 84px; margin: 0 -4px 0 -10px; }
+  html.is-app .story-side .story-owl p { font-size: 17px; line-height: 1.3; }
+  html.is-app .story-side .story-owl .story-bubble::before { left: -9px; top: calc(50% - 8px); transform: rotate(45deg); }
+  html.is-app .story-idea { flex-wrap: nowrap; }
+  html.is-app .story-idea input { flex: 1 1 0; min-width: 0; }
+  html.is-app .story-idea .button-yellow { flex: none; }
+  html.is-app .story-page { gap: 8px; }
+  html.is-app .story-page svg { width: 110px; }
+  html.is-app .story-page p { font-size: 18px; }
+  html.is-app .story-side .story-bubble { padding: 6px 12px 8px; }
+  html.is-app .story-side h1 { font-size: 19px; line-height: 1.22; }
+  html.is-app .story-choices { gap: 6px; }
+  html.is-app .story-choice { min-height: 44px; padding: 6px 16px; }
+  html.is-app .story-tools { padding-top: 4px; }
+}
+
+/* ----- Career Quest on a phone lying down: picture left, words right, no scrolling ----- */
+@media (orientation: landscape) and (max-height: 500px) {
+  html.is-app .cq-story-page .cq-shell { max-width: none; padding: 6px 12px 8px; }
+  html.is-app .cq-story-page .cq-topbar { max-width: none; margin: 0 0 6px; gap: 8px; }
+  html.is-app .cq-story-page .cq-topbar > * { min-height: 38px; padding-top: 5px; padding-bottom: 5px; }
+  html.is-app .story-two {
+    --picture: min(56vw, calc((100dvh - 60px) * 1.3333));
+    grid-template-columns: var(--picture) minmax(0, 1fr);
+    gap: 10px;
+    max-width: none;
+  }
+  html.is-app .story-side {
+    height: calc(var(--picture) * 0.75);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 10px 14px;
+    gap: 6px;
+    justify-content: flex-start;
+  }
+  html.is-app .story-side > * { flex-shrink: 0; }
+  html.is-app .story-side h1, html.is-app .story-side.is-big h1 { font-size: 18px; line-height: 1.2; }
+  html.is-app .story-side p, html.is-app .story-side.is-big p { font-size: 16px; line-height: 1.3; }
+  html.is-app .story-side .story-owl { flex-direction: row; gap: 6px; }
+  html.is-app .story-side .story-owl svg, html.is-app .story-side .story-owl.is-child svg { width: 78px; }
+  html.is-app .story-side .story-bubble { padding: 6px 12px 8px; }
+  html.is-app .story-choices { gap: 5px; }
+  /* "Read to me" and its neighbours go up into the bar, so the words get the whole panel */
+  html.is-app .cq-story-page .cq-user-chip { display: none; }
+  html.is-app .cq-story-page .story-side .story-tools {
+    position: fixed;
+    z-index: 5;
+    top: calc(2px + var(--safe-top));
+    right: calc(136px + var(--safe-right));
+    margin: 0;
+    padding: 0;
+    border: 0;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  html.is-app .cq-story-page .story-tools .button { min-height: 38px; padding: 5px 14px; }
+  html.is-app .story-choice { min-height: 38px; padding: 4px 14px; font-size: 16px; line-height: 1.2; }
+  /* the big button to go on is always in sight, also when the words need scrolling */
+  html.is-app .story-side > .button-yellow:not(:disabled, [aria-disabled="true"]),
+  html.is-app .story-side > *:has(> [data-save]) { position: sticky; bottom: 0; z-index: 3; }
+  /* when there is more to read, the words fade out at the bottom edge */
+  html.is-app .story-side::after {
+    content: "";
+    position: sticky;
+    bottom: -10px;
+    flex: none;
+    height: 22px;
+    margin: -20px -14px -10px;
+    background: linear-gradient(rgba(255, 255, 255, 0), #fff);
+    pointer-events: none;
+  }
+  html.is-app .story-page { gap: 5px; }
+  html.is-app .story-page svg, html.is-app .story-page:has(.story-minis) svg { width: 58px; }
+  html.is-app .story-page .kidventure-kid { width: 84px; }
+  html.is-app .story-page .story-skill { font-size: 14px; padding: 3px 14px; }
+  html.is-app .story-minis { font-size: 13px; }
+  html.is-app .story-minis span { padding: 2px 10px; }
+  html.is-app .story-hello { margin: 0 0 4px; }
+  html.is-app .story-hello svg { width: 52px; }
+  html.is-app .story-rooms { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  html.is-app .story-room { padding: 8px 8px 12px; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 760px) {
+  html.is-app .kw-lift .lift { zoom: 0.62; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 620px) {
+  html.is-app .kw-lift .lift { zoom: 0.5; }
+}
