@@ -707,9 +707,10 @@
           mimeType = scanResult.mimeType;
         }
         // The invention is sketched and coloured on this device, from the photo with people already covered.
+        // (Also when there is a glass or scissors on the table: Hoot's words warn about it, the photo itself was already checked.)
         // The sketch is only shown on this page and never saved: the shelf keeps the simple drawing.
         lab.photoDrawing = '';
-        var tracing = croppedBase64 && !unsafeInPhoto ? drawPhotosAsCartoon(scanResult.images) : Promise.resolve('');
+        var tracing = croppedBase64 ? drawPhotosAsCartoon(scanResult.images) : Promise.resolve('');
         var photoWarning = unsafeInPhoto
           ? 'WARNING: the photo seems to show something unsafe (' + unsafeInPhoto + '). In "praise", kindly say this item is not safe for kids to use and to ask a grown-up. Do not use it in any idea or in the drawing. '
           : '';
@@ -757,6 +758,7 @@
         // The sample picture is always the same, so it is drawn exactly as it is
         var onlySample = lab.images.length > 0 && lab.images.every(function (img) { return img.source === 'sample'; });
         var traced = await tracing;
+        if (!traced && croppedBase64) traced = await drawPhotosAsCartoon(scanResult.images); // a photo always gets its sketch: one more try
         if (!stillWaiting()) return;
         var drawing = onlySample ? cleanShapes(SAMPLE_PHOTO.shapes, LAB_MAX_SHAPES) : await drawInvention(fb.parts, { data: croppedBase64, mimeType: mimeType }, lab.photoObjects, !!traced);
         if (!stillWaiting()) return;

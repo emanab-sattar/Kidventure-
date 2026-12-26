@@ -1223,14 +1223,15 @@ function photoDrawToRgb(L, A, B) {
   return [f(3.2406 * x - 1.5372 * y - 0.4986 * z), f(-0.9689 * x + 1.8758 * y + 0.0415 * z), f(0.0557 * x - 0.204 * y + 1.057 * z)];
 }
 
-// Takes away the little specks of ink, so only real lines stay
-function photoDrawNoSpecks(ink, w, h, from, smallest) {
+// Takes away the little specks of ink, and short thin lines (wood grain, glitter), so only real lines stay
+function photoDrawNoSpecks(ink, w, h, from, smallest, short, strong) {
   var seen = new Uint8Array(w * h);
   for (var i = 0; i < ink.length; i++) {
     if (seen[i] || ink[i] < from) continue;
-    var group = [i], at = 0, left = w, right = 0, top = h, low = 0; seen[i] = 1;
+    var group = [i], at = 0, left = w, right = 0, top = h, low = 0, total = 0; seen[i] = 1;
     while (at < group.length) {
       var p = group[at++], x = p % w, y = (p / w) | 0;
+      total += ink[p];
       if (x < left) left = x; if (x > right) right = x; if (y < top) top = y; if (y > low) low = y;
       for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
         var xx = x + dx, yy = y + dy, q = yy * w + xx;
@@ -1238,7 +1239,8 @@ function photoDrawNoSpecks(ink, w, h, from, smallest) {
         seen[q] = 1; group.push(q);
       }
     }
-    if (Math.max(right - left, low - top) < smallest) for (at = 0; at < group.length; at++) ink[group[at]] = 0;
+    var size = Math.max(right - left, low - top);
+    if (size < smallest || (size < short && total / group.length < strong)) for (at = 0; at < group.length; at++) ink[group[at]] = 0;
   }
 }
 
@@ -1314,7 +1316,7 @@ async function drawPhotoAsCartoon(img) {
   var tone = c[0].map(function (v) { return 100 * Math.pow(v / 100, 0.72); });
   var ink = photoDrawSketch(tone, w, h);
   await new Promise(function (go) { setTimeout(go, 0); });
-  photoDrawNoSpecks(ink, w, h, 0.55, 24);
+  photoDrawNoSpecks(ink, w, h, 0.55, 24, 75, 1.75);
   c = await photoDrawSmooth(c, w, h, 5, 8, 3);
   c = c.map(function (one) { return photoDrawBlur(one, w, h, 0.9); });
 
