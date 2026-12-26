@@ -424,6 +424,7 @@
         : [];
       var setupScenes = setup.map(function (s) { return s.scene; });
       var turnScenes = turn.map(function (s) { return s.scene; });
+      usedCartoonItems = addMissingThings(usedCartoonItems, plan.materials, matchCorpus, setupScenes.concat(turnScenes));
       var cartoon = cleanGameAnimation(
         usedCartoonItems,
         setupScenes.concat(turnScenes),
@@ -447,7 +448,7 @@
           var list = [];
           if (!Array.isArray(plan.materials) || typeof findDrawingByName !== 'function') return list;
           var seenFallback = {};
-          for (var mi = 0; mi < plan.materials.length && list.length < 6; mi++) {
+          for (var mi = 0; mi < plan.materials.length && list.length < MAX_ANIMATION_ITEMS; mi++) {
             var matName = typeof plan.materials[mi] === 'string' ? plan.materials[mi].trim() : '';
             if (!matName || !isAnimationTextSafe(matName)) continue;
             var matLow = matName.toLowerCase();
@@ -466,7 +467,7 @@
         }
         // Try valid AI-provided items first, normalizing any bad/reserved IDs
         var normalizedUsed = [];
-        for (var ui = 0; ui < usedCartoonItems.length && normalizedUsed.length < 6; ui++) {
+        for (var ui = 0; ui < usedCartoonItems.length && normalizedUsed.length < MAX_ANIMATION_ITEMS; ui++) {
           var uItem = usedCartoonItems[ui];
           if (!uItem || typeof uItem !== 'object') continue;
           var uId = typeof uItem.id === 'string' ? uItem.id.trim() : '';
@@ -2298,6 +2299,51 @@
 
     function stepTexts(list) {
       return cleanSteps(list).map(function (s) { return s.text; });
+    }
+
+    // The AI sometimes forgets a few things when it lists what goes on the rug.
+    // Every thing the game really uses, and that we have a drawing for, is added here.
+    function addMissingThings(listed, materials, gameText, scenes) {
+      var kindOf = function (name) {
+        var low = String(name || '').toLowerCase().trim();
+        return /\b(cup|cups)\b|كوب|أكواب|اكواب|كأس/.test(low) && !/\bcup ?cake/.test(low) ? 'cup' : findDrawingByName(low);
+      };
+      var ids = {};
+      var onRug = {}; // how many of each drawing are on the rug already
+      var things = listed.filter(function (item) { // skip the ones the cartoon could not show
+        var id = item && typeof item.id === 'string' ? item.id.trim().slice(0, 24) : '';
+        var kind = !item ? '' : item.look === 'cup' && kindOf(item.name) === 'cup' ? 'cup' : pickDrawing(item);
+        if (!id || ids[id] || ANIMATION_RESERVED_IDS.indexOf(id) !== -1 || !kind) return false;
+        ids[id] = true;
+        onRug[kind] = (onRug[kind] || 0) + 1;
+        return true;
+      });
+      (Array.isArray(materials) ? materials : []).forEach(function (name) {
+        if (typeof name !== 'string' || !name.trim() || !isAnimationTextSafe(name)) return;
+        var kind = kindOf(name);
+        if (!kind) return; // no drawing for it
+        if (onRug[kind]) { onRug[kind]--; return; } // it is there already
+        if (!isItemNamed(name, gameText)) return; // the game does not use it
+        var color = /\b(blue|pink|green|yellow|purple|orange)\b/i.exec(name);
+        var number = things.length + 1;
+        while (ids['thing' + number]) number++;
+        ids['thing' + number] = true;
+        things.push(kind === 'cup'
+          ? { id: 'thing' + number, look: 'cup', color: color ? color[1].toLowerCase() : 'blue', name: name.trim() }
+          : { id: 'thing' + number, look: 'drawing', drawing: kind, name: name.trim() });
+      });
+      // A thing that starts hidden, but that no step ever brings out, is shown from the start
+      var broughtOut = {};
+      scenes.forEach(function (scene) {
+        (Array.isArray(scene) ? scene : []).forEach(function (act) {
+          if (!act) return;
+          if (['appear', 'toss', 'stack', 'cover'].indexOf(act.do) !== -1) broughtOut[act.actor] = true;
+          if (['reveal', 'cover'].indexOf(act.do) !== -1) broughtOut[act.target] = true;
+        });
+      });
+      return things.map(function (item) {
+        return item.hidden && !broughtOut[item.id] ? Object.assign({}, item, { hidden: false }) : item;
+      });
     }
 
     // The things from the photo that the steps forgot

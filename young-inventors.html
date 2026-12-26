@@ -310,8 +310,7 @@
       used: [false, false, false],
       sketchUrl: '',
       sketchInkUrl: '',
-      buildCartoonUrl: '',
-      buildShelfCartoonUrl: '',
+      photoDrawing: '',      // the sketch of the child's own photo (in memory only, never saved)
       soloAvatar: ''
     };
 
@@ -474,10 +473,11 @@
     }
 
     // The drawing rules for Hoot's picture of the child's invention (only numbers and colour names come back)
-    function partsGuide(hasPhoto) {
+    function partsGuide(hasPhoto, things) {
       return 'DRAWING: "parts" lists every real part of the child\'s invention, so our app can draw it in the same places. ' +
         (hasPhoto
-          ? 'Look at the FIRST photo very carefully, like tracing it. List ONLY what you can really see in it: the exact things, the exact number of each (3 blocks means 3 parts), each in its real place, size and colour. Never guess, never tidy it up, never add a part the mission or the words mention if it is not in the photo, and never swap one thing for another. '
+          ? 'Look at the FIRST photo very carefully, like tracing it. List ONLY what you can really see in it: the exact things, the exact number of each (3 blocks means 3 parts), each in its real place, size and colour. Never guess, never tidy it up, never add a part the mission or the words mention if it is not in the photo, and never swap one thing for another. ' +
+            (things && things.length ? 'These things were already seen in the photo, so EVERY one of them must be in "parts", by the same name: ' + cleanForPrompt(things.join(', ')) + '. ' : '')
           : 'There is no photo, so list only the parts the child described in their own words, placed the way they explained. Never add other things. ') +
         'Leave out hands, people, flat purple patches, tables, floors, walls, shadows and things in the background that are not part of the invention. List 1 to ' + LAB_MAX_PARTS + ' parts, from the back to the front (a part that covers another comes later). ' +
         'Each part: {"name": what it really is in 1 to 3 words, "kind": see below, "color": its main real colour, "color2": a second colour ONLY if it really has a band, stripe or lid in another colour, "box": [top, left, bottom, right] tight around this one part, as numbers from 0 to 1000 of the photo (top and left are 0)}. ' +
@@ -495,17 +495,21 @@
         .then(function (img) { return img.naturalWidth / img.naturalHeight || 1; }).catch(function () { return 1; });
     }
 
-    // Turns the AI's parts into the drawing. If the list is missing or shows other things than the photo,
-    // the AI looks at the photo once more, only for the drawing.
-    async function drawInvention(parts, photo, things) {
+    // Turns the AI's parts into the drawing. If the list is empty, or forgot more than one in three of the things
+    // seen in the photo, the AI looks at the photo once more, only for the drawing. Anything still missing is added.
+    async function drawInvention(parts, photo, things, isTraced) {
       var ratio = await photoRatio(photo.data, photo.mimeType);
-      var shapes = labPartsMatch(parts, things) ? cleanShapes(labPartsToShapes(parts, ratio), LAB_MAX_SHAPES) : null;
-      if (shapes || !photo.data) return shapes || cleanShapes(labPartsToShapes(parts, ratio), LAB_MAX_SHAPES);
-      var again = await askKidventureAI('You look at a photo of a child\'s homemade invention and list its parts for a drawing. ' + SAFETY_RULES +
-        'Things already seen in the photo: ' + things.join(', ') + '. ' + partsGuide(true) + 'Reply with ONLY valid JSON: {"parts": [...]}',
-        '', photo.data, photo.mimeType, { temperature: 0 });
-      var better = again.ok && again.data ? cleanShapes(labPartsToShapes(again.data.parts, ratio), LAB_MAX_SHAPES) : null;
-      return better || cleanShapes(labPartsToShapes(parts, ratio), LAB_MAX_SHAPES);
+      var draw = function (list) { return cleanShapes(labPartsToShapes(list, ratio), LAB_MAX_SHAPES); };
+      if (!photo.data) return draw(parts);
+      var missing = labMissingThings(parts, things).length;
+      if (!isTraced && (!draw(parts) || missing * 3 > things.length)) { // (a sketched photo needs no second look)
+        var again = await askKidventureAI('You look at a photo of a child\'s homemade invention and list its parts for a drawing. ' + SAFETY_RULES +
+          partsGuide(true, things) + 'Reply with ONLY valid JSON: {"parts": [...]}',
+          '', photo.data, photo.mimeType, { temperature: 0 });
+        var better = again.ok && again.data ? again.data.parts : null;
+        if (draw(better) && (!draw(parts) || labMissingThings(better, things).length < missing)) parts = better;
+      }
+      return draw(labAddMissing(parts, things));
     }
 
     // The client's things from the story: a drawing we have, or the AI's shapes (numbers and colour names only, checked)
@@ -701,10 +705,11 @@
           }
           croppedBase64 = scanResult.croppedBase64;
           mimeType = scanResult.mimeType;
-          // Never store or display a filtered real photo; only the AI's Kidventure-style cartoon SVG shapes are shown and saved.
-          lab.buildCartoonUrl = '';
-          lab.buildShelfCartoonUrl = '';
         }
+        // The invention is sketched and coloured on this device, from the photo with people already covered.
+        // The sketch is only shown on this page and never saved: the shelf keeps the simple drawing.
+        lab.photoDrawing = '';
+        var tracing = croppedBase64 && !unsafeInPhoto ? drawPhotosAsCartoon(scanResult.images) : Promise.resolve('');
         var photoWarning = unsafeInPhoto
           ? 'WARNING: the photo seems to show something unsafe (' + unsafeInPhoto + '). In "praise", kindly say this item is not safe for kids to use and to ask a grown-up. Do not use it in any idea or in the drawing. '
           : '';
@@ -732,7 +737,7 @@
           '"nextGoal": 1 measurable next challenge telling what the build must DO (never how), pushing ONE clear variable tweak or new trade-off safely on the floor. ' +
           '"inventionName": a fun 2 to 3 word name for this invention (like "The Snack Saver"). ' +
           '"powers": honest, kind whole numbers from 2 to 4 for strong, clever, and creative. ' +
-          partsGuide(!!croppedBase64) +
+          partsGuide(!!croppedBase64, lab.photoObjects) +
           readingRule + ' Be warm and encouraging. ' + grownUpRule +
 
           'Reply with ONLY valid JSON: ' +
@@ -751,8 +756,11 @@
         function power(value) { var n = Math.round(Number(value)); return n >= 2 && n <= 4 ? n : 3; }
         // The sample picture is always the same, so it is drawn exactly as it is
         var onlySample = lab.images.length > 0 && lab.images.every(function (img) { return img.source === 'sample'; });
-        var drawing = onlySample ? cleanShapes(SAMPLE_PHOTO.shapes, LAB_MAX_SHAPES) : await drawInvention(fb.parts, { data: croppedBase64, mimeType: mimeType }, lab.photoObjects);
+        var traced = await tracing;
         if (!stillWaiting()) return;
+        var drawing = onlySample ? cleanShapes(SAMPLE_PHOTO.shapes, LAB_MAX_SHAPES) : await drawInvention(fb.parts, { data: croppedBase64, mimeType: mimeType }, lab.photoObjects, !!traced);
+        if (!stillWaiting()) return;
+        lab.photoDrawing = traced;
         lab.voiceTokens = evalResult.voiceTokens || {};
         lab.review = {
           praise: aiText(fb.praise, 'What a clever build! I love how you made it your own.', 180),
@@ -855,8 +863,7 @@
       lab.used = [false, false, false];
       lab.sketchUrl = '';
       lab.sketchInkUrl = '';
-      lab.buildCartoonUrl = '';
-      lab.buildShelfCartoonUrl = '';
+      lab.photoDrawing = '';
       lab.model = null;
       lab.lastTry = null;
     }
@@ -1327,10 +1334,11 @@
       return '';
     }
 
-    // Shows the Kidventure-style cartoon SVG sketch of the child's invention (Stage, Twist, Award card & Shelf).
+    // Shows the sketch of the photo, or without a photo the Kidventure-style cartoon SVG sketch, of the child's invention (Stage, Twist, Award card & Shelf).
     function buildArtHtml(small, fallbackShapes) {
+      if (lab.photoDrawing) return '<img src="' + lab.photoDrawing + '" alt="A drawing of your invention" style="border-radius: ' + (small ? 8 : 14) + 'px" />';
       var shapes = fallbackShapes || (lab.review && lab.review.shapes) || (lab.model && lab.model.shapes) || null;
-      if (shapes) return small ? labSmallShapesSvg(shapes) : drawShapesSvg(shapes);
+      if (shapes) return small ? labSmallShapesSvg(shapes) : labSceneSvg(shapes);
       var sketch = lab.sketchInkUrl || lab.sketchUrl;
       if (sketch) {
         return '<img class="lab-invention-sketch' + (small ? ' is-small' : '') + '" src="' + sketch + '" alt="Your invention" />';
@@ -1345,6 +1353,7 @@
       var shapes = !sketch ? (lab.round === 2 && lab.review && lab.review.shapes ? lab.review.shapes : model.shapes) : null;
       var art;
       if (sketch) art = '<img class="lab-model-sketch" src="' + sketch + '" alt="Your invention" />';
+      else if (lab.round === 2 && lab.photoDrawing) art = '<img class="lab-model-sketch" src="' + lab.photoDrawing + '" alt="Your invention" style="border-radius: 14px" />';
       else if (shapes) art = drawShapesSvg(shapes);
       else {
         // until the model arrives (or if it cannot be drawn), the chosen materials stand in for it
@@ -1542,7 +1551,7 @@
         '<div class="show-stage' + (lab.replies.length ? ' is-open is-revealed is-quiet' : '') + '">' +
         '<div class="show-curtain show-curtain-left">' + LAB_CURTAIN_SVG + '</div><div class="show-curtain show-curtain-right">' + LAB_CURTAIN_SVG + '</div>' +
         '<div class="show-spot" aria-hidden="true"></div>' +
-        '<div class="show-frame"><div class="show-art">' + buildArtHtml(false, r.shapes) + '</div></div>' +
+        '<div class="show-frame" style="width: min(290px, 74%); height: auto"><div class="show-art">' + buildArtHtml(false, r.shapes) + '</div></div>' +
         '<div class="show-name"><span>' + (lab.battle ? 'Build Battle winner &middot; ' + makeTextSafe(labTeamName(lab.teams[battleWinner()])) : '<span class="lab-inventor-pill is-inline">' + labAvatar(currentSoloAvatar(), '') + '<span>Introducing</span></span>') + '</span><strong>' + makeTextSafe(lab.cardName || r.name) + '</strong></div>' +
         '<div class="show-host"><img src="./images/hoot-owl.svg" alt="Hoot the show host" /><p class="show-host-bubble" aria-live="polite">' + (lab.replies.length ? 'Thanks for telling me!' : 'Welcome to the Invention Show!') + '</p></div>' +
         '<div class="show-bubbles" aria-live="polite">' +
@@ -1640,7 +1649,7 @@
         hootRow() +
         '</div>' +
         '<div class="lab-invention-card">' +
-        '<div class="lab-card-art">' + buildArtHtml(false, r.shapes) + '</div>' +
+        '<div class="lab-card-art" style="width: min(240px, 100%); height: auto">' + buildArtHtml(false, r.shapes) + '</div>' +
         '<p class="lab-kicker">' + (lab.battle ? 'Winning invention &middot; ' + makeTextSafe(labTeamName(lab.teams[w])) : 'Invention card &middot; drawn from your build') + '</p>' +
         (!lab.battle ? '<span class="lab-inventor-pill">' + labAvatar(currentSoloAvatar(), '') + '<span>Made by ' + makeTextSafe(currentSoloAvatar().charAt(0).toUpperCase() + currentSoloAvatar().slice(1)) + '</span></span>' : '<span class="lab-inventor-pill">' + labAvatar(lab.teams[w].animal, '') + '<span>' + makeTextSafe(labTeamName(lab.teams[w])) + '</span></span>') +
         '<p class="lab-card-name">' + makeTextSafe(lab.cardName || r.name) + '</p>' +

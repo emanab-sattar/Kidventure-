@@ -158,6 +158,27 @@ function labPowerDots(level) {
 // (0 to 1000). Each part is drawn in that same place and size, so the picture matches the photo.
 // ratio is the photo's width divided by its height, so nothing gets stretched.
 var LAB_MAX_PARTS = 18;
+// Building things are drawn from the AI's outline, because how they are folded, rolled or tilted matters.
+// Everything else that we have a pretty drawing for (a paint palette, a teddy, a toy car...) uses that drawing.
+var LAB_OUTLINE_THINGS = ['paper', 'constructionpaper', 'newspaper', 'cardboard', 'box', 'shoebox', 'tape', 'string', 'yarn', 'block', 'brick', 'straw', 'popsicle', 'cup', 'sock',
+  'ball', 'plate', 'paperplate', 'bowl', 'bottle', 'waterbottle', 'towel', 'papertowel', 'toiletroll', 'blanket', 'pillow', 'book', 'foil', 'rubberband', 'ruler', 'folder', 'envelope',
+  'tray', 'lid', 'bottlecap', 'napkin', 'pipecleaner', 'magnet', 'eggcarton', 'milkcarton', 'juicebox', 'paperbag', 'bag', 'paperball', 'coin', 'marbles', 'bead', 'button'];
+var LAB_SMALL_PARTS = /\b(ear|eye|nose|arm|leg|foot|feet|paw|head|face|body|tail|wheel|tyre|tire|window|door|handle|bristle|page|spiral|binding|well|paint|petal|leaf|leave)s?$/;
+function labPartName(p) { return String((p && p.name) || '').toLowerCase().replace(/[^a-z\u0600-\u06FF ]/g, ' ').replace(/ +/g, ' ').trim(); }
+function labPartDrawing(p) {
+  var name = labPartName(p);
+  if (!name) return '';
+  if (/\bbrush(es)?\b|\bpaintbrush(es)?\b/.test(name) && /\b(jar|cup|pot|glass|can|mug|tin)\b/.test(name)) return 'brushjar';
+  if (LAB_SMALL_PARTS.test(name)) return ''; // "teddy ear" is not a teddy
+  var key = findDrawingByName(name);
+  if (!key || ANIMATION_DRAWINGS[key] === undefined) return '';
+  if (LAB_OUTLINE_THINGS.indexOf(key) !== -1) {
+    var kind = String(p.kind || '').toLowerCase(), upright = !p.open || p.open === 'up';
+    var plain = kind === 'shape' && !(Array.isArray(p.outline) && p.outline.length >= 3); // the AI gave no outline to follow
+    if (!plain && !(upright && (kind === 'bowl' || kind === 'bottle'))) return '';
+  }
+  return key;
+}
 function labPartsToShapes(parts, ratio) {
   if (!Array.isArray(parts)) return null;
   var wide = ratio > 0 ? Math.max(0.3, Math.min(3, ratio)) : 1;
@@ -180,34 +201,184 @@ function labPartsToShapes(parts, ratio) {
       var xs = pts.map(function (q) { return q[0]; }), ys = pts.map(function (q) { return q[1]; });
       area = [Math.min.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, xs), Math.max.apply(null, ys)];
     }
-    if (area) clean.push({ kind: String(p.kind || '').toLowerCase(), color: p.color, color2: p.color2, open: p.open, area: area, pts: pts });
+    if (area) clean.push({ key: labPartDrawing(p), book: findDrawingByName(labPartName(p)) === 'book', small: LAB_SMALL_PARTS.test(labPartName(p)), kind: String(p.kind || '').toLowerCase(), color: p.color, color2: p.color2, open: p.open, area: area, pts: pts });
   });
   if (!clean.length) return null;
-  var left = Math.min.apply(null, clean.map(function (c) { return c.area[0]; })), top = Math.min.apply(null, clean.map(function (c) { return c.area[1]; }));
-  var right = Math.max.apply(null, clean.map(function (c) { return c.area[2]; })), bottom = Math.max.apply(null, clean.map(function (c) { return c.area[3]; }));
-  var k = 96 / Math.max(right - left, bottom - top, 1);
-  function X(v) { return 2 + (v - left) * k; }
-  function Y(v) { return 2 + (v - top) * k; }
-  return clean.map(function (c) {
-    var pts = c.pts.map(function (q) { return [X(q[0]), Y(q[1])]; });
-    if (c.kind === 'line' && pts.length >= 2) return { s: 'line', color: c.color, points: pts.slice(0, 10), width: 5 };
-    var spot = { color: c.color, color2: c.color2, open: c.open, x: X(c.area[0]), y: Y(c.area[1]), w: (c.area[2] - c.area[0]) * k, h: (c.area[3] - c.area[1]) * k };
-    if (KIT_THINGS.indexOf(c.kind) !== -1) { spot.s = c.kind; return spot; }
-    if (pts.length >= 3) return { s: 'poly', color: c.color, points: pts };
-    if (c.kind === 'round') return { s: 'ellipse', color: c.color, x: spot.x + spot.w / 2, y: spot.y + spot.h / 2, rx: spot.w / 2, ry: spot.h / 2 };
-    spot.s = 'rect'; spot.round = 1;
-    return spot;
+  // Our drawing already has its ears, wheels and paints, so the AI's own little parts on top of it are left out
+  var pics = clean.filter(function (c) { return c.key; });
+  clean = clean.filter(function (c) {
+    if (c.key || !c.small) return true;
+    var midX = (c.area[0] + c.area[2]) / 2, midY = (c.area[1] + c.area[3]) / 2;
+    return !pics.some(function (d) { return midX >= d.area[0] && midX <= d.area[2] && midY >= d.area[1] && midY <= d.area[3]; });
+  });
+  // Books that are part of a tower or a ramp keep their outline; a book on its own gets our book drawing
+  clean.forEach(function (c, i) {
+    if (c.key || !c.book) return;
+    var touching = clean.some(function (d, j) { return j !== i && !d.key && c.area[0] - 12 < d.area[2] && d.area[0] - 12 < c.area[2] && c.area[1] - 12 < d.area[3] && d.area[1] - 12 < c.area[3]; });
+    if (!touching) c.key = 'book';
+  });
+  return labArrange(clean);
+}
+
+// Puts everything on the table the way the child set it up: the same places and the same sizes as in the photo.
+// Only things that would be hidden behind each other are moved a little, and tiny things are made big enough to see.
+// Parts that touch each other (a tower, a ramp with its legs) stay exactly together. The table is 100 x 100.
+function labArrange(clean) {
+  function touch(a, b, room) { return a[0] - room < b[2] && b[0] - room < a[2] && a[1] - room < b[3] && b[1] - room < a[3]; }
+  function inside(a, b) { // how much of a is on top of b
+    var w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
+    return w > 0 && h > 0 ? w * h / Math.max(1, (a[2] - a[0]) * (a[3] - a[1])) : 0;
+  }
+  var group = clean.map(function (c, i) { return i; });
+  clean.forEach(function (a, i) {
+    clean.forEach(function (b, j) {
+      if (j <= i || (a.key && b.key)) return;
+      var together = !a.key && !b.key ? touch(a.area, b.area, 12) : (a.key ? inside(a.area, b.area) : inside(b.area, a.area)) > 0.5;
+      if (together && group[i] !== group[j]) { var from = group[j], to = group[i]; group = group.map(function (g) { return g === from ? to : g; }); }
+    });
+  });
+  var items = [];
+  clean.forEach(function (c, i) {
+    var item = items.find(function (it) { return it.group === group[i]; });
+    if (!item) { item = { group: group[i], parts: [], area: c.area.slice() }; items.push(item); }
+    item.parts.push(c);
+    item.area = [Math.min(item.area[0], c.area[0]), Math.min(item.area[1], c.area[1]), Math.max(item.area[2], c.area[2]), Math.max(item.area[3], c.area[3])];
+  });
+  var count = items.length;
+  function edge(pick, n) { return pick.apply(null, items.map(function (it) { return it.area[n]; })); }
+  var left0 = edge(Math.min, 0), right0 = edge(Math.max, 2), low = edge(Math.max, 3), tallest = Math.max.apply(null, items.map(function (it) { return it.area[3] - it.area[1]; }));
+  var middle = (left0 + right0) / 2;
+  var zoom = Math.min(94 / Math.max(1, right0 - left0), (count === 1 ? 74 : 60) / Math.max(1, tallest)); // photo to table
+  var deepest = Math.max.apply(null, items.map(function (it) { return (low - it.area[3]) * zoom; })), depth = Math.min(1, 30 / Math.max(1, deepest));
+  var smallest = count <= 4 ? 22 : 18;
+  items.forEach(function (it) {
+    var w = (it.area[2] - it.area[0]) * zoom, h = (it.area[3] - it.area[1]) * zoom;
+    if (it.parts.length === 1 && it.parts[0].key) { // our drawing keeps its own shape, about as big as the real thing
+      var b = drawingBox(it.parts[0].key), size = Math.min(Math.sqrt(w * h / (b[2] * b[3])), 2 * w / b[2], 1.3 * h / b[3]);
+      w = b[2] * size; h = b[3] * size;
+    }
+    var grow = Math.max(1, smallest / Math.sqrt(w * h)); grow = Math.min(grow, 40 / Math.max(w, h) > 1 ? 40 / Math.max(w, h) : 1);
+    it.w = w * grow; it.h = h * grow;
+    it.at = 50 + ((it.area[0] + it.area[2]) / 2 - middle) * zoom;
+    it.x = it.at;
+    it.base = 94 - (low - it.area[3]) * zoom * depth;
+  });
+  // a little setup is drawn bigger, so it fills the picture
+  var wide = Math.max.apply(null, items.map(function (it) { return it.at + it.w / 2; })) - Math.min.apply(null, items.map(function (it) { return it.at - it.w / 2; }));
+  var fill = Math.max(1, Math.min(3, 92 / wide, (count === 1 ? 68 : 56) / Math.max.apply(null, items.map(function (it) { return it.h; }))));
+  items.forEach(function (it) { it.w *= fill; it.h *= fill; it.at = it.x = 50 + (it.at - 50) * fill; });
+  function hides(a, b) { // how much of the smaller one is covered
+    var w = Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math.max(a.x - a.w / 2, b.x - b.w / 2), h = Math.min(a.base, b.base) - Math.max(a.base - a.h, b.base - b.h);
+    return w > 0 && h > 0 ? w * h / Math.min(a.w * a.h, b.w * b.h) : 0;
+  }
+  function stayInside(it) { it.x = Math.max(it.w / 2 + 1, Math.min(99 - it.w / 2, it.x)); it.base = Math.max(Math.min(64, it.h + 8), Math.min(97, it.base)); }
+  items.forEach(stayInside);
+  for (var go = 0; go < 240; go++) {
+    var crowded = false;
+    items.forEach(function (a, i) {
+      items.forEach(function (b, j) {
+        if (j <= i || hides(a, b) <= 0.22) return;
+        crowded = true;
+        var way = b.at > a.at || (b.at === a.at && j > i) ? 1 : -1, back = b.base >= a.base ? 1 : -1;
+        a.x -= way * 0.7; b.x += way * 0.7;
+        a.base -= back * 0.25; b.base += back * 0.25;
+      });
+    });
+    items.forEach(stayInside);
+    if (!crowded) break;
+    if (go % 24 === 23) items.forEach(function (it) { it.w *= 0.94; it.h *= 0.94; }); // no room: everything a bit smaller
+  }
+  items.sort(function (a, b) { return a.base - b.base; });
+  var out = [];
+  items.forEach(function (it) {
+    var k = Math.min(it.w / Math.max(1, it.area[2] - it.area[0]), it.h / Math.max(1, it.area[3] - it.area[1]));
+    var left = it.x - (it.area[2] - it.area[0]) * k / 2, top = it.base - (it.area[3] - it.area[1]) * k;
+    function X(v) { return left + (v - it.area[0]) * k; }
+    function Y(v) { return top + (v - it.area[1]) * k; }
+    it.parts.forEach(function (c) {
+      if (c.key && it.parts.length === 1) { out.push({ s: 'pic', key: c.key, tint: c.color, x: it.x - it.w / 2, y: it.base - it.h, w: it.w, h: it.h }); return; }
+      var spot = { color: c.color, color2: c.color2, open: c.open, x: X(c.area[0]), y: Y(c.area[1]), w: (c.area[2] - c.area[0]) * k, h: (c.area[3] - c.area[1]) * k };
+      if (c.key) { out.push({ s: 'pic', key: c.key, tint: c.color, x: spot.x, y: spot.y, w: spot.w, h: spot.h }); return; }
+      var pts = c.pts.map(function (q) { return [X(q[0]), Y(q[1])]; });
+      if (c.kind === 'line' && pts.length >= 2) out.push({ s: 'line', color: c.color, points: pts.slice(0, 10), width: 5 });
+      else if (KIT_THINGS.indexOf(c.kind) !== -1) { spot.s = c.kind; out.push(spot); }
+      else if (pts.length >= 3) out.push({ s: 'poly', color: c.color, points: pts });
+      else if (c.kind === 'round') out.push({ s: 'ellipse', color: c.color, x: spot.x + spot.w / 2, y: spot.y + spot.h / 2, rx: spot.w / 2, ry: spot.h / 2 });
+      else { spot.s = 'rect'; spot.round = 1; out.push(spot); }
+    });
+  });
+  return out;
+}
+
+// An outline with soft corners, so cut and folded things look hand-drawn, not jagged
+function labRoundPath(pts) {
+  var n = pts.length, d = '';
+  pts.forEach(function (p, i) {
+    var a = pts[(i + n - 1) % n], b = pts[(i + 1) % n], soft = n > 6 ? 0.5 : 0.1;
+    var from = [p[0] + (a[0] - p[0]) * soft, p[1] + (a[1] - p[1]) * soft], to = [p[0] + (b[0] - p[0]) * soft, p[1] + (b[1] - p[1]) * soft];
+    d += (i ? 'L' : 'M') + from[0].toFixed(1) + ' ' + from[1].toFixed(1) + 'Q' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ' ' + to[0].toFixed(1) + ' ' + to[1].toFixed(1);
+  });
+  return d + 'Z';
+}
+
+// The big picture for the show and the card: the drawing on a table in Hoot's lab
+function labSceneSvg(shapes) {
+  var ink = 'stroke="#514168" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"';
+  var art = drawShapesSvg(shapes), box = shapesBox(shapes);
+  // drawShapesSvg makes the drawing fill its square; here it goes back to its own place on the table
+  var inner = art.slice(art.indexOf('<g transform='), art.lastIndexOf('</svg>')).replace(/^<g transform="[^"]*"/, '<g');
+  inner = inner.replace(/<polygon points="([^"]+)"/g, function (all, list) { return '<path d="' + labRoundPath(list.split(' ').map(function (p) { return p.split(',').map(Number); })) + '"'; });
+  var shadows = shapes.map(function (sh) {
+    if (sh.s !== 'pic') return '';
+    return '<ellipse cx="' + (sh.x + sh.w / 2).toFixed(1) + '" cy="' + (sh.y + sh.h).toFixed(1) + '" rx="' + (sh.w * 0.5).toFixed(1) + '" ry="2.2" fill="#514168" opacity=".16"/>';
+  }).join('');
+  if (!shadows) shadows = '<ellipse cx="' + ((box[0] + box[2]) / 2).toFixed(1) + '" cy="' + box[3].toFixed(1) + '" rx="' + ((box[2] - box[0]) / 2 + 2).toFixed(1) + '" ry="2.4" fill="#514168" opacity=".16"/>';
+  var top = Math.max(0, Math.min(30, box[1] - 20)); // no big empty wall above little things
+  var flags = ['#FF9FC9', '#FFE58F', '#A7E8C6', '#A9D9FA', '#DCC6F5', '#FFB98A', '#FF9FC9'].map(function (c, i) {
+    var x = -4 + i * 16.6, y = top + 7 + (i % 2 ? 1.2 : 0);
+    return '<path d="M' + x + ' ' + y + 'h9l-4.5 8z" fill="' + c + '" ' + ink + '/>';
+  }).join('');
+  return '<svg viewBox="-5 ' + top.toFixed(1) + ' 110 ' + (104 - top).toFixed(1) + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A drawing of your invention" style="border-radius:14px">' +
+    '<rect x="-5" width="110" height="104" fill="#EEE4FB"/><circle cx="50" cy="40" r="40" fill="#FFF9E3" opacity=".75"/>' +
+    '<path d="M-6 ' + (top + 6) + 'q28 6 56 1t56 -1" fill="none" ' + ink + '/>' + flags +
+    '<rect x="-7" y="52" width="114" height="60" fill="#FFDDB8" ' + ink + '/>' +
+    '<path d="M-5 65H30M44 65H105M-5 80H62M76 80H105M-5 95H22M36 95H105" stroke="#F4C495" stroke-width="1.1" stroke-linecap="round"/>' +
+    shadows + inner + '</svg>';
+}
+
+// Which things seen in the photo are not in the list of parts?
+function labMissingThings(parts, things) {
+  var list = Array.isArray(parts) ? parts.filter(function (p) { return p && typeof p === 'object'; }) : [];
+  var last = function (name) { return labPartName({ name: name }).split(' ').pop().replace(/(es|s)$/, ''); };
+  var seen = list.map(function (p) { return labPartName(p) + ' ' + String(p.kind || '').toLowerCase(); }).join(' ');
+  var kinds = list.map(function (p) { return labPartDrawing(p) || findDrawingByName(labPartName(p)); });
+  return things.filter(function (thing) {
+    var word = last(thing);
+    var kind = labPartDrawing({ name: thing }) || findDrawingByName(labPartName({ name: thing }));
+    return !(word && seen.indexOf(word) !== -1) && !(kind && kinds.indexOf(kind) !== -1);
   });
 }
 
-// Does the list of parts include at least one of the things seen in the photo? (If not, the AI drew something else.)
-function labPartsMatch(parts, things) {
-  if (!Array.isArray(parts) || !parts.length) return false;
-  var last = function (name) { return String(name || '').toLowerCase().replace(/[^a-z ]/g, ' ').trim().split(/ +/).pop().replace(/(es|s)$/, ''); };
-  var words = things.map(last).filter(Boolean);
-  if (!words.length) return true;
-  var seen = parts.map(function (p) { return p ? (String(p.name || '') + ' ' + String(p.kind || '')).toLowerCase() : ''; }).join(' ');
-  return words.some(function (word) { return seen.indexOf(word) !== -1; });
+// Things from the photo that the AI still forgot: our own drawing of each one, in the emptiest spot of the picture
+function labAddMissing(parts, things) {
+  var list = Array.isArray(parts) ? parts.slice(0, LAB_MAX_PARTS) : [];
+  var boxes = list.map(function (p) { return p && Array.isArray(p.box) && p.box.length === 4 ? p.box.map(Number) : null; }).filter(Boolean);
+  labMissingThings(list, things).forEach(function (thing) {
+    if (!labPartDrawing({ name: thing }) || list.length >= LAB_MAX_PARTS) return;
+    var best = null, bestCover = Infinity;
+    for (var top = 640; top >= 40; top -= 120) {
+      for (var left = 20; left <= 680; left += 110) {
+        var cover = 0;
+        boxes.forEach(function (b) {
+          cover += Math.max(0, Math.min(b[2], top + 320) - Math.max(b[0], top)) * Math.max(0, Math.min(b[3], left + 320) - Math.max(b[1], left));
+        });
+        if (cover < bestCover) { bestCover = cover; best = [top, left, top + 320, left + 320]; }
+      }
+    }
+    boxes.push(best);
+    list.push({ name: thing, kind: 'shape', box: best });
+  });
+  return list;
 }
 
 // ----- Hoot in the Lab: the owl with one short line in a speech bubble -----
@@ -984,161 +1155,203 @@ var LAB_LAMP_SVG = '<svg viewBox="0 0 96 76" aria-hidden="true">' +
   '<path d="M37 57A11 9.5 0 0 0 59 57Z" fill="#FFF9C4" stroke="#514168" stroke-width="2.2" stroke-linejoin="round"/></svg>';
 var LAB_TAPE_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="56" r="34" fill="#FFE58F" stroke="#514168" stroke-width="4"/><circle cx="50" cy="56" r="16" fill="#FFFCF5" stroke="#514168" stroke-width="4"/><path d="M78 72l18 10v10L74 80" fill="#FFF3B8" stroke="#514168" stroke-width="4" stroke-linejoin="round"/><path d="M30 40a26 26 0 0 1 14-8" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/></svg>';
 
-// ===== Photo-to-Cartoon Converter (pure browser Canvas, exact silhouette & colors of the uploaded build) =====
-// Crops tightly around the detected invention box, smooths flat areas like cel-shading, boosts storybook colors,
-// and draws crisp Kidventure dark-purple (#514168) ink outlines using a Sobel edge pass.
-function cartoonizeBuildPhoto(imageUrl, box, maxSide, jpegQuality) {
-  return new Promise(function (resolve) {
-    if (!imageUrl) return resolve('');
-    var img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = function () {
-      try {
-        var iw = img.naturalWidth || img.width;
-        var ih = img.naturalHeight || img.height;
-        if (!iw || !ih) return resolve('');
+// ===================================================================
+// The drawing of the child's own photo (for the Invention Show and the card)
+// Turns the child's own photo into a drawing in our style: first a purple pen sketch, then soft pastel colours.
+// Everything happens on this device. No AI is asked, so the drawing always shows what is really in the photo.
+// The photo must already have gone through people-cover.js. The drawing is never saved: it is gone when the page closes.
+// ===================================================================
+var PHOTO_DRAW_SIZE = 600; // the longest side of the drawing, in pixels
 
-        // Crop tightly onto the detected invention with gentle padding so nothing is clipped
-        var sx = 0, sy = 0, sw = iw, sh = ih;
-        if (Array.isArray(box) && box.length === 4) {
-          var y0 = Math.max(0, Math.min(1000, Number(box[0])));
-          var x0 = Math.max(0, Math.min(1000, Number(box[1])));
-          var y1 = Math.max(0, Math.min(1000, Number(box[2])));
-          var x1 = Math.max(0, Math.min(1000, Number(box[3])));
-          if (x1 > x0 + 60 && y1 > y0 + 60) {
-            var padX = (x1 - x0) * 0.08;
-            var padY = (y1 - y0) * 0.08;
-            var cx0 = Math.max(0, x0 - padX) / 1000;
-            var cy0 = Math.max(0, y0 - padY) / 1000;
-            var cx1 = Math.min(1000, x1 + padX) / 1000;
-            var cy1 = Math.min(1000, y1 + padY) / 1000;
-            sx = Math.round(cx0 * iw);
-            sy = Math.round(cy0 * ih);
-            sw = Math.max(1, Math.round((cx1 - cx0) * iw));
-            sh = Math.max(1, Math.round((cy1 - cy0) * ih));
-          }
+function photoDrawBlur(src, w, h, sigma) { // soft blur of one channel
+  var r = Math.max(1, Math.ceil(sigma * 2.5)), k = [], sum = 0, i, x, y;
+  for (i = -r; i <= r; i++) { var v = Math.exp(-i * i / (2 * sigma * sigma)); k.push(v); sum += v; }
+  for (i = 0; i < k.length; i++) k[i] /= sum;
+  var mid = new Float32Array(w * h), out = new Float32Array(w * h), t, q;
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+    t = 0;
+    for (i = -r; i <= r; i++) { q = x + i; t += k[i + r] * src[y * w + (q < 0 ? 0 : q >= w ? w - 1 : q)]; }
+    mid[y * w + x] = t;
+  }
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+    t = 0;
+    for (i = -r; i <= r; i++) { q = y + i; t += k[i + r] * mid[(q < 0 ? 0 : q >= h ? h - 1 : q) * w + x]; }
+    out[y * w + x] = t;
+  }
+  return out;
+}
+
+// Smooths the little details (wood grain, cloth) but keeps the edges of things sharp
+async function photoDrawSmooth(c, w, h, radius, near, passes) {
+  for (var p = 0; p < passes; p++) {
+    var o = [new Float32Array(w * h), new Float32Array(w * h), new Float32Array(w * h)];
+    var weights = new Float32Array(1024);
+    for (var i = 0; i < 1024; i++) weights[i] = Math.exp(-i / 1024 * 9);
+    var scale = 1024 / (9 * 2 * near * near);
+    for (var y = 0; y < h; y++) {
+      if (y % 40 === 0) await new Promise(function (go) { setTimeout(go, 0); }); // Hoot keeps moving while we draw
+      for (var x = 0; x < w; x++) {
+      var at = y * w + x, L = c[0][at], A = c[1][at], B = c[2][at], sl = 0, sa = 0, sb = 0, s = 0;
+      for (var dy = -radius; dy <= radius; dy++) {
+        var yy = y + dy; if (yy < 0 || yy >= h) continue;
+        for (var dx = -radius; dx <= radius; dx++) {
+          var xx = x + dx; if (xx < 0 || xx >= w || dx * dx + dy * dy > radius * radius) continue;
+          var n = yy * w + xx, l = c[0][n] - L, a = c[1][n] - A, b = c[2][n] - B;
+          var d = (l * l + a * a + b * b) * scale; if (d >= 1023) continue;
+          var g = weights[d | 0]; s += g; sl += g * c[0][n]; sa += g * c[1][n]; sb += g * c[2][n];
         }
-
-        var side = Math.max(80, Math.min(360, maxSide || 320));
-        var scale = Math.min(side / sw, side / sh, 1.5);
-        var w = Math.max(40, Math.round(sw * scale));
-        var h = Math.max(40, Math.round(sh * scale));
-
-        var canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        var ctx = canvas.getContext('2d', { willReadFrequently: true });
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(0, 0, w, h);
-        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
-
-        var src = ctx.getImageData(0, 0, w, h);
-        var sdata = src.data;
-        var smooth = new Uint8ClampedArray(sdata.length);
-
-        // Pass 1: fast edge-preserving 3x3 smoothing (keeps flat regions painterly & edges crisp)
-        for (var y = 0; y < h; y++) {
-          for (var x = 0; x < w; x++) {
-            var idx = (y * w + x) * 4;
-            var r0 = sdata[idx], g0 = sdata[idx + 1], b0 = sdata[idx + 2];
-            var sr = 0, sg = 0, sb = 0, swt = 0;
-            for (var dy = -1; dy <= 1; dy++) {
-              var ny = y + dy;
-              if (ny < 0 || ny >= h) continue;
-              for (var dx = -1; dx <= 1; dx++) {
-                var nx = x + dx;
-                if (nx < 0 || nx >= w) continue;
-                var nidx = (ny * w + nx) * 4;
-                var dr = sdata[nidx] - r0;
-                var dg = sdata[nidx + 1] - g0;
-                var db = sdata[nidx + 2] - b0;
-                var dist2 = dr * dr + dg * dg + db * db;
-                if (dist2 < 2400) {
-                  var wt = dist2 < 550 ? 2 : 1;
-                  sr += sdata[nidx] * wt;
-                  sg += sdata[nidx + 1] * wt;
-                  sb += sdata[nidx + 2] * wt;
-                  swt += wt;
-                }
-              }
-            }
-            smooth[idx] = sr / swt;
-            smooth[idx + 1] = sg / swt;
-            smooth[idx + 2] = sb / swt;
-            smooth[idx + 3] = 255;
-          }
-        }
-
-        // Pass 2: grayscale buffer for Sobel edge detection
-        var gray = new Float32Array(w * h);
-        for (var i = 0, p = 0; i < sdata.length; i += 4, p++) {
-          gray[p] = 0.299 * smooth[i] + 0.587 * smooth[i + 1] + 0.114 * smooth[i + 2];
-        }
-
-        // Pass 3: Kidventure cel-shading (storybook color boost + banding) + #514168 purple ink outlines
-        var out = ctx.createImageData(w, h);
-        var odata = out.data;
-        var levels = 7;
-        var step = 255 / (levels - 1);
-        for (var yy = 0; yy < h; yy++) {
-          for (var xx = 0; xx < w; xx++) {
-            var ii = (yy * w + xx) * 4;
-            var r = smooth[ii], g = smooth[ii + 1], b = smooth[ii + 2];
-
-            // Gentle saturation boost & warm lift
-            var lum = 0.299 * r + 0.587 * g + 0.114 * b;
-            r = lum + (r - lum) * 1.28 + 6;
-            g = lum + (g - lum) * 1.28 + 5;
-            b = lum + (b - lum) * 1.28 + 8;
-
-            // Soft cel-shaded quantization (blended slightly with smooth color so gradients stay cute)
-            var qr = Math.round(Math.max(0, Math.min(255, r)) / step) * step;
-            var qg = Math.round(Math.max(0, Math.min(255, g)) / step) * step;
-            var qb = Math.round(Math.max(0, Math.min(255, b)) / step) * step;
-            r = Math.max(0, Math.min(255, qr * 0.72 + r * 0.28));
-            g = Math.max(0, Math.min(255, qg * 0.72 + g * 0.28));
-            b = Math.max(0, Math.min(255, qb * 0.72 + b * 0.28));
-
-            // Sobel edge strength for crisp Kidventure ink lines (#514168 -> 81, 65, 104)
-            var edge = 0;
-            if (xx > 0 && xx < w - 1 && yy > 0 && yy < h - 1) {
-              var tl = gray[(yy - 1) * w + (xx - 1)];
-              var tc = gray[(yy - 1) * w + xx];
-              var tr = gray[(yy - 1) * w + (xx + 1)];
-              var ml = gray[yy * w + (xx - 1)];
-              var mr = gray[yy * w + (xx + 1)];
-              var bl = gray[(yy + 1) * w + (xx - 1)];
-              var bc = gray[(yy + 1) * w + xx];
-              var br = gray[(yy + 1) * w + (xx + 1)];
-              var gx = -tl + tr - 2 * ml + 2 * mr - bl + br;
-              var gy = -tl - 2 * tc - tr + bl + 2 * bc + br;
-              edge = Math.sqrt(gx * gx + gy * gy);
-            }
-
-            if (edge > 58) {
-              var ink = Math.min(1, (edge - 58) / 80);
-              odata[ii] = Math.round(r * (1 - ink) + 81 * ink);
-              odata[ii + 1] = Math.round(g * (1 - ink) + 65 * ink);
-              odata[ii + 2] = Math.round(b * (1 - ink) + 104 * ink);
-            } else {
-              odata[ii] = Math.round(r);
-              odata[ii + 1] = Math.round(g);
-              odata[ii + 2] = Math.round(b);
-            }
-            odata[ii + 3] = 255;
-          }
-        }
-        ctx.putImageData(out, 0, 0);
-
-        // Return compact JPEG for shelf storage or crisp PNG for stage/card
-        resolve(typeof jpegQuality === 'number'
-          ? canvas.toDataURL('image/jpeg', jpegQuality)
-          : canvas.toDataURL('image/png'));
-      } catch (err) {
-        resolve('');
       }
-    };
-    img.onerror = function () { resolve(''); };
-    img.src = imageUrl;
-  });
+      o[0][at] = sl / s; o[1][at] = sa / s; o[2][at] = sb / s;
+      }
+    }
+    c = o;
+  }
+  return c;
+}
+
+function photoDrawToLab(r, g, b) {
+  function f(v) { v /= 255; return v > 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92; }
+  function t(v) { return v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116; }
+  r = f(r); g = f(g); b = f(b);
+  var x = t((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047), y = t(0.2126 * r + 0.7152 * g + 0.0722 * b), z = t((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+function photoDrawToRgb(L, A, B) {
+  function t(v) { return v * v * v > 0.008856 ? v * v * v : (v - 16 / 116) / 7.787; }
+  function f(v) { v = v > 0.0031308 ? 1.055 * Math.pow(v, 1 / 2.4) - 0.055 : 12.92 * v; return Math.max(0, Math.min(255, v * 255)); }
+  var y = (L + 16) / 116, x = t(y + A / 500) * 0.95047, z = t(y - B / 200) * 1.08883; y = t(y);
+  return [f(3.2406 * x - 1.5372 * y - 0.4986 * z), f(-0.9689 * x + 1.8758 * y + 0.0415 * z), f(0.0557 * x - 0.204 * y + 1.057 * z)];
+}
+
+// Takes away the little specks of ink, so only real lines stay
+function photoDrawNoSpecks(ink, w, h, from, smallest) {
+  var seen = new Uint8Array(w * h);
+  for (var i = 0; i < ink.length; i++) {
+    if (seen[i] || ink[i] < from) continue;
+    var group = [i], at = 0, left = w, right = 0, top = h, low = 0; seen[i] = 1;
+    while (at < group.length) {
+      var p = group[at++], x = p % w, y = (p / w) | 0;
+      if (x < left) left = x; if (x > right) right = x; if (y < top) top = y; if (y > low) low = y;
+      for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+        var xx = x + dx, yy = y + dy, q = yy * w + xx;
+        if (xx < 0 || yy < 0 || xx >= w || yy >= h || seen[q] || ink[q] < from) continue;
+        seen[q] = 1; group.push(q);
+      }
+    }
+    if (Math.max(right - left, low - top) < smallest) for (at = 0; at < group.length; at++) ink[group[at]] = 0;
+  }
+}
+
+// The sketch: for every spot, is it a line? Lines are followed along their own direction,
+// so they come out long and flowing like a pen, not as dots. Gives 0 (paper) to 1 (ink).
+function photoDrawSketch(light, w, h) {
+  var n = w * h, soft = photoDrawBlur(light, w, h, 1.1), xx = new Float32Array(n), yy = new Float32Array(n), xy = new Float32Array(n), x, y, i, s;
+  for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) {
+    i = y * w + x;
+    var gx = soft[i + 1 - w] + 2 * soft[i + 1] + soft[i + 1 + w] - soft[i - 1 - w] - 2 * soft[i - 1] - soft[i - 1 + w];
+    var gy = soft[i + w - 1] + 2 * soft[i + w] + soft[i + w + 1] - soft[i - w - 1] - 2 * soft[i - w] - soft[i - w + 1];
+    xx[i] = gx * gx; yy[i] = gy * gy; xy[i] = gx * gy;
+  }
+  xx = photoDrawBlur(xx, w, h, 2.6); yy = photoDrawBlur(yy, w, h, 2.6); xy = photoDrawBlur(xy, w, h, 2.6);
+  var tx = new Float32Array(n), ty = new Float32Array(n), across = new Float32Array(n), out = new Float32Array(n);
+  for (i = 0; i < n; i++) { var turn = 0.5 * Math.atan2(2 * xy[i], xx[i] - yy[i]); tx[i] = -Math.sin(turn); ty[i] = Math.cos(turn); }
+  function at(map, px, py) {
+    px = px < 0 ? 0 : px > w - 1.01 ? w - 1.01 : px; py = py < 0 ? 0 : py > h - 1.01 ? h - 1.01 : py;
+    var x0 = px | 0, y0 = py | 0, fx = px - x0, fy = py - y0, q = y0 * w + x0;
+    return (map[q] * (1 - fx) + map[q + 1] * fx) * (1 - fy) + (map[q + w] * (1 - fx) + map[q + w + 1] * fx) * fy;
+  }
+  var near = [], far = [], sn = 0, sf = 0;
+  for (s = -5; s <= 5; s++) { near.push(Math.exp(-s * s / 2)); far.push(Math.exp(-s * s / 5.6)); sn += near[s + 5]; sf += far[s + 5]; }
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+    i = y * w + x; var sum = 0;
+    for (s = -5; s <= 5; s++) sum += at(light, x + ty[i] * s, y - tx[i] * s) * (far[s + 5] / sf - near[s + 5] / sn);
+    across[i] = sum;
+  }
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+    i = y * w + x; var total = across[i], weight = 1;
+    for (var way = -1; way <= 1; way += 2) {
+      var px = x, py = y, dx = tx[i] * way, dy = ty[i] * way;
+      for (s = 1; s <= 9; s++) {
+        px += dx; py += dy; if (px < 0 || py < 0 || px >= w - 1 || py >= h - 1) break;
+        var q = (py + 0.5 | 0) * w + (px + 0.5 | 0), g = Math.exp(-s * s / 32); total += at(across, px, py) * g; weight += g;
+        var keep = tx[q] * dx + ty[q] * dy < 0 ? -1 : 1; dx = tx[q] * keep; dy = ty[q] * keep;
+      }
+    }
+    out[i] = total / weight;
+  }
+  return out;
+}
+
+// The Kidventure version of a colour: light, soft and a little sweeter than the photo. Greys turn into our lilac.
+function photoDrawPastel(L, A, B) {
+  var chroma = Math.sqrt(A * A + B * B), grey = Math.max(0, Math.min(1, (24 - chroma) / 14)), dark = 1 - L / 100;
+  var steps = 4, v = L / 100 * steps, floor = Math.floor(v), part = v - floor; // paint in soft layers, light and shade
+  part = part < 0.35 ? 0 : part > 0.65 ? 1 : (part - 0.35) / 0.3;
+  L = (floor + part) / steps * 100;
+  var more = chroma < 1 ? 1 : Math.min(1.5, 58 / chroma) * Math.min(1, 0.75 + chroma / 60);
+  return photoDrawToRgb(70 + L * 0.295, A * more * (1 - grey) + grey * dark * 12, B * more * (1 - grey) - grey * dark * 24 + grey * (1 - dark) * 3);
+}
+
+// img: an <img> or canvas. Returns a canvas with the drawing on it: first the sketch, then the colours.
+async function drawPhotoAsCartoon(img) {
+  var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  var k = PHOTO_DRAW_SIZE / Math.max(iw, ih);
+  var w = Math.max(8, Math.round(iw * k)), h = Math.max(8, Math.round(ih * k)), n = w * h, i, x, y;
+  var canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+  var ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, w, h);
+  var px = ctx.getImageData(0, 0, w, h).data;
+  var c = [new Float32Array(n), new Float32Array(n), new Float32Array(n)];
+  for (i = 0; i < n; i++) { var q = photoDrawToLab(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]); c[0][i] = q[0]; c[1][i] = q[1]; c[2][i] = q[2]; }
+  // a dim or pale photo gets the full range from dark to light
+  var light = Array.from(c[0]).sort(function (a, b) { return a - b; }), low = light[n * 0.02 | 0], high = light[n * 0.98 | 0];
+  var stretch = Math.max(1, Math.min(2.2, 94 / Math.max(20, high - low)));
+  if (stretch > 1.02) for (i = 0; i < n; i++) { c[0][i] = Math.max(0, Math.min(100, 3 + (c[0][i] - low) * stretch)); c[1][i] *= Math.min(1.4, stretch); c[2][i] *= Math.min(1.4, stretch); }
+
+  c = await photoDrawSmooth(c, w, h, 4, 5, 2);
+  // dark things get clear lines too: shade differences count more in the dark
+  var tone = c[0].map(function (v) { return 100 * Math.pow(v / 100, 0.72); });
+  var ink = photoDrawSketch(tone, w, h);
+  await new Promise(function (go) { setTimeout(go, 0); });
+  photoDrawNoSpecks(ink, w, h, 0.55, 24);
+  c = await photoDrawSmooth(c, w, h, 5, 8, 3);
+  c = c.map(function (one) { return photoDrawBlur(one, w, h, 0.9); });
+
+  var W = w * 2, H = h * 2, sheet = document.createElement('canvas'); sheet.width = W; sheet.height = H;
+  var sheetCtx = sheet.getContext('2d'), all = sheetCtx.createImageData(W, H), ap = all.data;
+  for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+    i = y * W + x;
+    var fx = Math.min(w - 1.001, x / 2), fy = Math.min(h - 1.001, y / 2), x0 = fx | 0, y0 = fy | 0, j = y0 * w + x0;
+    fx -= x0; fy -= y0;
+    var a = (1 - fx) * (1 - fy), b = fx * (1 - fy), d = (1 - fx) * fy, e = fx * fy;
+    function mix(m) { return m[j] * a + m[j + 1] * b + m[j + w] * d + m[j + w + 1] * e; }
+    var paint = photoDrawPastel(mix(c[0]), mix(c[1]), mix(c[2])), line = Math.max(0, Math.min(1, (mix(ink) - 0.55) / 0.75));
+    line = line * line * (3 - 2 * line);
+    ap[i * 4] = paint[0] * (1 - line) + 81 * line; ap[i * 4 + 1] = paint[1] * (1 - line) + 65 * line; ap[i * 4 + 2] = paint[2] * (1 - line) + 104 * line; ap[i * 4 + 3] = 255;
+  }
+  sheetCtx.putImageData(all, 0, 0);
+  return sheet;
+}
+
+// The drawing of 1 to 3 photos as one picture (side by side), or '' if it did not work
+async function drawPhotosAsCartoon(photos) {
+  try {
+    var done = [];
+    for (var i = 0; i < photos.length && i < 3; i++) {
+      var img = new Image();
+      img.src = 'data:' + photos[i].mimeType + ';base64,' + photos[i].data;
+      await img.decode();
+      done.push(await drawPhotoAsCartoon(img));
+    }
+    if (!done.length) return '';
+    if (done.length === 1) return done[0].toDataURL('image/jpeg', 0.9);
+    var tall = 640, gap = 14;
+    var wide = done.reduce(function (sum, d) { return sum + d.width * tall / d.height; }, gap * (done.length - 1));
+    var sheet = document.createElement('canvas'); sheet.width = Math.round(wide); sheet.height = tall;
+    var ctx = sheet.getContext('2d'); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, sheet.width, tall);
+    var x = 0;
+    done.forEach(function (d) { var w = d.width * tall / d.height; ctx.drawImage(d, x, 0, w, tall); x += w + gap; });
+    return sheet.toDataURL('image/jpeg', 0.9);
+  } catch (err) { return ''; }
 }
