@@ -1,0 +1,60 @@
+<svg viewBox="0 0 640 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Bright pastel engineering studio wall & floor -->
+  <rect width="640" height="222" fill="#FFF7D6"/>
+  <rect y="222" width="640" height="78" fill="#F7EFE6"/>
+  <line x1="0" y1="222" x2="640" y2="222" stroke="#514168" stroke-width="2.5" stroke-opacity="0.22"/>
+  <rect y="180" width="640" height="42" fill="#EBDCCB" fill-opacity="0.5"/>
+  <line x1="0" y1="180" x2="640" y2="180" stroke="#D9BEA0" stroke-width="4"/>
+
+  <!-- Arched blueprint wall board -->
+  <rect x="210" y="28" width="218" height="122" rx="18" fill="#A9D9FA" stroke="#514168" stroke-width="3"/>
+  <rect x="220" y="38" width="198" height="102" rx="12" fill="#E3F3FE" stroke="#514168" stroke-width="2"/>
+  <!-- Cute rounded bridge blueprint drawing -->
+  <path d="M242 114H396" stroke="#514168" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M254 114C254 84 282 72 319 72C356 72 384 84 384 114" stroke="#514168" stroke-width="2.6" stroke-dasharray="6 5"/>
+  <line x1="286" y1="78" x2="286" y2="114" stroke="#514168" stroke-width="2" stroke-opacity="0.5"/>
+  <line x1="319" y1="72" x2="319" y2="114" stroke="#514168" stroke-width="2" stroke-opacity="0.5"/>
+  <line x1="352" y1="78" x2="352" y2="114" stroke="#514168" stroke-width="2" stroke-opacity="0.5"/>
+  <rect x="242" y="50" width="44" height="6" rx="3" fill="#FFE58F"/>
+
+  <!-- Sunny left window -->
+  <rect x="44" y="36" width="122" height="110" rx="22" fill="#FFFFFF" stroke="#514168" stroke-width="3"/>
+  <rect x="54" y="46" width="102" height="90" rx="14" fill="#EAF6FE"/>
+  <circle cx="88" cy="76" r="16" fill="#FFE58F" stroke="#514168" stroke-width="2.2"/>
+  <line x1="105" y1="36" x2="105" y2="146" stroke="#514168" stroke-width="2.4" stroke-opacity="0.3"/>
+  <line x1="44" y1="90" x2="166" y2="90" stroke="#514168" stroke-width="2.4" stroke-opacity="0.3"/>
+
+  <!-- Friendly pastel gears on the right wall -->
+  <g transform="translate(490, 68)">
+    <circle cx="0" cy="0" r="24" fill="#A7E8C6" stroke="#514168" stroke-width="2.8"/>
+    <circle cx="0" cy="0" r="9" fill="#FFF7D6" stroke="#514168" stroke-width="2.4"/>
+    <circle cx="0" cy="-26" r="5" fill="#A7E8C6" stroke="#514168" stroke-width="2"/>
+    <circle cx="0" cy="26" r="5" fill="#A7E8C6" stroke="#514168" stroke-width="2"/>
+    <circle cx="-26" cy="0" r="5" fill="#A7E8C6" stroke="#514168" stroke-width="2"/>
+    <circle cx="26" cy="0" r="5" fill="#A7E8C6" stroke="#514168" stroke-width="2"/>
+  </g>
+  <g transform="translate(546, 108)">
+    <circle cx="0" cy="0" r="18" fill="#DCC6F5" stroke="#514168" stroke-width="2.8"/>
+    <circle cx="0" cy="0" r="7" fill="#FFF7D6" stroke="#514168" stroke-width="2.2"/>
+  </g>
+
+  <!-- Wooden workbench on the left with colorful stacking blocks -->
+  <rect x="36" y="198" width="150" height="18" rx="8" fill="#D9BEA0" stroke="#514168" stroke-width="3"/>
+  <rect x="48" y="216" width="14" height="36" rx="5" fill="#EBDCCB" stroke="#514168" stroke-width="2.6"/>
+  <rect x="160" y="216" width="14" height="36" rx="5" fill="#EBDCCB" stroke="#514168" stroke-width="2.6"/>
+  <!-- Building blocks on bench -->
+  <rect x="64" y="170" width="28" height="28" rx="6" fill="#F8B9D5" stroke="#514168" stroke-width="2.6"/>
+  <rect x="96" y="170" width="28" height="28" rx="6" fill="#A9D9FA" stroke="#514168" stroke-width="2.6"/>
+  <polygon points="80,144 106,144 93,170" fill="#FFE58F" stroke="#514168" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Rolled cone / safety cone (right) -->
+  <path d="M532 250L554 186C556 180 564 180 566 186L588 250Z" fill="#FFD8BC" stroke="#514168" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M542 222H578L573 206H547Z" fill="#FFFFFF" stroke="#514168" stroke-width="2"/>
+  <rect x="524" y="246" width="72" height="10" rx="5" fill="#FBC5A6" stroke="#514168" stroke-width="2.6"/>
+
+  <!-- Soft floor mat -->
+  <ellipse cx="320" cy="262" rx="190" ry="24" fill="#FFFFFF" fill-opacity="0.85" stroke="#FFE58F" stroke-width="4"/>
+
+  <!-- Tiny Kidventure sparkles -->
+  <path d="M188 122L190.5 115L193 122L200 124.5L193 127L190.5 134L188 127L181 124.5L188 122Z" fill="#F8B9D5"/>
+  <circle cx="446" cy="54" r="5" fill="#A9D9FA" stroke="#514168" stroke-width="2"/>
+</svg>

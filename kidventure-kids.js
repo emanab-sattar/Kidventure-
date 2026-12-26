@@ -1,0 +1,708 @@
+// Kidventure kids. Every child in every Career Quest scene comes from this file.
+//
+//   KidventureKids.svg('kai')                                    standing and smiling
+//   KidventureKids.svg('kai', { mood: 'confused' })              same child, another feeling
+//   KidventureKids.svg('kai', { mood: 'happy', place: 'desk' })  sitting at a desk
+//   KidventureKids.svg('kai', { place: 'face' })                 only the face
+//   KidventureKids.svg('kai', { mood: 'happy', arms: 'raise' })  choose the arms too
+//
+// place: stand, desk, face
+// mood:  see KidventureKids.moods     arms: see KidventureKids.arms
+(function (root) {
+  var INK = '#514168';
+  var WHITE = '#FFFFFF', CREAM = '#FFF8EE', YELLOW = '#FFE07A', CORAL = '#F59A90', PINK = '#F8A9CB';
+  var SKY = '#A9D9FA', BLUE = '#8FB1EE', MINT = '#A5E3C1', TEAL = '#7FCFC8', PLUM = '#B3A2E2', ORANGE = '#F9B27C';
+  var WOOD = '#EBC79C', WOOD_DARK = '#D6A97A';
+
+  var STAR = 'M0 -15L4.6 -5L15 -4L7 3.4L9.4 14L0 8.4L-9.4 14L-7 3.4L-15 -4L-4.6 -5Z';
+
+  // ---- small drawing helpers (same soft purple outline as the owls)
+  function shape(d, fill, width) { return '<path d="' + d + '" fill="' + fill + '" stroke="' + INK + '" stroke-width="' + (width || 4) + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
+  function line(d, width, color) { return '<path d="' + d + '" fill="none" stroke="' + (color || INK) + '" stroke-width="' + (width || 4) + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
+  function dot(x, y, r, fill, width) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + fill + '"' + (width === 0 ? '' : ' stroke="' + INK + '" stroke-width="' + (width || 4) + '"') + '/>'; }
+  function box(x, y, w, h, r, fill, width) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="' + fill + '" stroke="' + INK + '" stroke-width="' + (width || 4) + '"/>'; }
+  function at(x, y, turn, art, size) { return '<g transform="translate(' + x + ' ' + y + ') rotate(' + (turn || 0) + ') scale(' + (size || 1) + ')">' + art + '</g>'; }
+  function mirror(art) { return '<g transform="scale(-1 1)">' + art + '</g>'; }
+  // A bumpy cloud shape, for curls and puffs
+  function puff(x, y, r, bumps, color) {
+    var d = '', step = Math.PI * 2 / bumps, size = r * Math.sin(step / 2) * 1.12;
+    for (var i = 0; i <= bumps; i++) {
+      var px = (x + r * Math.cos(i * step - 1.2)).toFixed(1), py = (y + r * Math.sin(i * step - 1.2)).toFixed(1);
+      d += i ? 'A' + size.toFixed(1) + ' ' + size.toFixed(1) + ' 0 0 1 ' + px + ' ' + py : 'M' + px + ' ' + py;
+    }
+    return shape(d + 'Z', color);
+  }
+
+  // ---------------------------------------------------------------
+  // THE KIDS. The middle of the head is 0,0. To change a child, edit it here.
+  // ---------------------------------------------------------------
+  var KIDS = {
+    kai: {
+      name: 'Adam', about: 'Curious. Always asks why.', skin: '#FAD9BD', blush: '#F9B0A2', hair: '#8FC0F5',
+      sleeve: MINT, bottoms: ORANGE, shoes: YELLOW, socks: WHITE,
+      front: function (c) {
+        return shape('M-88 8C-101 -16 -99 -54 -77 -71C-70 -94 -38 -107 -12 -101C-4 -111 10 -114 22 -108C20 -123 38 -130 46 -119C39 -115 40 -107 48 -102C78 -97 99 -66 92 -37C99 -22 96 -4 88 8C81 -2 78 -14 76 -28C66 -26 55 -32 47 -45C43 -36 31 -31 17 -32C20 -36 20 -41 18 -47C6 -34 -14 -28 -35 -30C-31 -34 -30 -38 -31 -43C-42 -30 -56 -24 -71 -24C-75 -13 -80 -3 -88 8Z', c) +
+          line('M-58 -74C-50 -82 -40 -86 -30 -87M56 -80C64 -75 70 -68 73 -60', 3.4);
+      },
+      wear: function () {
+        return fill(MINT) + shape('M-30 62C-28 78 -14 86 0 86C14 86 28 78 30 62Z', '#8AD0AA') + shape('M-26 146L-20 120H20L26 146Z', '#C6F0D8', 3.4) +
+          line('M-10 86V102M10 86V102', 3.4, WHITE);
+      }
+    },
+    zuri: {
+      name: 'Zuri', about: 'Brave. First to put a hand up.', skin: '#A9704F', blush: '#D9785F', hair: '#F7A3CB', markAt: [143, -58],
+      sleeve: YELLOW, bottoms: BLUE, shoes: CORAL, socks: WHITE,
+      back: function (c) { return puff(-68, -84, 36, 9, c) + puff(68, -84, 36, 9, c); },
+      front: function (c) {
+        return shape('M-87 10C-98 -36 -76 -86 0 -88C76 -86 98 -36 87 10C80 0 77 -12 74 -25C46 -25 17 -36 0 -57C-17 -36 -46 -25 -74 -25C-77 -12 -80 0 -87 10Z', c) + line('M0 -86V-60', 3.4) +
+          line('M-50 -66C-58 -60 -64 -52 -67 -44M50 -66C58 -60 64 -52 67 -44', 3.4) +
+          at(-48, -76, -38, box(-17, -7, 34, 14, 7, YELLOW, 3.6)) + at(48, -76, 38, box(-17, -7, 34, 14, 7, YELLOW, 3.6));
+      },
+      wear: function () {
+        return overalls(YELLOW, BLUE, '#B8CFF7');
+      }
+    },
+    mika: {
+      name: 'Mika', about: 'Kind. Looks after her friends.', skin: '#FDE5D3', blush: '#F9A9A9', hair: '#8ADDC8',
+      sleeve: CORAL, bottoms: PLUM, skirt: true, shoes: YELLOW, socks: WHITE,
+      back: function (c) { return dot(28, -106, 31, c) + line('M14 -116C22 -128 40 -126 44 -112C46 -102 36 -96 28 -101', 3.4) + shape('M-80 -8C-102 14 -101 54 -84 74C-72 68 -66 56 -64 40ZM80 -8C102 14 101 54 84 74C72 68 66 56 64 40Z', c); },
+      front: function (c) {
+        return shape('M-87 14C-99 -36 -72 -90 0 -91C72 -90 99 -36 87 14C80 4 76 -10 74 -24C38 -22 2 -34 -20 -58C-28 -40 -48 -28 -72 -23C-76 -10 -80 4 -87 14Z', c) +
+          line('M-20 -58C-18 -68 -12 -76 -4 -81M34 -72C48 -66 60 -56 66 -45', 3.4) + shape('M8 -86C18 -94 40 -94 50 -84L46 -75C36 -82 22 -83 13 -78Z', CORAL, 3.6);
+      },
+      wear: function () {
+        return fill(CREAM) + shape('M-60 56H-14C-18 88 -20 118 -18 152H-60ZM60 56H14C18 88 20 118 18 152H60Z', CORAL) + dot(0, 98, 3, INK, 0) + dot(0, 116, 3, INK, 0);
+      }
+    },
+    ravi: {
+      name: 'Ravi', about: 'Dreamer. Full of big ideas.', skin: '#D99F70', blush: '#EE8D72', hair: '#B493E6', hairUp: -10,
+      sleeve: CREAM, shortSleeve: true, bottoms: TEAL, shoes: PINK, socks: WHITE,
+      back: function (c) { return puff(-70, -22, 30, 8, c) + puff(70, -22, 30, 8, c); },
+      front: function (c) {
+        return shape('M-88 6A14 14 0 0 1 -95 -19A15 15 0 0 1 -88 -46C-70 -84 70 -84 88 -46A15 15 0 0 1 95 -19A14 14 0 0 1 88 6A13 13 0 0 1 74 -14A17 17 0 0 1 48 -28A18 18 0 0 1 18 -31A18 18 0 0 1 -14 -31A18 18 0 0 1 -45 -28A17 17 0 0 1 -73 -14A13 13 0 0 1 -88 6Z', c) +
+          at(0, 0, 5, shape('M-76 -50C-80 -96 -46 -120 0 -120C46 -120 80 -96 78 -50C40 -62 -36 -62 -76 -50Z', YELLOW) + line('M0 -119C-10 -100 -13 -80 -12 -60', 3.4) + dot(0, -121, 7, CORAL, 3.6) +
+            shape('M-74 -66C-104 -64 -124 -48 -118 -36C-114 -30 -106 -33 -98 -36C-66 -47 -28 -50 14 -48C24 -48 24 -60 14 -62C-14 -70 -46 -70 -74 -66Z', CORAL));
+      },
+      wear: function () { return fill(CREAM) + '<path d="M-60 88H60V104H-60ZM-60 122H60V138H-60Z" fill="' + ORANGE + '"/>' + line('M-18 66C-12 78 12 78 18 66', 3.4); }
+    },
+    noor: {
+      name: 'Noor', about: 'Calm. A very good listener.', skin: '#F0C7A0', blush: '#F2A08C', hair: '#F9B5B0', noEars: true, hairUp: -1,
+      sleeve: TEAL, bottoms: BLUE, longLegs: true, shoes: CORAL,
+      back: function (c) { return shape('M-95 -4C-100 -66 -56 -102 0 -102C56 -102 100 -66 95 -4C96 32 84 58 62 74C36 90 -36 90 -62 74C-84 58 -96 32 -95 -4Z', c); },
+      front: function (c) {
+        return '<path d="M-93 -4C-98 -64 -54 -100 0 -100C54 -100 98 -64 93 -4C94 30 82 56 60 72H-60C-82 56 -94 30 -93 -4ZM-71 8C-71 46 -42 69 0 69C42 69 71 46 71 8C71 -34 42 -53 0 -53C-42 -53 -71 -34 -71 8Z" fill="' + c + '" fill-rule="evenodd"/>' +
+          line('M-71 8C-71 -34 -42 -53 0 -53C42 -53 71 -34 71 8C71 46 42 69 0 69C-42 69 -71 46 -71 8Z') + line('M-56 -72C-46 -80 -36 -84 -26 -86M83 26C78 48 60 66 34 77', 3.4) + at(-62, 58, -12, shape(STAR, YELLOW, 4), 0.8);
+      },
+      wear: function () { return fill(TEAL) + dot(-24, 112, 4, WHITE, 0) + dot(0, 126, 4, WHITE, 0) + dot(24, 112, 4, WHITE, 0) + dot(-24, 138, 4, WHITE, 0) + dot(24, 138, 4, WHITE, 0); }
+    },
+    finn: {
+      name: 'Finn', about: 'Bouncy. Never runs out of energy.', skin: '#FDE0CC', blush: '#F9ABA0', hair: '#FBA968', freckles: '#E39A7C', markAt: [138, -86],
+      sleeve: SKY, bottoms: PLUM, shoes: CORAL, socks: WHITE,
+      front: function (c) {
+        return shape('M-87 8C-97 -14 -98 -40 -88 -56C-98 -65 -104 -77 -102 -87C-89 -87 -78 -84 -68 -79C-67 -95 -58 -110 -46 -117C-41 -107 -34 -100 -26 -96C-18 -109 -4 -120 11 -123C11 -112 15 -103 22 -97C34 -107 50 -112 65 -110C61 -99 61 -89 66 -79C80 -83 94 -81 104 -75C97 -66 92 -58 90 -50C98 -34 96 -12 87 8C80 -2 77 -14 75 -26C64 -24 54 -31 46 -41C38 -33 26 -29 12 -31C7 -36 4 -42 2 -49C-8 -35 -26 -28 -44 -29C-47 -33 -48 -37 -48 -42C-55 -31 -64 -26 -74 -25C-77 -14 -80 -2 -87 8Z', c) + line('M-46 -84C-38 -78 -32 -70 -30 -62M30 -78C34 -72 36 -66 36 -58', 3.4);
+      },
+      wear: function () { return fill(SKY) + line('M-60 112L-40 100L-20 112L0 100L20 112L40 100L60 112', 15) + line('M-60 112L-40 100L-20 112L0 100L20 112L40 100L60 112', 7.5, YELLOW) + line('M-18 66C-12 78 12 78 18 66', 3.4); }
+    },
+    luna: {
+      name: 'Luna', about: 'Quiet. Loves stars and stories.', skin: '#E8B48A', blush: '#EE957E', hair: '#CDBBF6',
+      sleeve: PINK, bottoms: PINK, skirt: true, shoes: PLUM, socks: WHITE,
+      long: function (c) { return shape('M-86 -10C-104 40 -104 96 -92 128C-84 138 -50 136 -44 120V40H44V120C50 136 84 138 92 128C104 96 104 40 86 -10Z', c) + line('M-76 84V118M76 84V118', 3.4); },
+      front: function (c) {
+        return shape('M-87 22C-99 -36 -74 -91 0 -91C74 -91 99 -36 87 22C79 8 76 -8 75 -25C52 -19 -52 -19 -75 -25C-76 -8 -79 8 -87 22Z', c) + line('M-26 -22L-22 -34M22 -22L26 -34', 3.4) +
+          line('M-75 -53C-46 -84 46 -84 75 -53', 15) + line('M-75 -53C-46 -84 46 -84 75 -53', 7.5, YELLOW) + at(52, -73, 14, shape(STAR, YELLOW, 3.4), 1.15);
+      },
+      wear: function () { return fill(PINK) + shape('M-32 58C-34 78 -20 86 -4 80L0 72L4 80C20 86 34 78 32 58Z', CREAM, 3.6) + dot(0, 98, 3.4, INK, 0) + dot(0, 116, 3.4, INK, 0); }
+    },
+    diego: {
+      name: 'Diego', about: 'Funny. Makes everyone laugh.', skin: '#CF9263', blush: '#E67F66', hair: '#F28B87',
+      sleeve: MINT, shortSleeve: true, bottoms: BLUE, shoes: YELLOW, socks: WHITE,
+      front: function (c) {
+        return shape('M-87 8C-97 -18 -96 -46 -82 -62C-85 -82 -70 -98 -46 -101C-12 -126 54 -126 84 -98C96 -87 94 -72 85 -63C98 -44 98 -16 87 8C80 -4 78 -16 76 -30C40 -27 0 -35 -30 -51C-40 -38 -56 -28 -74 -26C-77 -14 -80 -2 -87 8Z', c) + line('M-28 -78C0 -96 40 -98 66 -84M-6 -66C20 -76 46 -76 66 -66', 3.4);
+      },
+      wear: function () { return fill(MINT) + shape('M6 88L-14 114H-2L-6 134L15 107H3Z', YELLOW, 3.4) + line('M-18 66C-12 78 12 78 18 66', 3.4); }
+    },
+    imani: {
+      name: 'Imani', about: 'Leader. Keeps the team together.', skin: '#855845', blush: '#C4694F', hair: '#FFBE7D', markAt: [140, -72],
+      sleeve: PLUM, bottoms: CORAL, skirt: true, shoes: YELLOW, socks: WHITE,
+      back: function (c) { return puff(0, -44, 97, 15, c); },
+      front: function (c) {
+        var edge = 'A13 13 0 0 0 -74 -14A17 17 0 0 0 -47 -29A18 18 0 0 0 -16 -34A18 18 0 0 0 16 -34A18 18 0 0 0 47 -29A17 17 0 0 0 74 -14A13 13 0 0 0 88 2';
+        return '<path d="M-88 2' + edge + 'C96 -60 50 -98 0 -98C-50 -98 -96 -60 -88 2Z" fill="' + c + '"/>' + line('M-88 2' + edge) + line('M-91 -46C-54 -86 54 -86 91 -46', 20) + line('M-91 -46C-54 -86 54 -86 91 -46', 12, MINT);
+      },
+      wear: function () { return fill(YELLOW) + shape('M-60 56H-16C-20 88 -22 118 -20 152H-60ZM60 56H16C20 88 22 118 20 152H60Z', PLUM) + at(0, 108, 0, shape('M0 11C-18 -1 -11 -14 0 -6C11 -14 18 -1 0 11Z', CORAL, 3.4)); }
+    },
+    bao: {
+      name: 'Bao', about: 'Clever. Notices the small things.', skin: '#F9D8B4', blush: '#F7A896', hair: '#B9DD84', glasses: true,
+      sleeve: CREAM, shortSleeve: true, bottoms: CORAL, shoes: TEAL, socks: WHITE,
+      front: function (c) {
+        return shape('M-3 -92C-12 -104 -26 -108 -34 -102C-28 -92 -14 -88 -2 -90C-2 -106 8 -118 22 -118C24 -106 14 -94 2 -90', c) + shape('M-92 8C-102 -52 -66 -96 0 -96C66 -96 102 -52 92 8C86 13 78 10 75 2C74 -8 75 -17 73 -26C30 -34 -30 -34 -73 -26C-75 -17 -74 -8 -75 2C-78 10 -86 13 -92 8Z', c) + line('M-62 -58C-54 -70 -42 -77 -30 -80', 3.4);
+      },
+      wear: function () { return overalls(CREAM, CORAL, '#FBC3BB'); }
+    },
+    isla: {
+      name: 'Isla', about: 'Gentle. Loves plants and animals.', skin: '#FCDCC4', blush: '#F8A89B', hair: '#FFDC7C', freckles: '#E5A083', markAt: [134, -102],
+      sleeve: CORAL, bottoms: MINT, skirt: true, shoes: BLUE, socks: WHITE,
+      back: function (c) {
+        function braid(x) { return dot(x * 84, 44, 17, c) + dot(x * 89, 68, 15, c) + dot(x * 91, 90, 13, c) + shape('M' + x * 91 + ' 104L' + (x * 91 - 11) + ' 124H' + (x * 91 + 11) + 'Z', c) + box(x * 91 - 10, 99, 20, 10, 5, CORAL, 3.4); }
+        return braid(-1) + braid(1);
+      },
+      front: function (c) {
+        return shape('M-87 10C-98 -36 -76 -86 0 -88C76 -86 98 -36 87 10C80 0 77 -12 74 -25C46 -25 17 -32 0 -46C-17 -32 -46 -25 -74 -25C-77 -12 -80 0 -87 10Z', c) +
+          at(0, 0, -5, shape('M-64 -58C-66 -104 -40 -126 0 -126C40 -126 66 -104 64 -58Z', '#FBE7BE') + shape('M-62 -92C-30 -80 30 -80 62 -92L65 -58H-65Z', PLUM) + shape('M-122 -52C-122 -70 -60 -72 0 -72C60 -72 122 -70 122 -52C122 -38 60 -46 0 -46C-60 -46 -122 -38 -122 -52Z', '#FBE7BE'));
+      },
+      wear: function () { return overalls(CORAL, MINT, '#CFF2DF'); }
+    },
+    malik: {
+      name: 'Malik', about: 'Sporty. Always plays fair.', skin: '#93624A', blush: '#CB6F55', hair: '#7DB2EC',
+      sleeve: ORANGE, bottoms: TEAL, longLegs: true, shoes: WHITE,
+      front: function (c) {
+        var locs = [[-34, -90, -86, -22], [34, -90, 86, -22], [-24, -96, -62, -40], [24, -96, 62, -40], [-13, -99, -38, -44], [13, -99, 38, -44], [0, -100, -12, -46], [4, -100, 14, -46]];
+        return shape('M-87 4C-98 -40 -70 -94 0 -94C70 -94 98 -40 87 4C81 -6 78 -20 76 -34C50 -50 -50 -50 -76 -34C-78 -20 -81 -6 -87 4Z', c) +
+          locs.map(function (l, i) {
+            var d = 'M' + l[0] + ' ' + l[1] + 'Q' + l[2] * 0.95 + ' ' + (l[1] + 12) + ' ' + l[2] + ' ' + l[3];
+            return line(d, 24) + line(d, 16, c) + (i % 3 === 0 ? line('M' + (l[2] - 7) + ' ' + (l[3] - 4) + 'H' + (l[2] + 7), 6, YELLOW) : '');
+          }).join('');
+      },
+      wear: function () { return fill(ORANGE) + shape('M-30 62C-28 78 -14 86 0 86C14 86 28 78 30 62Z', '#EE9A5F') + shape('M-26 146L-20 120H20L26 146Z', '#FCD2AF', 3.4) + line('M-10 86V102M10 86V102', 3.4, WHITE); }
+    },
+    anya: {
+      name: 'Anya', about: 'Artist. Draws on everything.', skin: '#F7CFB0', blush: '#F59E90', hair: '#F9A3B8', hair2: '#93D3F2',
+      sleeve: PLUM, bottoms: YELLOW, skirt: true, shoes: TEAL, socks: WHITE,
+      front: function (c, kid) {
+        var half = 'M0 -92C-76 -92 -106 -36 -97 44C-90 57 -72 55 -65 42C-76 22 -78 0 -74 -25C-46 -25 -17 -36 0 -57Z';
+        return shape(half, c) + mirror(shape(half, kid.hair2)) + line('M-44 -70C-56 -62 -64 -52 -68 -40M44 -70C56 -62 64 -52 68 -40', 3.4);
+      },
+      wear: function () { return fill(PLUM) + at(0, 110, 0, shape(STAR, YELLOW, 3.2), 1.25) + line('M-18 66C-12 78 12 78 18 66', 3.4); }
+    },
+    tama: {
+      name: 'Tama', about: 'Helper. Good at fixing things.', skin: '#BE8058', blush: '#DE7A60', hair: '#79CC9C',
+      sleeve: YELLOW, shortSleeve: true, bottoms: CORAL, shoes: BLUE, socks: WHITE,
+      back: function (c) { return dot(0, -110, 22, c) + line('M-9 -116C-4 -124 10 -122 10 -112', 3.4); },
+      front: function (c) {
+        return shape('M-87 6C-98 -40 -70 -91 0 -91C70 -91 98 -40 87 6C81 -4 78 -18 76 -34C50 -54 -50 -54 -76 -34C-78 -18 -81 -4 -87 6Z', c) + line('M-46 -56C-40 -68 -30 -78 -20 -84M46 -56C40 -68 30 -78 20 -84M0 -58V-80', 3.4) + box(-17, -98, 34, 13, 6.5, CORAL, 3.6);
+      },
+      wear: function () { return fill(YELLOW) + shape('M-60 56H-18C-10 88 -8 118 -8 152H-60ZM60 56H18C10 88 8 118 8 152H60Z', SKY) + box(-37, 116, 19, 18, 4, '#D3ECFC', 3) + box(18, 116, 19, 18, 4, '#D3ECFC', 3); }
+    },
+    yara: {
+      name: 'Yara', about: 'Bold. Tells you the truth, kindly.', skin: '#E2AB7C', blush: '#EB8A74', hair: '#E08CCB',
+      sleeve: BLUE, bottoms: ORANGE, shoes: MINT, socks: WHITE, markAt: [138, -78],
+      back: function (c) { return puff(-80, 66, 31, 8, c) + puff(80, 66, 31, 8, c) + puff(-88, 22, 32, 8, c) + puff(88, 22, 32, 8, c); },
+      front: function (c) {
+        return shape('M-88 10A15 15 0 0 1 -99 -16A18 18 0 0 1 -92 -48A19 19 0 0 1 -72 -77A21 21 0 0 1 -38 -96A23 23 0 0 1 2 -102A23 23 0 0 1 41 -95A21 21 0 0 1 74 -75A19 19 0 0 1 93 -46A18 18 0 0 1 99 -14A15 15 0 0 1 88 10A14 14 0 0 1 75 -12A18 18 0 0 1 47 -27A20 20 0 0 1 12 -36A20 20 0 0 1 -14 -54A24 24 0 0 1 -46 -28A18 18 0 0 1 -74 -12A14 14 0 0 1 -88 10Z', c) + line('M-14 -54C-12 -66 -6 -76 4 -82', 3.4) +
+          at(-54, -66, -34, shape('M0 0L-19 -12V12ZM0 0L19 -12V12Z', YELLOW, 3.6) + dot(0, 0, 5.5, YELLOW, 3.4));
+      },
+      wear: function () { return fill(CREAM) + '<path d="M-60 84H60V96H-60ZM-60 108H60V120H-60ZM-60 132H60V144H-60Z" fill="' + BLUE + '"/>' + line('M-18 66C-12 78 12 78 18 66', 3.4); }
+    }
+  };
+
+  // ---------------------------------------------------------------
+  // THE GROWN-UPS. Drawn the same way, but never in KidventureKids.list, so nobody's grandma becomes a pupil.
+  // Three dads, three moms, three grandparents and three nurses.
+  // ---------------------------------------------------------------
+  function beard(c) { // short and fluffy, along the jaw, and no mustache. The cheeks and the mouth stay free.
+    return shape('M-87 -2C-91 14 -90 28 -84 38A15 15 0 0 0 -66 58A16 16 0 0 0 -42 74A17 17 0 0 0 -15 81A17 17 0 0 0 15 81A17 17 0 0 0 42 74A16 16 0 0 0 66 58A15 15 0 0 0 84 38C90 28 91 14 87 -2C80 6 77 18 72 30C64 48 46 60 24 62Q0 65 -24 62C-46 60 -64 48 -72 30C-77 18 -80 6 -87 -2Z', c);
+  }
+  // Short hair around the back of the head, for people who are bald on top
+  function horseshoe(c) { var d = 'M-64 -46C-88 -50 -101 -24 -99 4C-98 28 -92 46 -76 52L-56 40V-40Z'; return shape(d, c) + mirror(shape(d, c)); }
+  // One thick braid from the head down to the chest
+  function braid(x, y, parts, c, tie) { var out = ''; for (var i = parts - 1; i >= 0; i--) out += shape('M' + (x - 15 + i) + ' ' + (y + i * 17) + 'Q' + x + ' ' + (y - 12 + i * 17) + ' ' + (x + 15 - i) + ' ' + (y + i * 17) + 'Q' + (x + 15 - i) + ' ' + (y + 17 + i * 17) + ' ' + x + ' ' + (y + 23 + i * 17) + 'Q' + (x - 15 + i) + ' ' + (y + 17 + i * 17) + ' ' + (x - 15 + i) + ' ' + (y + i * 17) + 'Z', c, 3.6); var e = y + parts * 17 + 4; return shape('M' + (x - 6) + ' ' + (e + 2) + 'L' + (x - 9) + ' ' + (e + 20) + 'Q' + x + ' ' + (e + 27) + ' ' + (x + 9) + ' ' + (e + 20) + 'L' + (x + 6) + ' ' + (e + 2) + 'Z', c, 3.6) + out + box(x - 9, e - 4, 18, 10, 4, tie, 3.2); }
+  var ADULTS = {
+    grandma: {
+      name: 'Grandma', about: 'Silver bun and round glasses. Tells the best stories.', skin: '#F9D8B4', blush: '#F7A896', hair: '#E3EBD6', sleeve: PLUM, bottoms: TEAL, skirt: true, shoes: CORAL, socks: WHITE, glasses: true, markAt: [128, -100],
+      back: function (c) { return puff(0, -112, 36, 9, c) + line('M-16 -112C-14 -128 14 -128 14 -110', 3.4); },
+      front: function (c) { return shape('M-92 14C-104 -44 -70 -97 0 -97C70 -97 104 -44 92 14C82 8 78 -8 74 -24C48 -30 20 -42 0 -62C-20 -42 -48 -30 -74 -24C-78 -8 -82 8 -92 14Z', c) + line('M-52 -68C-60 -60 -66 -52 -69 -42M52 -68C60 -60 66 -52 69 -42M-14 -84Q0 -90 14 -84', 3.4) + line('M-58 52q5 5 11 4M58 52q-5 5 -11 4', 3) + dot(-88, 40, 5, YELLOW, 3) + dot(88, 40, 5, YELLOW, 3); },
+      wear: function () { return fill(CREAM) + shape('M-60 56H-16C-20 88 -22 118 -20 152H-60ZM60 56H16C20 88 22 118 20 152H60Z', PLUM) + dot(0, 100, 3.4, INK, 0) + dot(0, 118, 3.4, INK, 0) + '<path d="M-24 66Q0 92 24 66" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-dasharray="1 9" stroke-linecap="round"/>'; }
+    },
+    dad: {
+      name: 'Dad', about: 'Short blue hair and an orange shirt. Always helps.', skin: '#F7CFB0', blush: '#F59E90', hair: '#4F86C6', sleeve: ORANGE, bottoms: BLUE, longLegs: true, shoes: WOOD_DARK,
+      front: function (c) { return shape('M-90 6C-100 -34 -92 -74 -58 -86C-44 -108 30 -116 58 -92C92 -84 100 -34 90 6C82 -6 80 -20 77 -36C46 -34 8 -40 -18 -54C-34 -42 -56 -36 -77 -36C-80 -20 -82 -6 -90 6Z', c) + line('M-20 -78C2 -92 34 -92 50 -76', 3.4); },
+      wear: function () { return fill(ORANGE) + shape('M-20 58L0 84L20 58L28 66L4 92H-4L-28 66Z', CREAM, 3.4) + line('M0 92V146', 3.4) + dot(8, 108, 3, INK, 0) + dot(8, 126, 3, INK, 0); }
+    },
+    nurse: {
+      name: 'Nurse', about: 'Lilac bun and teal clothes. Calm and kind.', skin: '#E8B48A', blush: '#EE957E', hair: '#B9A8E6', sleeve: TEAL, bottoms: TEAL, longLegs: true, shoes: WHITE,
+      back: function (c) { return puff(0, -104, 32, 8, c); },
+      front: function (c) { return shape('M-88 18C-100 -40 -72 -93 0 -93C72 -93 100 -40 88 18C80 6 77 -10 75 -28C48 -30 16 -40 -10 -58C-26 -42 -50 -32 -75 -28C-77 -10 -80 6 -88 18Z', c) + line('M-14 -80Q4 -86 22 -78', 3.4); },
+      wear: function () { return fill(TEAL) + shape('M-20 58L0 86L20 58Z', WHITE, 3.4); }
+    },
+    // The hole in a beard is where the mouth is
+    dadBald: {
+      name: 'Dad', about: 'Bald on top, with round glasses. Tells funny jokes.', skin: '#D99F70', blush: '#EE8D72', hair: '#8A6FC8', glasses: true,
+      sleeve: MINT, bottoms: PLUM, longLegs: true, shoes: BLUE,
+      back: function (c) { return horseshoe(c); },
+      front: function () { return line('M-44 -58C-36 -66 -27 -70 -16 -72', 6, '#F0C39B'); },
+      wear: function () { return fill(MINT) + '<path d="M-60 96H60V108H-60ZM-60 122H60V134H-60Z" fill="' + CREAM + '"/>' + line('M-18 66C-12 78 12 78 18 66', 3.4); }
+    },
+    dadBeard: {
+      name: 'Dad', about: 'A fluffy beard. Loves the garden.', skin: '#FDE0CC', blush: '#F9ABA0', hair: '#FBA968',
+      sleeve: CORAL, bottoms: TEAL, longLegs: true, shoes: WOOD_DARK,
+      front: function (c) {
+        return beard(c) + shape('M-88 6C-98 -20 -98 -52 -82 -70C-78 -92 -52 -106 -30 -102C-14 -120 22 -122 36 -108C62 -112 86 -92 84 -70C98 -52 98 -20 88 6C81 -4 78 -18 76 -34C50 -34 22 -42 4 -58C-14 -42 -46 -32 -76 -34C-78 -18 -81 -4 -88 6Z', c) + line('M4 -58C8 -68 16 -76 28 -80M-54 -76C-46 -84 -38 -88 -28 -88', 3.4);
+      },
+      wear: function () { return fill(CORAL) + line('M-34 52V156M0 92V156M34 52V156M-64 104H64M-64 130H64', 6, '#FBC3BB') + shape('M-20 58L0 80L20 58L30 66L4 90H-4L-30 66Z', CREAM, 3.4); }
+    },
+    mom: {
+      name: 'Mom', about: 'Long wavy hair. Always has time.', skin: '#FCDCC4', blush: '#F8A89B', hair: '#F2958F',
+      sleeve: SKY, bottoms: PLUM, skirt: true, shoes: CORAL, socks: WHITE,
+      long: function (c) { return shape('M-84 -20C-112 20 -86 44 -104 78C-114 108 -78 126 -48 112V30H48V112C78 126 114 108 104 78C86 44 112 20 84 -20Z', c) + line('M-80 44C-72 62 -86 78 -78 98M80 44C72 62 86 78 78 98', 3.4); },
+      front: function (c) { return shape('M-88 20C-102 -40 -72 -96 6 -96C76 -96 102 -40 88 20C78 6 76 -10 70 -26C40 -26 6 -40 -26 -66C-34 -44 -52 -30 -72 -22C-77 -8 -80 8 -88 20Z', c) + line('M-26 -66C-22 -76 -14 -82 -4 -86', 3.4) + dot(-88, 38, 5, YELLOW, 3) + dot(88, 38, 5, YELLOW, 3); },
+      wear: function () { return fill(SKY) + shape('M-26 58Q0 88 26 58Z', '#FCDCC4', 3.4) + dot(-30, 104, 4, WHITE, 0) + dot(0, 116, 4, WHITE, 0) + dot(30, 104, 4, WHITE, 0) + dot(-16, 136, 4, WHITE, 0) + dot(18, 138, 4, WHITE, 0); }
+    },
+    momCurly: {
+      name: 'Mom', about: 'Curly hair and a yellow bow. Sings a lot.', skin: '#A9704F', blush: '#D9785F', hair: '#A892E0', markAt: [144, -86],
+      sleeve: YELLOW, bottoms: CORAL, longLegs: true, shoes: WHITE,
+      back: function (c) { return puff(0, -34, 100, 13, c) + puff(-78, 28, 28, 8, c) + puff(78, 28, 28, 8, c); },
+      front: function (c) {
+        var edge = 'A15 15 0 0 0 -72 -16A19 19 0 0 0 -38 -32A21 21 0 0 0 0 -38A21 21 0 0 0 38 -32A19 19 0 0 0 72 -16A15 15 0 0 0 88 6';
+        return '<path d="M-88 6' + edge + 'C98 -56 52 -96 0 -96C-52 -96 -98 -56 -88 6Z" fill="' + c + '"/>' + line('M-88 6' + edge) + at(50, -78, 22, shape('M0 0L-22 -13V13ZM0 0L22 -13V13Z', YELLOW, 3.6) + dot(0, 0, 6, YELLOW, 3.4));
+      },
+      wear: function () { return fill(YELLOW) + shape('M-30 58L0 92L30 58L18 52H-18Z', CREAM, 3.4) + at(0, 122, 0, shape('M0 11C-18 -1 -11 -14 0 -6C11 -14 18 -1 0 11Z', CORAL, 3.4)); }
+    },
+    momScarf: {
+      name: 'Mom', about: 'Wears a mint scarf. Calm and clever.', skin: '#F0C7A0', blush: '#F2A08C', hair: '#A5E3C1', noEars: true, hairUp: -1, glasses: true,
+      sleeve: PINK, bottoms: BLUE, longLegs: true, shoes: PLUM,
+      back: function (c) { return shape('M-95 -4C-100 -66 -56 -102 0 -102C56 -102 100 -66 95 -4C96 32 88 62 66 82C36 98 -36 98 -66 82C-88 62 -96 32 -95 -4Z', c); },
+      front: function (c) {
+        return '<path d="M-93 -4C-98 -64 -54 -100 0 -100C54 -100 98 -64 93 -4C94 30 82 56 60 72H-60C-82 56 -94 30 -93 -4ZM-71 8C-71 46 -42 69 0 69C42 69 71 46 71 8C71 -34 42 -53 0 -53C-42 -53 -71 -34 -71 8Z" fill="' + c + '" fill-rule="evenodd"/>' +
+          line('M-71 8C-71 -34 -42 -53 0 -53C42 -53 71 -34 71 8C71 46 42 69 0 69C-42 69 -71 46 -71 8Z') + line('M-64 -36C-42 -62 42 -62 64 -36', 7, '#7CCBA0') + line('M58 60C52 76 30 86 8 88', 3.4);
+      },
+      wear: function () { return fill(PINK) + dot(0, 108, 3.4, INK, 0) + dot(0, 126, 3.4, INK, 0) + shape('M14 118H36V132Q25 142 14 132Z', '#FBD0E2', 3.4); }
+    },
+    grandpa: {
+      name: 'Grandpa', about: 'White hair, a bow tie and a walking stick. Knows every bird.', skin: '#CF9263', blush: '#E67F66', hair: '#F4F0FA', stick: '#EBC79C',
+      sleeve: BLUE, bottoms: ORANGE, longLegs: true, shoes: WOOD_DARK,
+      back: function (c) { return horseshoe(c); },
+      front: function (c) { return line('M-34 -68C-24 -73 -14 -76 -4 -77', 5, '#E6B48C'); },
+      wear: function () { return fill(CREAM) + shape('M-60 56H-14C-16 90 -12 118 -10 152H-60ZM60 56H14C16 90 12 118 10 152H60Z', BLUE) + shape('M0 74L-17 64V84ZM0 74L17 64V84Z', CORAL, 3.4) + dot(0, 74, 5, CORAL, 3.2); }
+    },
+    nana: {
+      name: 'Grandma', about: 'Short lilac hair and a flower. Bakes the best bread.', skin: '#E2AB7C', blush: '#EB8A74', hair: '#D9CDF4',
+      sleeve: CORAL, bottoms: BLUE, skirt: true, shoes: TEAL, socks: WHITE,
+      back: function (c) { return puff(-74, 14, 30, 8, c) + puff(74, 14, 30, 8, c); },
+      front: function (c) {
+        return shape('M-88 14A17 17 0 0 1 -98 -16A21 21 0 0 1 -88 -54A25 25 0 0 1 -52 -86A29 29 0 0 1 0 -98A29 29 0 0 1 52 -86A25 25 0 0 1 88 -54A21 21 0 0 1 98 -16A17 17 0 0 1 88 14A15 15 0 0 1 74 -12A22 22 0 0 1 38 -30A24 24 0 0 1 -4 -38A24 24 0 0 1 -42 -30A20 20 0 0 1 -74 -12A15 15 0 0 1 -88 14Z', c) +
+          at(-64, -62, 0, [0, 72, 144, 216, 288].map(function (a) { return at(0, 0, a, dot(0, -11, 8, PINK, 3.2)); }).join('') + dot(0, 0, 6.5, YELLOW, 3.2)) + line('M-60 53q5 5 11 4M60 53q-5 5 -11 4', 3);
+      },
+      wear: function () { return fill(CORAL) + shape('M-44 52C-34 92 -14 108 0 116C14 108 34 92 44 52Z', YELLOW, 3.6) + line('M-24 74C-14 88 14 88 24 74', 3, '#E9BE4F'); }
+    },
+    nurseBen: {
+      name: 'Nurse', about: 'Short blue hair and coral clothes. Very strong.', skin: '#F7CFB0', blush: '#F59E90', hair: '#7DB2EC',
+      sleeve: CORAL, bottoms: CORAL, longLegs: true, shoes: WHITE,
+      front: function (c) { return shape('M-87 4C-98 -30 -92 -70 -62 -84C-50 -106 -30 -96 -20 -108C-6 -96 12 -114 24 -100C40 -110 52 -96 64 -84C92 -70 98 -30 87 4C81 -6 78 -20 76 -36C48 -46 -48 -46 -76 -36C-78 -20 -81 -6 -87 4Z', c) + line('M-48 -70C-40 -78 -32 -82 -22 -84', 3.4); },
+      wear: function () { return fill(CORAL) + shape('M-20 58L0 86L20 58Z', WHITE, 3.4) + box(14, 104, 24, 22, 4, '#FBC3BB', 3.2) + line('M22 104V97', 4, BLUE); }
+    },
+    nurseJoy: {
+      name: 'Nurse', about: 'Two pink puffs and yellow clothes. Laughs a lot.', skin: '#93624A', blush: '#CB6F55', hair: '#F7A3CB', markAt: [140, -80],
+      sleeve: YELLOW, bottoms: YELLOW, longLegs: true, shoes: WHITE,
+      back: function (c) { return puff(-54, -96, 27, 8, c) + puff(54, -96, 27, 8, c); },
+      front: function (c) { return shape('M-87 8C-98 -40 -72 -90 0 -90C72 -90 98 -40 87 8C81 -4 78 -18 75 -32C50 -48 -50 -48 -75 -32C-78 -18 -81 -4 -87 8Z', c) + line('M-30 -46C-28 -60 -36 -74 -46 -80M0 -45V-88M30 -46C28 -60 36 -74 46 -80', 3.4); },
+      wear: function () { return fill(YELLOW) + shape('M-20 58L0 86L20 58Z', WHITE, 3.4) + at(26, 112, 0, shape('M0 11C-18 -1 -11 -14 0 -6C11 -14 18 -1 0 11Z', CORAL, 3.4)); }
+    },
+    mechanic: {
+      name: 'Rosa', about: 'The mechanic. Braids with yellow beads and a yellow scarf and green overalls. Knows every screw.', skin: '#B97F58', blush: '#DE8367', hair: '#8A6FC8', markAt: [144, -80],
+      sleeve: WHITE, bottoms: '#6FBFB6', longLegs: true, shoes: '#F9B27C',
+      back: function (c) { return [[-34, -78, -100, 12, 64], [-44, -70, -86, 30, 84], [34, -78, 100, 12, 64], [44, -70, 86, 30, 84]].map(function (b) { var d = 'M' + b[0] + ' ' + b[1] + 'Q' + b[2] * 1.12 + ' -40 ' + b[2] + ' ' + b[4]; return line(d, 22) + line(d, 14, c) + line('M' + (b[2] - 6) + ' ' + (b[4] - 12) + 'H' + (b[2] + 6), 6.5, YELLOW); }).join(''); },
+      front: function (c) { return shape('M-88 10C-98 -36 -74 -96 0 -98C74 -96 98 -36 88 10C82 -4 78 -16 74 -30Q38 -40 0 -54Q-38 -40 -74 -30C-78 -16 -82 -4 -88 10Z', c) + line('M0 -56V-74M-40 -44L-34 -62M40 -44L34 -62', 3) + shape('M-84 -36Q0 -84 84 -36L80 -58Q0 -106 -80 -58Z', YELLOW) + dot(-44, -64, 4, WHITE, 0) + dot(0, -75, 4, WHITE, 0) + dot(44, -64, 4, WHITE, 0) + at(70, -62, 24, shape('M0 0L-6 -26L12 -22ZM0 0L22 -14L26 4Z', YELLOW, 3.6)); },
+      wear: function () { return fill(WHITE) + shape('M-46 104H-26V78H26V104H46V152H-46Z', '#6FBFB6') + line('M-26 80L-30 56M26 80L30 56', 11) + line('M-26 80L-30 56M26 80L30 56', 4.5, '#6FBFB6') + shape('M-16 92H16V112Q0 120 -16 112Z', '#93D3CB', 3.4) + dot(-24, 82, 4, YELLOW, 3) + dot(24, 82, 4, YELLOW, 3); }
+    },
+    pilotAmira: {
+      name: 'Captain Amira', about: 'Flies the plane ahead of us. A long braid and a white cap.', skin: '#D9A074', blush: '#EE8D72', hair: '#A892E0',
+      sleeve: '#5F7FC4', bottoms: '#5F7FC4', longLegs: true, shoes: WOOD_DARK,
+      over: function (c) { return braid(-50, 58, 3, c, CORAL); },
+      front: function (c) { return shape('M-88 34C-98 -6 -94 -36 -84 -56H84C94 -36 98 -8 88 14C80 4 78 -10 76 -24C40 -22 2 -30 -22 -44C-34 -30 -54 -20 -74 -16C-76 4 -80 22 -88 34Z', c) + shape('M-84 -50C-104 -92 -62 -116 0 -116C62 -116 104 -92 84 -50Q0 -72 -84 -50Z', WHITE) + shape('M-84 -52Q0 -74 84 -52L82 -36Q0 -58 -82 -36Z', CORAL) + shape('M0 -99L5 -89L30 -95Q25 -81 8 -80L0 -74L-8 -80Q-25 -81 -30 -95L-5 -89Z', YELLOW, 3.2); },
+      wear: function () { return fill(WHITE) + shape('M-62 54H-24L-6 96V154H-62ZM62 54H24L6 96V154H62Z', '#5F7FC4') + shape('M-7 66H7L10 104L0 116L-10 104Z', CORAL, 3.4) + dot(14, 122, 3.4, YELLOW, 2.4) + dot(14, 138, 3.4, YELLOW, 2.4) + at(34, 100, 0, shape('M0 -5L4 1L18 -4Q15 6 5 6L0 11L-5 6Q-15 6 -18 -4L-4 1Z', YELLOW, 2.6), .8); }
+    },
+    pilotBen: {
+      name: 'Captain Ben', about: 'Short white hair. Has been flying for thirty years.', skin: '#F3C9A8', blush: '#F2A08C', hair: '#F4F0FA',
+      sleeve: WHITE, bottoms: PLUM, longLegs: true, shoes: WOOD_DARK,
+      back: function (c) { return horseshoe(c); },
+      front: function (c) { return shape('M-84 -50C-104 -92 -62 -116 0 -116C62 -116 104 -92 84 -50Q0 -72 -84 -50Z', '#CFE3F8') + shape('M-84 -52Q0 -74 84 -52L82 -36Q0 -58 -82 -36Z', BLUE) + shape('M0 -99L5 -89L30 -95Q25 -81 8 -80L0 -74L-8 -80Q-25 -81 -30 -95L-5 -89Z', YELLOW, 3.2); },
+      wear: function () { return fill(WHITE) + shape('M-46 56H-22L0 104L22 56H46V154H-46Z', '#6FBFB6') + dot(0, 118, 3.4, YELLOW, 2.4) + dot(0, 134, 3.4, YELLOW, 2.4) + shape('M0 76L-17 66V86ZM0 76L17 66V86Z', YELLOW, 3.4) + dot(0, 76, 4.5, YELLOW, 3); }
+    },
+    pilotMei: {
+      name: 'Captain Mei', about: 'A straight blue bob. Always looks far ahead.', skin: '#F8D9BD', blush: '#F5A293', hair: '#4C7FB5',
+      sleeve: '#E6DDFA', bottoms: '#7C6BB8', longLegs: true, shoes: CORAL,
+      back: function (c) { return shape('M-92 -40Q-108 40 -84 66Q-60 78 -50 60H50Q60 78 84 66Q108 40 92 -40Z', c); },
+      front: function (c) { return shape('M-90 26C-98 -10 -94 -36 -84 -56H84C94 -36 98 -10 90 26C82 12 78 -4 76 -20Q0 -28 -76 -20C-78 -4 -82 12 -90 26Z', c) + line('M-30 -26L-27 -38M8 -27V-40M42 -25L39 -37', 3) + shape('M-84 -50C-104 -92 -62 -116 0 -116C62 -116 104 -92 84 -50Q0 -72 -84 -50Z', '#E6DDFA') + shape('M-84 -52Q0 -74 84 -52L82 -36Q0 -58 -82 -36Z', PLUM) + shape('M0 -99L5 -89L30 -95Q25 -81 8 -80L0 -74L-8 -80Q-25 -81 -30 -95L-5 -89Z', YELLOW, 3.2); },
+      wear: function () { return fill('#E6DDFA') + shape('M-28 56Q0 84 28 56L32 72Q0 96 -32 72Z', ORANGE, 3.6) + shape('M-8 82L-16 112L-2 104L4 84Z', ORANGE, 3.4) + at(28, 108, 0, shape('M0 -5L4 1L18 -4Q15 6 5 6L0 11L-5 6Q-15 6 -18 -4L-4 1Z', YELLOW, 2.6), .9); }
+    },
+    controlNina: {
+      name: 'Nina', about: 'Works next to Omar in flight control.', skin: '#FCE0CB', blush: '#F7A6A0', hair: '#F9A66C',
+      sleeve: '#BFE3FB', bottoms: '#4FB3AC', longLegs: true, shoes: CORAL,
+      back: function (c) { return shape('M40 -84C96 -112 128 -60 116 -10C110 22 122 40 108 58C88 50 82 22 86 -10C88 -36 74 -56 52 -62Z', c) + line('M100 -66C108 -44 100 -14 102 20', 3.2) + dot(62, -76, 11, TEAL, 3.6); },
+      front: function (c) { return shape('M-88 12C-98 -40 -72 -91 0 -91C72 -91 98 -40 88 12C80 0 77 -14 75 -26Q0 -36 -75 -26C-77 -14 -80 0 -88 12Z', c) + line('M-36 -31L-32 -46M2 -33V-49M40 -31L36 -46M-60 -60C-52 -70 -42 -76 -30 -80', 3.2); },
+      wear: function () { return fill('#BFE3FB') + shape('M-46 56H-20L0 100L20 56H46V154H-46Z', '#E9A94F') + shape('M-22 56L0 74L-14 86ZM22 56L0 74L14 86Z', WHITE, 3.4) + line('M-46 124H46', 6, '#F6CF8E') + dot(0, 114, 3, INK, 0) + dot(0, 134, 3, INK, 0); }
+    },
+    control: {
+      name: 'Omar', about: 'Works in flight control on the ground. Flat top and round glasses. Guides all the planes.', skin: '#93624A', blush: '#CB6F55', hair: '#E27C8E', glasses: true,
+      sleeve: '#A5E3C1', bottoms: WOOD_DARK, longLegs: true, shoes: YELLOW,
+      front: function (c) { return shape('M-88 6C-95 -14 -95 -34 -88 -50C-92 -72 -88 -92 -74 -97C-50 -104 50 -104 74 -97C88 -92 92 -72 88 -50C94 -34 95 -14 88 6C82 -6 79 -18 76 -32C60 -44 44 -50 26 -50H-26C-44 -50 -60 -44 -76 -32C-79 -18 -82 -6 -88 6Z', c) + line('M-56 -84C-42 -88 -28 -90 -14 -90M-76 -46L-70 -54M76 -46L70 -54', 3.4); },
+      wear: function () { return fill('#A5E3C1') + shape('M-22 56L0 74L-14 86ZM22 56L0 74L14 86Z', WHITE, 3.4) + line('M-13 80L0 116L13 80', 3.4, '#5F7FC4') + box(-13, 112, 26, 30, 5, WHITE, 3.4) + dot(0, 122, 4.500, '#8FB1EE', 0) + line('M-6 133H6', 3, '#8FB1EE'); }
+    },
+    // ---- PEOPLE AT THE AIRPORT. Everybody has their own hair, their own colors and one thing of their own.
+    steward: {
+      name: 'Sami', about: 'Works in the cabin. Swept teal hair and a yellow scarf.', skin: '#E2AB7C', blush: '#EB8A74', hair: '#4FB3AC',
+      sleeve: WHITE, bottoms: '#7C6BB8', longLegs: true, shoes: YELLOW,
+      front: function (c) { return shape('M-86 0C-93 -20 -92 -40 -82 -54C-90 -84 -58 -112 -14 -108C26 -124 88 -106 98 -66C92 -70 88 -70 84 -68C94 -46 94 -20 86 0C80 -10 78 -22 76 -34C44 -32 6 -46 -14 -64C-30 -50 -54 -42 -75 -38C-78 -24 -80 -10 -86 0Z', c) + line('M-14 -64C10 -86 44 -92 72 -80M-58 -78C-46 -90 -32 -94 -18 -93', 3.4); },
+      wear: function () { return fill(WHITE) + shape('M-60 54H-20L0 94L20 54H60V154H-60Z', PLUM) + shape('M-20 58Q0 78 20 58L24 72Q0 92 -24 72Z', YELLOW, 3.4) + shape('M6 80L20 106L8 108L-2 84Z', YELLOW, 3.4) + dot(0, 116, 3.4, YELLOW, 2.6) + dot(0, 134, 3.4, YELLOW, 2.6); }
+    },
+    gateAgent: {
+      name: 'Joana', about: 'Works at the gate. A short bob with one pink side.', skin: '#C98A60', blush: '#E27C63', hair: '#5E8FD6', hair2: '#F7A3CB',
+      sleeve: CORAL, bottoms: '#5F7FC4', skirt: true, shoes: WHITE, socks: '#CFE3F8',
+      front: function (c, kid) { return shape('M-10 -66C-24 -40 -52 -28 -74 -24C-76 0 -72 26 -62 46C-78 58 -98 50 -102 34C-108 -20 -98 -96 0 -96C98 -96 104 -30 98 12C94 26 80 28 72 16C76 2 76 -12 74 -24C46 -26 10 -40 -10 -66Z', c) + shape('M-10 -66C-24 -40 -52 -28 -74 -24C-76 0 -72 26 -62 46C-78 58 -98 50 -102 34C-107 -10 -100 -62 -58 -84C-38 -90 -20 -82 -10 -66Z', kid.hair2) + line('M-88 -20C-92 0 -90 18 -84 34M20 -82C44 -78 62 -66 74 -48', 3.2); },
+      wear: function () { return fill(CORAL) + shape('M-24 56L0 84L24 56L32 66L6 98H-6L-32 66Z', WHITE, 3.4) + line('M0 98V152', 3.4) + dot(10, 112, 3.2, YELLOW, 2.4) + dot(10, 130, 3.2, YELLOW, 2.4) + box(-38, 104, 24, 14, 4, WHITE, 3); }
+    },
+    marshal: {
+      name: 'Gus', about: 'Shows the planes where to park. Orange vest and blue ear covers.', skin: '#FCDCC4', blush: '#F8A89B', hair: '#F2C24E', freckles: '#E5A083',
+      sleeve: '#CFE3F8', bottoms: '#5F7FC4', longLegs: true, shoes: WOOD_DARK,
+      front: function (c) { return shape('M-84 -6C-92 -26 -90 -46 -78 -58C-72 -84 -48 -98 -28 -98C-26 -118 6 -130 34 -122C26 -116 26 -108 32 -102C58 -98 76 -80 80 -58C92 -46 92 -26 84 -6C80 -18 78 -28 74 -38C40 -34 4 -40 -18 -54C-32 -42 -54 -36 -74 -36C-78 -28 -80 -18 -84 -6Z', c) + line('M-90 0C-100 -80 -40 -92 0 -90C40 -92 100 -80 90 0', 15) + line('M-90 0C-100 -80 -40 -92 0 -90C40 -92 100 -80 90 0', 7, '#5F7FC4') + box(-108, -8, 28, 50, 13, '#8FB1EE') + box(80, -8, 28, 50, 13, '#8FB1EE'); },
+      wear: function () { return fill('#CFE3F8') + shape('M-60 54H-18L-10 154H-60ZM60 54H18L10 154H60Z', '#FF9F5A') + '<path d="M-60 112H-14L-12 126H-60ZM60 112H14L12 126H60Z" fill="#FFF0A8"/>' + line('M-34 56V112M34 56V112', 7, '#FFF0A8'); }
+    },
+    traveler1: {
+      name: 'Hugo', about: 'Long green hair in a knot. Travels with a guitar.', skin: '#F0C7A0', blush: '#F2A08C', hair: '#86C98F',
+      sleeve: '#5F7FC4', bottoms: '#F2D6A8', longLegs: true, shoes: CORAL,
+      back: function (c) { return shape('M-22 -88C-34 -120 -12 -138 8 -134C32 -132 36 -106 20 -88Z', c) + line('M-10 -100C-8 -118 6 -124 16 -118', 3.4); },
+      front: function (c) { return shape('M-88 40C-100 -30 -78 -94 0 -94C78 -94 100 -30 88 40C78 34 74 10 75 -16C52 -30 24 -48 6 -66C-14 -44 -50 -26 -75 -16C-74 10 -78 34 -88 40Z', c) + line('M6 -66C2 -76 0 -84 0 -92M-34 -60C-30 -72 -22 -80 -14 -84M42 -58C38 -70 30 -78 24 -82', 3.2) + box(-16, -99, 32, 11, 5, CORAL, 3.4); },
+      wear: function () { return fill(WHITE) + shape('M-60 54H-22C-12 90 -14 120 -14 154H-60ZM60 54H22C12 90 14 120 14 154H60Z', '#5F7FC4') + line('M-40 100H-22M22 100H40', 3.4, '#AEC3EE') + line('M-14 72Q0 86 14 72', 3) + dot(0, 84, 4.500, CORAL, 2.8); }
+    },
+    traveler2: {
+      name: 'Rita', about: 'Very short red hair and big gold earrings. Always in a hurry.', skin: '#8F5E45', blush: '#CB6F55', hair: '#E8705F',
+      sleeve: '#F2C24E', bottoms: '#3F6E9E', longLegs: true, shoes: '#F7A3CB',
+      front: function (c) { return shape('M-86 -2C-94 -40 -74 -88 -8 -92C60 -100 96 -52 86 -2C82 -14 80 -26 76 -36C66 -30 58 -32 50 -40C40 -30 26 -30 16 -40C4 -30 -12 -32 -20 -42C-32 -32 -46 -32 -54 -40C-62 -32 -70 -30 -76 -32C-80 -22 -82 -12 -86 -2Z', c) + line('M-52 -66C-40 -76 -26 -80 -10 -80', 3.4, '#F5A093') + '<g fill="none" stroke="' + INK + '" stroke-width="9"><circle cx="-90" cy="46" r="13"/><circle cx="90" cy="46" r="13"/></g><g fill="none" stroke="#FFD35E" stroke-width="4"><circle cx="-90" cy="46" r="13"/><circle cx="90" cy="46" r="13"/></g>'; },
+      wear: function () { return fill('#F2C24E') + shape('M-22 54L0 92L22 54L38 60L8 112H-8L-38 60Z', '#FFE9AE', 3.4) + shape('M-60 126H60V140H-60Z', '#3F6E9E', 3.4) + box(-9, 123, 18, 20, 4, WHITE, 3); }
+    },
+    // ---- AIR HOSTESSES: the same three colors, three different uniforms
+    hostessNia: {
+      name: 'Nia', about: 'Air hostess. A tall wrapped bun, a small round hat and a coral scarf.', skin: '#94604A', blush: '#D0705A', hair: '#7A4F8C',
+      sleeve: '#4C6FB3', bottoms: '#4C6FB3', skirt: true, shoes: CORAL, socks: WHITE,
+      back: function (c) { return shape('M36 -84C22 -116 44 -138 66 -128C92 -120 90 -88 66 -74Z', c) + line('M46 -96C52 -112 68 -114 76 -104M52 -86C62 -96 72 -96 78 -90', 3.2); },
+      front: function (c) { return shape('M-87 6C-98 -38 -72 -91 0 -91C72 -91 98 -38 87 6C80 -4 78 -16 76 -30C40 -34 -6 -50 -30 -66C-40 -48 -58 -38 -76 -32C-78 -16 -81 -4 -87 6Z', c) + line('M-30 -66C-4 -74 28 -72 52 -58', 3.2) + at(-20, -86, -12, shape('M-40 6Q-42 -26 0 -28Q42 -26 40 6Q0 16 -40 6Z', '#4C6FB3') + line('M-39 -3Q0 7 39 -3', 7, YELLOW) + line('M-40 -7Q0 3 40 -7M-40 1Q0 11 40 1', 2.6)) + dot(-88, 38, 4.500, YELLOW, 2.8) + dot(88, 38, 4.500, YELLOW, 2.8); },
+      wear: function () { return fill('#4C6FB3') + shape('M-26 56L0 88L26 56Z', WHITE, 3.4) + shape('M-26 58Q0 82 26 58L28 72Q0 94 -28 72Z', CORAL, 3.4) + shape('M10 78L34 92L22 104L4 86Z', CORAL, 3.4) + line('M0 92V152', 3.4) + dot(9, 112, 3.2, YELLOW, 2.4) + dot(9, 130, 3.2, YELLOW, 2.4) + at(-30, 106, 0, shape('M0 -5L4 1L18 -4Q15 6 5 6L0 11L-5 6Q-15 6 -18 -4L-4 1Z', YELLOW, 2.6), .8); }
+    },
+    hostessElif: {
+      name: 'Elif', about: 'Air hostess. Smooth honey waves and a yellow bow at the neck.', skin: '#F7CFB0', blush: '#F59E90', hair: '#E9A94F',
+      sleeve: WHITE, bottoms: '#D9667F', skirt: true, shoes: '#4C6FB3', socks: WHITE,
+      long: function (c) { return shape('M-84 -20C-110 6 -92 28 -106 52C-112 80 -84 96 -56 84V30H56V84C84 96 112 80 106 52C92 28 110 6 84 -20Z', c) + line('M-88 20C-80 36 -94 48 -88 66M88 20C80 36 94 48 88 66', 3.2); },
+      front: function (c) { return shape('M-88 24C-104 -34 -78 -94 -6 -96C74 -98 104 -36 88 24C78 12 78 -4 78 -20C62 -34 50 -46 44 -62C20 -34 -36 -24 -74 -22C-78 -4 -80 10 -88 24Z', c) + line('M44 -62C38 -74 26 -82 12 -84M-58 -60C-48 -72 -34 -80 -20 -82', 3.2) + shape('M-66 -58C-40 -96 32 -104 62 -72L56 -60C28 -84 -32 -78 -58 -48Z', '#D9667F'); },
+      wear: function () { return fill(WHITE) + shape('M-62 54H-26L-16 96V154H-62ZM62 54H26L16 96V154H62Z', '#D9667F') + shape('M0 74L-24 60Q-30 74 -24 88ZM0 74L24 60Q30 74 24 88Z', YELLOW, 3.4) + shape('M-4 76L-12 104L0 98L12 104L4 76Z', YELLOW, 3.2) + dot(0, 74, 5.500, YELLOW, 3) + at(36, 104, 0, shape('M0 -5L4 1L18 -4Q15 6 5 6L0 11L-5 6Q-15 6 -18 -4L-4 1Z', YELLOW, 2.6), .8); }
+    },
+    hostessSuki: {
+      name: 'Suki', about: 'Air hostess. A short mint cut with a clip and a striped scarf.', skin: '#FDE5D3', blush: '#F9A9A9', hair: '#74C9AE',
+      sleeve: '#8D7BC8', bottoms: '#8D7BC8', longLegs: true, shoes: WHITE,
+      front: function (c) { return shape('M-90 20C-102 -40 -76 -94 0 -95C76 -94 102 -40 90 20C84 32 74 28 74 14C76 0 76 -12 74 -24C60 -24 44 -30 34 -42C20 -26 -20 -20 -44 -26L-40 -36C-52 -28 -62 -24 -74 -24C-76 -12 -76 0 -74 14C-74 28 -84 32 -90 20Z', c) + line('M34 -42C30 -58 20 -70 6 -76M-66 -52C-58 -66 -46 -74 -32 -78', 3.2) + at(58, -46, 48, box(-16, -6, 32, 12, 6, YELLOW, 3.2) + dot(-6, 0, 2.6, CORAL, 0) + dot(6, 0, 2.6, CORAL, 0)); },
+      wear: function () { return fill('#8D7BC8') + shape('M-60 112H60V154H-60Z', '#7463AE', 3.4) + shape('M-28 56Q0 80 28 56L34 74Q0 100 -34 74Z', WHITE, 3.4) + line('M-22 66L-26 78M-8 72L-10 86M8 72L10 86M22 66L26 78', 5, CORAL) + dot(-10, 100, 3, YELLOW, 2.4) + dot(10, 100, 3, YELLOW, 2.4) + dot(-10, 122, 3, YELLOW, 2.4) + dot(10, 122, 3, YELLOW, 2.4) + at(36, 98, 0, shape('M0 -5L4 1L18 -4Q15 6 5 6L0 11L-5 6Q-15 6 -18 -4L-4 1Z', YELLOW, 2.6), .7); }
+    },
+    // ---- THE CONTROL TOWER: Omar, Nina and Theo
+    controlTheo: {
+      name: 'Theo', about: 'Works in flight control. Sandy hair to the side, a headset and suspenders.', skin: '#F3C9A8', blush: '#F2A08C', hair: '#D3A56A', freckles: '#D98F70',
+      sleeve: '#FFF1C4', shortSleeve: true, bottoms: '#5E8FB0', longLegs: true, shoes: '#E27C8E',
+      front: function (c) { return shape('M-87 0C-96 -26 -92 -50 -80 -64C-72 -92 -30 -104 6 -98C50 -104 88 -82 88 -50C94 -32 93 -14 87 0C81 -10 78 -22 76 -36C62 -36 50 -44 42 -56C10 -38 -40 -34 -74 -40C-78 -26 -81 -12 -87 0Z', c) + line('M42 -56C18 -52 -14 -56 -34 -70M60 -78C66 -72 70 -66 72 -58', 3.2) + line('M-92 4C-100 -76 -44 -104 0 -104', 12) + line('M-92 4C-100 -76 -44 -104 0 -104C44 -104 82 -84 90 -40', 12) + line('M-92 4C-100 -76 -44 -104 0 -104C44 -104 82 -84 90 -40', 5, '#8FA9D3') + box(-108, -6, 28, 48, 13, '#5E8FB0') + line('M-94 40Q-86 64 -46 60', 7) + line('M-94 40Q-86 64 -46 60', 2.8, WHITE) + dot(-42, 59, 6.500, '#5E8FB0', 3); },
+      wear: function () { return fill('#FFF1C4') + line('M-28 54V152M28 54V152', 13) + line('M-28 54V152M28 54V152', 6, '#E27C8E') + shape('M-22 56L0 74L-14 86ZM22 56L0 74L14 86Z', WHITE, 3.4) + dot(0, 100, 3, INK, 0) + dot(0, 120, 3, INK, 0); }
+    },
+    // ---- SECURITY: dark blue and yellow, with a badge
+    securityMara: {
+      name: 'Mara', about: 'Security. A cap with a star and a low ponytail. Finds everything that is lost.', skin: '#D9A074', blush: '#EE8D72', hair: '#A3546B',
+      sleeve: '#3F5F92', bottoms: '#2F4870', longLegs: true, shoes: '#6B5C86',
+      over: function (c) { return shape('M50 48C76 52 80 84 66 112C52 108 46 78 50 48Z', c) + line('M60 62C66 78 66 92 62 104', 3) + box(46, 50, 24, 11, 5, YELLOW, 3.2); },
+      front: function (c) { return shape('M-88 20C-97 -10 -94 -34 -84 -54H84C94 -34 97 -10 88 20C80 8 78 -6 76 -22Q38 -26 0 -40Q-38 -26 -76 -22C-78 -6 -80 8 -88 20Z', c) + shape('M-82 -52C-92 -86 -70 -108 0 -110C70 -108 92 -86 82 -52Q0 -66 -82 -52Z', '#3F5F92') + line('M-80 -60Q0 -74 80 -60', 9, YELLOW) + line('M-82 -52Q0 -66 82 -52M-82 -66Q0 -80 82 -66', 3.2) + shape('M-66 -52Q0 -66 66 -52Q48 -30 0 -36Q-48 -30 -66 -52Z', '#2F4870') + at(0, -88, 0, shape(STAR, YELLOW, 3.2), .9); },
+      wear: function () { return fill('#3F5F92') + shape('M-22 56L0 76L-14 88ZM22 56L0 76L14 88Z', '#5F7FB4', 3.4) + shape('M-6 74H6L9 122L0 132L-9 122Z', YELLOW, 3.2) + at(32, 100, 0, shape(STAR, YELLOW, 3.4), .7) + box(-42, 96, 22, 18, 4, '#5F7FB4', 3) + shape('M-60 138H60V154H-60Z', '#2F4870', 3.2) + box(-10, 136, 20, 16, 4, YELLOW, 3); }
+    },
+    securityJon: {
+      name: 'Jon', about: 'Security. Very short green hair, a yellow vest and a walkie-talkie.', skin: '#B97F58', blush: '#DE8367', hair: '#5FA37A',
+      sleeve: '#5F7FB4', bottoms: '#2F4870', longLegs: true, shoes: '#6B5C86',
+      front: function (c) { return shape('M-85 -4C-94 -46 -66 -91 0 -91C66 -91 94 -46 85 -4C81 -14 79 -24 78 -36L62 -46H-62L-78 -36C-79 -24 -81 -14 -85 -4Z', c) + line('M-52 -68L-48 -60M-30 -78L-27 -69M-6 -81V-72M18 -80L16 -71M42 -73L38 -65', 3, '#3F7D59'); },
+      wear: function () { return fill('#5F7FB4') + shape('M-60 54H-20L-6 154H-60ZM60 54H20L6 154H60Z', '#FFD75E') + '<path d="M-60 118H-11L-9 130H-60ZM60 118H11L9 130H60Z" fill="#FFFFFF"/>' + shape('M-18 58L0 72L-10 82ZM18 58L0 72L10 82Z', '#7F9CCB', 3) + box(-42, 78, 16, 32, 5, '#3A4A66', 3.2) + line('M-34 78V64', 4) + dot(-34, 90, 3, MINT, 0) + at(34, 96, 0, shape(STAR, WHITE, 3.2), .6); }
+    },
+    securityIda: {
+      name: 'Ida', about: 'Security. Silver hair in a side braid, a blue sweater and shoulder stripes.', skin: '#FCE0CB', blush: '#F7A6A0', hair: '#C6CDE0', glasses: true,
+      sleeve: '#4F78B8', bottoms: '#3A4A66', skirt: true, shoes: '#3F5F92', socks: '#FFD75E',
+      over: function (c) { return braid(56, 54, 3, c, '#FFD75E'); },
+      front: function (c) { return shape('M-88 14C-100 -38 -74 -93 0 -94C76 -94 102 -36 88 30C80 14 78 -4 76 -20C34 -24 -20 -40 -44 -64C-50 -46 -62 -32 -75 -26C-78 -10 -80 2 -88 14Z', c) + line('M-44 -64C-12 -72 32 -66 62 -46M-20 -80C10 -86 42 -78 60 -66', 3.2); },
+      wear: function () { return fill('#4F78B8') + shape('M-20 56L0 80L20 56L28 64L4 94H-4L-28 64Z', WHITE, 3.4) + shape('M-4 76H4L6 96L0 102L-6 96Z', '#FFD75E', 3) + line('M-60 124H60', 9, '#3F5F92') + line('M-48 64L-36 60M-48 72L-36 68M48 64L36 60M48 72L36 68', 4.500, '#FFD75E') + at(32, 104, 0, shape(STAR, '#FFD75E', 3.2), .62); }
+    },
+    // ---- OUTSIDE, NEXT TO THE PLANES, AND IN THE BUILDING
+    loader: {
+      name: 'Bruno', about: 'Loads the suitcases. A green cap turned around and thick gloves.', skin: '#CF9263', blush: '#E67F66', hair: '#5B6FA8',
+      sleeve: '#F2C24E', shortSleeve: true, bottoms: '#5E9E7C', longLegs: true, shoes: '#C98A60',
+      front: function (c) { return shape('M-87 12C-96 -8 -95 -30 -84 -50H84C95 -30 96 -8 87 12C81 2 79 -12 77 -24C66 -20 58 -24 50 -32C40 -22 24 -22 14 -32C2 -20 -14 -22 -24 -32C-34 -22 -48 -22 -56 -30C-62 -22 -70 -22 -77 -24C-79 -12 -81 2 -87 12Z', c) + shape('M-86 -44C-88 -98 -44 -116 0 -116C44 -116 88 -98 86 -44Q0 -60 -86 -44Z', '#5E9E7C') + shape('M-30 -52Q0 -84 30 -52Q0 -58 -30 -52Z', c, 3.4) + line('M-86 -46Q0 -62 86 -46', 8, '#437D60') + dot(0, -116, 6, '#F2C24E', 3.4) + line('M-34 -112C-52 -98 -58 -80 -58 -62M34 -112C52 -98 58 -80 58 -62', 3); },
+      wear: function () { return overalls('#F2C24E', '#5E9E7C', '#8AC3A4') + line('M-58 126H-28M28 126H58', 7, '#FFF0A8'); }
+    },
+    fueler: {
+      name: 'Olga', about: 'Fills the planes with fuel. A red helmet and a blue jumpsuit.', skin: '#F0C7A0', blush: '#F2A08C', hair: '#C98A4B',
+      sleeve: '#6FA8DC', bottoms: '#6FA8DC', longLegs: true, shoes: '#3A4A66',
+      long: function (c) { return shape('M-82 -10C-100 20 -96 56 -86 80C-74 88 -54 82 -48 70V20H48V70C54 82 74 88 86 80C96 56 100 20 82 -10Z', c) + line('M-74 44V70M74 44V70', 3.2); },
+      front: function (c) { return shape('M-88 26C-97 -6 -95 -34 -84 -54H84C95 -34 97 -6 88 26C80 12 78 -6 76 -22C44 -20 20 -28 0 -38C-20 -28 -44 -20 -76 -22C-78 -6 -80 12 -88 26Z', c) + shape('M-84 -46C-90 -100 -46 -120 0 -120C46 -120 90 -100 84 -46Z', '#E8705F') + shape('M-16 -119Q-20 -84 -18 -48H18Q20 -84 16 -119Z', '#F5A093', 3.4) + shape('M-98 -46Q0 -66 98 -46Q100 -34 90 -34Q0 -52 -90 -34Q-100 -34 -98 -46Z', '#E8705F') + line('M-62 -84C-56 -96 -46 -102 -36 -106', 6, WHITE); },
+      wear: function () { return fill('#6FA8DC') + shape('M-24 56L0 78L-12 90ZM24 56L0 78L12 90Z', '#94C2EC', 3.4) + line('M0 80V152', 5, '#3A4A66') + '<path d="M-60 116H60V128H-60Z" fill="#FFF0A8"/>' + line('M-60 116H60M-60 128H60', 2.6) + box(-42, 92, 24, 18, 4, '#94C2EC', 3) + shape('M30 90C24 98 24 108 31 108C38 108 38 98 30 90Z', YELLOW, 3); }
+    },
+    cafe: {
+      name: 'Pia', about: 'Works in the airport café. Two-colored curls under a red scarf and a striped apron.', skin: '#C98A60', blush: '#E27C63', hair: '#F2A65E', hair2: '#D9667F',
+      sleeve: '#F7E3C4', bottoms: '#8AC3A4', skirt: true, shoes: '#D9667F', socks: WHITE,
+      back: function (c, kid) { return puff(-72, 26, 28, 7, c) + puff(74, 26, 28, 7, '#D9667F'); },
+      front: function (c, kid) { return shape('M-88 8C-98 -36 -74 -93 0 -94C74 -93 98 -36 88 8C82 -4 78 -16 75 -28A18 18 0 0 1 42 -34A20 20 0 0 1 4 -38A20 20 0 0 1 -36 -34A18 18 0 0 1 -75 -26C-78 -14 -82 -4 -88 8Z', c) + shape('M-88 -30C-82 -74 -40 -98 0 -98C40 -98 82 -74 88 -30L80 -46Q0 -92 -80 -46Z', '#E8705F') + [-52, -26, 26, 52].map(function (x) { return dot(x, -66 + Math.abs(x) * 0.2, 4, WHITE, 0); }).join('') + shape('M-6 -94L-26 -116Q-34 -100 -20 -92ZM6 -94L26 -116Q34 -100 20 -92Z', '#E8705F', 3.4) + dot(0, -94, 6, '#E8705F', 3.4); },
+      wear: function () { return fill('#F7E3C4') + shape('M-30 78H30L36 154H-36Z', WHITE) + line('M-18 80V152M0 80V152M18 80V152', 6, '#8AC3A4') + line('M-28 78L-34 54M28 78L34 54', 5) + box(-16, 112, 32, 22, 5, '#8AC3A4', 3.2) + shape('M-6 110V104Q0 98 6 104V110Z', '#C98A60', 3); }
+    },
+    traveler4: {
+      name: 'Lena', about: 'Two long pink braids and a travel hat. Collects postcards.', skin: '#FDE5D3', blush: '#F9A9A9', hair: '#F08FB4',
+      sleeve: '#A9D9FA', bottoms: '#86C98F', skirt: true, shoes: '#8D7BC8', socks: YELLOW,
+      over: function (c) { return braid(-54, 56, 3, c, YELLOW) + braid(54, 56, 3, c, YELLOW); },
+      front: function (c) { return shape('M-88 26C-98 -30 -80 -76 0 -80C80 -76 98 -30 88 26C78 10 76 -8 74 -22C44 -26 16 -36 0 -52C-16 -36 -44 -26 -74 -22C-76 -8 -78 10 -88 26Z', c) + shape('M-62 -62C-66 -112 -34 -126 0 -114C34 -126 66 -112 62 -62Z', '#F2D6A8') + shape('M-64 -78Q0 -62 64 -78L65 -58H-65Z', '#4FB3AC') + shape('M-112 -54C-108 -72 -54 -66 0 -66C54 -66 108 -72 112 -54C104 -42 54 -48 0 -48C-54 -48 -104 -42 -112 -54Z', '#F2D6A8'); },
+      wear: function () { return fill('#A9D9FA') + shape('M-34 54L-26 154H-8L-14 54ZM34 54L26 154H8L14 54Z', '#5F9ED6', 3.4) + dot(0, 104, 3.2, INK, 0) + dot(0, 122, 3.2, INK, 0); }
+    },
+    traveler5: {
+      name: 'Kofi', about: 'Short locs with a blue headband. Plays basketball.', skin: '#94604A', blush: '#D0705A', hair: '#F2C24E',
+      sleeve: '#F28B87', shortSleeve: true, bottoms: '#4F86C6', shoes: WHITE, socks: '#F28B87',
+      back: function (c) { return [-74, -52, -28, 0, 28, 52, 74].map(function (x) { var d = 'M' + x * 0.55 + ' -80L' + x * 1.08 + ' ' + (-126 + Math.abs(x) * 0.42); return line(d, 25) + line(d, 17, c); }).join(''); },
+      front: function (c) { return shape('M-86 2C-95 -34 -72 -92 0 -92C72 -92 95 -34 86 2C82 -8 79 -20 76 -32Q0 -58 -76 -32C-79 -20 -82 -8 -86 2Z', c) + shape('M-86 -34Q0 -78 86 -34L82 -54Q0 -98 -82 -54Z', '#5E8FD6') + line('M-50 -64Q0 -84 50 -64', 3.6, '#CFE3F8'); },
+      wear: function () { return fill('#F28B87') + line('M-46 60V152M46 60V152', 6, WHITE) + '<text x="0" y="130" font-family="Fredoka, sans-serif" font-weight="600" font-size="44" text-anchor="middle" fill="#FFFFFF" stroke="' + INK + '" stroke-width="5" paint-order="stroke">7</text>' + line('M-18 66C-12 78 12 78 18 66', 3.4); }
+    },
+    traveler3: {
+      name: 'Mrs. Park', about: 'Silver blue hair in a side wave. Flies to see her sister.', skin: '#F9D8B4', blush: '#F7A896', hair: '#A9BEDD',
+      sleeve: '#D988A8', bottoms: '#7A5C8E', skirt: true, shoes: '#4FB3AC', socks: WHITE,
+      front: function (c) { return shape('M-90 24C-106 -34 -86 -100 -8 -104C70 -112 112 -60 98 4C100 26 88 42 74 34C82 20 80 0 74 -20C62 -10 46 -14 40 -28C24 -16 2 -24 -4 -42C-24 -26 -52 -22 -73 -22C-76 -4 -80 12 -90 24Z', c) + line('M-4 -42C-10 -66 14 -86 44 -80M40 -28C38 -48 54 -62 74 -56M-62 -56C-54 -70 -42 -78 -28 -82', 3.4) + shape('M-70 -46L-46 -62L-40 -54L-64 -38Z', '#FFE07A', 3); },
+      wear: function () { return fill('#D988A8') + '<path d="M-26 64Q0 98 26 64" fill="none" stroke="' + INK + '" stroke-width="13" stroke-dasharray="1 11" stroke-linecap="round"/><path d="M-26 64Q0 98 26 64" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-dasharray="1 11" stroke-linecap="round"/>' + line('M0 98V152', 3.4) + dot(9, 112, 3, WHITE, 2.4) + dot(9, 130, 3, WHITE, 2.4); }
+    },
+    // ---- MORE PILOTS AND MECHANICS, for the new stories
+    copilotMaya: {
+      name: 'Maya', about: 'A co-pilot. Two low coral buns and a clip with a star.', skin: '#8F5E45', blush: '#CB6F55', hair: '#F28B87', markAt: [128, -78],
+      sleeve: '#CFE3F8', bottoms: '#5F7FC4', longLegs: true, shoes: '#FFD166',
+      back: function (c) { return dot(-84, 44, 27, c) + dot(84, 44, 27, c) + line('M-96 40Q-84 28 -72 40M72 40Q84 28 96 40', 3.2); },
+      front: function (c) { return shape('M-88 18C-100 -34 -76 -95 0 -96C76 -95 100 -34 88 18C80 6 77 -8 75 -22C50 -26 22 -40 6 -62C-16 -38 -46 -26 -75 -22C-77 -8 -80 6 -88 18Z', c) + line('M6 -62C4 -72 4 -80 6 -88M-52 -56C-44 -68 -34 -76 -22 -80M56 -52C48 -66 38 -74 28 -78', 3.2) + at(-46, -52, -14, shape(STAR, YELLOW, 3.2), .72); },
+      wear: function () { return fill('#CFE3F8') + shape('M-24 56L0 76L-14 90ZM24 56L0 76L14 90Z', WHITE, 3.4) + shape('M-7 72H7L10 116L0 128L-10 116Z', '#5F7FC4', 3.4) + line('M-52 62L-38 57M-52 71L-38 66M52 62L38 57M52 71L38 66', 4.5, YELLOW) + at(30, 106, 0, shape('M0 -5L4 1L18 -4Q15 6 5 6L0 11L-5 6Q-15 6 -18 -4L-4 1Z', YELLOW, 2.6), .9); }
+    },
+    copilotNoah: {
+      name: 'Noah', about: 'A co-pilot. Big mint curls, round glasses and a red sweater under the jacket.', skin: '#E2AB7C', blush: '#EB8A74', hair: '#7CCBB0', glasses: true, markAt: [128, -78],
+      sleeve: '#5E74A8', bottoms: '#F2D6A8', longLegs: true, shoes: '#E27C8E',
+      front: function (c) { return shape('M-88 8C-104 -8 -104 -34 -90 -46C-96 -72 -74 -92 -52 -88C-42 -110 -10 -114 6 -100C26 -114 56 -104 62 -86C86 -88 104 -64 92 -44C106 -30 102 -6 88 8C82 -2 80 -14 78 -26C64 -18 48 -24 42 -36C28 -24 8 -26 0 -40C-12 -26 -32 -26 -42 -38C-50 -24 -66 -20 -78 -26C-80 -14 -82 -2 -88 8Z', c) + line('M-62 -62Q-50 -76 -36 -66M-14 -78Q0 -90 14 -76M36 -66Q50 -78 62 -62', 3.2); },
+      wear: function () { return fill('#E8705F') + shape('M-62 54H-30C-20 90 -14 120 -14 154H-62ZM62 54H30C20 90 14 120 14 154H62Z', '#5E74A8') + shape('M-22 58Q0 78 22 58L20 70Q0 88 -20 70Z', '#F5A093', 3.4) + line('M-46 118H-26M26 118H46', 4, YELLOW) + at(38, 96, 0, shape('M0 -5L4 1L18 -4Q15 6 5 6L0 11L-5 6Q-15 6 -18 -4L-4 1Z', YELLOW, 2.6), .7); }
+    },
+    mechanicEli: {
+      name: 'Eli', about: 'A mechanic. Swept orange hair, safety glasses on top and a blue jumpsuit.', skin: '#F8D9BD', blush: '#F5A293', hair: '#EE8F5B', freckles: '#E09A78', markAt: [144, -80],
+      sleeve: '#5E8FD6', bottoms: '#5E8FD6', longLegs: true, shoes: '#6B5C86',
+      front: function (c) { return shape('M-87 4C-96 -24 -94 -48 -82 -60C-86 -88 -58 -104 -30 -100C-8 -122 30 -116 38 -102C66 -104 92 -84 90 -56C96 -36 94 -14 87 4C81 -8 78 -20 76 -32C40 -34 4 -44 -20 -56C-34 -44 -56 -36 -75 -34C-78 -20 -81 -8 -87 4Z', c) + line('M-20 -56C-6 -60 14 -60 28 -56', 3.2) + line('M-86 -52Q0 -92 86 -52', 9, '#6B5C86') + shape('M-52 -88H-8Q0 -76 8 -88H52Q62 -88 60 -74L56 -60Q52 -52 40 -53L14 -56Q4 -58 0 -66Q-4 -58 -14 -56L-40 -53Q-52 -52 -56 -60L-60 -74Q-62 -88 -52 -88Z', '#CDEBFA') + line('M-40 -78L-46 -66M20 -78L14 -66', 4.5, WHITE); },
+      wear: function () { return fill('#5E8FD6') + shape('M-24 56L0 80L-12 92ZM24 56L0 80L12 92Z', '#8FB1EE', 3.4) + line('M0 82V152', 3.4) + box(-44, 98, 28, 26, 5, '#8FB1EE', 3.2) + line('M-36 98V84M-26 98V88', 5, YELLOW) + box(16, 100, 28, 14, 4, WHITE, 3) + line('M-58 138H58', 9, '#FFB067') + box(-9, 131, 18, 15, 4, YELLOW, 3); }
+    },
+    mechanicInes: {
+      name: 'Ines', about: 'A mechanic. A high blue ponytail, a red headscarf and orange overalls.', skin: '#D9A074', blush: '#EE8D72', hair: '#5B7FC7', markAt: [144, -80],
+      sleeve: '#FFF1C4', shortSleeve: true, bottoms: '#F2995E', longLegs: true, shoes: '#4FB3AC',
+      back: function (c) { return shape('M30 -84C44 -128 104 -122 112 -78C118 -40 98 -14 104 14C84 8 70 -18 74 -50Z', c) + line('M62 -98C84 -98 96 -76 92 -46', 3.2); },
+      front: function (c) { return shape('M-87 10C-97 -34 -74 -92 0 -93C74 -92 97 -34 87 10C81 -2 78 -14 76 -28C58 -22 40 -26 28 -40C6 -24 -44 -20 -76 -30C-78 -16 -81 -2 -87 10Z', c) + shape('M-84 -36Q0 -84 84 -36L78 -62Q0 -106 -78 -62Z', '#E8705F') + [-50, -18, 18, 50].map(function (x) { return dot(x, -67 + Math.abs(x) * .12, 4, WHITE, 0); }).join('') + shape('M-66 -58L-94 -74Q-98 -56 -84 -52ZM-66 -58L-74 -88Q-54 -88 -54 -68Z', '#E8705F', 3.4); },
+      wear: function () { return overalls('#FFF1C4', '#F2995E', '#F8BE93'); }
+    },
+    copilot: {
+      name: 'Leo', about: 'The co-pilot. Orange hair, freckles and a light blue cap. Always in a good mood.', skin: '#FCE0CB', blush: '#F7A6A0', hair: '#F9A66C', markAt: [128, -78],
+      sleeve: WHITE, bottoms: '#8FB1EE', longLegs: true, shoes: '#F59A90',
+      freckles: '#E9A285',
+      front: function (c) {
+        return shape('M-88 10C-97 -10 -95 -34 -84 -56H84C95 -34 97 -10 88 10C81 0 79 -12 77 -24C60 -20 44 -26 30 -34C34 -27 34 -22 30 -17C8 -18 -12 -26 -24 -36C-24 -28 -28 -22 -34 -18C-50 -18 -64 -22 -77 -28C-79 -12 -82 0 -88 10Z', c) +
+          shape('M-84 -50C-104 -92 -62 -116 0 -116C62 -116 104 -92 84 -50Q0 -72 -84 -50Z', '#A9D3F5') + shape('M-84 -52Q0 -74 84 -52L82 -36Q0 -58 -82 -36Z', WHITE) +
+          shape('M-60 -44Q0 -62 60 -44Q42 -26 0 -31Q-42 -26 -60 -44Z', '#8FB1EE') + shape('M0 -99L5 -89L30 -95Q25 -81 8 -80L0 -74L-8 -80Q-25 -81 -30 -95L-5 -89Z', YELLOW, 3.2); },
+      wear: function () { return fill(WHITE) + shape('M-7 66H7L11 120L0 134L-11 120Z', '#F59A90', 3.4) + shape('M-24 56L0 74L-14 88ZM24 56L0 74L14 88Z', WHITE, 3.4) + at(28, 104, 0, shape('M0 -5L4 1L18 -4Q15 6 5 6L0 11L-5 6Q-15 6 -18 -4L-4 1Z', YELLOW, 2.6)); }
+    }
+  };
+  var EVERYBODY = Object.assign({}, KIDS, ADULTS);
+  function fill(color) { return '<rect x="-62" y="52" width="124" height="104" fill="' + color + '"/>'; }
+
+  // Overalls on top of a shirt
+  function overalls(shirt, color, pocket) {
+    return fill(shirt) + shape('M-27 92H27V112C36 116 44 118 56 118V152H-56V118C-44 118 -36 116 -27 112Z', color) + shape('M-27 94L-35 64M27 94L35 64', 'none', 13) + line('M-27 94L-35 64M27 94L35 64', 6, color) +
+      dot(-26, 97, 4.5, WHITE, 3) + dot(26, 97, 4.5, WHITE, 3) + shape('M-13 114H13V124C13 131 7 133 0 133C-7 133 -13 131 -13 124Z', pocket, 3.2);
+  }
+
+  // ---------------------------------------------------------------
+  // FEELINGS. look: where the eyes point. mark: the little drawing beside the head.
+  // ---------------------------------------------------------------
+  var MOODS = {
+    smile:     { label: 'Smiling',   look: [0, 0], mouth: 'smile', arms: 'down' },
+    happy:     { label: 'Happy',     eyes: 'closed', mouth: 'smile', mark: 'sparkles', arms: 'cheer' },
+    excited:   { label: 'Excited',   look: [5, -5], mouth: 'open', brows: 'up', mark: 'rays', arms: 'raise' },
+    confused:  { label: 'Confused',  look: [6, -5], mouth: 'small', brows: 'uneven', mark: 'question', arms: 'chin' },
+    thinking:  { label: 'Thinking',  look: [6, -8], mouth: 'side', mark: 'thought', arms: 'chin' },
+    surprised: { label: 'Surprised', look: [0, 0], pupil: 0.72, mouth: 'gasp', brows: 'up', mark: 'surprise', arms: 'cheer' },
+    worried:   { label: 'Worried',   look: [-5, 5], mouth: 'wavy', brows: 'worried', mark: 'sweat', arms: 'hold' },
+    sad:       { label: 'Sad',       look: [0, 7], mouth: 'frown', brows: 'worried', mark: 'raincloud', arms: 'down' },
+    cross:     { label: 'Cross',     look: [-5, 2], mouth: 'flat', brows: 'cross', mark: 'scribble', arms: 'hips' },
+    bored:     { label: 'Bored',     look: [0, 6], eyes: 'half', mouth: 'flat', mark: 'dots', arms: 'chin' },
+    proud:     { label: 'Proud',     look: [0, -2], mouth: 'grin', brows: 'up', mark: 'star', arms: 'hips' }
+  };
+
+  var MOUTHS = {
+    smile: function () { return line('M-10 41Q0 51 10 41', 4); },
+    side: function () { return line('M-3 44Q6 48 13 40', 4); },
+    small: function () { return shape('M-6 45C-6 38 7 38 7 45C7 51 -6 51 -6 45Z', '#B5566A', 3.6); },
+    gasp: function () { return shape('M-9 47C-9 35 9 35 9 47C9 60 -9 60 -9 47Z', '#B5566A', 3.8); },
+    open: function () { return shape('M-15 38Q0 43 15 38C15 52 9 59 0 59C-9 59 -15 52 -15 38Z', '#B5566A', 3.8) + '<path d="M-8 53Q0 47 8 53Q5 57 0 57Q-5 57 -8 53Z" fill="#F9A9B4"/>'; },
+    grin: function () { return shape('M-16 39Q0 44 16 39C15 49 9 54 0 54C-9 54 -15 49 -16 39Z', WHITE, 3.8); },
+    frown: function () { return line('M-9 49Q0 40 9 49', 4); },
+    flat: function () { return line('M-9 47Q0 43 9 47', 4); },
+    wavy: function () { return line('M-12 46Q-8 41 -4 46T4 46T12 45', 3.8); }
+  };
+  var BROWS = {
+    up: 'M-46 -29Q-36 -37 -25 -32M46 -29Q36 -37 25 -32',
+    uneven: 'M-47 -23Q-37 -30 -25 -26M24 -33Q36 -39 47 -30',
+    worried: 'M-48 -21Q-38 -24 -26 -31M48 -21Q38 -24 26 -31',
+    cross: 'M-48 -31L-22 -19M48 -31L22 -19'
+  };
+  var SPARK = 'M0 -15Q2.5 -2.5 13 0Q2.5 2.5 0 15Q-2.5 2.5 -13 0Q-2.5 -2.5 0 -15Z';
+  function ray(x, y, turn) { return at(x, y, turn, box(-5, -13, 10, 26, 5, YELLOW, 3.4)); }
+  // In a room there is something behind the little drawing, so it gets a white edge
+  function edge(art) { return art.replace(/fill="(?!none)[^"]*"/g, 'fill="#FFFFFF"').replace(/stroke="[^"]*"/g, 'stroke="#FFFFFF"').replace(/stroke-width="([\d.]+)"/g, function (all, n) { return 'stroke-width="' + (+n + 8) + '"'; }); }
+  var MARKS = { // 0,0 is up and to the right of the head
+    sparkles: function () { return at(4, -4, 0, shape(SPARK, YELLOW, 3.4), 1.25) + at(-10, 32, 0, shape(SPARK, YELLOW, 4), 0.75); },
+    rays: function () { return ray(-12, -16, 14) + ray(11, 2, 44) + ray(22, 30, 74); },
+    question: function () { return line('M-12 -14C-12 -32 16 -32 16 -14C16 -3 2 -4 2 9', 14) + dot(2, 27, 7, INK, 0) + line('M-12 -14C-12 -32 16 -32 16 -14C16 -3 2 -4 2 9', 6.5, YELLOW) + dot(2, 27, 3.4, YELLOW, 0); },
+    surprise: function () { return shape('M-9 -30H11L6 6H-4Z', CORAL, 4) + dot(1, 22, 7, CORAL, 4); },
+    thought: function () { return dot(-22, 28, 4.5, WHITE, 3.4) + dot(-9, 14, 7, WHITE, 3.4) + shape('M-8 -6A12 12 0 0 1 -4 -28A17 17 0 0 1 28 -30A13 13 0 0 1 32 -6Z', WHITE, 3.6); },
+    sweat: function () { return shape('M-12 -14C-24 4 -23 18 -12 18C-1 18 0 4 -12 -14Z', SKY, 3.6) + at(12, 14, 0, shape('M0 -12C-9 3 -8 11 0 11C8 11 9 3 0 -12Z', SKY, 3.6)); },
+    raincloud: function () { return shape('M-18 0A12 12 0 0 1 -14 -22A17 17 0 0 1 18 -24A13 13 0 0 1 22 0Z', '#C9D6EC', 3.6) + line('M-10 10L-13 19M3 10L0 19M16 10L13 19', 4.5, '#7FB4E8'); },
+    scribble: function () { return line('M-16 2C-26 -18 6 -30 8 -10C10 6 -12 4 -8 -8C-4 -22 26 -20 24 0C22 12 10 14 4 10', 4.2); },
+    dots: function () { return dot(-16, 6, 6, WHITE, 3.6) + dot(3, 0, 6, WHITE, 3.6) + dot(22, -6, 6, WHITE, 3.6); },
+    star: function () { return at(0, -2, 10, shape(STAR, YELLOW, 3.4), 1.3); }
+  };
+
+  // ---------------------------------------------------------------
+  // ARMS. Each arm goes from the shoulder to a small round hand.
+  // ---------------------------------------------------------------
+  var ARMS = {
+    down:  { left: ['M-38 86Q-64 104 -60 130', -60, 134], right: ['M38 86Q64 104 60 130', 60, 134] },
+    raise: { left: ['M-38 86Q-64 104 -60 130', -60, 134], right: ['M38 88Q96 92 113 38', 115, 28] },
+    wave:  { left: ['M-38 86Q-64 104 -60 130', -60, 134], right: ['M38 88Q100 108 114 62', 116, 54] },
+    chin:  { left: ['M-38 88Q-92 128 -36 82', -28, 73], right: ['M38 86Q66 112 30 122', 22, 123] },
+    cheer: { left: ['M-38 88Q-76 116 -48 86', -44, 82], right: ['M38 88Q76 116 48 86', 44, 82] },
+    hold:  { left: ['M-38 86Q-62 112 -18 116', -10, 114], right: ['M38 86Q62 112 18 116', 10, 116] },
+    hips:  { left: ['M-38 86Q-90 104 -50 128', -46, 130], right: ['M38 86Q90 104 50 128', 46, 130] }
+  };
+  // Arms for somebody with a sore arm or leg, or with a baby. They are not in KidventureKids.arms.
+  var CARE_ARMS = {
+    sore:  { left: ['M-38 86Q-70 102 -70 128', -70, 135], right: ['M38 86Q60 122 -26 121', -38, 121] },
+    cradle: { left: ['M-38 87Q-59 97 -49 110Q-46 112 8 110', 21, 110], right: ['M38 86Q64 104 60 130', 60, 134] },
+    sling: { left: ['M-38 86Q-74 116 -10 120', 2, 119], right: ['M38 86Q64 104 60 130', 60, 134] },
+    carry: { left: ['M-38 86Q-72 112 -46 118', -36, 119], right: ['M38 86Q72 112 46 118', 36, 119] },
+    show:  { left: ['M-38 86Q-62 112 -18 116', -10, 118], right: ['M38 88Q96 100 104 56', 105, 46] },
+    leg:   { left: ['M-38 86Q-70 116 -40 146', -33, 153], right: ['M38 86Q64 104 60 130', 60, 134] }
+  };
+  // The same arms, resting on a desk
+  var DESK_ARMS = {
+    down:  { left: ['M-40 90Q-78 112 -50 128', -44, 129], right: ['M40 90Q78 112 50 128', 44, 129] },
+    raise: { left: ['M-40 90Q-78 112 -50 128', -44, 129], right: ARMS.raise.right },
+    wave:  { left: ['M-40 90Q-78 112 -50 128', -44, 129], right: ARMS.wave.right },
+    chin:  { left: ['M-40 92Q-86 136 -36 84', -28, 74], right: ['M40 90Q78 112 50 128', 44, 129] },
+    cheer: ARMS.cheer,
+    hold:  { left: ['M-40 90Q-72 116 -20 122', -11, 121], right: ['M40 90Q72 116 20 122', 11, 123] },
+    hips:  { left: ['M-40 90Q-84 118 -34 122', -24, 121], right: ['M40 90Q84 118 34 122', 24, 124] }
+  };
+
+  // The outline has a flat end at the shoulder, so the sleeve joins the shirt
+  function sleeve(d, color, width) {
+    return '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="' + (width + 8) + '" stroke-linejoin="round"/>' + line(d, width, color);
+  }
+  function drawArm(kid, arm, long) { // long: long sleeves for everybody, for a sling or a cast
+    var hand = dot(arm[1], arm[2], 14, kid.skin);
+    if (!kid.shortSleeve || long) return sleeve(arm[0], kid.sleeve, 20) + hand;
+    // Short sleeve: a bare arm with only the first part covered
+    var c = arm[0].match(/-?\d+/g).map(Number), x = c[2] - c[0], y = c[3] - c[1], length = Math.hypot(x, y);
+    x /= length; y /= length;
+    function point(along, across) { return (c[0] + x * along - y * across).toFixed(1) + ' ' + (c[1] + y * along + x * across).toFixed(1); }
+    var cuff = 'L' + point(22, 15) + 'Q' + point(27, 0) + ' ' + point(22, -15);
+    return sleeve(arm[0], kid.skin, 17) + hand +
+      '<path d="M' + point(-7, 11) + cuff + 'L' + point(-7, -11) + 'Z" fill="' + kid.sleeve + '"/>' + line('M' + point(0, 13) + cuff + 'L' + point(0, -13));
+  }
+
+  function drawHead(kid, mood) {
+    var look = mood.look || [0, 0], turn = look[0] * 0.5, size = 15.5 * (mood.pupil || 1);
+    function ear(side) { return dot(side * 88, 18, 15, kid.skin) + line('M' + side * 95 + ' 11Q' + side * 86 + ' 15 ' + side * 91 + ' 24', 3.2); }
+    function eye(x) {
+      if (mood.eyes === 'closed') return line('M' + (x - 17) + ' 10Q' + x + ' -13 ' + (x + 17) + ' 10', 5);
+      var px = x + look[0], py = 6 + look[1];
+      return dot(x, 6, 25, WHITE) + dot(px, py, size, INK, 0) + dot(px - 5.5, py - 6, size * 0.36, WHITE, 0) + dot(px + 5.5, py + 6, size * 0.17, WHITE, 0) + (mood.eyes === 'half' ? shape('M' + (x - 25) + ' 5A25 25 0 0 1 ' + (x + 25) + ' 5Z', kid.skin) : '');
+    }
+    return (kid.back ? kid.back(kid.hair) : '') + (kid.noEars ? '' : ear(-1) + ear(1)) +
+      shape('M-84 -4C-84 -58 -46 -84 0 -84C46 -84 84 -58 84 -4C84 46 46 70 0 70C-46 70 -84 46 -84 -4Z', kid.skin) +
+      '<g transform="translate(' + turn + ' 5)"><ellipse cx="-50" cy="39" rx="12" ry="8" fill="' + kid.blush + '" opacity=".75"/><ellipse cx="50" cy="39" rx="12" ry="8" fill="' + kid.blush + '" opacity=".75"/>' +
+      eye(-34) + eye(34) + (kid.freckles ? [[-52, 34], [-43, 39], [-55, 43], [52, 34], [43, 39], [55, 43]].map(function (f) { return dot(f[0], f[1], 2.2, kid.freckles, 0); }).join('') : '') + '<ellipse cx="' + turn + '" cy="27" rx="5.5" ry="4" fill="#C9685A"/>' + MOUTHS[mood.mouth]() + (kid.glasses ? '<g fill="none" stroke="' + INK + '" stroke-width="4.2" stroke-linecap="round"><circle cx="-34" cy="6" r="30"/><circle cx="34" cy="6" r="30"/><path d="M-5 3Q0 0 5 3M-63 2L-76 -2M63 2L76 -2"/></g>' : '') + '</g>' +
+      at(0, kid.hairUp || -5, 0, kid.front(kid.hair, kid)) + (mood.brows ? '<g transform="translate(' + turn + ' 7)">' + line(BROWS[mood.brows], 4.6) + '</g>' : '');
+  }
+
+  function drawLegs(kid) {
+    function leg(side) {
+      return (kid.longLegs ? '' : box(side * 21 - 11, 146, 22, 34, 6, kid.skin) + box(side * 21 - 11, 172, 22, 16, 5, kid.socks)) +
+        shape('M' + (side * 21 - 17) + ' 198C' + (side * 21 - 19) + ' 180 ' + (side * 21 - 12) + ' 178 ' + side * 21 + ' 180C' + (side * 21 + 12) + ' 178 ' + (side * 21 + 19) + ' 180 ' + (side * 21 + 17) + ' 198Z', kid.shoes);
+    }
+    return (kid.longLegs ? shape('M-45 134H45L41 186H5L0 160L-5 186H-41Z', kid.bottoms) + leg(-1) + leg(1) : leg(-1) + leg(1)) + (kid.longLegs ? '' : kid.skirt ? shape('M-44 136H44L54 164Q0 174 -54 164Z', kid.bottoms) : shape('M-45 134H45L43 163H5L0 154L-5 163H-43Z', kid.bottoms));
+  }
+
+  var count = 0;
+  function drawBody(kid) {
+    var id = 'kid-body-' + (++count), d = 'M-34 60C-46 74 -48 110 -46 146Q0 152 46 146C48 110 46 74 34 60Z';
+    return '<clipPath id="' + id + '"><path d="' + d + '"/></clipPath><g clip-path="url(#' + id + ')">' + kid.wear() + '</g>' + shape(d, 'none');
+  }
+
+  function drawDesk(front) {
+    if (!front) return box(-92, 150, 16, 66, 6, WOOD_DARK) + box(76, 150, 16, 66, 6, WOOD_DARK) + shape('M-88 156V96C-88 78 -78 70 -62 70H62C78 70 88 78 88 96V156Z', WOOD_DARK);
+    return box(-122, 158, 22, 78, 8, WOOD) + box(100, 158, 22, 78, 8, WOOD) + box(-116, 148, 232, 24, 8, WOOD_DARK) + box(-138, 128, 276, 28, 14, WOOD);
+  }
+  function openBook(x, y) {
+    return at(x, y, 0, shape('M-58 15L-48 -13Q-22 -21 0 -10Q22 -21 48 -13L58 15Q26 7 0 17Q-26 7 -58 15Z', WHITE) + line('M0 -10V16M-40 -5Q-24 -9 -11 -4M40 -5Q24 -9 11 -4M-43 4Q-26 0 -12 5M43 4Q26 0 12 5', 2.6));
+  }
+
+  var VIEWS = { stand: [-190, -160, 380, 372], desk: [-190, -160, 380, 410], face: [-196.179, -160, 392.358, 254] };
+
+  // The drawing only, so a scene can place it inside its own svg
+  function draw(id, options) {
+    var kid = EVERYBODY[id], o = options || {}, mood = MOODS[o.mood] || MOODS.smile, desk = o.place === 'desk';
+    if (!kid) return '';
+    var tilt = mood.look && mood.look[0] ? (mood.look[0] > 0 ? 4 : -4) : 0;
+    function turned(art) { return '<g transform="rotate(' + tilt + ' 0 60)">' + art + '</g>'; }
+    var head = '<g class="kid-head">' + turned(drawHead(kid, mood)) + '</g>', longHair = kid.long ? turned(kid.long(kid.hair)) : '';
+    var mark = mood.mark && o.mark !== false ? '<g class="kid-mark">' + at((o.markAt || kid.markAt || [116, -84])[0], (o.markAt || kid.markAt || [116, -84])[1], 0, (o.markAt ? edge(MARKS[mood.mark]()) : '') + MARKS[mood.mark]()) + '</g>' : '';
+    if (o.place === 'face') return longHair + (kid.over ? turned(kid.over(kid.hair)) : '') + head + mark;
+    var arms = (desk ? DESK_ARMS : ARMS)[o.arms] || (!desk && CARE_ARMS[o.arms]) || (desk ? DESK_ARMS : ARMS)[mood.arms];
+    var both = '<g class="kid-arm-left">' + drawArm(kid, arms.left, o.sleeves === 'long') + '</g><g class="kid-arm-right">' + drawArm(kid, arms.right, o.sleeves === 'long') + '</g>';
+    var shadow = '<ellipse cx="0" cy="' + (desk ? 236 : 198) + '" rx="' + (desk ? 146 : 66) + '" ry="9" fill="' + INK + '" opacity=".13"/>';
+    if (desk) return shadow + drawDesk(false) + '<g transform="translate(0 30)">' + drawLegs(kid) + '</g>' + longHair + drawBody(kid) + head + drawDesk(true) + openBook(0, 126) + both + mark;
+    if (o.place === 'sit') { var L = kid.longLegs ? kid.bottoms : kid.skin; return longHair + drawBody(kid) + [-1, 1].map(function (s) { return box(s * 19 - 11, 150, 22, 30, 8, L) + shape('M' + (s * 20 - 17) + ' 190V184Q' + (s * 20 - 17) + ' 172 ' + (s * 20) + ' 172T' + (s * 20 + 17) + ' 184V190Z', kid.shoes) + box(s * 19 - 19, 120, 38, 40, 17, kid.bottoms); }).join('') + head + both + (kid.over ? kid.over(kid.hair) + head : '') + mark; }
+    var stick = kid.stick && arms.right[1] === 60 ? line('M64 196V122Q64 106 78 106Q88 106 88 116', 13) + line('M64 196V122Q64 106 78 106Q88 106 88 116', 6, kid.stick) : '';
+    return shadow + longHair + drawLegs(kid) + drawBody(kid) + head + stick + both + (kid.over ? kid.over(kid.hair) + head : '') + mark;
+  }
+
+  function svg(id, options) {
+    var o = options || {}, kid = EVERYBODY[id], mood = MOODS[o.mood] || MOODS.smile;
+    if (!kid) return '';
+    return '<svg class="' + (o.className || 'kidventure-kid') + '" viewBox="' + (VIEWS[o.place] || VIEWS.stand).join(' ') + '" role="img" aria-label="' + kid.name + ', ' + mood.label.toLowerCase() + '" xmlns="http://www.w3.org/2000/svg">' + draw(id, o) + '</svg>';
+  }
+
+
+  // Anya's baby brother
+  function baby(hands, legs) {
+    var SKIN = '#F7CFB0', SUIT = '#FFE08A';
+    function arm(s) { var h = hands[s < 0 ? 0 : 1], d = 'M' + s * 32 + ' 62Q' + s * 58 + ' 74 ' + h[0] + ' ' + h[1]; return line(d, 31) + line(d, 22, SUIT) + dot(h[0], h[1], 14, SKIN); }
+    return box(-37, 118, 33, legs || 50, 15, SUIT) + box(4, 118, 33, legs || 50, 15, SUIT) + shape('M-32 40Q-48 92 -40 134Q0 150 40 134Q48 92 32 40Z', SUIT) + line('M0 60V138', 3.4) + dot(9, 78, 3.6, WHITE, 3) + dot(9, 98, 3.6, WHITE, 3) + arm(-1) + arm(1) +
+      dot(-55, 6, 12, SKIN) + dot(55, 6, 12, SKIN) + shape('M-55 0C-55 -38 -30 -54 0 -54C30 -54 55 -38 55 0C55 34 30 50 0 50C-30 50 -55 34 -55 0Z', SKIN) + line('M-2 -53Q-16 -76 4 -78Q20 -76 11 -63', 8) + line('M-2 -53Q-16 -76 4 -78Q20 -76 11 -63', 2.4, '#93D3F2') +
+      line('M-36 -16L-18 -10M36 -16L18 -10M-34 4Q-25 -6 -15 4M34 4Q25 -6 15 4', 5) + dot(-37, 20, 8, '#F59E90', 0) + dot(37, 20, 8, '#F59E90', 0) + shape('M-17 18Q0 8 17 18Q20 42 0 42Q-20 42 -17 18Z', '#A8506A') + '<path d="M-9 38Q0 28 9 38Q0 42 -9 38Z" fill="#F59E90"/>' +
+      shape('M-46 14C-54 26 -53 34 -46 34C-39 34 -38 26 -46 14Z', SKY, 3) + shape('M46 14C54 26 53 34 46 34C39 34 38 26 46 14Z', SKY, 3);
+  }
+  function crying(who) { var by = EVERYBODY[who] || ADULTS.nurse; // the baby in somebody's arms, looking out
+    var ARM = 'M-38 86Q-86 116 -56 138Q-42 148 -18 146M38 86Q86 116 56 138Q42 148 18 146';
+    return at(0, 108, 0, baby([[-36, 84], [36, 84]], 34).replace(/stroke-width="([\d.]+)"/g, function (m, w) { return 'stroke-width="' + (w * 1.7).toFixed(1) + '"'; }), 0.46) + '<path d="' + ARM + '" fill="none" stroke="' + INK + '" stroke-width="28"/>' + line(ARM, 20, by.sleeve) + dot(-14, 146, 13, by.skin, 4) + dot(14, 146, 13, by.skin, 4);
+  }
+
+  // The baby and the owls. They are finished drawings: 0,0 is the middle, about 240 wide and 240 high.
+  var OTHERS = [
+    { id: 'baby', name: 'Baby', about: 'Laughs and waves. Too small to walk yet.', art: '<g transform="translate(0 -44) scale(.82)"><rect x="-37" y="118" width="33" height="50" rx="15" fill="#FFE08A" stroke="#514168" stroke-width="4.5"/><rect x="4" y="118" width="33" height="50" rx="15" fill="#FFE08A" stroke="#514168" stroke-width="4.5"/><path d="M-32 40Q-48 92 -40 134Q0 150 40 134Q48 92 32 40Z" fill="#FFE08A" stroke="#514168" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 60V138" fill="none" stroke="#514168" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="78" r="3.6" fill="#FFFFFF" stroke="#514168" stroke-width="3"/><circle cx="9" cy="98" r="3.6" fill="#FFFFFF" stroke="#514168" stroke-width="3"/><path d="M-32 62Q-58 74 -54 112" fill="none" stroke="#514168" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"/><path d="M-32 62Q-58 74 -54 112" fill="none" stroke="#FFE08A" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-54" cy="112" r="14" fill="#F7CFB0" stroke="#514168" stroke-width="4.5"/><path d="M32 62Q58 74 54 112" fill="none" stroke="#514168" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 62Q58 74 54 112" fill="none" stroke="#FFE08A" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><circle cx="54" cy="112" r="14" fill="#F7CFB0" stroke="#514168" stroke-width="4.5"/><circle cx="-55" cy="6" r="12" fill="#F7CFB0" stroke="#514168" stroke-width="4.5"/><circle cx="55" cy="6" r="12" fill="#F7CFB0" stroke="#514168" stroke-width="4.5"/><path d="M-55 0C-55 -38 -30 -54 0 -54C30 -54 55 -38 55 0C55 34 30 50 0 50C-30 50 -55 34 -55 0Z" fill="#F7CFB0" stroke="#514168" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-2 -53Q-16 -76 4 -78Q20 -76 11 -63" fill="none" stroke="#514168" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-2 -53Q-16 -76 4 -78Q20 -76 11 -63" fill="none" stroke="#93D3F2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-36 -20Q-28 -26 -18 -22M36 -20Q28 -26 18 -22" fill="none" stroke="#514168" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-24" cy="4" r="12" fill="#514168"/><circle cx="-28" cy="0" r="4.6" fill="#FFFFFF"/><circle cx="-20" cy="8" r="2.2" fill="#FFFFFF"/><circle cx="24" cy="4" r="12" fill="#514168"/><circle cx="20" cy="0" r="4.6" fill="#FFFFFF"/><circle cx="28" cy="8" r="2.2" fill="#FFFFFF"/><circle cx="-37" cy="22" r="8" fill="#F59E90"/><circle cx="37" cy="22" r="8" fill="#F59E90"/><path d="M-13 21Q0 25 13 21Q11 39 0 39Q-11 39 -13 21Z" fill="#A8506A" stroke="#514168" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>' },
+    { id: 'babyCrying', name: 'Baby crying', about: 'The same baby, tired and sad.', art: '<g transform="translate(0 -44) scale(.82)"><rect x="-37" y="118" width="33" height="50" rx="15" fill="#FFE08A" stroke="#514168" stroke-width="4.5"/><rect x="4" y="118" width="33" height="50" rx="15" fill="#FFE08A" stroke="#514168" stroke-width="4.5"/><path d="M-32 40Q-48 92 -40 134Q0 150 40 134Q48 92 32 40Z" fill="#FFE08A" stroke="#514168" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 60V138" fill="none" stroke="#514168" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="78" r="3.6" fill="#FFFFFF" stroke="#514168" stroke-width="3"/><circle cx="9" cy="98" r="3.6" fill="#FFFFFF" stroke="#514168" stroke-width="3"/><path d="M-32 62Q-58 74 -54 112" fill="none" stroke="#514168" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"/><path d="M-32 62Q-58 74 -54 112" fill="none" stroke="#FFE08A" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-54" cy="112" r="14" fill="#F7CFB0" stroke="#514168" stroke-width="4.5"/><path d="M32 62Q58 74 54 112" fill="none" stroke="#514168" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 62Q58 74 54 112" fill="none" stroke="#FFE08A" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><circle cx="54" cy="112" r="14" fill="#F7CFB0" stroke="#514168" stroke-width="4.5"/><circle cx="-55" cy="6" r="12" fill="#F7CFB0" stroke="#514168" stroke-width="4.5"/><circle cx="55" cy="6" r="12" fill="#F7CFB0" stroke="#514168" stroke-width="4.5"/><path d="M-55 0C-55 -38 -30 -54 0 -54C30 -54 55 -38 55 0C55 34 30 50 0 50C-30 50 -55 34 -55 0Z" fill="#F7CFB0" stroke="#514168" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-2 -53Q-16 -76 4 -78Q20 -76 11 -63" fill="none" stroke="#514168" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-2 -53Q-16 -76 4 -78Q20 -76 11 -63" fill="none" stroke="#93D3F2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-36 -16L-18 -10M36 -16L18 -10M-34 4Q-25 -6 -15 4M34 4Q25 -6 15 4" fill="none" stroke="#514168" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-37" cy="20" r="8" fill="#F59E90"/><circle cx="37" cy="20" r="8" fill="#F59E90"/><path d="M-17 18Q0 8 17 18Q20 42 0 42Q-20 42 -17 18Z" fill="#A8506A" stroke="#514168" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9 38Q0 28 9 38Q0 42 -9 38Z" fill="#F59E90"/><path d="M-46 14C-54 26 -53 34 -46 34C-39 34 -38 26 -46 14Z" fill="#BFE3FB" stroke="#514168" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 14C54 26 53 34 46 34C39 34 38 26 46 14Z" fill="#BFE3FB" stroke="#514168" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>' },
+    { id: 'owlHannah', name: 'Ms. Hannah', about: 'The teacher owl.', art: '<g transform="scale(1.02) translate(-120 -134)"><svg x="-4" y="-14" width="248" height="246" overflow="visible" viewBox="-4 -14 248 246" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="120" cy="218" rx="64" ry="10" fill="#514168" fill-opacity="0.1"/><g display="none" class="owl-tool owl-tool-left"><g transform="translate(27,162) rotate(-8)"><rect x="-19" y="-24" width="38" height="48" rx="4" fill="#F2958F" stroke="#514168" stroke-width="3"/><path d="M-11 -24V24" fill="none" stroke="#514168" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-3 -11H11M-3 -3H7" stroke="#FFF8EE" stroke-width="4" stroke-linecap="round"/></g></g><g display="none" class="owl-tool owl-tool-right"><g transform="translate(199,146) rotate(14)"><rect x="-3" y="-34" width="6" height="74" rx="3" fill="#EBCBA3" stroke="#514168" stroke-width="3"/><circle cx="0" cy="-36" r="5" fill="#F2958F" stroke="#514168" stroke-width="2.6"/></g></g><g class="owl-wing owl-wing-left"><path d="M62 128C42 138 38 172 58 186C70 194 82 182 82 162C82 146 74 132 62 128Z" fill="#EEDA89" stroke="#514168" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="owl-wing owl-wing-right"><path d="M178 128C198 138 202 172 182 186C170 194 158 182 158 162C158 146 166 132 178 128Z" fill="#EEDA89" stroke="#514168" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M64 134C64 102 88 86 120 86C152 86 176 102 176 134C176 178 156 206 120 206C84 206 64 178 64 134Z" fill="#FFEEAB"/><path d="M82 144C82 126 98 118 120 118C142 118 158 126 158 144C158 176 144 198 120 198C96 198 82 176 82 144Z" fill="#FFF8EE"/><path d="M102 156C106 162 112 162 116 156M124 156C128 162 134 162 138 156M112 172C116 178 124 178 128 172" stroke="#DFCBB8" stroke-width="3" stroke-linecap="round"/><clipPath id="o-owlHannah-career-owl-1"><path d="M64 134C64 102 88 86 120 86C152 86 176 102 176 134C176 178 156 206 120 206C84 206 64 178 64 134Z"/></clipPath><g clip-path="url(#o-owlHannah-career-owl-1)"><path d="M50 80H94C86 126 88 172 104 212H50Z" fill="#A7E8C6" stroke="#514168" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M190 80H146C154 126 152 172 136 212H190Z" fill="#A7E8C6" stroke="#514168" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M64 134C64 102 88 86 120 86C152 86 176 102 176 134C176 178 156 206 120 206C84 206 64 178 64 134Z" fill="none" stroke="#514168" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M94 203C90 210 86 214 91 216C96 218 100 212 102 206M102 206C103 213 105 217 109 216C113 215 111 209 109 204" fill="#F4BA7E" stroke="#514168" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 203C150 210 154 214 149 216C144 218 140 212 138 206M138 206C137 213 135 217 131 216C127 215 129 209 131 204" fill="#F4BA7E" stroke="#514168" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M120 142L103 133V151ZM120 142L137 133V151Z" fill="#F2958F" stroke="#514168" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="120" cy="142" r="4.5" fill="#F2958F" stroke="#514168" stroke-width="2.4"/><path d="M66 64C58 46 66 36 84 48C89 51 92 56 94 60" fill="#EEDA89" stroke="#514168" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M174 64C182 46 174 36 156 48C151 51 148 56 146 60" fill="#EEDA89" stroke="#514168" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="120" cy="86" rx="60" ry="49" fill="#FFEEAB" stroke="#514168" stroke-width="3.5"/><path d="M72 86C72 64 90 54 108 62C115 65 120 71 120 71C120 71 125 65 132 62C150 54 168 64 168 86C168 109 148 124 120 124C92 124 72 109 72 86Z" fill="#FFF6EA"/><ellipse cx="81" cy="103" rx="9" ry="5.5" fill="#FFD6E7"/><ellipse cx="159" cy="103" rx="9" ry="5.5" fill="#FFD6E7"/><circle cx="96" cy="87" r="17" fill="#FFFFFF" stroke="#514168" stroke-width="3"/><circle cx="96" cy="87" r="9.5" fill="#514168"/><circle cx="92.01" cy="83.01" r="3.80" fill="#FFFFFF"/><circle cx="99.99" cy="90.99" r="1.80" fill="#FFFFFF"/><circle cx="144" cy="87" r="17" fill="#FFFFFF" stroke="#514168" stroke-width="3"/><circle cx="144" cy="87" r="9.5" fill="#514168"/><circle cx="140.01" cy="83.01" r="3.80" fill="#FFFFFF"/><circle cx="147.99" cy="90.99" r="1.80" fill="#FFFFFF"/><path d="M113 96C116 93 124 93 127 96C129 99 124 108 120 109C116 108 111 99 113 96Z" fill="#F6BD7A" stroke="#514168" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><g fill="none" stroke="#514168" stroke-width="5" stroke-linecap="round"><circle cx="96" cy="87" r="19"/><circle cx="144" cy="87" r="19"/><path d="M115 84Q120 80 125 84M77 83L64 80M163 83L176 80"/></g></svg></g>' },
+    { id: 'owlSamira', name: 'Dr. Samira', about: 'The doctor owl.', art: '<g transform="scale(1.02) translate(-120 -134)"><svg x="-4" y="-14" width="248" height="246" overflow="visible" viewBox="-4 -14 248 246" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="120" cy="218" rx="64" ry="10" fill="#514168" fill-opacity="0.1"/><g class="owl-wing owl-wing-left"><path d="M62 128C42 138 38 172 58 186C70 194 82 182 82 162C82 146 74 132 62 128Z" fill="#7FC5E6" stroke="#514168" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="owl-wing owl-wing-right"><path d="M178 128C198 138 202 172 182 186C170 194 158 182 158 162C158 146 166 132 178 128Z" fill="#7FC5E6" stroke="#514168" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M64 134C64 102 88 86 120 86C152 86 176 102 176 134C176 178 156 206 120 206C84 206 64 178 64 134Z" fill="#9EDDFA"/><path d="M82 144C82 126 98 118 120 118C142 118 158 126 158 144C158 176 144 198 120 198C96 198 82 176 82 144Z" fill="#FFF8EE"/><path d="M102 156C106 162 112 162 116 156M124 156C128 162 134 162 138 156M112 172C116 178 124 178 128 172" stroke="#DFCBB8" stroke-width="3" stroke-linecap="round"/><clipPath id="o-owlSamira-career-owl-2"><path d="M64 134C64 102 88 86 120 86C152 86 176 102 176 134C176 178 156 206 120 206C84 206 64 178 64 134Z"/></clipPath><g clip-path="url(#o-owlSamira-career-owl-2)"><path d="M50 80H94C86 126 88 172 104 212H50Z" fill="#FFFFFF" stroke="#514168" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M190 80H146C154 126 152 172 136 212H190Z" fill="#FFFFFF" stroke="#514168" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M64 134C64 102 88 86 120 86C152 86 176 102 176 134C176 178 156 206 120 206C84 206 64 178 64 134Z" fill="none" stroke="#514168" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M94 203C90 210 86 214 91 216C96 218 100 212 102 206M102 206C103 213 105 217 109 216C113 215 111 209 109 204" fill="#F4BA7E" stroke="#514168" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 203C150 210 154 214 149 216C144 218 140 212 138 206M138 206C137 213 135 217 131 216C127 215 129 209 131 204" fill="#F4BA7E" stroke="#514168" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M86 126C86 148 100 158 120 158C140 158 154 148 154 126M120 158V170" fill="none" stroke="#514168" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M86 126C86 148 100 158 120 158C140 158 154 148 154 126M120 158V170" fill="none" stroke="#A7E8C6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="120" cy="180" r="11" fill="#DDE6F0" stroke="#514168" stroke-width="3"/><circle cx="120" cy="180" r="5" fill="#FFFFFF" stroke="#514168" stroke-width="2.2"/><path d="M66 64C58 46 66 36 84 48C89 51 92 56 94 60" fill="#7FC5E6" stroke="#514168" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M174 64C182 46 174 36 156 48C151 51 148 56 146 60" fill="#7FC5E6" stroke="#514168" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="120" cy="86" rx="60" ry="49" fill="#9EDDFA" stroke="#514168" stroke-width="3.5"/><path d="M72 86C72 64 90 54 108 62C115 65 120 71 120 71C120 71 125 65 132 62C150 54 168 64 168 86C168 109 148 124 120 124C92 124 72 109 72 86Z" fill="#FFF6EA"/><ellipse cx="81" cy="103" rx="9" ry="5.5" fill="#FFD6E7"/><ellipse cx="159" cy="103" rx="9" ry="5.5" fill="#FFD6E7"/><circle cx="96" cy="87" r="17" fill="#FFFFFF" stroke="#514168" stroke-width="3"/><circle cx="96" cy="87" r="9.5" fill="#514168"/><circle cx="92.01" cy="83.01" r="3.80" fill="#FFFFFF"/><circle cx="99.99" cy="90.99" r="1.80" fill="#FFFFFF"/><circle cx="144" cy="87" r="17" fill="#FFFFFF" stroke="#514168" stroke-width="3"/><circle cx="144" cy="87" r="9.5" fill="#514168"/><circle cx="140.01" cy="83.01" r="3.80" fill="#FFFFFF"/><circle cx="147.99" cy="90.99" r="1.80" fill="#FFFFFF"/><path d="M113 96C116 93 124 93 127 96C129 99 124 108 120 109C116 108 111 99 113 96Z" fill="#F6BD7A" stroke="#514168" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></g>' },
+    { id: 'owlEva', name: 'Captain Eva', about: 'The pilot owl.', art: '<g transform="scale(1.02) translate(-120 -134)"><svg x="-4" y="-14" width="248" height="246" overflow="visible" viewBox="-4 -14 248 246" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="120" cy="218" rx="64" ry="10" fill="#514168" fill-opacity="0.1"/><g class="owl-wing owl-wing-left"><path d="M62 128C42 138 38 172 58 186C70 194 82 182 82 162C82 146 74 132 62 128Z" fill="#C4635E" stroke="#514168" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="owl-wing owl-wing-right"><path d="M178 128C198 138 202 172 182 186C170 194 158 182 158 162C158 146 166 132 178 128Z" fill="#C4635E" stroke="#514168" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M64 134C64 102 88 86 120 86C152 86 176 102 176 134C176 178 156 206 120 206C84 206 64 178 64 134Z" fill="#DF7C77"/><path d="M82 144C82 126 98 118 120 118C142 118 158 126 158 144C158 176 144 198 120 198C96 198 82 176 82 144Z" fill="#FFF8EE"/><path d="M102 156C106 162 112 162 116 156M124 156C128 162 134 162 138 156M112 172C116 178 124 178 128 172" stroke="#DFCBB8" stroke-width="3" stroke-linecap="round"/><clipPath id="o-owlEva-career-owl-3"><path d="M64 134C64 102 88 86 120 86C152 86 176 102 176 134C176 178 156 206 120 206C84 206 64 178 64 134Z"/></clipPath><g clip-path="url(#o-owlEva-career-owl-3)"><rect x="50" y="80" width="140" height="130" fill="#C99A72"/><path d="M120 130V212" fill="none" stroke="#514168" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 172H102V186H80ZM138 172H160V186H138Z" fill="#B98A63" stroke="#514168" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g><clipPath id="o-owlEva-ck-ob-1"><path d="M64 134C64 102 88 86 120 86C152 86 176 102 176 134C176 178 156 206 120 206C84 206 64 178 64 134Z"/></clipPath><g class="ck-belt"><g clip-path="url(#o-owlEva-ck-ob-1)"><path d="M84 118L118 172M156 118L122 172M56 170Q120 190 184 170" fill="none" stroke="#514168" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 118L118 172M156 118L122 172M56 170Q120 190 184 170" fill="none" stroke="#EE7F7F" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></g><path d="M64 134C64 102 88 86 120 86C152 86 176 102 176 134C176 178 156 206 120 206C84 206 64 178 64 134Z" fill="none" stroke="#514168" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><g class="ck-belt"><rect x="106" y="167" width="28" height="23" rx="7" fill="#FFE07A" stroke="#514168" stroke-width="3.4"/><path d="M115 178.5h10" fill="none" stroke="#514168" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M94 203C90 210 86 214 91 216C96 218 100 212 102 206M102 206C103 213 105 217 109 216C113 215 111 209 109 204" fill="#F4BA7E" stroke="#514168" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 203C150 210 154 214 149 216C144 218 140 212 138 206M138 206C137 213 135 217 131 216C127 215 129 209 131 204" fill="#F4BA7E" stroke="#514168" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 122C94 134 146 134 162 122C166 134 158 144 144 146C134 147 126 144 120 138C114 144 106 147 96 146C82 144 74 134 78 122Z" fill="#FFF8EE" stroke="#514168" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 64C58 46 66 36 84 48C89 51 92 56 94 60" fill="#C4635E" stroke="#514168" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M174 64C182 46 174 36 156 48C151 51 148 56 146 60" fill="#C4635E" stroke="#514168" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="120" cy="86" rx="60" ry="49" fill="#DF7C77" stroke="#514168" stroke-width="3.5"/><path d="M72 86C72 64 90 54 108 62C115 65 120 71 120 71C120 71 125 65 132 62C150 54 168 64 168 86C168 109 148 124 120 124C92 124 72 109 72 86Z" fill="#FFF6EA"/><ellipse cx="81" cy="103" rx="9" ry="5.5" fill="#FFD6E7"/><ellipse cx="159" cy="103" rx="9" ry="5.5" fill="#FFD6E7"/><circle cx="96" cy="87" r="17" fill="#FFFFFF" stroke="#514168" stroke-width="3"/><circle cx="96" cy="87" r="9.5" fill="#514168"/><circle cx="92.01" cy="83.01" r="3.80" fill="#FFFFFF"/><circle cx="99.99" cy="90.99" r="1.80" fill="#FFFFFF"/><circle cx="144" cy="87" r="17" fill="#FFFFFF" stroke="#514168" stroke-width="3"/><circle cx="144" cy="87" r="9.5" fill="#514168"/><circle cx="140.01" cy="83.01" r="3.80" fill="#FFFFFF"/><circle cx="147.99" cy="90.99" r="1.80" fill="#FFFFFF"/><path d="M113 96C116 93 124 93 127 96C129 99 124 108 120 109C116 108 111 99 113 96Z" fill="#F6BD7A" stroke="#514168" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 88C52 50 84 30 120 30C156 30 188 50 180 88C184 104 178 114 171 116C164 110 166 98 167 86C163 64 140 60 120 64C100 60 77 64 73 86C74 98 76 110 69 116C62 114 56 104 60 88Z" fill="#C99A72" stroke="#514168" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M64 50C90 36 150 36 176 50" fill="none" stroke="#514168" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="77" y="29" width="40" height="28" rx="13" fill="#A9D9FA" stroke="#514168" stroke-width="3.5"/><rect x="123" y="29" width="40" height="28" rx="13" fill="#A9D9FA" stroke="#514168" stroke-width="3.5"/><path d="M86 39Q90 35 96 35M132 39Q136 35 142 35" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></svg></g>' }
+  ];
+
+  root.KidventureKids = {
+    others: OTHERS,
+    crying: crying,
+    look: function (id) { var k = EVERYBODY[id]; return { skin: k.skin, sleeve: k.sleeve, bareLegs: !k.longLegs }; },
+    blushes: Object.keys(EVERYBODY).map(function (id) { return EVERYBODY[id].blush; }),
+    list: Object.keys(KIDS).map(function (id) { return { id: id, name: KIDS[id].name, about: KIDS[id].about }; }),
+    adults: Object.keys(ADULTS).map(function (id) { return { id: id, name: ADULTS[id].name, about: ADULTS[id].about }; }),
+    moods: Object.keys(MOODS).map(function (id) { return { id: id, label: MOODS[id].label }; }),
+    arms: Object.keys(ARMS),
+    draw: draw,
+    svg: svg
+  };
+})(typeof window !== 'undefined' ? window : this);

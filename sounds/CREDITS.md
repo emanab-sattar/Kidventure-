@@ -1,6 +1,6 @@
 # Sound credits
 
-All sounds here are **CC0 1.0** (public domain): free to use, no credit required. We credit them anyway, with thanks.
+Almost all sounds here are **CC0 1.0** (public domain): free to use, no credit required. We credit them anyway, with thanks. Two sounds in Career Quest need a credit: the crying baby and the landing plane (see the last rows).
 
 | Files | Source | Licence |
 | --- | --- | --- |
@@ -24,4 +24,17 @@ Files were converted to MP3 and their volume levelled; the sounds themselves are
 | splash, paddle, meow-1..2, crackle, ouch, hiss, knock, honk, ding, beep, bell, squeak | Made by our team with ffmpeg from generated noise and tones (no outside recording) | Ours (CC0) |
 | lab-lobby, lab-theme, lab-theme-moonlit, lab-theme-snow, lab-build | Young Inventors Lab music composed by our team in code (Python synth, no samples or outside recordings) | Ours (CC0) |
 | lab-hq-hall, lab-hq-potion, lab-hq-wires, lab-hq-machine, lab-hq-memory | Music for Hoot's Big Lab loading screen (hallway and each room), composed by our team in code (Python synth, no samples or outside recordings) | Ours (CC0) |
+| career-shared, career-teacher, career-doctor, career-pilot | Career Quest. Each file holds many short sounds, one after the other. From: Ben Burnes, sample packs (*Books, Paper, Writing*, *Fans and Drones*, *Pill Bottles*, *Smol Mechanisms*, *Toolbox Rummaging*, *Slide Whistle*, *Retail Therapy*, *Melon*, *Small Can*); Kenney, *RPG Audio*, *Casino Audio*, *Impact Sounds*, *Music Jingles*, *Digital Audio*; Wyzowl, *SFX Kit*; *100 CC0 SFX* 1 and 2, *30 CC0 SFX loops*, *40 CC0 water, splash, slime SFX* (all via the CC0-Public-Domain-Sounds collection on GitHub); media-cut-workbench-sounds-sfx. Cut, mixed and levelled by our team. Heartbeat, helicopter, wind, storm, engine-like sounds, suitcases, little cars, knocking, walking and cutting: made by our team in code | CC0 1.0 |
+| career-doctor, career-pilot, career-teacher, career-shared: happy chime, injection, thermometer, bubble pop, clock, paint brush, checklist tick | sfx-brain-kit (free sound pack for apps) | CC0 1.0 |
+| career-doctor: skeleton wave | "Boing", OpenGameArt (https://opengameart.org/content/boing) | CC0 1.0 |
+| career-pilot: camera | "Camera", OpenGameArt (https://opengameart.org/content/camera) | CC0 1.0 |
+| career-pilot: air for the tires | "Steam Release Sounds", OpenGameArt (https://opengameart.org/content/steam-release-sounds) | CC0 1.0 |
+| career-doctor, career-pilot: sad cello; flashlight; career-teacher: page turn, globe | Ben Burnes, *Novice Cello*, *Toolbox Rummaging*, *Books, Paper, Writing*, *Chairmat*, *Retail Therapy*: also the marker, the pencil and the sling cloth | CC0 1.0 |
+| career-doctor: crying baby | "baby2.mp3" by Erdie (https://freesound.org/people/Erdie/sounds/22694/), through the ESC-10 part of ESC-50. Cut short and played twice | CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) |
+| career-doctor, career-shared: ambulance | "police.wav" by guitarguy1985 (https://freesound.org/people/guitarguy1985/sounds/70936/), through ESC-50. Cut short and made softer | CC0 1.0 |
+| career-doctor: pouring the medicine | "Pouring Water" by runirasmussen (https://freesound.org/people/runirasmussen/sounds/172377/), through ESC-50. Cut short | CC0 1.0 |
+| career-pilot: the plane lands | "LAX Airport Landing Sound - LA City Sounds" by freetousesounds, OpenGameArt (https://opengameart.org/content/lax-airport-landing-sound-la-city-sounds). Cut short | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
+| career-pilot: steering | "ps_fast_flighby_01.wav" by laribum (https://freesound.org/people/laribum/sounds/215447/), through ESC-50. Cut short and made softer | CC0 1.0 |
+| career-doctor: rain with the ambulance | "rain_session_27sec_2006.wav" by vibe_crc (https://freesound.org/people/vibe_crc/sounds/50060/), through ESC-50. Cut short and made softer | CC0 1.0 |
+| career-pilot: wheels, signing; flaps | Ben Burnes, *Toolbox Rummaging*, *Books, Paper, Writing*; sfx-brain-kit | CC0 1.0 |
 | world-map-1, world-lift-1, world-sleep-1, world-baker-1, world-florist-1, world-teacher-1, world-doctor-1, world-fashion-1, world-architect-1, world-engineer-1, world-scientist-1 | Music for Kidventure World (the map, the lift, bedtime and the jobs), made for this project in code (Python synth, no samples or outside recordings) | Ours (CC0) |
