@@ -949,6 +949,13 @@ ul {
   background-color: #A9D9FA;
 }
 
+/* On phones the Privacy tab would cover the games. Privacy is still in the menu and at the bottom of the page */
+@media (max-width: 620px), (max-height: 500px) {
+  .privacy-side-button {
+    display: none;
+  }
+}
+
 .privacy-background {
   position: fixed;
   inset: 0;
