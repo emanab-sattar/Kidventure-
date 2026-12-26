@@ -6,7 +6,7 @@
 const KEEP = 'kidventure-world-1';
 
 const FILES = [
-  'kidventure-world.html', 'index.html', 'adventures.css', 'adventures.js', 'inventors-lab.css',
+  'kidventure-world.html', 'index.html', 'mobile-app/app.css', 'mobile-app/app.js', 'mobile-app/icon-192.png', 'adventures.css', 'adventures.js', 'inventors-lab.css',
   'lab-hq-lines.js', 'lab-hq.js', 'loading-adventure.js', 'shared.js', 'styles.css', 'supabase-client.js',
   'town.js', 'world/animals.js', 'world/architect.css', 'world/architect.js', 'world/art.js', 'world/bakery.css',
   'world/bakery.js', 'world/clothes.js', 'world/desk.css', 'world/desk.js', 'world/doctor.css', 'world/doctor.js',

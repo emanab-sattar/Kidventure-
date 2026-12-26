@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Get the App | Kidventure</title>
+    <meta name="description" content="Install Kidventure on a phone or tablet." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <!-- Kidventure as an app on phones and tablets (folder mobile-app) -->
+    <link rel="manifest" href="./mobile-app/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./mobile-app/icon-180.png" />
+    <link rel="icon" type="image/png" href="./mobile-app/icon-192.png" />
+    <meta name="apple-mobile-web-app-title" content="Kidventure" />
+    <meta name="theme-color" content="#FFFCF7" />
+    <link rel="stylesheet" href="./mobile-app/app.css" />
+    <script src="./mobile-app/app.js"></script>
+  </head>
+  <body>
+    <div class="page-wrapper">
+      <div id="skip-link"></div>
+      <header id="site-header"></header>
+
+      <main id="main-content" class="page-content">
+        <div class="install-page">
+          <section class="install-top">
+            <img src="./mobile-app/icon-192.png" alt="The Kidventure app icon: Hoot the Owl" width="132" height="132" />
+            <div>
+              <h1>Get the Kidventure app</h1>
+              <p id="install-text">It takes less than a minute, and you don't need an app store.</p>
+              <button type="button" id="install-button" class="button button-yellow button-large" hidden>Install Kidventure</button>
+            </div>
+          </section>
+
+          <section class="install-code">
+            <img src="./mobile-app/install-code.svg" alt="A code that opens this page on a phone" />
+            <div>
+              <h2>Are you on a computer?</h2>
+              <p>Point the camera of your phone or tablet at this code. This page then opens there.</p>
+            </div>
+          </section>
+
+          <div class="install-ways">
+            <section class="install-way" id="way-apple">
+              <h2>iPhone and iPad</h2>
+              <ol>
+                <li><span>Open this page in <b>Safari</b>.</span></li>
+                <li><span>Tap the Share button <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M8 7l4-4 4 4M7.5 10.5H5V21h14V10.5h-2.5" /></svg>. On newer iPhones, tap the three dots first.</span></li>
+                <li><span>Scroll down and tap <b>Add to Home Screen</b>.</span></li>
+                <li><span>Tap <b>Add</b>. Hoot is now on your home screen.</span></li>
+              </ol>
+            </section>
+            <section class="install-way" id="way-android">
+              <h2>Android phone and tablet</h2>
+              <ol>
+                <li><span>Open this page in <b>Chrome</b>.</span></li>
+                <li><span>Tap the three dots <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="3.5" /></svg> at the top.</span></li>
+                <li><span>Tap <b>Add to Home screen</b> or <b>Install app</b>.</span></li>
+                <li><span>Tap <b>Install</b>. Hoot is now with your other apps.</span></li>
+              </ol>
+            </section>
+          </div>
+
+          <p class="install-note">
+            Did you open this page from a chat message? Then open it in Safari or Chrome first. The app needs internet to log in and for the AI games.
+          </p>
+        </div>
+      </main>
+
+      <footer id="site-footer"></footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+    <script src="./supabase-client.js"></script>
+    <script src="./shared.js"></script>
+    <script>
+      loadHeaderAndFooter('install');
+
+      var installButton = document.getElementById('install-button');
+      var installText = document.getElementById('install-text');
+
+      // Shows the way that fits this device first (only Apple's phones and tablets know navigator.standalone)
+      if (window.matchMedia('(pointer: coarse)').matches) {
+        document.getElementById('standalone' in navigator ? 'way-apple' : 'way-android').classList.add('is-mine');
+      }
+
+      // Android and computers can install with one tap
+      function showInstallButton() {
+        installButton.hidden = !kidventureApp.canInstall();
+      }
+      function showInstalled() {
+        installButton.hidden = true;
+        installText.textContent = 'Kidventure is installed! Close this page and open the app from its icon.';
+      }
+      installButton.onclick = async function () {
+        if (await kidventureApp.install()) showInstalled();
+        showInstallButton();
+      };
+      document.addEventListener('kidventure-can-install', showInstallButton);
+      document.addEventListener('kidventure-installed', showInstalled);
+      if (kidventureApp.isApp) installText.textContent = 'You are already using the app. Have fun!';
+      showInstallButton();
+    </script>
+  </body>
+</html>
