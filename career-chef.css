@@ -103,7 +103,6 @@
 /* the page: the same measures as the other jobs */
 * { box-sizing: border-box; }
 body { margin: 0; background: #FFFCF7; color: #514168; font: 700 17px/1.4 "Nunito", sans-serif; }
-main { max-width: 1240px; margin: 0 auto; padding: 14px 16px 20px; }
 .top { margin: 0 4px 10px; font: 600 24px/1.2 "Fredoka", sans-serif; }
 .story-play { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(320px, 1fr); gap: 16px; align-items: stretch; max-width: min(1240px, calc((100vh - 76px) * 2.16)); margin: 0 auto; }
 .story-side h2 { font: 600 17px/1.2 "Fredoka", sans-serif; margin: 0 0 8px; }
