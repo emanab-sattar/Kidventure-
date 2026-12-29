@@ -607,6 +607,13 @@
   }
 
   // Who is in the new story, and what the activity is.
+  // What is always true after the work with the hands, whatever the child chose
+  function doneBy(task) {
+    var n = (task.kids || []).map(function (id) { return NAMES[id]; });
+    return task.type === 'share' ? 'All ' + task.total + ' ' + task.item + 's are given out now, the way the child chose. Nobody shares them out again. Never say how many somebody has, or that somebody has none.' :
+      task.type === 'order' ? 'The child put ' + n.join(', ').replace(/, ([^,]*)$/, ' and $1') + ' in an order, and they were all asked in this order. Who comes first is decided. Never say who was first.' :
+        'The child picked two things from the room, and they are being used now. Never say which things.';
+  }
   function newPlot(place, age) {
     var kind = nextKind(place);
     var many = place === 'math-corner' ? (/\{B\}/.test(kind[1]) ? 2 : 1) : 4;
@@ -630,7 +637,7 @@
   function startPrompt(game, plot) {
     var place = root.TeacherScenes.places.filter(function (p) { return p.id === game.place; })[0], names = plot.cast.map(function (id) { return NAMES[id]; });
     var most = { '6-8': 10, '9-10': 15, '11-12': 22 }[game.age];
-    return HEADER + 'WRITE THE START OF A NEW STORY. It is about ' + LESSON[game.place] + '.\n\n' +
+    return BASE.seenFirst(HEADER + 'WRITE THE START OF A NEW STORY. It is about ' + LESSON[game.place] + '.\n\n' +
       'THE PROBLEM: ' + plot.problem + '\nWHAT THE TEACHER LEARNS: ' + plot.lesson + '\n' + skillText(game.place, game.age) + 'The problem gives the teacher a reason to use all three, but no sentence names a skill.\nTell exactly this problem, made real with a few details of your own: what the thing is, and why it matters to them today. Use ordinary things from a school day that every child knows. The simpler the story, the better.\n' +
       (game.told.length ? 'THE LAST NEW STORIES WERE ABOUT: ' + game.told.join(' / ') + '. This one must feel really different.\n' : '') +
       '\nWHO IS IN THE STORY: only ' + plot.cast.map(function (id) { return id + ' = ' + NAMES[id] + ' (' + (HE.indexOf(id) !== -1 ? 'he' : 'she') + ', ' + root.KidventureKids.list.filter(function (k) { return k.id === id; })[0].about + ')'; }).join('; ') + '. And Ms. Hannah, who tells it. No other names.\nThey all sit in ' + place.where.toLowerCase() + ' right now.\n' +
@@ -640,6 +647,7 @@
       'title: 2 to 4 words.\n' +
       'facts: 2 or 3 sentences for yourself. What really happened: who did what, how, and what each child wants now. There is one cause behind it all, and it could really happen in this room. The teacher finds this step by step.\n' +
       'why: that one cause, in one sentence. It is a small, human reason that nobody has said yet. The teacher can find it out by asking.\n' +
+      'key: the one word from "why" that gives the reason away. In the example below it is "smear". Nobody says this word before, and no field above tells what somebody thinks, believes or is afraid of.\n' +
       'issue: the problem as everyone in the room can see it, in one plain sentence of ' + most + ' words at most. It says what one child wants or does, and why this does not work for the others. A child who hears only this sentence can say what the problem is and who needs help. It does not tell the cause.\n' + BASE.LEFT +
       'scene: 3 sentences that Ms. Hannah says to the teacher who plays, one after the other. First what the children are doing, and with what. Then what went wrong, as someone in the room would see it. Then the issue, said to the teacher in a natural way. A child who hears only these three sentences knows everything that THE PROBLEM says, and nothing in them is about something else. Each one is one sentence of ' + most + ' words at most, tells something that the others do not, and says the names of the children it is about.\n' +
       'goals: 3 short steps towards "left" that the teacher should reach after the work with the hands. In order: what gets found out about it, what gets decided or done about it, and what shows that it is solved. After each one the story is in a new place.\n' +
@@ -647,7 +655,7 @@
       (plot.task.type === 'pick' ? 'items: 6 different things from the list. 3 of them could really help here in different ways, and 3 are less useful but not silly.\n' : '') +
       'props: at most 2 things from the list that this story is about, or an empty list.\nLIST: ' + root.TeacherScenes.props.filter(function (p) { return p.kind === 'small' && ((root.CareerProps || {})[p.id] || [])[4] !== 'room' && SMALL_PARTS.indexOf(p.id) === -1 && root.TeacherScenes.fits(p.id, game.age); }).map(function (p) { return p.id; }).join(', ') + '\n' +
       BASE.EXAMPLE + '\n' + BASE.WHOLE + CLEAR + 'LANGUAGE: ' + LANGUAGE[game.age] + '\nNo emojis. No exclamation marks unless someone is really excited. Never call the teacher "Teacher" or give them a name: say "you".\n' +
-      '\nReturn only JSON in this form:\n{"title":"","facts":"","why":"","issue":"","part":"","left":"","scene":["","",""],"goals":["","",""],"kids":[{"who":"' + plot.cast[0] + '","mood":"worried"}],' + (plot.task.type === 'pick' ? '"items":["","","","","",""],' : '') + '"props":[""]}';
+      '\nReturn only JSON in this form:\n{"title":"","facts":"","why":"","key":"","issue":"","part":"","left":"","scene":["","",""],"goals":["","",""],"kids":[{"who":"' + plot.cast[0] + '","mood":"worried"}],' + (plot.task.type === 'pick' ? '"items":["","","","","",""],' : '') + '"props":[""]}');
   }
 
   // Gives back a story that can be played, or null
@@ -951,7 +959,7 @@
     // Gemini writes the start. Our code picks the problem and checks what comes back.
     function write(me) {
       hush(); quiet(); me.busy = 'I’m thinking of a new story for you.'; me.problem = ''; show();
-      var began = Date.now(), plot, prompt, late = false;
+      var began = Date.now(), plot, prompt, late = false, spare = null; // spare = the first start, when it can be played and a better one takes too long
       // Two tries, each with another problem. Not longer than MAKE_MS, because then our own start is used.
       function one(again) {
         plot = newPlot(me.place, age); prompt = startPrompt(me, plot);
@@ -959,11 +967,11 @@
         return ask(prompt, '').then(function (r) {
           if (r.ok && r.data && Array.isArray(r.data.scene)) r.data.scene = r.data.scene.map(function (l) { return BASE.plain(l); });
           var made = r.ok ? checkStart(r.data, me, mine) : null;
-          if ((!made || BASE.told(r.data, mine.cast)) && again && !late && !/log in/i.test(r.error || '')) { var first = made ? { made: made, begun: prompt, kind: mine.kind, why: '', raw: r.data } : null; return one(false).then(function (second) { return second.made || !first ? second : first; }); }
+          if ((!made || BASE.told(r.data, mine.cast)) && again && !late && !/log in/i.test(r.error || '')) { var first = made ? { made: made, begun: prompt, kind: mine.kind, why: '', raw: r.data } : null; spare = first; return one(false).then(function (second) { return second.made || !first ? second : first; }); }
           return { made: made, begun: prompt, kind: mine.kind, why: r.ok ? 'Gemini answered, but the story could not be used.' : r.error, raw: r.data };
         });
       }
-      var slow = new Promise(function (done) { setTimeout(function () { late = true; done({ made: null, why: 'Gemini took too long.' }); }, MAKE_MS); });
+      var slow = new Promise(function (done) { setTimeout(function () { late = true; done(spare || { made: null, why: 'Gemini took too long.' }); }, MAKE_MS); });
       Promise.race([one(true), slow]).then(function (r) {
         if (!alive || game !== me) return;
         me.busy = ''; me.test = { gemini: Boolean(r.made), why: r.why, time: Date.now() - began, prompt: prompt, raw: r.raw };
@@ -973,7 +981,7 @@
         if (!r.made) { while (!plot.kind) plot = newPlot(me.place, age); r = { made: ownStart(me, plot), kind: plot.kind, begun: startPrompt(me, plot) }; r.raw = { title: r.made.title, facts: r.made.facts, why: r.made.secret, left: 'What is still open is the reason behind it, and what is good from now on.', scene: r.made.told, goals: r.made.steps }; }
         if (r.kind) remembered(r.kind);
         newTitles = newTitles.concat(r.made.title + ' (' + r.made.plan.steps[0][0] + ')').slice(-4);
-        me.made = r.made; if (r.made && r.raw && r.begun) { me.writing = BASE.writeWhole({ prompt: r.begun, data: r.raw, age: age, cast: r.made.cast, opens: true }).then(function (w) { me.whole = w; return w; }); } me.twist = r.made.secret; me.moods = Object.assign({}, r.made.moods); me.props = r.made.props; me.phase = 'show'; me.shown = 0;
+        me.made = r.made; if (r.made && r.raw && r.begun) { me.writing = BASE.writeWhole({ prompt: r.begun, data: Object.assign({ did: doneBy(r.made.task), job: r.made.task.job }, r.raw), age: age, cast: r.made.cast, opens: true }).then(function (w) { me.whole = w; return w; }); } me.twist = r.made.secret; me.moods = Object.assign({}, r.made.moods); me.props = r.made.props; me.phase = 'show'; me.shown = 0;
         me.cast = r.made.cast; me.seats = seated(me.place, me.cast, me.moods, me.props);
         scene.change({ people: { teacher: { mood: 'thinking' } } }, me.seats);
         if (me.inside) {   // the child is drawing on the board: do not take it away
