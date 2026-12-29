@@ -26,7 +26,7 @@
     'group-table': {
       about: 'Everyone wants the same thing. Find a fair way.',
       cast: ['kai', 'zuri', 'mika', 'ravi'],
-      facts: 'Adam, Zuri, Mika and Ravi sit at one table and make one big poster together. There is only one red marker. Adam had it first, and he was afraid that the others would spoil the house he drew. Now the poster is coloured.',
+      facts: 'Adam, Zuri, Mika and Ravi sit at one table and make one big poster together. There is only one red marker. Adam had it first, and he was afraid that the others would spoil the house he drew. Now the poster is colored.',
       steps: ['Notice who is left out and how each child feels.', 'Find out why Adam did not want to share.', 'Help the children make peace and include everyone.', 'Find a fair way to use the marker next time.'],
       twists: ['Ravi waits the longest, but he is too quiet to say so.', 'The house was Adam\'s idea, and nobody said so.', 'Zuri says she asked first, and Mika says that is not true.', 'Adam did not notice that anyone was waiting.', 'Mika gave up her turn to be kind, and now she is sad about it.']
     },
@@ -102,103 +102,103 @@
     'math-corner': {
       '6-8': {
         skill: 'Patience', rest: 'eight', kind: 'You stayed with Adam and tried to help him. That was kind!', more: 'When a friend is stuck, wait before you help. You can try it today!',
-        after: { same: ['kai|Oh! Both need the same number.', 'happy', 'kai:surprised:raise', 'try', 'You showed Adam a small one first. That made the big one easier!'] },
+        after: { same: ['kai|Oh! So both baskets need the same number of apples.', 'happy', 'kai:surprised:raise', 'try', 'You showed Adam a small one first. That made the big one easier!'] },
         q: {
-          'try': ['Now Adam looks at his own baskets. What will you do?', [
-            ['Wait and let him try', 'kai|This one has more. I can move one!', 'proud', 'kai:happy:cheer', 'eight', 'You were so patient with Adam! You gave him time, and he found it by himself.', { fair: 3 }],
-            ['Ask him what he sees', 'kai|4 here, and 2 there. Not the same!', 'happy', 'kai:surprised:raise', 'move', 'You asked Adam what he saw. That helped him find the problem by himself!'],
-            ['Move the apple for him', 'kai|Oh. I wanted to do it.', 'worried', 'kai:sad:down', 'sorry', ['Adam was sad, because he wanted to move the apple himself.', 'Give one small hint, and then wait.'], { fair: 3 }]]],
-          move: ['Adam sees it now. What will you do next?', [
-            ['Let him move the apple', 'kai|Three and three! They match!', 'proud', 'kai:proud:cheer', 'eight', 'You let Adam move the apple. He was proud, because he did it by himself!', { fair: 3 }],
-            ['Move the apple for him', 'kai|Oh. I wanted to do it.', 'worried', 'kai:sad:down', 'sorry', ['Adam was sad, because he wanted to move the apple himself.', 'Give one small hint, and then wait.'], { fair: 3 }],
-            ['Tell him to be quick', 'kai|Wait! Now I forgot.', 'worried', 'kai:worried:hold', 'slow', ['Adam had to be quick, so he forgot his idea.', 'Count to ten in your head before you say something.']]]],
+          'try': ['Now Adam looks at his own baskets. What do you do?', [
+            ['Wait and let him try', 'kai|This basket has more apples. I can move one!', 'proud', 'kai:happy:cheer', 'eight', 'You were so patient with Adam! You gave him time, and he found it by himself.', { fair: 3 }],
+            ['Ask him what he sees', 'kai|4 here, and 2 there. That’s not the same!', 'happy', 'kai:surprised:raise', 'move', 'You asked Adam what he saw. That helped him find the problem by himself!'],
+            ['Move the apple for him', 'kai|Oh. But I wanted to move it all by myself.', 'worried', 'kai:sad:down', 'sorry', ['Adam was sad, because he wanted to move the apple himself.', 'Give one small hint, and then wait.'], { fair: 3 }]]],
+          move: ['Adam sees it now. What do you do next?', [
+            ['Let him move the apple', 'kai|Three here, and three there! Now they’re the same!', 'proud', 'kai:proud:cheer', 'eight', 'You let Adam move the apple. He was proud, because he did it by himself!', { fair: 3 }],
+            ['Show him with your hands', 'kai|Oh. But I wanted to move it all by myself.', 'worried', 'kai:sad:down', 'sorry', ['Adam was sad, because he wanted to move the apple himself.', 'Give one small hint, and then wait.'], { fair: 3 }],
+            ['Ask him where it should go', 'kai|To the basket with 2! Look, now they’re the same!', 'happy', 'kai:happy:cheer', 'eight', 'You asked Adam where the apple should go. So he found the answer by himself!', { fair: 3 }]]],
           sorry: ['Adam looks sad. How can you make it better?', [
-            ['Give him a new one to try', 'kai|Can I? I will do it by myself!', 'happy', 'kai:happy:raise', 'eight', 'You saw that Adam was sad, and you gave him a new turn. Then he wanted to try again!'],
-            ['Say sorry to him', 'kai|It’s okay. Can I do the next one?', 'smile', 'kai:smile:down', 'eight', 'You said sorry to Adam. That was brave, and he felt better!'],
-            ['Tell him that it’s only an apple', 'kai|But I wanted to move it.', 'thinking', 'kai:sad:down', 'eight', ['Adam wanted to move it himself, and that was important to him.', 'When someone is sad, ask what they wanted.'], { again: true }]]],
-          slow: ['Adam forgot his idea. How can you help?', [
-            ['Sit with him and wait', 'kai|Oh, I know! I move this one.', 'happy', 'kai:happy:raise', 'eight', 'You sat with Adam and waited. That helped him find his idea again!', { fair: 3 }],
-            ['Say “Take your time”', 'kai|Okay. One, two, three. They match!', 'happy', 'kai:happy:cheer', 'eight', 'You told Adam to take his time. He was calm again, and then he found it!', { fair: 3 }],
-            ['Tell him what you would do', 'kai|That’s your idea. I had a different one.', 'thinking', 'kai:sad:down', 'eight', ['Adam heard your idea, but he was looking for his own.', 'Give someone time to find their own idea.'], { again: true }]]],
-          eight: ['Now he gets 8 apples. He is slow. What will you do?', [
-            ['Wait and smile', 'kai|Four and four! I did it!', 'proud', 'kai:proud:cheer', 'end', 'You waited, even when Adam was slow. He did it by himself, and he was so proud!', { fair: 4 }],
-            ['Give one small hint', 'kai|One here, one there. I can do this!', 'happy', 'kai:happy:raise', 'end', 'You gave Adam one small hint, and not the answer. That is what a good teacher does!', { fair: 4 }],
-            ['Finish it for him', 'kai|But I was nearly done.', 'worried', 'kai:sad:down', 'last', ['Adam was nearly done, and he wanted to do the last part himself.', 'When someone is slow, wait a little longer.'], { fair: 4 }]]],
-          last: ['He was so close! What will you do now?', [
-            ['Say sorry and let him try again', 'kai|Okay. This time I will do it all!', 'happy', 'kai:happy:raise', 'end', 'You said sorry and gave Adam one more try. That made him smile again!'],
-            ['Ask him to show you how', 'kai|Look! One here, and one there.', 'proud', 'kai:proud:raise', 'end', 'You asked Adam to show you how. Then he was the teacher, and he loved it!'],
-            ['Tell him that it’s done now', 'kai|But I didn’t finish it. You did.', 'thinking', 'kai:sad:down', 'end', ['The work was done, but Adam didn’t get to finish it.', 'Let someone do the last part themselves.'], { again: true }]]]
+            ['Give him a new one to try', 'kai|Can I? Okay, and this time I do it alone!', 'happy', 'kai:happy:raise', 'eight', 'You saw that Adam was sad, and you gave him a new turn. Then he wanted to try again!'],
+            ['Say sorry to him', 'kai|It’s okay. Can I do the next one by myself?', 'smile', 'kai:smile:down', 'eight', 'You said sorry to Adam. That was brave, and he felt better!'],
+            ['Tell him that it’s only an apple', 'kai|But I wanted to move it. It was my turn!', 'thinking', 'kai:sad:down', 'eight', ['Adam wanted to move it himself, and that was important to him.', 'When someone is sad, ask what they wanted.'], { again: true }]]],
+          eight: ['Now he gets 8 apples. He is slow. What do you do?', [
+            ['Wait and smile', 'kai|Four here, and four there! I did it all alone!', 'proud', 'kai:proud:cheer', 'big', 'You waited, even when Adam was slow. He did it by himself, and he was so proud!', { fair: 4 }],
+            ['Give one small hint', 'kai|One here, and one there. Now I know how it works!', 'happy', 'kai:happy:raise', 'big', 'You gave Adam one small hint, and not the answer. That is what a good teacher does!', { fair: 4 }],
+            ['Finish it for him', 'kai|But I was nearly done! I only had one more apple.', 'worried', 'kai:sad:down', 'last', ['Adam was nearly done, and he wanted to do the last part himself.', 'When someone is slow, wait a little longer.'], { fair: 4 }]]],
+          last: ['He was so close! What do you do now?', [
+            ['Say sorry and let him try again', 'kai|Okay. This time I’ll move all the apples by myself!', 'happy', 'kai:happy:raise', 'big', 'You said sorry and gave Adam one more try. That made him smile again!'],
+            ['Ask him to show you how', 'kai|Look! You put one here, and then one there.', 'proud', 'kai:proud:raise', 'big', 'You asked Adam to show you how. Then he was the teacher, and he loved it!'],
+            ['Tell him that it’s done now', 'kai|But I didn’t finish it. You did the last part.', 'thinking', 'kai:sad:down', 'big', ['The work was done, but Adam didn’t get to finish it.', 'Let someone do the last part themselves.'], { again: true }]]],
+          big: ['Now Adam wants to try 20 apples! What do you do?', [
+            ['Start with 10 and see', 'kai|Five and five! That was easy. Now I want the big one!', 'happy', 'kai:happy:raise', 'end', 'You let Adam start with 10 apples. So the big one didn’t scare him.'],
+            ['Ask how he wants to start', 'kai|One here, and one there, until all of them are gone!', 'proud', 'kai:proud:cheer', 'end', 'You asked Adam how he wants to start, and he had his own plan!'],
+            ['Say that it’s too hard for him', 'kai|Too hard? But I didn’t even try it yet.', 'worried', 'kai:sad:down', 'bigger', ['Adam wanted to try, and he heard that he couldn’t do it.', 'Let someone try first. Then you can still help.']]]],
+          bigger: ['Adam puts his apples away. What do you do now?', [
+            ['Say sorry and get 20 apples', 'kai|All for me? Okay! One here, and one there!', 'happy', 'kai:happy:raise', 'end', 'You said sorry, and Adam got to try the big one after all.'],
+            ['Do it together with him', 'kai|You take one, and then I take one! This is fun!', 'happy', 'kai:happy:cheer', 'end', 'You did the big one together with Adam. So he dared to try it.'],
+            ['Tell him to try it next year', 'kai|Next year? But I want to try it now!', 'thinking', 'kai:sad:down', 'end', ['Adam still wanted to try it today, and he couldn’t.', 'When someone wants to learn, give them a chance.'], { again: true }]]]
         }
       },
       '9-10': {
         skill: 'Patience', rest: 'next', kind: 'You stayed with Adam, even when he wanted to leave. That takes patience.', more: 'Next time a friend gets something wrong, ask how they worked it out. You’ll learn how they think.',
-        after: { saw: ['kai|Oh. More slices, so each one is smaller. Can I go now?', 'smile', 'kai:surprised:down', 'go', 'You showed Adam the pizzas and didn’t just tell him he was wrong. So he could see it with his own eyes.'] },
+        after: { saw: ['kai|Oh. There are more slices, so each one is smaller. Can I go now?', 'smile', 'kai:surprised:down', 'go', 'You showed Adam the pizzas and didn’t just tell him he was wrong. So he could see it with his own eyes.'] },
         q: {
           go: ['He sees it, but he’s already looking at the door. What now?', [
             ['Ask him to explain it to you', 'kai|If more people share, everyone gets less. So 1/3 is smaller!', 'proud', 'kai:happy:raise', 'next', 'You asked Adam to explain it in his own words. That’s how you both knew he really understood.'],
-            ['Give him a rule and let him go', 'kai|Big number, small slice. Okay, bye!', 'thinking', 'kai:smile:down', 'back', ['Adam learned a rule, but he didn’t know why it was true.', 'Ask someone to explain the idea in their own words.']],
-            ['Tell him to sit still and listen', 'kai|I was listening! You don’t have to be so strict.', 'worried', 'kai:cross:down', 'strict', ['Adam felt that he was in trouble, so he got angry.', 'When someone wants to leave, ask what is on their mind.']]]],
+            ['Give him a rule and let him go', 'kai|Big number, small slice. Okay, I’ll remember that. Bye!', 'thinking', 'kai:smile:down', 'back', ['Adam learned a rule, but he didn’t know why it was true.', 'Ask someone to explain the idea in their own words.']],
+            ['Ask him for one last example', 'kai|One more? Okay. A cake for 2, or a cake for 5. With 2, I get more!', 'happy', 'kai:thinking:chin', 'next', 'You asked Adam for one example of his own. That showed both of you that he understood it.']]],
           back: ['Five minutes later he’s back, and he’s confused again. What do you do?', [
             ['Ask which part got mixed up', 'kai|I know the rule, but I forgot why. It’s about the slices, right?', 'happy', 'kai:thinking:chin', 'next', 'You asked Adam which part was hard, and you didn’t make him feel bad for coming back. That’s real patience.'],
-            ['Say the rule again, slower', 'kai|I know the words. I just don’t get them.', 'thinking', 'kai:confused:chin', 'words', ['Adam didn’t understand the words the first time, or the second time.', 'If words don’t work, show a picture.']],
-            ['Say that he knew it before', 'kai|I know. But now I don’t, and I can’t say why.', 'thinking', 'kai:confused:chin', 'next', ['Adam knew that already, but he still couldn’t explain it.', 'Ask which part is hard now.'], { again: true }]]],
-          words: ['The words don’t help him. What could?', [
-            ['Go back to the pizzas', 'kai|Right, more slices means smaller slices. Now I remember!', 'happy', 'kai:happy:raise', 'next', 'You went back to the pizzas when the words didn’t work. That made it clear for Adam.'],
-            ['Let him draw it', 'kai|One pizza for three people. Okay, that’s a small slice!', 'happy', 'kai:happy:raise', 'next', 'You let Adam draw it himself. Doing it with his own hands helped him understand.'],
-            ['Say it again, but slower', 'kai|I can hear you. I just don’t get what it means.', 'thinking', 'kai:confused:down', 'next', ['Adam could hear the words, but they still didn’t help him.', 'Try something that he can see or draw.'], { again: true }]]],
-          strict: ['Adam folds his arms. How do you fix this?', [
-            ['Say sorry and ask what’s wrong', 'kai|My friends are outside. I don’t want to miss the whole game.', 'smile', 'kai:worried:hold', 'next', 'You said sorry and asked Adam what was wrong. Then he told you the real reason.'],
-            ['Agree on one more, then he can go', 'kai|Just one more? Okay, deal.', 'happy', 'kai:smile:down', 'next', 'You and Adam agreed on one more question. So he could learn and still play.'],
-            ['Promise him more time tomorrow', 'kai|But my friends are outside now, not tomorrow.', 'thinking', 'kai:worried:hold', 'next', ['Adam wanted to play now, so tomorrow didn’t help him.', 'Ask what someone wants, and then find a deal.'], { again: true }]]],
+            ['Look at the pizzas again with him', 'kai|Oh, right! There are more slices, so each one is smaller. That’s why!', 'happy', 'kai:happy:raise', 'next', 'You looked at the pizzas again with Adam. The picture helped him more than the rule.'],
+            ['Say that he knew it before', 'kai|I knew it before, but now I’m mixed up again. And I can’t say why.', 'thinking', 'kai:confused:chin', 'next', ['Adam knew that already, but he still couldn’t explain it.', 'Ask which part is hard now.'], { again: true }]]],
           next: ['One more to try: 1/4 or 1/5? He’s thinking. What do you do?', [
-            ['Stay quiet and wait', 'kai|1/4 is bigger! I didn’t even need the pizza this time.', 'proud', 'kai:proud:cheer', 'end', 'You stayed quiet while Adam was thinking, and that’s harder than it sounds. He worked it out all by himself!'],
-            ['Ask how he would cut the pizzas', 'kai|Five slices are tiny. So 1/4 is bigger!', 'happy', 'kai:happy:raise', 'end', 'You asked Adam how he would cut the pizzas. That was just enough help for him to find the answer.'],
-            ['Tell him, so he can go and play', 'kai|Thanks. But now I don’t know if I can do it.', 'worried', 'kai:worried:hold', 'own', ['Adam heard the answer, but he didn’t find out if he could do it himself.', 'When someone is thinking, wait a bit longer.']]]],
+            ['Stay quiet and wait', 'kai|1/4 is bigger! I didn’t even need the pizza this time.', 'proud', 'kai:proud:cheer', 'sure', 'You stayed quiet while Adam was thinking, and that’s harder than it sounds. He worked it out all by himself!'],
+            ['Ask how he would cut the pizzas', 'kai|If I cut it into five, the slices are really small. So 1/4 is bigger!', 'happy', 'kai:happy:raise', 'sure', 'You asked Adam how he would cut the pizzas. That was just enough help for him to find the answer.'],
+            ['Tell him, so he can go and play', 'kai|Okay, thanks. But now I don’t know if I can do it alone.', 'worried', 'kai:worried:hold', 'own', ['Adam heard the answer, but he didn’t find out if he could do it himself.', 'When someone is thinking, wait a bit longer.']]]],
           own: ['He isn’t running outside. He’s still looking at the board. What now?', [
-            ['Give him a new one to try', 'kai|1/3 or 1/6? It’s 1/3! Okay, now I can go.', 'proud', 'kai:proud:cheer', 'end', 'You noticed that Adam wanted to try, and you gave him another chance. He left feeling proud.'],
-            ['Ask if he wants to stay or go', 'kai|Stay. I want to know if I really get it.', 'happy', 'kai:smile:raise', 'end', 'You let Adam choose for himself. He stayed because he wanted to, and that’s the best reason to learn.'],
-            ['Tell him to go and play now', 'kai|But I’m not done. I still want to know if I get it.', 'thinking', 'kai:sad:down', 'end', ['Adam wanted to know if he got it, and then he had to stop.', 'Ask what someone wants before you decide.'], { again: true }]]]
+            ['Give him a new one to try', 'kai|1/3 or 1/6? That’s easy, it’s 1/3! Okay, now I can go and play.', 'proud', 'kai:proud:cheer', 'sure', 'You noticed that Adam wanted to try, and you gave him another chance. He left feeling proud.'],
+            ['Ask if he wants to stay or go', 'kai|I want to stay a bit. I want to know if I really get it.', 'happy', 'kai:smile:raise', 'sure', 'You let Adam choose for himself. He stayed because he wanted to, and that’s the best reason to learn.'],
+            ['Tell him to go and play now', 'kai|But I’m not done yet. I still want to know if I get it.', 'thinking', 'kai:sad:down', 'sure', ['Adam wanted to know if he got it, and then he had to stop.', 'Ask what someone wants before you decide.'], { again: true }]]],
+          sure: ['At the door, Adam says, “But I was so sure about my rule.” What do you tell him?', [
+            ['Good that you checked it yourself', 'kai|Yeah! Next time I’ll look at the slices first, and then I’ll be sure.', 'happy', 'kai:happy:raise', 'end', 'You told Adam that checking was a good idea. Now he knows what to do when he’s not sure.'],
+            ['I mix things up sometimes, too', 'kai|You too? But you’re a teacher! Okay, then it’s not so bad.', 'smile', 'kai:surprised:down', 'end', 'You told Adam that you make mistakes, too. So he didn’t have to feel bad about his.'],
+            ['You should have asked me first', 'kai|But I didn’t know that it was wrong. So how could I ask?', 'worried', 'kai:sad:down', 'sureFix', ['Adam couldn’t ask, because he didn’t know that his rule was wrong.', 'Say what someone can do next time.']]]],
+          sureFix: ['Adam isn’t smiling anymore. What do you say now?', [
+            ['I’m sorry. Your idea made sense', 'kai|Right? 3 is bigger than 2. It just doesn’t work with slices.', 'smile', 'kai:smile:down', 'end', 'You said sorry, and you saw why Adam had thought that. So he felt smart again.'],
+            ['What would you tell a friend?', 'kai|I’d say: look at the slices first. Then you can see it!', 'happy', 'kai:happy:raise', 'end', 'You asked Adam what he would tell a friend. So he said the most important thing himself.'],
+            ['Don’t think about it anymore', 'kai|I can’t just stop. Now I feel silly because of my rule.', 'thinking', 'kai:sad:down', 'end', ['Adam still felt silly because of his rule.', 'Talk about what was good in someone’s idea.'], { again: true }]]]
         }
       },
       '11-12': {
         skill: 'Patience', rest: 'talk', kind: 'You had two places to be at once, and you kept trying to help Adam. That’s not easy.', more: 'Try this with someone you know: show them the first step, then let them do the rest.',
         after: {
-          step: ['kai|Wait, don’t tell me. I think I know how the rest goes.', 'happy', 'kai:thinking:chin', 'class', 'You showed Adam one step and then stopped. That left something for him to work out on his own.'],
-          all: ['kai|So it’s 5. But I only watched you do it.', 'thinking', 'kai:worried:hold', 'watched', ['The puzzle was solved, but there was nothing left for Adam to try.', 'Show the first step, and then stop.']]
+          step: ['kai|Wait, don’t tell me the rest. I think I know how it goes on.', 'happy', 'kai:thinking:chin', 'class', 'You showed Adam one step and then stopped. That left something for him to work out on his own.'],
+          all: ['kai|So there are 5 in the bag. But I only watched you do it.', 'thinking', 'kai:worried:hold', 'watched', ['The puzzle was solved, but there was nothing left for Adam to try.', 'Show the first step, and then stop.']]
         },
         q: {
           watched: ['He has the answer, but he doesn’t look happy about it. What do you do?', [
-            ['Set up a new puzzle for him', 'kai|A bag and 2 apples, against 6. Okay, give me a minute.', 'smile', 'kai:thinking:chin', 'class', 'You noticed that Adam wanted to do it himself, and you gave him a new puzzle. That’s a good way to fix it.'],
-            ['Ask him to explain what you did', 'kai|You took the same off both sides. Can I try one now?', 'happy', 'kai:surprised:raise', 'class', 'You asked Adam to explain the puzzle to you. That helped him to really understand it.'],
-            ['Give him a harder puzzle', 'kai|Harder? I don’t even get this one yet.', 'thinking', 'kai:worried:hold', 'class', ['Adam didn’t understand this puzzle yet, so a harder one was too much.', 'Make sure that the first step is clear.'], { again: true }]]],
+            ['Set up a new puzzle for him', 'kai|A bag and 2 apples on one side, and 6 on the other. Okay, give me a minute.', 'smile', 'kai:thinking:chin', 'class', 'You noticed that Adam wanted to do it himself, and you gave him a new puzzle. That’s a good way to fix it.'],
+            ['Ask him to explain what you did', 'kai|You took the same number of apples off both sides. Can I try one now?', 'happy', 'kai:surprised:raise', 'class', 'You asked Adam to explain the puzzle to you. That helped him to really understand it.'],
+            ['Give him a harder puzzle', 'kai|A harder one? But I don’t even understand this one yet.', 'thinking', 'kai:worried:hold', 'class', ['Adam didn’t understand this puzzle yet, so a harder one was too much.', 'Make sure that the first step is clear.'], { again: true }]]],
           'class': ['It’s getting loud next door, and Adam needs more time. What now?', [
-            ['Give the class a job, then come back', 'kai|You came back. I thought you’d stay with them.', 'happy', 'kai:surprised:hold', 'wait', 'You gave the class something to do and still came back to Adam. Nobody was forgotten.'],
-            ['Tell Adam to hurry up', 'kai|Never mind. Just go, everyone’s waiting for you.', 'worried', 'kai:sad:down', 'gaveup', ['Adam only heard that he was too slow, so he gave up.', 'When there isn’t much time, say when you’ll be back.']],
-            ['Stay with him and let them wait', 'kai|They’re so loud. That’s because of me, isn’t it?', 'thinking', 'kai:worried:hold', 'fault', ['The class had nothing to do and got loud. Adam thought that was his fault.', 'Give the others something to do first.']]]],
+            ['Give the class a job, then come back', 'kai|Oh, you came back! I thought you’d stay with the others now.', 'happy', 'kai:surprised:hold', 'wait', 'You gave the class something to do and still came back to Adam. Nobody was forgotten.'],
+            ['Tell Adam to hurry up', 'kai|Never mind. Just go to the others, everyone’s waiting for you anyway.', 'worried', 'kai:sad:down', 'gaveup', ['Adam only heard that he was too slow, so he gave up.', 'When there isn’t much time, say when you’ll be back.']],
+            ['Let two children help the class', 'kai|Those two are really good at that. Okay, then back to the bag.', 'smile', 'kai:smile:chin', 'wait', 'You let two children help the class. So the others had help, and you had time for Adam.']]],
           gaveup: ['Adam has stopped working. What do you say?', [
-            ['“I was stressed. It wasn’t about you.”', 'kai|Okay. Then can I have two more minutes?', 'smile', 'kai:smile:hold', 'wait', 'You told Adam the truth about how you felt. He stopped blaming himself and tried again.'],
-            ['“Take your time. I’ll check on them.”', 'kai|You’ll come back though, right?', 'smile', 'kai:worried:hold', 'wait', 'You gave Adam time without leaving him alone with it. He knew that you’d be back.'],
-            ['“Come on, it’s not that hard.”', 'kai|It’s not hard? Then why can’t I do it?', 'thinking', 'kai:sad:down', 'wait', ['Adam heard that it isn’t hard, so he felt even worse.', 'Say that it’s okay when something is hard.'], { again: true }]]],
-          fault: ['It isn’t his fault. What do you do?', [
-            ['Give the class a job, then sit down again', 'kai|It’s quiet now. Okay, where was I?', 'happy', 'kai:smile:chin', 'wait', 'You gave the class a job and came back to Adam. That solved both problems at once.'],
-            ['Say the class is your job, not his', 'kai|So I only have to think about the apples? Good.', 'smile', 'kai:smile:down', 'wait', 'You took the worry off Adam’s shoulders. After that he could think about the puzzle again.'],
-            ['Ask the class to be quiet', 'kai|They’re quiet. But now they’re all looking at me.', 'thinking', 'kai:worried:hold', 'wait', ['The class was quiet, but now everyone looked at Adam.', 'Give the class a job. Then nobody has to wait for Adam.'], { again: true }]]],
+            ['I was stressed. It wasn’t about you.', 'kai|Oh, okay. I thought it was because of me. Can I have two more minutes?', 'smile', 'kai:smile:hold', 'wait', 'You told Adam the truth about how you felt. He stopped blaming himself and tried again.'],
+            ['Take your time. I’ll check on them.', 'kai|Okay, then I’ll keep trying. But you’ll come back, right?', 'smile', 'kai:worried:hold', 'wait', 'You gave Adam time without leaving him alone with it. He knew that you’d be back.'],
+            ['Come on, it’s not that hard.', 'kai|If it’s not that hard, then why can’t I do it?', 'thinking', 'kai:sad:down', 'wait', ['Adam heard that it isn’t hard, so he felt even worse.', 'Say that it’s okay when something is hard.'], { again: true }]]],
           wait: ['Adam is nearly there, but he’s slow. How do you help?', [
-            ['Stay close and say nothing', 'kai|Got it. And I actually know why it works.', 'proud', 'kai:proud:cheer', 'talk', 'You stayed close and didn’t say a word, and that’s harder than helping. Adam got there by himself.'],
-            ['Leave him a hint and check later', 'kai|It took me ages, but I got it. By myself.', 'proud', 'kai:proud:hold', 'talk', 'You left Adam a hint and let him do the rest. So he could say that he did it himself.'],
-            ['Do the last bit for him', 'kai|I was just about to do that part.', 'worried', 'kai:sad:down', 'last', ['Adam had worked hard for the last part, and then somebody else did it.', 'When someone is almost done, wait.']]]],
+            ['Stay close and say nothing', 'kai|I’ve got it! And this time, I didn’t guess. I really know why it works.', 'proud', 'kai:proud:cheer', 'talk', 'You stayed close and didn’t say a word, and that’s harder than helping. Adam got there by himself.'],
+            ['Leave him a hint and check later', 'kai|It took me a long time, but I found it out all by myself.', 'proud', 'kai:proud:hold', 'talk', 'You left Adam a hint and let him do the rest. So he could say that he did it himself.'],
+            ['Do the last bit for him', 'kai|Oh. I was just about to do that part myself.', 'worried', 'kai:sad:down', 'last', ['Adam had worked hard for the last part, and then somebody else did it.', 'When someone is almost done, wait.']]]],
           last: ['That was his part. What now?', [
-            ['Admit that you jumped in too early', 'kai|It’s fine. Let me do the next one, though.', 'smile', 'kai:smile:down', 'talk', 'You told Adam that you helped him too early. He trusted you more after that.'],
-            ['Let him check your answer', 'kai|Hang on. Yes, it’s right. I would have got that.', 'smile', 'kai:thinking:chin', 'talk', 'You let Adam check your work. That gave him a part in it again.'],
-            ['Tell him that he was so close', 'kai|Close, yeah. But I didn’t finish it.', 'thinking', 'kai:sad:down', 'talk', ['Adam wanted to finish the puzzle, so being close didn’t help.', 'Let someone do the last part themselves.'], { again: true }]]],
+            ['Admit that you jumped in too early', 'kai|It’s okay. But let me do the next one alone, please.', 'smile', 'kai:smile:down', 'talk', 'You told Adam that you helped him too early. He trusted you more after that.'],
+            ['Let him check your answer', 'kai|Hang on. Yes, that’s right. I think I would have found that, too.', 'smile', 'kai:thinking:chin', 'talk', 'You let Adam check your work. That gave him a part in it again.'],
+            ['Tell him that he was so close', 'kai|Yes, I was close. But I wanted to finish it, and now it’s done.', 'thinking', 'kai:sad:down', 'talk', ['Adam wanted to finish the puzzle, so being close didn’t help.', 'Let someone do the last part themselves.'], { again: true }]]],
           talk: ['On the way out he says, “I always make everyone wait.” What do you tell him?', [
-            ['“Everyone needs more time sometimes.”', 'kai|Even you? Okay. That helps, actually.', 'proud', 'kai:smile:hold', 'end', 'You told Adam that everyone needs more time sometimes. He stopped feeling like the only one.'],
-            ['“What would make it easier for you?”', 'kai|Maybe I could start a bit before the others do.', 'happy', 'kai:thinking:chin', 'end', 'You asked Adam what would help him. It turned out that he had a good idea of his own.'],
-            ['“Try to be quicker next time.”', 'kai|Then next time I’ll just say I’m done.', 'worried', 'kai:sad:down', 'hide', ['Adam thought that being slow is bad, so he wanted to hide it.', 'Tell people that it’s okay to be slow.']]]],
+            ['Everyone needs more time sometimes.', 'kai|Even you sometimes? Okay. It really helps to know that.', 'proud', 'kai:smile:hold', 'end', 'You told Adam that everyone needs more time sometimes. He stopped feeling like the only one.'],
+            ['What would make it easier for you?', 'kai|Maybe I could start a bit before the others. Then nobody has to wait.', 'happy', 'kai:thinking:chin', 'end', 'You asked Adam what would help him. It turned out that he had a good idea of his own.'],
+            ['Try to be quicker next time.', 'kai|Okay. Then next time, I’ll just say that I’m done, even if I’m not.', 'worried', 'kai:sad:down', 'hide', ['Adam thought that being slow is bad, so he wanted to hide it.', 'Tell people that it’s okay to be slow.']]]],
           hide: ['That’s not what you wanted. What do you say?', [
-            ['“I’d rather wait than have you pretend.”', 'kai|Really? Okay. Then I’ll tell you.', 'proud', 'kai:smile:hold', 'end', 'You made it safe for Adam to tell you the truth. Now he’ll ask when he needs help.'],
-            ['“That came out wrong. Slow is fine.”', 'kai|Okay. Can I ask you sooner next time?', 'happy', 'kai:smile:raise', 'end', 'You told Adam that being slow is fine after all. So he felt okay about asking for help.'],
-            ['“Then ask a friend next time.”', 'kai|So I shouldn’t ask you? Okay.', 'thinking', 'kai:sad:down', 'end', ['Adam thought that he can’t ask you for help anymore.', 'Tell people that they can always ask you.'], { again: true }]]]
+            ['I’d rather wait than have you pretend.', 'kai|Really? Okay. Then I’ll tell you when I need more time.', 'proud', 'kai:smile:hold', 'end', 'You made it safe for Adam to tell you the truth. Now he’ll ask when he needs help.'],
+            ['That came out wrong. Slow is fine.', 'kai|Okay, that’s good. Can I ask you a bit sooner next time?', 'happy', 'kai:smile:raise', 'end', 'You told Adam that being slow is fine after all. So he felt okay about asking for help.'],
+            ['Then ask a friend next time.', 'kai|So I shouldn’t ask you anymore? Okay. Then I won’t.', 'thinking', 'kai:sad:down', 'end', ['Adam thought that he can’t ask you for help anymore.', 'Tell people that they can always ask you.'], { again: true }]]]
         }
       }
     },
@@ -206,235 +206,274 @@
       '6-8': {
         skill: 'Fairness', rest: 'rule', kind: 'You wanted to be fair to all four children. That is hard, and you tried!', more: 'Look for the quiet child who is waiting. You can do that at home and at school!',
         after: {
-          all: ['kai|It looks different now. I liked it before.', 'thinking', 'kai:sad:down:- zuri:happy mika:happy ravi:happy', 'quiet', 'You gave every child a turn. That was fair, and nobody was left out!'],
-          left: ['@|Everyone had a turn, but not me.', 'worried', 'kai:smile:down:- zuri:smile mika:smile ravi:smile @:sad:down', 'left', ['@name waited, but didn’t get a turn.', 'Look for the child who is still waiting.']]
+          all: ['kai|The poster looks different now. I liked my house before.', 'thinking', 'kai:sad:down:- zuri:happy mika:happy ravi:happy', 'quiet', 'You gave every child a turn. That was fair, and nobody was left out!'],
+          left: ['@|Everyone colored a part of the poster, but not me.', 'worried', 'kai:smile:down:- zuri:smile mika:smile ravi:smile @:sad:down', 'left', ['@name waited, but didn’t get a turn.', 'Look for the child who is still waiting.']]
         },
         q: {
           left: ['The poster is done. How can you make it right?', [
-            ['Let @name add a big sun', '@|Yes! I will make it red and round!', 'happy', '@:happy:cheer', 'quiet', 'You let @name add a big sun, so nobody was left out. That was very fair!'],
-            ['Say sorry to @name', '@|It’s okay. Can I go first next time?', 'smile', '@:smile:down', 'quiet', 'You said sorry to @name. That was brave, and it helped!'],
-            ['Say “Maybe next time”', '@|You always say that.', 'worried', '@:sad:down', 'still', ['“Maybe next time” didn’t help @name today.', 'Do one small thing right now to make it fair.']]]],
-          still: ['@name is still sad. What will you do now?', [
-            ['Make a new part to color', '@|A red sun! I can do that!', 'happy', '@:happy:cheer', 'quiet', 'You made a new part to color. Then @name got a turn too!'],
-            ['Ask @name what would help', '@|I want to pick the next color.', 'happy', '@:smile:raise', 'quiet', 'You asked @name what would help. That was kind, and it worked!'],
-            ['Say that the poster is pretty', '@|Yes. But I didn’t color anything.', 'thinking', '@:sad:down', 'quiet', ['@name still didn’t get a turn, and nice words didn’t change that.', 'Find something that @name can do now.'], { again: true }]]],
-          quiet: ['Adam doesn’t like the new colors. What will you do?', [
-            ['Ask him why', 'kai|The house was my idea. Nobody said so.', 'happy', 'kai:sad:down', 'idea', 'You asked Adam why he was sad. Then he could tell you what was wrong!'],
-            ['Show him a nice part', 'kai|Oh! The kite does look good.', 'happy', 'kai:smile:down', 'rule', 'You showed Adam a nice part of the poster. That made him feel better!'],
-            ['Tell him to stop it', 'kai|But I’m not being bad. I’m sad.', 'worried', 'kai:sad:down', 'sad', ['Adam was sad, and nobody asked him why.', 'Ask “What is wrong?” Then listen.']]]],
+            ['Let @name add a big sun', '@|Yes, a sun! I’ll make it really big and red!', 'happy', '@:happy:cheer', 'quiet', 'You let @name add a big sun, so nobody was left out. That was very fair!'],
+            ['Say sorry to @name', '@|It’s okay. But can I go first the next time?', 'smile', '@:smile:down', 'quiet', 'You said sorry to @name. That was brave, and it helped!'],
+            ['Say “Maybe next time”', '@|You always say that. And then it’s never my turn.', 'worried', '@:sad:down', 'still', ['“Maybe next time” didn’t help @name today.', 'Do one small thing right now to make it fair.']]]],
+          still: ['@name is still sad. What do you do now?', [
+            ['Make a new part to color', '@|Can I make a red sun? I can do that!', 'happy', '@:happy:cheer', 'quiet', 'You made a new part to color. Then @name got a turn too!'],
+            ['Ask @name what would help', '@|I want to pick the next color. Can it be red?', 'happy', '@:smile:raise', 'quiet', 'You asked @name what would help. That was kind, and it worked!'],
+            ['Say that the poster is pretty', '@|Yes, it is. But I didn’t color any of it.', 'thinking', '@:sad:down', 'quiet', ['@name still didn’t get a turn, and nice words didn’t change that.', 'Find something that @name can do now.'], { again: true }]]],
+          quiet: ['But Adam still looks sad about the poster. What do you do?', [
+            ['Ask him why', 'kai|The house was my idea, and nobody said that.', 'happy', 'kai:sad:down', 'idea', 'You asked Adam why he was sad. Then he could tell you what was wrong!'],
+            ['Show him a nice part', 'kai|Oh! The kite does look good up there in the sky.', 'happy', 'kai:smile:down', 'rule', 'You showed Adam a nice part of the poster. That made him feel better!'],
+            ['Tell him to stop it', 'kai|But I’m not doing anything bad. I’m only sad.', 'worried', 'kai:sad:down', 'sad', ['Adam was sad, and nobody asked him why.', 'Ask “What is wrong?” Then listen.']]]],
           sad: ['Adam is still sad. How can you help?', [
-            ['Ask him what is wrong', 'kai|The house was my idea. Nobody said so.', 'thinking', 'kai:sad:hold', 'idea', 'You asked Adam what was wrong, and you listened. That helped a lot!'],
-            ['Sit next to him', 'kai|Thanks. I just liked it before.', 'smile', 'kai:smile:down', 'rule', 'You sat next to Adam when he was sad. Sometimes that is the best help!'],
-            ['Tell him to smile again', 'kai|But I don’t feel like it.', 'thinking', 'kai:sad:down', 'rule', ['Adam was still sad, and nobody knew why.', 'Ask “What is wrong?” Then listen.'], { again: true }]]],
-          idea: ['The house was Adam’s idea. What will you do?', [
-            ['Say thank you for his idea', 'kai|You’re welcome! Now I like it more.', 'happy', 'kai:happy:cheer', 'rule', 'You said thank you to Adam for his idea. He felt seen, and he was happy to share!'],
-            ['Let him name the poster', 'kai|I call it “Our House”!', 'happy', 'kai:happy:cheer', 'rule', 'You let Adam name the poster. He picked a name for everyone!'],
-            ['Say that you all had ideas', 'kai|But the house was my idea.', 'thinking', 'kai:sad:down', 'rule', ['The house was Adam’s idea, and nobody said that.', 'Say who had the idea.'], { again: true }]]],
+            ['Ask him what is wrong', 'kai|The house was my idea, and nobody said that.', 'thinking', 'kai:sad:hold', 'idea', 'You asked Adam what was wrong, and you listened. That helped a lot!'],
+            ['Sit next to him', 'kai|Thanks. I just liked my house the way it was before.', 'smile', 'kai:smile:down', 'rule', 'You sat next to Adam when he was sad. Sometimes that is the best help!'],
+            ['Tell him to smile again', 'kai|But I can’t smile now. I still feel sad.', 'thinking', 'kai:sad:down', 'rule', ['Adam was still sad, and nobody knew why.', 'Ask “What is wrong?” Then listen.'], { again: true }]]],
+          idea: ['The house was Adam’s idea. What do you do?', [
+            ['Say thank you for his idea', 'kai|You’re welcome! Now I like our poster a lot more.', 'happy', 'kai:happy:cheer', 'rule', 'You said thank you to Adam for his idea. He felt seen, and he was happy to share!'],
+            ['Let him name the poster', 'kai|Then I call it “Our House,” because we all made it!', 'happy', 'kai:happy:cheer', 'rule', 'You let Adam name the poster. He picked a name for everyone!'],
+            ['Say that you all had ideas', 'kai|But the house was my idea. That’s the biggest part!', 'thinking', 'kai:sad:down', 'rule', ['The house was Adam’s idea, and nobody said that.', 'Say who had the idea.'], { again: true }]]],
           rule: ['Tomorrow there is one red marker again. What is fair?', [
-            ['Use a sand timer', 'mika|When the sand stops, we swap!', 'happy', 'kai:smile:down zuri:happy mika:happy:raise ravi:happy', 'end', 'You used a sand timer to take turns. Now nobody has to fight for the marker!', { props: [{ item: 'sandTimer', spot: 'table-3' }] }],
-            ['Let the class make a rule', 'zuri|One part each. Then pass it on!', 'proud', 'kai:smile:down zuri:proud:raise mika:happy ravi:happy', 'end', 'You let the children make a rule for the marker. It is easy to follow your own rule!'],
-            ['The first one can keep it', 'ravi|But I’m never the first one.', 'worried', 'ravi:sad:down', 'first', ['Ravi is quiet, so he would never be the first one to get the marker.', 'Ask yourself if a rule is fair for the quiet ones too.']]]],
+            ['Use a sand timer', 'mika|When the sand stops, we give the marker to someone else!', 'happy', 'kai:smile:down zuri:happy mika:happy:raise ravi:happy', 'end', 'You used a sand timer to take turns. Now nobody has to fight for the marker!', { props: [{ item: 'sandTimer', spot: 'table-3' }] }],
+            ['Let the class make a rule', 'zuri|Everybody colors one part, and then you pass it on!', 'proud', 'kai:smile:down zuri:proud:raise mika:happy ravi:happy', 'end', 'You let the children make a rule for the marker. It is easy to follow your own rule!'],
+            ['The first one can keep it', 'ravi|But I’m never the first one. So I never get it!', 'worried', 'ravi:sad:down', 'first', ['Ravi is quiet, so he would never be the first one to get the marker.', 'Ask yourself if a rule is fair for the quiet ones too.']]]],
           first: ['Ravi looks sad. What else can you try?', [
-            ['Ask Ravi for an idea', 'ravi|We can write a list of names!', 'proud', 'ravi:happy:raise zuri:smile mika:smile', 'end', 'You asked Ravi, the quiet one. He had a great idea!'],
-            ['Take turns with a timer', 'ravi|Then I get a turn too!', 'happy', 'ravi:happy:cheer zuri:smile mika:smile', 'end', 'You changed the rule so that it was fair for Ravi. That was a big help!', { props: [{ item: 'sandTimer', spot: 'table-3' }] }],
-            ['Tell Ravi to be quicker', 'ravi|I tried! The others are always quicker.', 'thinking', 'ravi:sad:down', 'end', ['Ravi tried to be quick, but he still didn’t get a turn.', 'Find a rule where everyone gets a turn.'], { again: true }]]]
+            ['Ask Ravi for an idea', 'ravi|We can write a list with all the names on it!', 'proud', 'ravi:happy:raise zuri:smile mika:smile', 'end', 'You asked Ravi, the quiet one. He had a great idea!'],
+            ['Take turns with a timer', 'ravi|Yes! Then I get a turn with the red marker too!', 'happy', 'ravi:happy:cheer zuri:smile mika:smile', 'end', 'You changed the rule so that it was fair for Ravi. That was a big help!', { props: [{ item: 'sandTimer', spot: 'table-3' }] }],
+            ['Tell Ravi to be quicker', 'ravi|I tried that! But the others are always quicker than me.', 'thinking', 'ravi:sad:down', 'end', ['Ravi tried to be quick, but he still didn’t get a turn.', 'Find a rule where everyone gets a turn.'], { again: true }]]]
         }
       },
       '9-10': {
         skill: 'Fairness', rest: 'next', kind: 'You tried to be fair to four people at once, and you didn’t give up.', more: 'Next time you make something with friends, talk about who gets what before you start.',
         after: {
           fair: ['zuri|Some for the idea, and more for the work. I’m okay with that.', 'happy', 'kai:smile:down zuri:smile:down mika:smile:down ravi:smile', 'quiet', 'You thought about Adam’s idea and about Zuri’s work. That’s why they could both say yes.'],
-          same: ['zuri|The same for everyone? But I sold half the cups.', 'thinking', 'kai:smile:down zuri:worried:down mika:smile:down ravi:smile', 'point'],
-          work: ['kai|It only goes by the cups? But the stand was my idea.', 'thinking', 'kai:worried:hold zuri:smile:down mika:smile:down ravi:smile', 'point'],
-          most: ['zuri|Adam gets more than me? I sold the most.', 'thinking', 'kai:smile:down zuri:cross:down mika:worried ravi:thinking', 'point'],
-          little: ['@|I don’t get it. Why do I get so little?', 'worried', 'kai:smile:down zuri:smile:down mika:smile:down ravi:smile @:sad:down', 'little', ['@name helped too, but got very few coins, and nobody said why.', 'Think about what each person did, and tell them your reasons.']]
+          same: ['zuri|Everyone gets the same? But I sold half of all the cups!', 'thinking', 'kai:smile:down zuri:worried:down mika:smile:down ravi:smile', 'point'],
+          work: ['kai|So it’s only about the cups? But the stand was my idea.', 'thinking', 'kai:worried:hold zuri:smile:down mika:smile:down ravi:smile', 'point'],
+          most: ['zuri|Adam gets more than me? But I sold the most cups!', 'thinking', 'kai:smile:down zuri:cross:down mika:worried ravi:thinking', 'point'],
+          little: ['@|I don’t understand it. Why do I get so much less than the others?', 'worried', 'kai:smile:down zuri:smile:down mika:smile:down ravi:smile @:sad:down', 'little', ['@name helped too, but got very few coins, and nobody said why.', 'Think about what each person did, and tell them your reasons.']]
         },
         q: {
           little: ['@name is upset about the coins. What do you do?', [
             AGAIN,
             ['Ask @name what would be fair', '@|Not the same for everyone. I just want it to make sense.', 'smile', '@:thinking:down', 'point', 'You asked @name what would be fair and really listened. That calmed things down.'],
-            ['Say that life isn’t always fair', '@|That’s not a reason.', 'worried', '@:cross:down', 'reason', ['@name still didn’t know the reason, and only felt worse.', 'When someone asks why, give them a real reason.']]]],
+            ['Say that life isn’t always fair', '@|That’s not a reason. I want to know why it’s like that.', 'worried', '@:cross:down', 'reason', ['@name still didn’t know the reason, and only felt worse.', 'When someone asks why, give them a real reason.']]]],
           reason: ['@name wants a real answer. What do you do?', [
-            ['Explain how you decided', '@|Okay. I don’t love it, but now I get it.', 'smile', '@:smile:down', 'quiet', 'You explained your reasons honestly. @name could accept it, because it made sense.'],
+            ['Explain how you decided', '@|Okay. I don’t love it, but now I know why you did it.', 'smile', '@:smile:down', 'quiet', 'You explained your reasons honestly. @name could accept it, because it made sense.'],
             AGAIN,
-            ['Say that a teacher has to decide', '@|I know. But that’s not a reason.', 'thinking', '@:sad:down', 'quiet', ['@name knew that you decided, but still didn’t know why.', 'When someone asks why, give them a real reason.'], { again: true }]]],
+            ['Say that a teacher has to decide', '@|I know that. But it still doesn’t tell me why I get less.', 'thinking', '@:sad:down', 'quiet', ['@name knew that you decided, but still didn’t know why.', 'When someone asks why, give them a real reason.'], { again: true }]]],
           point: ['Not everyone is happy with this. What do you do now?', [
             ['Let Adam and Zuri both explain', 'zuri|He had the idea, and I did the work. We needed both.', 'proud', 'kai:smile:down zuri:smile:raise mika:smile ravi:smile', 'quiet', 'You listened to both Adam and Zuri, and that takes real patience. They calmed down because of you.'],
             AGAIN,
-            ['Tell them to stop arguing', 'kai|Fine. But nobody asked me what I think.', 'worried', 'kai:cross:down zuri:cross:down mika:worried', 'argue', ['The arguing stopped, but nobody had listened to Adam.', 'Let each person tell their side before you decide.']]]],
+            ['Tell them to stop arguing', 'kai|Fine, then I’ll stop. But nobody asked me what I think.', 'worried', 'kai:cross:down zuri:cross:down mika:worried', 'argue', ['The arguing stopped, but nobody had listened to Adam.', 'Let each person tell their side before you decide.']]]],
           argue: ['It’s quiet now, but nobody looks happy. What do you do?', [
-            ['Let each of them tell their side', 'kai|I wanted someone to say it was a good idea. That’s all.', 'happy', 'kai:smile:hold zuri:thinking:down mika:smile', 'quiet', 'You let each child tell their side. Then you found out what Adam really wanted.'],
+            ['Let each of them tell their side', 'kai|I just wanted someone to say that the stand was a good idea.', 'happy', 'kai:smile:hold zuri:thinking:down mika:smile', 'quiet', 'You let each child tell their side. Then you found out what Adam really wanted.'],
             AGAIN,
-            ['Ask them to shake hands', 'kai|Okay. But I’m still upset.', 'thinking', 'kai:worried:hold', 'quiet', ['They shook hands, but they were still upset.', 'Ask each person what happened.'], { again: true }]]],
+            ['Ask them to shake hands', 'kai|Okay, we shook hands. But I’m still upset about the coins.', 'thinking', 'kai:worried:hold', 'quiet', ['They shook hands, but they were still upset.', 'Ask each person what happened.'], { again: true }]]],
           quiet: ['The coins are shared, and it’s quiet. What do you do now?', [
             ['Ask everyone how they feel', 'zuri|A bit tired. I wish someone had helped me carry the cups.', 'thinking', 'zuri:sad:hold kai:surprised:down mika:thinking ravi:thinking', 'help', 'You asked everyone how they felt, and not only the loud ones. That’s how you found out about Zuri.'],
-            ['Ask Mika and Ravi what they think', 'mika|I’m okay with it. Thanks for asking us too.', 'happy', 'mika:happy:raise ravi:smile kai:smile zuri:smile', 'next', 'You asked Mika and Ravi too, and not only the two who argued. They felt that they counted.'],
-            ['Say “Good, all done” and leave', 'zuri|I guess so.', 'worried', 'zuri:sad:down', 'guess', ['Zuri wasn’t really okay, and nobody asked her.', 'When someone says “I guess so,” ask one more time.']]]],
+            ['Ask Mika and Ravi what they think', 'mika|I’m okay with it. It’s nice that you ask us, too.', 'happy', 'mika:happy:raise ravi:smile kai:smile zuri:smile', 'next', 'You asked Mika and Ravi too, and not only the two who argued. They felt that they counted.'],
+            ['Say “Good, all done” and leave', 'zuri|I guess so. Can I put the coins away now?', 'worried', 'zuri:sad:down', 'guess', ['Zuri wasn’t really okay, and nobody asked her.', 'When someone says “I guess so,” ask one more time.']]]],
           guess: ['That didn’t sound like a yes. What do you do?', [
-            ['Ask Zuri what’s wrong', 'zuri|I’m tired. I wish someone had helped me carry the cups.', 'thinking', 'zuri:sad:hold kai:surprised:down', 'help', 'You heard that Zuri wasn’t okay, and you asked again. Not everyone would notice that.'],
-            ['Tell her that she worked hard', 'zuri|I did! Thanks for noticing.', 'happy', 'zuri:happy:down', 'next', 'You told Zuri that you saw how hard she worked. That meant more to her than the coins.'],
-            ['Say “Good!” and go on', 'zuri|I only said I guess so.', 'thinking', 'zuri:sad:down', 'help', ['Zuri wasn’t really okay, and nobody asked her why.', 'When someone doesn’t sound happy, ask one more time.'], { again: true }]]],
+            ['Ask Zuri what’s wrong', 'zuri|I’m just tired. I wish someone had helped me carry the cups.', 'thinking', 'zuri:sad:hold kai:surprised:down', 'help', 'You heard that Zuri wasn’t okay, and you asked again. Not everyone would notice that.'],
+            ['Tell her that she worked hard', 'zuri|I did! My arms still hurt. Thank you for seeing that.', 'happy', 'zuri:happy:down', 'next', 'You told Zuri that you saw how hard she worked. That meant more to her than the coins.'],
+            ['Say “Good!” and go on', 'zuri|I only said “I guess so.” I carried all the cups alone today!', 'thinking', 'zuri:sad:down', 'help', ['Zuri wasn’t really okay, and nobody asked her why.', 'When someone doesn’t sound happy, ask one more time.'], { again: true }]]],
           help: ['Zuri carried all the cups alone. What do you do?', [
-            ['Ask the others how they can help', 'ravi|I’ll carry the cups next time.', 'proud', 'ravi:happy:raise zuri:smile:down kai:smile mika:smile', 'next', 'You let the others find a way to help Zuri. Ravi had an answer straight away.'],
-            ['Thank her in front of everyone', 'zuri|Thanks. That feels even better than the coins.', 'happy', 'zuri:happy:down kai:smile mika:smile ravi:smile', 'next', 'You thanked Zuri in front of everyone. She stopped feeling that nobody saw her work.'],
-            ['Say that she should have asked', 'zuri|I did ask. Nobody heard me.', 'thinking', 'zuri:sad:down', 'next', ['Zuri did ask for help, but it sounded like it was her fault.', 'Ask what would have helped, and plan it for next time.'], { again: true }]]],
+            ['Ask the others how they can help', 'ravi|Oh, I didn’t see that. I’ll help you carry them next time!', 'proud', 'ravi:happy:raise zuri:smile:down kai:smile mika:smile', 'next', 'You let the others find a way to help Zuri. Ravi had an answer right away.'],
+            ['Thank her in front of everyone', 'zuri|Thank you. That feels even better than getting more coins.', 'happy', 'zuri:happy:down kai:smile mika:smile ravi:smile', 'next', 'You thanked Zuri in front of everyone. She stopped feeling that nobody saw her work.'],
+            ['Say that she should have asked', 'zuri|But I did ask! Nobody heard me, because it was so loud.', 'thinking', 'zuri:sad:down', 'next', ['Zuri did ask for help, but it sounded like it was her fault.', 'Ask what would have helped, and plan it for next time.'], { again: true }]]],
           next: ['They want to do the stand again. What should they do first?', [
             ['Agree about the coins', 'kai|So we decide first, and then we sell. Deal!', 'proud', 'kai:happy:raise zuri:happy:down mika:happy:down ravi:happy', 'end', 'You helped the children agree about the coins before they start. So they won’t argue next time.'],
             ['Share out the jobs', 'ravi|I’ll count the money. I’m good at that!', 'happy', 'ravi:happy:raise zuri:happy:down mika:smile:down kai:smile:down', 'end', 'You shared out the jobs for the lemonade stand. Now nobody has to do most of the work alone.'],
-            ['Just start, it’ll be fine', 'mika|That’s what we said last time.', 'worried', 'mika:worried:hold zuri:worried:down', 'again', ['Nobody talked about the coins before the next lemonade stand.', 'Agree on the rules before you start.']]]],
+            ['Just start, it’ll be fine', 'mika|That’s what we said last time. And then we all had a fight.', 'worried', 'mika:worried:hold zuri:worried:down', 'again', ['Nobody talked about the coins before the next lemonade stand.', 'Agree on the rules before you start.']]]],
           again: ['Mika is right. What do you do?', [
             ['Let Mika start the talk', 'mika|Okay. First question: what happens to the coins?', 'proud', 'mika:proud:raise zuri:smile:down kai:smile ravi:smile', 'end', 'You listened to Mika, who is usually quiet. She knew exactly what to talk about.'],
-            ['Write down a plan together', 'zuri|Good. Then nobody has to fight about it.', 'happy', 'zuri:happy:down kai:smile mika:smile ravi:smile', 'end', 'You wrote down a plan with the children. Now everyone knows what’s fair.'],
+            ['Write down a plan together', 'zuri|Good idea. Then it’s on paper, and nobody has to fight about it.', 'happy', 'zuri:happy:down kai:smile mika:smile ravi:smile', 'end', 'You wrote down a plan with the children. Now everyone knows what’s fair.'],
             ['Ask them to be nice next time', 'mika|We want to be nice. But who gets how many coins?', 'thinking', 'mika:thinking:down', 'end', ['Everyone wants to be nice, but nobody knows how to share the coins.', 'Agree on the rules before you start.'], { again: true }]]]
         }
       },
       '11-12': {
         skill: 'Fairness', rest: 'next', kind: 'There was no perfect answer here, and you kept looking for a fair one.', more: 'If you see someone being left out because of money, find a quiet way to help. They’ll remember it.',
         after: {
-          all: ['kai|I got 2, and Ravi got 4? How come?', 'thinking', 'kai:surprised:down zuri:thinking:down mika:thinking ravi:worried:hold', 'why', 'You noticed that the same for everyone would leave Ravi behind, and not everyone would have seen that. Because of you, they can all go.'],
-          'short': ['@|I don’t think I’ll come. It’s fine.', 'worried', 'kai:smile:down zuri:smile:down mika:thinking ravi:worried @:sad:down', 'stay', ['@name didn’t have enough for the ticket, and didn’t want to say so.', 'Ask if a plan works for everyone.']]
+          all: ['kai|I got 2 coins, and Ravi got 4? Why does he get more than me?', 'thinking', 'kai:surprised:down zuri:thinking:down mika:thinking ravi:worried:hold', 'why', 'You noticed that the same for everyone would leave Ravi behind, and not everyone would have seen that. Because of you, they can all go.'],
+          'short': ['@|I don’t think I’ll come on the trip. But it’s fine, really.', 'worried', 'kai:smile:down zuri:smile:down mika:thinking ravi:worried @:sad:down', 'stay', ['@name didn’t have enough for the ticket, and didn’t want to say so.', 'Ask if a plan works for everyone.']]
         },
         q: {
           stay: ['@name says it’s fine, but you know it isn’t. What do you do?', [
-            ['Talk to @name alone', '@|I don’t have enough. Please don’t tell the others.', 'thinking', '@:worried:hold', 'alone', 'You talked to @name in private. That made it safe to tell you the truth.'],
+            ['Talk to @name alone', '@|I don’t have enough coins for the ticket. Please don’t tell the others about it.', 'thinking', '@:worried:hold', 'alone', 'You talked to @name in private. That made it safe to tell you the truth.'],
             AGAIN,
-            ['Ask about it in front of everyone', '@|It’s nothing. Can we talk about something else?', 'worried', '@:sad:down kai:surprised:down mika:worried', 'public', ['Everyone was listening, so @name didn’t want to tell you the real reason.', 'If something might be private, talk to that person alone.']]]],
+            ['Ask about it in front of everyone', '@|It’s nothing, okay? Can we please talk about something else now?', 'worried', '@:sad:down kai:surprised:down mika:worried', 'public', ['Everyone was listening, so @name didn’t want to tell you the real reason.', 'If something might be private, talk to that person alone.']]]],
           alone: ['Now you know the real reason. What do you do?', [
             AGAIN,
-            ['Pay for all the tickets together', 'mika|So we put all our coins in one pot, and we all go.', 'proud', 'mika:happy:raise kai:happy:down zuri:thinking:down ravi:smile:down', 'zuri', 'You put all the coins in one pot. So everyone can go, and nobody has to say how much they have.'],
-            ['Give a tip for saving coins', '@|I already try. There’s just not much left.', 'thinking', '@:sad:down', 'zuri', ['@name was already saving, so a tip didn’t help.', 'Ask how you can help, and listen first.'], { again: true }]]],
+            ['Pay for all the tickets together', 'mika|So we put all our coins in one pot, and then everyone can go?', 'proud', 'mika:happy:raise kai:happy:down zuri:thinking:down ravi:smile:down', 'zuri', 'You put all the coins in one pot. So everyone can go, and nobody has to say how much they have.'],
+            ['Give a tip for saving coins', '@|I already try, but there’s just not much left. Could we all put our coins in one pot?', 'thinking', '@:sad:down', 'zuri', ['@name was already saving, so a tip didn’t help.', 'Ask how you can help, and listen first.'], { again: true }]]],
           'public': ['That was awkward. How do you help @name now?', [
-            ['Change the subject and talk later', '@|Thanks for not asking again in there. I don’t have enough.', 'thinking', '@:worried:hold kai:smile mika:smile', 'alone', 'You stopped asking @name in front of everyone. Later, @name trusted you enough to tell you.'],
-            ['Say that you’ll find a quiet way', '@|Okay. Just don’t make a big thing out of it.', 'smile', '@:worried:hold kai:smile mika:smile', 'alone', 'You promised to help in a quiet way. So @name could say yes to your help.'],
-            ['Say that it’s not a big deal', '@|For me it is. Can we go on, please?', 'thinking', '@:sad:down', 'alone', ['It was a big deal for @name, and everyone was still looking.', 'Talk about it later, when nobody else is listening.'], { again: true }]]],
+            ['Change the subject and talk later', '@|Thanks for not asking me again in front of the others. I don’t have enough coins.', 'thinking', '@:worried:hold kai:smile mika:smile', 'alone', 'You stopped asking @name in front of everyone. Later, @name trusted you enough to tell you.'],
+            ['Say that you’ll find a quiet way', '@|Okay, thank you. Just don’t make a big thing out of it, please.', 'smile', '@:worried:hold kai:smile mika:smile', 'alone', 'You promised to help in a quiet way. So @name could say yes to your help.'],
+            ['Say that it’s not a big deal', '@|For me, it is a big deal. Can we talk about something else, please?', 'thinking', '@:sad:down', 'alone', ['It was a big deal for @name, and everyone was still looking.', 'Talk about it later, when nobody else is listening.'], { again: true }]]],
           why: ['Adam wants to know why it isn’t the same. What do you tell the class?', [
-            ['“Everyone got what they need to go.”', 'mika|So we all go. That’s the point, isn’t it?', 'proud', 'mika:smile:raise kai:smile:down zuri:thinking ravi:smile:down', 'zuri', 'You told the truth without giving away Ravi’s secret. That’s hard to do, and you did it.'],
-            ['“Ravi only had 1 coin.”', 'ravi|Now everyone’s looking at me.', 'worried', 'ravi:sad:hold kai:surprised:down mika:worried zuri:worried', 'told', ['The others found out how little Ravi had, and that embarrassed him.', 'If something might be private, talk to that person alone.']],
-            ['“Because I said so.”', 'zuri|So it’s a secret? Did somebody do something wrong?', 'worried', 'zuri:worried:down kai:confused mika:confused ravi:worried:hold', 'rumour', ['The class didn’t know the reason, so they started guessing.', 'Say why you did something, but keep a secret safe.']]]],
+            ['Everyone got what they need to go.', 'mika|So nobody has to stay home. That’s what we all wanted, isn’t it?', 'proud', 'mika:smile:raise kai:smile:down zuri:thinking ravi:smile:down', 'zuri', 'You told the truth without giving away Ravi’s secret. That’s hard to do, and you did it.'],
+            ['Ravi only had 1 coin.', 'ravi|Now everyone knows it, and they’re all looking at me.', 'worried', 'ravi:sad:hold kai:surprised:down mika:worried zuri:worried', 'told', ['The others found out how little Ravi had, and that embarrassed him.', 'If something might be private, talk to that person alone.']],
+            ['I want all of us to go together.', 'kai|Me too! The trip wouldn’t be any fun if somebody had to stay home.', 'happy', 'kai:smile:down mika:smile zuri:thinking ravi:smile:down', 'zuri', 'You told the class what matters: that everyone goes. And nobody heard about Ravi’s coins.']]],
           told: ['You can’t take it back now. What do you do?', [
-            ['Say sorry to Ravi, on his own', 'ravi|It’s okay. I just wish you’d asked me first.', 'smile', 'ravi:worried:down kai:smile mika:smile zuri:thinking', 'zuri', 'You said sorry to Ravi when nobody else was listening. So he knew that you cared.'],
-            ['Say that it can happen to anyone', 'kai|True. I was short last month, actually.', 'happy', 'kai:smile:hold ravi:smile:down mika:smile zuri:thinking', 'zuri', 'You showed the class that it can happen to anyone. After that, Ravi wasn’t alone with it.'],
-            ['Ask everyone to forget it', 'ravi|They can’t just forget it. They’re all looking at me.', 'thinking', 'ravi:sad:down', 'zuri', ['Nobody can forget a secret that easily, so Ravi felt worse.', 'Say sorry to the person first.'], { again: true }]]],
-          rumour: ['Now they’re guessing. How do you stop it?', [
-            ['“Nobody did anything wrong. We all go.”', 'mika|Okay. That’s all I wanted to know.', 'smile', 'mika:smile:down kai:smile zuri:thinking ravi:smile:down', 'zuri', 'You told the class that nobody did anything wrong. So the guessing stopped, and Ravi’s secret was safe.'],
-            ['“A ticket is 5. Now everyone has 5.”', 'kai|Oh, so it’s about the ticket. Fine.', 'happy', 'kai:smile:down mika:smile zuri:thinking ravi:smile:down', 'zuri', 'You told the class what a ticket costs, but you didn’t say any names. That was honest and kind.'],
-            ['“I can’t tell you who it is.”', 'mika|So there is someone! Who?', 'thinking', 'mika:surprised:raise', 'zuri', ['Now the class knew that there was a secret, so they guessed even more.', 'Say what everyone can know, and don’t make it a secret.'], { again: true }]]],
+            ['Say sorry to Ravi, on his own', 'ravi|It’s okay. I just wish you’d asked me before you told everyone.', 'smile', 'ravi:worried:down kai:smile mika:smile zuri:thinking', 'zuri', 'You said sorry to Ravi when nobody else was listening. So he knew that you cared.'],
+            ['Say that it can happen to anyone', 'kai|That’s true. Last month, I didn’t have enough for the movies, either.', 'happy', 'kai:smile:hold ravi:smile:down mika:smile zuri:thinking', 'zuri', 'You showed the class that it can happen to anyone. After that, Ravi wasn’t alone with it.'],
+            ['Ask everyone to forget it', 'ravi|They can’t just forget it. Look, they’re still looking at me.', 'thinking', 'ravi:sad:down', 'zuri', ['Nobody can forget a secret that easily, so Ravi felt worse.', 'Say sorry to the person first.'], { again: true }]]],
           zuri: ['Zuri saved up for weeks, and now everyone gets to go. What do you say to her?', [
-            ['Tell her you know she saved up', 'zuri|Thanks. I don’t mind so much now that you’ve said it.', 'proud', 'zuri:smile:hold kai:smile mika:smile ravi:smile', 'next', 'You noticed Zuri, who gave something up without complaining. She just needed someone to see it.'],
-            ['Ask her what fair means to her', 'zuri|Not that we all get the same. That we all get to go.', 'happy', 'zuri:smile:raise ravi:happy:down kai:smile mika:smile', 'next', 'You asked Zuri what she thought was fair. She found the answer herself, and she meant it.'],
-            ['Say that life isn’t always fair', 'zuri|So saving up was a waste of time?', 'worried', 'zuri:cross:down mika:worried', 'waste', ['Zuri worked hard to save her coins, and she felt that nobody cared.', 'Tell people that you see what they gave up.']]]],
+            ['Tell her you know she saved up', 'zuri|Thank you. It’s easier to share when somebody sees how long I saved.', 'proud', 'zuri:smile:hold kai:smile mika:smile ravi:smile', 'next', 'You noticed Zuri, who gave something up without complaining. She just needed someone to see it.'],
+            ['Ask her what fair means to her', 'zuri|I think it’s not that we all get the same. It’s that we all get to go.', 'happy', 'zuri:smile:raise ravi:happy:down kai:smile mika:smile', 'next', 'You asked Zuri what she thought was fair. She found the answer herself, and she meant it.'],
+            ['Say that life isn’t always fair', 'zuri|So I saved up for all those weeks, and it was for nothing?', 'worried', 'zuri:cross:down mika:worried', 'waste', ['Zuri worked hard to save her coins, and she felt that nobody cared.', 'Tell people that you see what they gave up.']]]],
           waste: ['That came out wrong. What do you say now?', [
-            ['“No. You did well, and I saw it.”', 'zuri|Okay. I just wanted someone to say it.', 'smile', 'zuri:smile:hold', 'next', 'You told Zuri that you saw how well she saved her coins. That was all she needed.'],
-            ['“You’re right to be annoyed.”', 'zuri|A bit, yeah. But I’m glad we’re all going.', 'smile', 'zuri:smile:down mika:smile', 'next', 'You let Zuri be annoyed and didn’t argue. Then she could be happy for the others too.'],
-            ['“It was only a few coins.”', 'zuri|Not for me. I worked hard for them.', 'thinking', 'zuri:sad:down', 'next', ['For Zuri, they were more than a few coins.', 'Tell people that you see what they gave up.'], { again: true }]]],
+            ['No. You did well, and I saw it.', 'zuri|Okay. I just wanted someone to see that it wasn’t easy.', 'smile', 'zuri:smile:hold', 'next', 'You told Zuri that you saw how well she saved her coins. That was all she needed.'],
+            ['You’re right to be annoyed.', 'zuri|Yes, I am a little. But I’m also glad that we’re all going.', 'smile', 'zuri:smile:down mika:smile', 'next', 'You let Zuri be annoyed and didn’t argue. Then she could be happy for the others too.'],
+            ['It was only a few coins.', 'zuri|Not for me. I helped my neighbor every Saturday to get those coins.', 'thinking', 'zuri:sad:down', 'next', ['For Zuri, they were more than a few coins.', 'Tell people that you see what they gave up.'], { again: true }]]],
           next: ['There will be another trip next year. What would you change?', [
-            ['Let people ask for help in private', 'ravi|A note in a box would be easier than saying it.', 'proud', 'ravi:happy:down kai:smile zuri:smile mika:smile', 'end', 'You found a way to ask for help without being embarrassed. That will help people you don’t even know about.', { props: [{ item: 'feedbackBox', spot: 'table-3' }] }],
-            ['Start saving together, in one pot', 'kai|Then nobody has to count who has what.', 'happy', 'kai:happy:raise ravi:smile:down zuri:smile mika:smile', 'end', 'You had the idea to save together in one pot. So nobody has to feel left out.'],
-            ['Only take people who can pay', 'mika|Then it isn’t really a class trip.', 'worried', 'mika:cross:down ravi:sad:down', 'pay', ['With that rule, someone like Ravi would stay home every time.', 'Think of the person that a rule is hardest for.']]]],
+            ['Let people ask for help in private', 'ravi|We could put a note in a box. That’s easier than saying it.', 'proud', 'ravi:happy:down kai:smile zuri:smile mika:smile', 'end', 'You found a way to ask for help without being embarrassed. That will help people you don’t even know about.', { props: [{ item: 'feedbackBox', spot: 'table-3' }] }],
+            ['Start saving together, in one pot', 'kai|Then it’s our trip money, and nobody has to know who gave how much.', 'happy', 'kai:happy:raise ravi:smile:down zuri:smile mika:smile', 'end', 'You had the idea to save together in one pot. So nobody has to feel left out.'],
+            ['Only take people who can pay', 'mika|But then some of us stay home, and it isn’t really a class trip.', 'worried', 'mika:cross:down ravi:sad:down', 'pay', ['With that rule, someone like Ravi would stay home every time.', 'Think of the person that a rule is hardest for.']]]],
           pay: ['Mika has a point. What else could work?', [
-            ['Ask the class for ideas', 'zuri|We could sell lemonade and pay for everyone.', 'proud', 'zuri:happy:raise mika:happy:down ravi:smile:down kai:smile', 'end', 'You asked the class how everyone can come on the trip. Together, they found a way.'],
-            ['Start saving earlier, together', 'ravi|One coin a week? I can do that.', 'happy', 'ravi:happy:down mika:smile:down kai:smile zuri:smile', 'end', 'You had the idea to save one coin a week. Ravi can do that too.'],
-            ['Let people pay a bit later', 'mika|But what if someone doesn’t have it later, either?', 'thinking', 'mika:thinking:down', 'end', ['Someone who doesn’t have enough today may not have it later, either.', 'Look for a way that works for everyone.'], { again: true }]]]
+            ['Ask the class for ideas', 'zuri|We could sell lemonade again, and use the coins to pay for everyone.', 'proud', 'zuri:happy:raise mika:happy:down ravi:smile:down kai:smile', 'end', 'You asked the class how everyone can come on the trip. Together, they found a way.'],
+            ['Start saving earlier, together', 'ravi|So we each save one coin a week? I think I can do that.', 'happy', 'ravi:happy:down mika:smile:down kai:smile zuri:smile', 'end', 'You had the idea to save one coin a week. Ravi can do that too.'],
+            ['Let people pay a bit later', 'mika|But what if someone doesn’t have enough later, either? Then it’s the same problem again.', 'thinking', 'mika:thinking:down', 'end', ['Someone who doesn’t have enough today may not have it later, either.', 'Look for a way that works for everyone.'], { again: true }]]]
         }
       }
     },
     classroom: {
       '6-8': {
         skill: 'Creativity', rest: 'new', kind: 'You wanted your class to understand, and you kept trying!', more: 'When words are too hard, try a picture or a game. You can do that with a friend!',
-        after: { grown: ['mika|Oh! Now I know what the words mean!', 'happy', 'kai:confused:down isla:happy mika:happy:raise malik:smile', 'check', 'You showed a real plant and not only words. The class woke up and watched!'] },
+        after: { grown: ['mika|Oh! Now I know what all the hard words mean!', 'happy', 'kai:confused:down isla:happy mika:happy:raise malik:smile', 'check', 'You showed a real plant and not only words. The class woke up and watched!'] },
         q: {
-          check: ['Adam still looks lost. What will you do?', [
-            ['Ask him which part is hard', 'kai|What does the water do?', 'happy', 'kai:confused:raise', 'water', 'You asked Adam which part was hard. Now you know how to help him!'],
-            ['Say it again, but louder', 'kai|I can hear you. I don’t get it.', 'worried', 'kai:sad:down', 'loud', ['Adam could hear you, but the words were still too hard for him.', 'If words don’t work, try a picture or a game.']],
-            ['Ask the class “Is it clear?”', 'isla|Yes! Can we go?', 'thinking', 'isla:smile kai:worried:down', 'clear', ['The others said yes, but Adam was too shy to say no.', 'Look at every face. A quiet child may need you.']]]],
-          clear: ['Adam did not say yes. What will you do?', [
-            ['Sit next to him and ask', 'kai|What does the water do?', 'smile', 'kai:confused:raise', 'water', 'You saw that Adam was quiet, and you asked him. That was kind!'],
-            ['Let Mika show him', 'mika|Look, Adam. The plant drinks it!', 'happy', 'mika:happy:raise kai:happy', 'new', 'You let Mika help Adam. Children can be great teachers too!'],
-            ['Go on, so nobody gets bored', 'kai|Wait! I don’t know what the water does.', 'thinking', 'kai:confused:down', 'water', ['The lesson went on, but Adam didn’t understand it yet.', 'Look at every face. A quiet child may need you.'], { again: true }]]],
+          check: ['Adam still looks lost. What do you do?', [
+            ['Ask him which part is hard', 'kai|I know the leaves. But what does the water do?', 'happy', 'kai:confused:raise', 'water', 'You asked Adam which part was hard. Now you know how to help him!'],
+            ['Look at the plant with him', 'kai|I know the leaves. But what does the water do?', 'happy', 'kai:confused:raise', 'water', 'You looked at the plant again with Adam. Then he could tell you what was hard!'],
+            ['Ask the class “Is it clear?”', 'isla|Yes, it is! Can we go outside and play now?', 'thinking', 'isla:smile kai:worried:down', 'clear', ['The others said yes, but Adam was too shy to say no.', 'Look at every face. A quiet child may need you.']]]],
+          clear: ['Adam did not say yes. What do you do?', [
+            ['Sit next to him and ask', 'kai|I know the leaves. But what does the water do?', 'smile', 'kai:confused:raise', 'water', 'You saw that Adam was quiet, and you asked him. That was kind!'],
+            ['Let Mika show him', 'mika|Look, Adam! The plant drinks the water with its roots!', 'happy', 'mika:happy:raise kai:happy', 'new', 'You let Mika help Adam. Children can be great teachers too!'],
+            ['Go on, so nobody gets bored', 'kai|Wait! I still don’t know what the water does!', 'thinking', 'kai:confused:down', 'water', ['The lesson went on, but Adam didn’t understand it yet.', 'Look at every face. A quiet child may need you.'], { again: true }]]],
           water: ['How can you show Adam what the water does?', [
-            ['Act like a plant together', 'kai|I’m a plant! I drink the water!', 'excited', 'kai:excited:cheer isla:happy:cheer mika:happy:cheer malik:happy:cheer', 'new', 'You acted like a plant with the class. Adam laughed, and then he understood!'],
-            ['Let him water the plant', 'kai|It drinks! Just like me!', 'happy', 'kai:happy:cheer', 'new', 'You let Adam water the plant with his own hands. That was better than any words!'],
-            ['Read him a long page', 'kai|That is a lot of words.', 'worried', 'kai:sad:down', 'loud', ['The long page had too many words for Adam.', 'If words don’t work, try a picture or a game.']]]],
+            ['Act like a plant together', 'kai|I’m a plant! I drink the water with my feet!', 'excited', 'kai:excited:cheer isla:happy:cheer mika:happy:cheer malik:happy:cheer', 'new', 'You acted like a plant with the class. Adam laughed, and then he understood!'],
+            ['Let him water the plant', 'kai|Look, the water is gone! It drinks, just like me!', 'happy', 'kai:happy:cheer', 'new', 'You let Adam water the plant with his own hands. That was better than any words!'],
+            ['Read him a long page', 'kai|That’s a lot of words. I forgot the first ones already!', 'worried', 'kai:sad:down', 'loud', ['The long page had too many words for Adam.', 'If words don’t work, try a picture or a game.']]]],
           loud: ['That did not help. What can you try now?', [
-            ['Draw it for him', 'kai|The water goes up! Now I see it.', 'happy', 'kai:happy:raise', 'new', 'You drew a picture of the plant for Adam. Then he understood!'],
-            ['Let him water the plant', 'kai|It drinks! Just like me!', 'happy', 'kai:happy:cheer', 'new', 'You let Adam water the plant with his own hands. That was better than any words!'],
-            ['Let him read it in the book', 'kai|There are so many words in it.', 'thinking', 'kai:confused:down', 'new', ['The book had even more words, and Adam was already lost.', 'If words don’t work, try a picture or a game.'], { again: true }]]],
-          'new': ['Tomorrow you teach them about frogs. How will you start?', [
-            ['With a frog game', 'malik|Can we jump like frogs?', 'excited', 'malik:excited:raise kai:happy:cheer isla:happy:cheer mika:happy', 'end', 'You start tomorrow with a frog game. The class can’t wait!'],
-            ['With three pictures', 'mika|An egg, a tadpole, a frog!', 'happy', 'mika:happy:raise kai:happy isla:smile malik:smile', 'end', 'You will start with pictures. Now everyone can follow from the start!'],
-            ['With a lot of new words', 'isla|Oh no. Not again.', 'worried', 'isla:bored kai:worried malik:bored mika:worried', 'again', ['A lot of new words made the class sleepy again.', 'Start with something to see or do.']]]],
+            ['Draw it for him', 'kai|The water goes up into the leaves! Now I see it.', 'happy', 'kai:happy:raise', 'new', 'You drew a picture of the plant for Adam. Then he understood!'],
+            ['Show him a wet and a dry leaf', 'kai|The dry one is so weak! So a leaf needs water!', 'happy', 'kai:surprised:raise', 'new', 'You showed Adam two leaves. He could see what the water does!'],
+            ['Let him read it in the book', 'kai|But there are even more hard words in the book!', 'thinking', 'kai:confused:down', 'new', ['The book had even more words, and Adam was already lost.', 'If words don’t work, try a picture or a game.'], { again: true }]]],
+          'new': ['Tomorrow you teach them about frogs. How do you start?', [
+            ['With a frog game', 'malik|A game with frogs? Then can we all jump like them?', 'excited', 'malik:excited:raise kai:happy:cheer isla:happy:cheer mika:happy', 'end', 'You start tomorrow with a frog game. The class can’t wait!'],
+            ['With three pictures', 'mika|First an egg, then a tadpole, and then a frog!', 'happy', 'mika:happy:raise kai:happy isla:smile malik:smile', 'end', 'You will start with pictures. Now everyone can follow from the start!'],
+            ['With a lot of new words', 'isla|Oh no, not again! I didn’t know the last ones.', 'worried', 'isla:bored kai:worried malik:bored mika:worried', 'again', ['A lot of new words made the class sleepy again.', 'Start with something to see or do.']]]],
           again: ['They look sleepy. What else can you try?', [
-            ['Ask the class for ideas', 'isla|Let’s make paper frogs!', 'excited', 'isla:excited:raise kai:happy mika:happy malik:happy', 'end', 'You asked the class for ideas. They had a really fun one!'],
-            ['Tell it like a story', 'kai|A frog story? Yes!', 'happy', 'kai:happy:cheer isla:smile mika:happy malik:smile', 'end', 'You’ll tell the frog lesson like a story. That was a great new idea!'],
-            ['Tell them to sit up straight', 'isla|I’m sitting up. But I’m still sleepy!', 'thinking', 'isla:worried:down', 'end', ['The class sat up straight, but the lesson didn’t change.', 'Change the lesson when the class gets sleepy.'], { again: true }]]]
+            ['Ask the class for ideas', 'isla|Let’s all make a paper frog! Then we can play with it!', 'excited', 'isla:excited:raise kai:happy mika:happy malik:happy', 'end', 'You asked the class for ideas. They had a really fun one!'],
+            ['Tell it like a story', 'kai|A story about a frog? Yes! What’s the frog’s name?', 'happy', 'kai:happy:cheer isla:smile mika:happy malik:smile', 'end', 'You’ll tell the frog lesson like a story. That was a great new idea!'],
+            ['Tell them to sit up straight', 'isla|Look, I’m sitting up! But I’m still so sleepy.', 'thinking', 'isla:worried:down', 'end', ['The class sat up straight, but the lesson didn’t change.', 'Change the lesson when the class gets sleepy.'], { again: true }]]]
         }
       },
       '9-10': {
         skill: 'Creativity', rest: 'check', most: 5, kind: 'You had two halves of a class to think about, and you kept looking for a way.', more: 'When you explain something, let the other person guess first. Guessing makes people curious.',
         after: {
-          both: ['malik|The plant with no light grew taller? But it looks so weak.', 'happy', 'kai:thinking isla:surprised:down mika:happy malik:surprised:down', 'why', 'You let both halves of the class guess. The bored ones and the lost ones all had something to think about.'],
-          quick: ['kai|Mika and I didn’t get to guess.', 'worried', 'kai:sad mika:sad isla:smile malik:smile', 'left', ['Adam and Mika didn’t get to guess, so they felt left out.', 'Let everyone guess, and start with the ones who are lost.']],
-          lost: ['isla|Malik and I didn’t get to guess. We’re just sitting here.', 'worried', 'isla:bored malik:bored kai:smile mika:smile', 'left', ['Isla and Malik didn’t get to guess, so they were bored again.', 'Give the quick ones a real question too.']]
+          both: ['malik|The plant with no light is the tall one? But it looks so weak.', 'happy', 'kai:thinking isla:surprised:down mika:happy malik:surprised:down', 'why', 'You let both halves of the class guess. The bored ones and the lost ones all had something to think about.'],
+          quick: ['kai|Mika and I didn’t get to guess. You already told us!', 'worried', 'kai:sad mika:sad isla:smile malik:smile', 'left', ['Adam and Mika didn’t get to guess, so they felt left out.', 'Let everyone guess, and start with the ones who are lost.']],
+          lost: ['isla|Malik and I didn’t get to guess. We’re only sitting here and watching.', 'worried', 'isla:bored malik:bored kai:smile mika:smile', 'left', ['Isla and Malik didn’t get to guess, so they were bored again.', 'Give the quick ones a real question too.']]
         },
         q: {
           left: ['Two children feel left out. What do you do?', [
             ['Ask @name to compare the plants', '@|The plant from the cupboard is taller. But it’s pale, and it can’t stand up.', 'happy', '@:thinking:raise', 'why', 'You asked @name to compare the two plants. So @name was part of the lesson again.'],
             ['Let pairs look at the plants', 'mika|Malik, look! The one from the cupboard is taller, but it’s so thin.', 'happy', 'mika:happy:raise malik:thinking kai:smile isla:smile', 'why', 'You let the children look at the plants in pairs. So they could help each other.'],
-            ['Go on with the lesson', '@|Okay. Then I’ll just wait until it’s over.', 'worried', '@:bored', 'why', ['Some children couldn’t follow the lesson, so they stopped listening.', 'Stop for one minute, and ask them something.']]]],
+            ['Go on with the lesson', '@|Okay. Then I’ll just sit here and wait until it’s over.', 'worried', '@:bored', 'waits', ['Some children couldn’t follow the lesson, so they stopped listening.', 'Stop for one minute, and ask them something.']]]],
           why: ['Why did the plant in the cupboard get tall but weak? Who should explain it?', [
             ['Malik gives Mika a clue', 'mika|Oh! It grew tall to look for light. But with no light it couldn’t make food, so it’s weak.', 'proud', 'mika:excited:raise malik:proud kai:thinking isla:smile', 'check', 'You asked Malik for a clue, not the answer. He had a real job, and Mika got time to think.'],
             ['Adam says what he thinks', 'kai|It got tall to look for light. But it found no light, so it had no food. Is that why it’s weak?', 'excited', 'kai:excited:raise mika:happy isla:smile malik:smile', 'check', 'You let Adam say what he thinks about the plants, and he found the answer. He won’t forget it now.'],
-            ['You explain it yourself', 'isla|You said that no light means no food. We could have found that out ourselves.', 'thinking', 'isla:bored malik:bored kai:confused mika:worried', 'check', ['You explained the plants yourself, so Isla and Malik were bored again.', 'Let the class explain it first.']]]],
-          check: ['How will you find out if everyone understands why plants need light?', [
-            ['Ask about a plant in a box', 'kai|There’s no light in a box. So it would get tall and weak, like the one from the cupboard!', 'proud', 'kai:proud:raise mika:happy isla:happy malik:smile', 'end', 'You asked about a plant in a box. Adam’s answer showed that he really understood.'],
-            ['Let everyone draw both plants', 'mika|I drew the sun next to the green one. It makes food with the light!', 'excited', 'mika:excited:raise isla:happy kai:happy malik:happy', 'end', 'You let everyone draw both plants. So you could see that Mika understood, and nobody was bored.'],
-            ['Ask “Any questions?”', 'mika|Um, no.', 'thinking', 'mika:worried:down', 'um', ['Mika had a question, but she was too shy to ask in front of everyone.', 'Let people draw or write what they think.']]]],
+            ['You explain it yourself', 'isla|You said that no light means no food. We could have found that out ourselves.', 'thinking', 'isla:bored malik:bored kai:confused mika:worried', 'told', ['You explained the plants yourself, so Isla and Malik were bored again.', 'Let the class explain it first.']]]],
+          waits: ['@name is only waiting for the end now. What do you do?', [
+            ['Give @name one of the plants', '@|Whoa, it’s as light as a feather! And the leaves are almost white.', 'happy', '@:surprised:raise', 'why', 'You gave @name one of the plants. So @name had something to find out.'],
+            ['Ask @name for a guess', '@|I think it grew so tall because it was looking for light. Is that right?', 'happy', '@:thinking:raise', 'why', 'You asked @name for a guess. That made @name curious again.'],
+            ['Say that it’s almost over', '@|Okay. But I still don’t know what this is about.', 'thinking', '@:bored', 'why', ['The lesson was almost over, but @name still wasn’t part of it.', 'Ask one small question, so everyone can join in.'], { again: true }]]],
+          told: ['Isla and Malik wanted to find it out themselves. What do you do?', [
+            ['Ask them for another example', 'malik|A potato in a dark cupboard! It grows long white arms.', 'proud', 'malik:proud:raise isla:happy kai:surprised mika:smile', 'check', 'You asked Isla and Malik for another example. So they could still find something out themselves.'],
+            ['Let them ask the next question', 'isla|What happens if we put the weak plant by the window?', 'happy', 'isla:happy:raise malik:thinking kai:smile mika:smile', 'check', 'You let Isla and Malik ask the next question. That gave them something to think about.'],
+            ['Explain it one more time', 'isla|We heard that already. We wanted to find out something new.', 'thinking', 'isla:bored malik:bored kai:smile mika:smile', 'check', ['Isla and Malik knew it already, so hearing it again was boring.', 'Give the quick ones a question of their own.'], { again: true }]]],
+          check: ['How do you find out if everyone understands why plants need light?', [
+            ['Ask about a plant in a box', 'kai|There’s no light in a box. So it would get tall and weak, like the one from the cupboard!', 'proud', 'kai:proud:raise mika:happy isla:happy malik:smile', 'weak', 'You asked about a plant in a box. Adam’s answer showed that he really understood.'],
+            ['Let everyone draw both plants', 'mika|I drew the sun next to the green one. It makes food with the light!', 'excited', 'mika:excited:raise isla:happy kai:happy malik:happy', 'weak', 'You let everyone draw both plants. So you could see that Mika understood, and nobody was bored.'],
+            ['Ask “Any questions?”', 'mika|Um, no. I don’t think that I have a question.', 'thinking', 'mika:worried:down', 'um', ['Mika had a question, but she was too shy to ask in front of everyone.', 'Let people draw or write what they think.']]]],
           um: ['Mika looks unsure, but she didn’t ask anything. What do you do?', [
-            ['Let everyone write a question', 'mika|Mine is: will the weak plant get better if it gets light now?', 'happy', 'mika:smile:raise kai:smile isla:smile malik:thinking', 'end', 'You let everyone write down a question. That wasn’t scary, and Mika had a great one.'],
-            ['Let them talk in pairs first', 'malik|Mika wants to put the weak plant by the window, so it can make food. Can we?', 'happy', 'malik:happy:raise mika:happy kai:smile isla:smile', 'end', 'You let the children talk in pairs first. That made it easier for Mika to share her idea.'],
-            ['Ask her in front of everyone', 'mika|Um. No. It’s nothing.', 'thinking', 'mika:worried:down', 'end', ['Everyone looked at Mika, so it was even harder for her to ask.', 'Let people talk in pairs first, or write it down.'], { again: true }]]]
+            ['Let everyone write a question', 'mika|Mine is: will the weak plant get better if it gets light now?', 'happy', 'mika:smile:raise kai:smile isla:smile malik:thinking', 'weak', 'You let everyone write down a question. That wasn’t scary, and Mika had a great one.'],
+            ['Let them talk in pairs first', 'malik|Mika wants to put the weak plant by the window, so it can make food. Can we?', 'happy', 'malik:happy:raise mika:happy kai:smile isla:smile', 'weak', 'You let the children talk in pairs first. That made it easier for Mika to share her idea.'],
+            ['Ask her in front of everyone', 'mika|Um. No, it’s nothing. Can you ask somebody else, please?', 'thinking', 'mika:worried:down', 'weak', ['Everyone looked at Mika, so it was even harder for her to ask.', 'Let people talk in pairs first, or write it down.'], { again: true }]]],
+          weak: ['The class wants to know if the weak plant can get better. What do you do?', [
+            ['Put it by the window and watch it', 'isla|Then I’ll draw it every day! So we can see it change.', 'happy', 'isla:happy:raise malik:smile', 'end', 'You let the class find it out for themselves. Now they’ll look at the plant every day.'],
+            ['Let everyone guess, and then test it', 'malik|I think it gets green again. Let’s see on Friday who is right!', 'happy', 'malik:excited:raise kai:thinking:chin', 'end', 'First everyone guessed, and then you tested it. That’s how scientists do it!'],
+            ['Tell them how it’s going to end', 'kai|Oh. Then we don’t need to look at the plant anymore.', 'thinking', 'kai:bored isla:bored', 'spoil', ['The class wanted to find it out, and then they already knew the end.', 'Let people find something out for themselves.']]]],
+          spoil: ['Now nobody looks at the plant anymore. What do you do?', [
+            ['Ask who wants to look after it', 'kai|Me! And I’ll write down how tall it is every morning.', 'happy', 'kai:happy:raise mika:smile', 'end', 'You asked who wants to look after the plant. Now Adam has a reason to look at it every day.'],
+            ['Ask what they still don’t know', 'mika|How long does it take? One day, or one week? Let’s find out!', 'happy', 'mika:happy:raise isla:smile', 'end', 'You asked what they still don’t know. So there was something to find out again.'],
+            ['Put it back into the cupboard', 'mika|But it needs light! It’ll only get weaker in there.', 'worried', 'mika:worried:raise', 'end', ['The weak plant needed light, and it went back into the dark.', 'Use what the class just found out.'], { again: true }]]]
         }
       },
       '11-12': {
         skill: 'Creativity', rest: 'time', kind: 'Your plan broke, and you stayed calm and tried something else.', more: 'The next time a plan goes wrong, look around first. What you need may already be there.',
         after: {
-          roots: ['mika|That’s my plant you’re all looking at. I grew it for a month.', 'thinking', 'mika:sad:hold malik:excited isla:happy kai:smile', 'mika', 'You turned the broken plant into the lesson. Now they could see the roots, and those are usually hidden.'],
-          act: ['isla|I’ll be the roots! Adam, you’re the stem.', 'happy', 'isla:excited:cheer kai:happy malik:happy mika:sad:hold', 'mika', 'You used the class itself as the plant. With only ten minutes, that was a really creative idea.'],
-          draw: ['kai|I’ll draw it big, so everyone can see.', 'happy', 'kai:happy:raise isla:smile malik:smile mika:sad:hold', 'mika', 'You found a simple way to show it with what was still in the room. That’s creative thinking!'],
-          grow: ['malik|Cool, but nothing will grow in ten minutes.', 'thinking', 'malik:thinking isla:thinking mika:worried kai:smile', 'slow'],
-          book: ['isla|So we just sit and read?', 'worried', 'isla:bored malik:bored mika:sad kai:smile', 'dull', ['The class wanted to see a real plant, but they only got something to read.', 'Look for something that the class can touch or do.']]
+          roots: ['mika|That’s my plant you’re all looking at. I took care of it for a whole month.', 'thinking', 'mika:sad:hold malik:excited isla:happy kai:smile', 'mika', 'You turned the broken plant into the lesson. Now they could see the roots, and those are usually hidden.'],
+          act: ['isla|I’ll be the roots! Adam, you’re the stem, so you stand on my feet.', 'happy', 'isla:excited:cheer kai:happy malik:happy mika:sad:hold', 'mika', 'You used the class itself as the plant. With only ten minutes, that was a really creative idea.'],
+          draw: ['kai|I’ll draw it really big on the board, so everyone can see the roots.', 'happy', 'kai:happy:raise isla:smile malik:smile mika:sad:hold', 'mika', 'You found a simple way to show it with what was still in the room. That’s creative thinking!'],
+          grow: ['malik|That’s a cool idea. But a seed doesn’t grow in ten minutes.', 'thinking', 'malik:thinking isla:thinking mika:worried kai:smile', 'slow'],
+          book: ['isla|So we just sit here and read? And what about the real plant?', 'worried', 'isla:bored malik:bored mika:sad kai:smile', 'dull', ['The class wanted to see a real plant, but they only got something to read.', 'Look for something that the class can touch or do.']]
         },
         q: {
           slow: ['Malik is right. What do you do with the seeds?', [
-            ['Open one and look inside', 'kai|There’s a tiny plant in there already!', 'excited', 'kai:surprised:raise isla:excited malik:excited mika:thinking', 'mika', 'You opened a seed with the class. Nobody expected a tiny plant in there!'],
-            ['Plant one each, and watch for weeks', 'isla|One for everyone? I’m naming mine.', 'happy', 'isla:happy:raise kai:happy malik:smile mika:thinking', 'mika', 'You let every child plant a seed. Now they can watch the plants for weeks.'],
-            ['Talk about seeds until time’s up', 'isla|Are we going to do anything?', 'worried', 'isla:bored malik:bored kai:smile mika:sad', 'dull', ['The class only heard about seeds, and they couldn’t do anything with them.', 'Look for something that the class can touch or do.']]]],
+            ['Open one and look inside', 'kai|Look at this! There’s already a tiny plant inside the seed!', 'excited', 'kai:surprised:raise isla:excited malik:excited mika:thinking', 'mika', 'You opened a seed with the class. Nobody expected a tiny plant in there!'],
+            ['Plant one each, and watch for weeks', 'isla|Does everyone get their own seed? Then I’ll give mine a name.', 'happy', 'isla:happy:raise kai:happy malik:smile mika:thinking', 'mika', 'You let every child plant a seed. Now they can watch the plants for weeks.'],
+            ['Talk about seeds until time’s up', 'isla|Are we going to do something with them, or do we only talk?', 'worried', 'isla:bored malik:bored kai:smile mika:sad', 'dull', ['The class only heard about seeds, and they couldn’t do anything with them.', 'Look for something that the class can touch or do.']]]],
           dull: ['They’re getting bored, and there are seven minutes left. What now?', [
-            ['Let them act out a plant', 'isla|I’m the roots! Adam, hold on to me. Gently.', 'excited', 'isla:excited:cheer kai:happy:cheer malik:happy mika:thinking', 'mika', 'The class was bored, so you let them act out a plant. That’s what creative people do.'],
-            ['Pass the broken plant around', 'malik|There are tiny hairs on the roots. I’ve never seen that.', 'excited', 'malik:excited:raise isla:happy kai:happy mika:worried:hold', 'mika', 'You used the broken plant for your lesson. Not many people think of that.'],
-            ['Promise them a fun quiz later', 'malik|A quiz? But we wanted to see a real plant.', 'thinking', 'malik:worried:down', 'mika', ['The class wanted to do something now, not later.', 'Look for something that the class can touch or do.'], { again: true }]]],
+            ['Let them act out a plant', 'isla|I’m the roots! Adam, you’re the stem. Hold on to me, but not so hard!', 'excited', 'isla:excited:cheer kai:happy:cheer malik:happy mika:thinking', 'mika', 'The class was bored, so you let them act out a plant. That’s what creative people do.'],
+            ['Pass the broken plant around', 'malik|There are tiny hairs on the roots. I’ve never seen that before!', 'excited', 'malik:excited:raise isla:happy kai:happy mika:worried:hold', 'mika', 'You used the broken plant for your lesson. Not many people think of that.'],
+            ['Promise them a fun quiz later', 'malik|A quiz? But we wanted to do something with the real plant.', 'thinking', 'malik:worried:down', 'mika', ['The class wanted to do something now, not later.', 'Look for something that the class can touch or do.'], { again: true }]]],
           mika: ['Mika is quiet. She keeps looking at her broken plant. What do you do?', [
-            ['Ask what she’d like to do with it', 'mika|Can we plant it again? The roots still look okay.', 'happy', 'mika:smile:raise kai:smile malik:smile', 'time', 'You asked Mika what she’d like to do with her plant. So she felt that her plant is important.'],
-            ['Thank her for bringing it', 'mika|I guess I wanted everyone to see it. And they did.', 'smile', 'mika:smile:hold kai:smile malik:smile', 'time', 'You thanked Mika for bringing the plant. So she could be proud of it.'],
-            ['Tell her it’s only a plant', 'mika|You didn’t have to water it every day.', 'worried', 'mika:sad:down kai:worried isla:worried', 'only', ['Mika had looked after that plant for a month, so your words hurt her.', 'When something breaks, ask about the person first.']]]],
+            ['Ask what she’d like to do with it', 'mika|Can we put it into a new pot? The roots still look okay.', 'happy', 'mika:smile:raise kai:smile malik:smile', 'time', 'You asked Mika what she’d like to do with her plant. So she felt that her plant is important.'],
+            ['Thank her for bringing it', 'mika|I wanted everyone to see it today. And now they did, just not like that.', 'smile', 'mika:smile:hold kai:smile malik:smile', 'time', 'You thanked Mika for bringing the plant. So she could be proud of it.'],
+            ['Tell her it’s only a plant', 'mika|Only a plant? I gave it water every single day.', 'worried', 'mika:sad:down kai:worried isla:worried', 'only', ['Mika had looked after that plant for a month, so your words hurt her.', 'When something breaks, ask about the person first.']]]],
           only: ['That hurt her. What do you do?', [
-            ['Say sorry and ask about the plant', 'mika|Its name is Fern. And yes, I know it isn’t one.', 'smile', 'mika:smile:hold kai:smile isla:smile', 'time', 'You said sorry and let Mika talk about her plant. That told her it mattered to you.'],
-            ['Ask the class to help save it', 'kai|I’ll find a pot. Malik, you get the soil.', 'happy', 'kai:happy:raise mika:smile:down malik:smile isla:smile', 'time', 'You asked the class to help save Mika’s plant. She wasn’t alone with it anymore.'],
-            ['Tell her that you’ll buy a new one', 'mika|I don’t want a new one. I grew this one.', 'thinking', 'mika:sad:down', 'time', ['Mika grew that plant herself, so a new one isn’t the same.', 'When something breaks, ask about the person first.'], { again: true }]]],
+            ['Say sorry and ask about the plant', 'mika|Its name is Fern. And yes, I know that it’s not a real fern.', 'smile', 'mika:smile:hold kai:smile isla:smile', 'time', 'You said sorry and let Mika talk about her plant. That told her it mattered to you.'],
+            ['Ask the class to help save it', 'kai|I’ll look for a new pot. Malik, can you get some soil?', 'happy', 'kai:happy:raise mika:smile:down malik:smile isla:smile', 'time', 'You asked the class to help save Mika’s plant. She wasn’t alone with it anymore.'],
+            ['Tell her that you’ll buy a new one', 'mika|I don’t want a new one. I took care of this one for a month.', 'thinking', 'mika:sad:down', 'time', ['Mika grew that plant herself, so a new one isn’t the same.', 'When something breaks, ask about the person first.'], { again: true }]]],
           time: ['Two minutes left, and you’re not finished. What do you do?', [
-            ['Skip the notes, finish the activity', 'kai|I’ll remember this one without writing it down.', 'proud', 'kai:proud:raise isla:happy malik:happy mika:smile', 'end', 'You skipped the notes and finished the activity. That’s a lesson the class will remember.'],
-            ['Ask them what to keep', 'isla|The part where we do something. The rest can wait.', 'happy', 'isla:happy:raise malik:smile mika:smile kai:smile', 'end', 'You asked the class what to keep in the lesson. So you found out what they liked.'],
-            ['Rush through all of it', 'mika|Hang on, what was the last part?', 'worried', 'mika:confused:down kai:worried isla:confused malik:confused', 'rush', ['There was too much for the last few minutes, so nobody could follow.', 'When time is short, pick one thing and do it well.']]]],
+            ['Skip the notes, finish the activity', 'kai|That’s fine. I’ll remember this lesson, even without any notes.', 'proud', 'kai:proud:raise isla:happy malik:happy mika:smile', 'plan', 'You skipped the notes and finished the activity. That’s a lesson the class will remember.'],
+            ['Ask them what to keep', 'isla|Let’s keep the part where we do something. We can read the rest tomorrow.', 'happy', 'isla:happy:raise malik:smile mika:smile kai:smile', 'plan', 'You asked the class what to keep in the lesson. So you found out what they liked.'],
+            ['Rush through all of it', 'mika|Wait, that was too fast! What did you say about the roots?', 'worried', 'mika:confused:down kai:worried isla:confused malik:confused', 'rush', ['There was too much for the last few minutes, so nobody could follow.', 'When time is short, pick one thing and do it well.']]]],
           rush: ['Nobody can follow. What do you do?', [
-            ['Stop, and pick one thing', 'malik|Roots drink the water. Okay, that one I’ll remember.', 'happy', 'malik:smile:raise mika:smile kai:smile isla:smile', 'end', 'There was too much in the lesson, so you picked one thing. The class will remember it.'],
-            ['Say you’ll finish it tomorrow', 'kai|Good, because I was completely lost.', 'smile', 'kai:smile:hold mika:smile isla:smile malik:smile', 'end', 'You told the class that you’ll finish the lesson tomorrow. So everyone could relax.'],
-            ['Write it all on the board', 'kai|That’s so much! I can’t write that down in time.', 'thinking', 'kai:worried:hold', 'end', ['It was still too much for the last few minutes.', 'When time is short, pick one thing and do it well.'], { again: true }]]]
+            ['Stop, and pick one thing', 'malik|The roots drink the water, and the stem brings it up. Okay, I’ll remember that one.', 'happy', 'malik:smile:raise mika:smile kai:smile isla:smile', 'plan', 'There was too much in the lesson, so you picked one thing. The class will remember it.'],
+            ['Say you’ll finish it tomorrow', 'kai|Oh, good. I didn’t understand anything in the last two minutes.', 'smile', 'kai:smile:hold mika:smile isla:smile malik:smile', 'plan', 'You told the class that you’ll finish the lesson tomorrow. So everyone could relax.'],
+            ['Write it all on the board', 'kai|That’s so much! I can’t write all of that down in two minutes.', 'thinking', 'kai:worried:hold', 'plan', ['It was still too much for the last few minutes.', 'When time is short, pick one thing and do it well.'], { again: true }]]],
+          plan: ['The bell rings. Isla asks, “This wasn’t your real plan today, was it?” What do you tell her?', [
+            ['No, I changed it when the plant broke', 'isla|So teachers have to think of something new, too? I thought you always know what’s next.', 'smile', 'isla:surprised:raise', 'end', 'You told Isla the truth about your plan. Now she knows that a plan can change, and it still works out.'],
+            ['No. What did you like better today?', 'isla|That we did something with a real plant. In the other plan, we only had to read.', 'happy', 'isla:happy:raise', 'end', 'You asked Isla what she liked better. That helps you with your next lesson.'],
+            ['Yes, it was my plan from the start', 'isla|Really? Because you looked pretty surprised when the plant broke.', 'thinking', 'isla:thinking:chin', 'truth', ['Isla had seen that your plan changed, and you didn’t tell her the truth.', 'You can say that something went differently than you planned.']]]],
+          truth: ['Isla doesn’t believe you. What do you say now?', [
+            ['You’re right. I had to think fast', 'isla|I could tell! But it was a good lesson anyway. Maybe even a better one.', 'happy', 'isla:happy:raise', 'end', 'You told Isla the truth after all. She liked the lesson even more because of it.'],
+            ['You noticed that? Tell me what you saw', 'isla|You looked at the plant, then at the clock, and then you had an idea. That was cool!', 'smile', 'isla:smile:raise', 'end', 'You wanted to know what Isla saw. She had watched closely, and she got to say it.'],
+            ['Tell her that it doesn’t matter', 'isla|Okay. I just wanted to know how you did that so fast.', 'thinking', 'isla:sad:down', 'end', ['Isla only wanted to know how you did it, and she didn’t get an answer.', 'When someone asks a real question, give a real answer.'], { again: true }]]]
         }
       }
     }
   };
 
   // Before the story: what is happening, what the problem is, and what the child does first.
+  // THE SECOND ACTIVITY of every ready story. It comes before the question with this name.
+  // tell = what Ms. Hannah says before it, after = what somebody says when it's done: [who|line, owl, people]
+  var ACTS = {
+    'math-corner': {
+      '6-8': { eight: { title: 'Make a new puzzle', task: { type: 'sharing', apples: 8 }, tell: 'Adam wants to try another one. Can you make a new puzzle for him?', job: 'Put 8 apples in the two baskets, but not the same number. Then Adam can fix it.', after: ['kai|Whoa, that’s 8 apples! Wait, let me think.', 'smile', 'kai:thinking:chin'] } },
+      '9-10': { next: { title: 'Check Adam’s page', task: { type: 'page' }, tell: 'Adam did four more on paper. Let’s check his page before he goes out.', job: 'Look at each slice with a ring around it. Is it really the bigger one? Tap the check mark or the question mark.', after: ['kai|Three are right! And 1/4 is smaller than 1/3. Oh, of course.', 'happy', 'kai:happy:raise'] } },
+      '11-12': { talk: { title: 'A puzzle for home', task: { type: 'puzzle' }, tell: 'Adam wants to do one more puzzle, all by himself. Let’s make one that he can take home.', job: 'Choose how many apples are in the bag, and how many are next to it. The other side fills up by itself.', after: ['kai|Is this one only for me? Then I’ll do it tonight, and nobody has to wait.', 'smile', 'kai:smile:hold'] } }
+    },
+    'group-table': {
+      '6-8': { rule: { title: 'Show the poster', task: { type: 'order', kids: ['kai', 'zuri', 'mika', 'ravi'], moods: {}, hello: 'Tap the child who talks first.' }, tell: 'The poster is ready! Now the four want to show it to the class.', job: 'Everybody says something about the poster. Who goes first, second, third and fourth?', after: ['ravi|The class liked it! Can we make another one tomorrow?', 'happy', 'ravi:happy:raise kai:smile:down zuri:happy mika:happy'] } },
+      '9-10': { next: { title: 'Make two teams', task: { type: 'teams' }, tell: 'They want to do the lemonade stand again. This time, nobody should have to do everything alone.', job: 'Two children carry the cups, and two sell. Tap a face to hear what they say. Then choose.', after: ['zuri|Good. So this time I don’t have to carry all the cups alone.', 'happy', 'zuri:smile:down kai:smile:down mika:happy ravi:smile'] } },
+      '11-12': { zuri: { title: 'Check the letters', task: { type: 'letters' }, tell: 'Now everyone has a ticket. Before the trip, you have to check the letters from home.', job: 'Three lines need another look. Tap them, so everyone can come and nobody gets sick.', after: ['mika|Oh no, my dad forgot to sign mine! I’ll ask him tonight.', 'smile', 'mika:surprised:raise kai:smile:down zuri:thinking:down ravi:smile'] } }
+    },
+    classroom: {
+      '6-8': { 'new': { title: 'Words for the plant', task: { type: 'labels' }, tell: 'There are still a lot of hard words on the board. Let’s put them next to the plant.', job: 'Tap a word. Then tap its place next to the plant.', after: ['isla|Now I can read all of them! And I know where they go.', 'happy', 'isla:happy:raise kai:happy mika:happy malik:smile'] } },
+      '9-10': { check: { title: 'Set up a fair test', task: { type: 'fair' }, tell: 'Now the class wants to know what water does. You can test that with two new plants.', job: 'Set up the two plants. Only the water can be different, and everything else has to be the same.', after: ['malik|So if one of them gets weak, we’ll know that it’s because of the water.', 'happy', 'malik:happy:raise isla:smile kai:smile mika:thinking'] } },
+      '11-12': { time: { title: 'Save Mika’s plant', task: { type: 'repot' }, tell: 'The roots still look okay, so the plant can grow again. Let’s give it a new pot.', job: 'Plant it again, one step after the other. The whole class is watching you.', after: ['mika|It’s standing again! Thank you. I’ll put it by the window.', 'happy', 'mika:happy:cheer kai:happy isla:smile malik:smile'] } }
+    }
+  };
   var START = {
     'math-corner': {
       '6-8': ['Adam has 6 apples and 2 baskets. Both baskets need the same number of apples.', 'He put 4 in one and 2 in the other. He used all the apples, so he can’t see what is wrong.', 'Make both baskets the same, so Adam can see how.'],
@@ -596,16 +635,16 @@
     'did-it-all': ['The Big Poster', '{A} made nearly all of the group poster.', 'Then I said “Well done!” to all four of them.', 'Now {A} is quiet, and I think I missed something.', '{B} wanted to help, but did not know how.'],
     'game-rule': ['The Hopping Game', 'Everyone wants to play the hopping game.', 'But {A} cannot hop on one leg.', '{A} says, “I will just watch.” That does not look like fun.', '{A} practiced at home, and it did not work.'],
     'left-out': ['A Group of Three', '{B}, {C} and {D} made a group.', '{A} has no group and is looking at the floor.', 'They did not see it. Can you help?', 'The three thought that {A} wanted to work alone.'],
-    'lost-vote': ['The Same Two Again', 'We voted for a game, and {A} and {B} lost again.', 'That is the fourth time.', '{C} and {D} are happy, but {A} does not want to vote any more.', '{A} and {B} have a game that nobody knows yet.'],
+    'lost-vote': ['The Same Two Again', 'We voted for a game, and {A} and {B} lost again.', 'That is the fourth time.', '{C} and {D} are happy, but {A} does not want to vote anymore.', '{A} and {B} have a game that nobody knows yet.'],
     'no-snack': ['Snack Time', 'It is snack time, and {A} has no snack today.', '{A} says it does not matter.', '{B}, {C} and {D} have a lot, and they saw it.', '{A} left the snack on the kitchen table and feels silly.'],
-    'one-thing': ['Only One Ball', 'Break is very short today, and there is only one ball.', '{B} and {C} both shout, “Me first!”', '{A} wants it too, but says nothing.', '{A} waited yesterday too, and never got a turn.'],
+    'one-thing': ['Only One Ball', 'Recess is very short today, and there is only one ball.', '{B} and {C} both shout, “Me first!”', '{A} wants it too, but says nothing.', '{A} waited yesterday too, and never got a turn.'],
     'blamed': ['It Was Not Me', 'Everyone thought that {A} lost the class key.', 'Now {B} found it in a coat pocket.', '{A} is mad, and {B} is scared to say it.', '{B} put it there by accident.'],
     'costume': ['The Missing Costume', 'Our show starts in ten minutes!', 'The costume for {A} is gone.', '{A} is nearly crying. What can we use?', 'It is still at home on a chair.'],
     'rain': ['Sports Day in the Rain', 'Today is sports day, but it is raining hard.', '{A} and {B} waited for this all week.', 'We have to stay inside. What can we do here?', '{A} practiced for the race every day.'],
     'hurt-arm': ['One Arm Today', '{A} has one arm in a bandage. It will be fine soon.', 'But today we want to build a big tower.', '{A} says, “Then I can’t do anything.”', '{A} had the best idea for the tower.'],
     'two-ideas': ['Two Big Ideas', '{A} wants to make a loud play for our project.', '{B} wants to make a quiet book.', '{C} and {D} do not want to choose.', '{A} and {B} both want to tell about the same animal.'],
     'goodbye': ['The Last Day', '{A} is moving to a new town tomorrow.', 'We want to give a present, but we have no money.', '{A} is trying not to look sad.', '{A} is scared that we will forget.'],
-    'no-power': ['The Film Stopped', 'We wanted to watch a film about the sea.', 'But the screen stays black.', '{A} and {B} are sad. They wanted to see the whales.', '{C} knows a lot about whales, but did not say so.'],
+    'no-power': ['The Movie Stopped', 'We wanted to watch a movie about the sea.', 'But the screen stays black.', '{A} and {B} are sad. They wanted to see the whales.', '{C} knows a lot about whales, but did not say so.'],
     'half-gone': ['Half the Things', 'We want to make paper animals.', 'But half of the paper is missing. {A} and {B} have some.', '{C} and {D} have nothing, and they are waiting.', '{D} keeps old boxes at home to build with.'],
     'stage-fright': ['Behind the Door', '{A} wrote a great story.', 'Now it is time to read it out, but {A} is too scared.', 'The class is waiting, and {A} hides the paper.', '{A} would like it if someone else read the first line.']
   };
@@ -922,7 +961,7 @@
       closeScene();
       var places = T.places.filter(function (p) { return p.bubble; });
       box.innerHTML = '<div class="cq-screen">' + o.top('Back to Jobs', 'select') +
-        '<div class="story-hello">' + whole('happy') + '<div><h1>Where should we start?</h1><p>You are the teacher today. Pick a room and help.</p></div></div>' +
+        '<div class="story-hello">' + whole('happy') + '<div><h1>Where should we start?</h1><p>You’re the teacher today! I’m Ms. Hannah, your helper. Pick a room.</p></div></div>' +
         '<div class="story-rooms">' + places.map(function (p, i) {
           return '<button type="button" class="story-room" data-room="' + p.id + '"><span class="story-room-picture" aria-hidden="true">' + small(p) + '</span><b>' + p.bubble + '</b><span>' + roomFor(p.id, age).about + '</span></button>';
         }).join('') + '</div><div class="story-new"><p>Want something different?</p><button type="button" class="button button-yellow" data-new>Make a new story</button></div>' +
@@ -960,13 +999,14 @@
     }
 
     // Everything about a story that has just started
-    function blank(id) { return { place: id, age: age, twist: '', moods: {}, phase: 'show', arms: {}, log: [], offered: [], solved: false, page: 0, now: null, props: [], art: null, busy: '', played: '', did: '', result: null, left: '', past: [], seen: {}, line: null, ready: false, inside: false, draft: '', problem: '', saved: '' }; }
+    function blank(id) { return { place: id, age: age, twist: '', moods: {}, phase: 'show', arms: {}, log: [], offered: [], solved: false, page: 0, now: null, props: [], art: null, busy: '', played: '', did: '', result: null, left: '', past: [], seen: {}, line: null, ready: false, inside: false, draft: '', problem: '', saved: '', didJob: {}, job: '', steps: null }; }
     // What the picture tells us
     function hooks(me) {
       return {
         age: age, names: { kai: 'Adam' }, fresh: Boolean(me.plan), plan: me.plan,
         onZoom: function (title) { me.inside = Boolean(title); },
         onDone: function (result) { me.result = result; if (game === me) show(); },
+        onSteps: function (steps) { me.steps = steps; if (steps && game === me && me.phase === 'act') show(); },
         onSay: function (words, mood, who) {
           if (game !== me) return; // this story waits, and the child looks around
           if (me.phase === 'act') { hush(); me.first = !me.line; me.line = [who, words, mood]; show(); return; }
@@ -974,7 +1014,7 @@
           if ($('[data-back]')) { $('.story-owl').outerHTML = talk(who, words, mood); return; }
           var typing = $('.story-idea input'); if (typing) me.draft = typing.value;
           hush(); quiet();
-          $('.story-side').innerHTML = talk(who, words, mood) + '<button type="button" class="button button-yellow" data-back>Back to class</button>';
+          $('.story-side').innerHTML = talk(who, words, mood) + '<button type="button" class="button button-yellow" data-back>Back to the room</button>';
           $('[data-back]').onclick = function () { scene.back(); show(); };
         }
       };
@@ -993,14 +1033,15 @@
     function freshRoom(me) {
       var old = $('.story-stage'), now = document.createElement('div'); now.className = 'story-stage'; if (scene !== me.waits.scene) scene.stop();
       old.parentNode.replaceChild(now, old); me.inside = false; me.line = null; me.result = null; scene = T.play(now, me.place, hooks(me));
+      if (me.phase === 'free') { scene.close(sceneOf(me).plan.act); scene.change({}); } // the activity of the story is only on the list, and not in the picture
     }
     function unskip(me) {
       var w = me.waits; hush(); quiet(); scene.stop(); scene = w.scene; game = w.me; $('.story-stage').parentNode.replaceChild(w.stage, $('.story-stage'));
       root.scrollTo({ top: 0, behavior: 'instant' }); show();
     }
     function freeRoom(me, side) {
-      var jobs = [{ id: '', title: TRY[me.place][age] }], any = me.tried[''];
-      var words = any ? 'A check mark means you’ve already done it. You can do it again, tap something in the room, or go back to the story.' : 'Look around! Tap something in the room, or pick what you want to do.';
+      var acts = ACTS[me.place][age], jobs = [{ id: '', title: TRY[me.place][age] }].concat(Object.keys(acts).map(function (k) { return { id: k, title: acts[k].title }; })), any = jobs.some(function (j) { return me.tried[j.id]; });
+      var words = any ? 'A check mark means you’ve already done it. You can do it again, pick something else, tap something in the room, or go back to the story.' : 'Look around! Tap something in the room, or pick what you want to do.';
       side.innerHTML = talk('teacher', words, 'smile') + '<div class="story-choices">' + jobs.map(function (j, i) { return '<button type="button" class="story-choice" data-try="' + i + '">' + safe(j.title) + (me.tried[j.id] ? '<svg class="story-did" viewBox="0 0 24 24" role="img" aria-label="done"><path d="M5 12.5l5 5L19 7.5"/></svg>' : '') + '</button>'; }).join('') + '</div>' +
         tools((root.speechSynthesis ? READ : '') + '<button type="button" class="button button-white button-small" data-unskip>Back to the story</button>');
       side.querySelectorAll('[data-try]').forEach(function (b) { b.onclick = function () { tryJob(me, jobs[+b.getAttribute('data-try')].id); }; });
@@ -1008,10 +1049,11 @@
       if ($('[data-read]')) $('[data-read]').onclick = function () { say([words].concat(jobs.map(function (j) { return j.title; }))); };
     }
     function tryJob(me, id) {
-      hush(); me.phase = 'act'; freshRoom(me); root.scrollTo({ top: 0, behavior: 'instant' });
+      hush(); me.phase = 'act'; me.job = id; me.steps = null; freshRoom(me); root.scrollTo({ top: 0, behavior: 'instant' });
+      if (id) { scene.act('task', ACTS[me.place][age][id].task); show(); return; }
       scene.act(sceneOf(me).plan.act);
     }
-    function endTry(me) { hush(); if (me.result) me.tried[''] = true; me.phase = 'free'; freshRoom(me); root.scrollTo({ top: 0, behavior: 'instant' }); show(); }
+    function endTry(me) { hush(); if (me.result) me.tried[me.job || ''] = true; me.phase = 'free'; me.job = ''; freshRoom(me); root.scrollTo({ top: 0, behavior: 'instant' }); show(); }
     box.addEventListener('click', function (e) { if (e.target.closest('[data-skip]') && game && !game.waits && !game.busy && !game.stuck) skip(game); });
 
     // Puts the room on the page. more = what is special about this story
@@ -1052,7 +1094,7 @@
         if (!alive || game !== me) return;
         me.busy = ''; me.test = { gemini: Boolean(r.made), why: r.why, time: Date.now() - began, prompt: prompt, raw: r.raw };
         // No answer at all: a new story could not go on either, so the child can play the ready one right away
-        if (!r.made && !r.raw && r.why !== 'Gemini took too long.' && !/log in/i.test(r.why || '')) { me.stuck = { words: 'I can’t think of a new story right now. Do you want to play this one?', again: function () { write(me); } }; if (me.inside) { ready('I can’t think of a new story right now. Come back when you are done.', 'worried', 'Back to the class'); return; } show(); return; }
+        if (!r.made && !r.raw && r.why !== 'Gemini took too long.' && !/log in/i.test(r.why || '')) { me.stuck = { words: 'I can’t think of a new story right now. Do you want to play this one?', again: function () { write(me); } }; if (me.inside) { ready('I can’t think of a new story right now. Come back when you are done.', 'worried', 'Back to the room'); return; } show(); return; }
         if (!r.made && /log in/i.test(r.why || '')) { me.stuck = { words: r.why, again: function () { write(me); } }; show(); return; }
         if (!r.made) { while (!plot.kind) plot = newPlot(me.place, age); r = { made: ownStart(me, plot), kind: plot.kind, begun: startPrompt(me, plot) }; r.raw = { title: r.made.title, facts: r.made.facts, why: r.made.secret, left: 'What is still open is the reason behind it, and what is good from now on.', scene: r.made.told, goals: r.made.steps }; }
         if (r.kind) remembered(r.kind);
@@ -1074,8 +1116,7 @@
       if (o.test) test(game);
     }
     function stuck(me, side) {
-      side.innerHTML = owl(me.stuck.words, 'worried') + '<button type="button" class="button button-yellow" data-try>Try again</button><button type="button" class="button button-white" data-ready>Play this story</button><button type="button" class="button button-white" data-rooms>Back to the rooms</button>';
-      $('[data-rooms]').onclick = pick;
+      side.innerHTML = owl(me.stuck.words, 'worried') + '<button type="button" class="button button-yellow" data-try>Try again</button><button type="button" class="button button-white" data-ready>Play this story</button>';
       $('[data-try]').onclick = function () { var again = me.stuck.again; me.stuck = null; again(); };
       $('[data-ready]').onclick = function () { room(me.place); };
     }
@@ -1098,6 +1139,12 @@
       enterStep(me, moment(me, first));
       root.scrollTo({ top: 0, behavior: 'instant' });
     }
+    // The second activity is done: somebody says something, and then the question comes
+    function endJob(me) {
+      var a = ACTS[me.place][age][me.job], line = splitLine(a.after[0]), id = me.job; hush(); me.didJob[id] = true; me.phase = 'story'; me.job = ''; me.result = null; me.line = null; me.steps = null;
+      scene.close('task'); var step = { speaker: line[0], reply: line[1], mood: a.after[1], people: peopleFrom(a.after[2], me.left), choices: [], question: '' };
+      askReady(me, step, id); enterStep(me, step); root.scrollTo({ top: 0, behavior: 'instant' });
+    }
     function named(me, text) { return text.replace(/@name/g, NAMES[me.left] || ''); }
     // One step of the ready story. c = [who|line, owl, people, next moment, feedback, extra]
     function moment(me, c) {
@@ -1112,6 +1159,7 @@
     function askReady(me, step, id) {
       var q = sceneOf(me).story.q[id];
       me.seen[id] = true; step.node = id; step.question = named(me, q[0]);
+      if (ACTS[me.place][age][id] && !me.didJob[id]) step.job = id; // first the activity, and then this question
       step.list = mix(q[1].slice()); step.choices = step.list.map(function (c) { return named(me, c[0]); });
     }
     // The ending without Gemini: every choice of ours has its own feedback
@@ -1167,8 +1215,8 @@
     function next(me, answer, early, end) {
       var turns = me.log.filter(function (l) { return !l.off; }).length + 1;
       if (answer && answer.typed && me.log.length >= 24) { early = true; answer = null; } // long enough: end it kindly
-      // A short story ("most") goes on with our own words after our own choices. An idea of the child changes it, with Gemini.
-      var most = (!me.made && sceneOf(me).story.most) || 0, ours = most && answer && !answer.typed && pickedFrom(me, answer.text),
+      // A ready story goes on with our own words after our own answers, like in the other jobs. An idea of the child changes it, with Gemini.
+      var most = (!me.made && sceneOf(me).story.most) || 0, ours = !me.made && answer && !answer.typed && pickedFrom(me, answer.text),
           full = Boolean(most && answer && !ours && turns >= most);
       var last = !ours && (early || full || (Boolean(answer) && (Boolean(end) || (me.solved && !(answer.typed && me.whole)) || turns >= MOST_TURNS + (me.whole ? 3 : 0)))), began = Date.now();
       // After Gemini failed once in this story, ready choices no longer wait for it
@@ -1208,6 +1256,7 @@
         }
         if (r.step) { me.ready = false; } else { me.ready = true; me.why = r.why; }
         if (answer) wrote(me, answer, step, off);
+        var mine = !r.step && answer && !answer.typed && pickedFrom(me, answer.text); if (mine && Array.isArray(mine[5]) && root.CareerSounds) root.CareerSounds.play('oops'); // the same sound for our own answers
         if (r.step && answer && /^(unkind|unsafe)$/.test(step.answer) && tooMean(me)) step = Object.assign(takeOver(me, step), { gemini: true });
         me.solved = me.solved || Boolean(step.solved);
         me.paused = early || (me.made && !r.step) ? me.now : null; // without Gemini a new story stops here, and the child can go on later
@@ -1289,14 +1338,18 @@
         me.phase = 'act'; me.result = null; me.line = null; scene.act(sceneOf(me).plan.act); return;
       }
       hush(); quiet(); me.busy = typed ? 'Your own idea. Let’s try it.' : 'Let’s see what happens.'; me.problem = '';
-      show(); next(me, { text: text, typed: typed });
+      show(); root.scrollTo({ top: 0, behavior: 'instant' }); next(me, { text: text, typed: typed });
     }
 
-    // The child can stop after any answer and still hear how it went
+    // The child can stop earlier and still hear how it went. After an answer that didn't help, they can put it right first. The same as in the other jobs
+    function mayStop(me) {
+      var l = me.log[me.log.length - 1], p = me.past[me.past.length - 1];
+      return Boolean(l) && !/^(unkind|unsafe|mistake)$/.test(l.kind || '') && (Boolean(l.kind) || !p || p.length < 2);
+    }
     function endNow() {
       var me = game; if (!me || me.busy || !me.log.length) return;
       hush(); quiet(); me.busy = 'Let me think about what you did.'; me.problem = '';
-      show(); next(me, null, true);
+      show(); root.scrollTo({ top: 0, behavior: 'instant' }); next(me, null, true);
     }
 
     // The box for the child's own words
@@ -1322,6 +1375,9 @@
     var mouse = '';
     function moved(e) { var now = e.clientX + ',' + e.clientY, side = $('.story-side'); if (mouse && now !== mouse && side) side.classList.add('can-hover'); mouse = now; }
     box.addEventListener('mousemove', moved);
+    // The second click of a double click must not press the next button too
+    function twice(e) { if (e.detail > 1 && e.target.closest('.story-side button')) { e.preventDefault(); e.stopPropagation(); } }
+    box.addEventListener('click', twice, true);
     function show() {
       var me = game, side = $('.story-side'); if (!me || !side) return;
       side.classList.remove('can-hover');
@@ -1335,8 +1391,14 @@
       if (me.busy) { side.innerHTML = owl(me.busy, 'thinking') + '<div class="story-dots" role="status" aria-label="Thinking"><i></i><i></i><i></i></div>'; return; }
       var s = me.now, reads = '<button type="button" class="button button-white button-small" data-read>' + icon('sound') + 'Read to me</button>';
       if (s.finished) { ending(me, side, reads); }
+      else if (s.job) {
+        side.innerHTML = (s.reply ? talk(s.speaker, s.reply, moodOf(me, s.speaker)) : '') + talk('teacher', ACTS[me.place][age][s.job].tell, 'smile') + '<button type="button" class="button button-yellow" data-job>' + safe(ACTS[me.place][age][s.job].title) + '</button>' +
+          tools(reads + (mayStop(me) ? '<button type="button" class="button button-white button-small" data-end>End story</button>' : SKIP));
+        $('[data-job]').onclick = function () { hush(); me.phase = 'act'; me.job = s.job; me.result = null; me.line = null; root.scrollTo({ top: 0, behavior: 'instant' }); scene.act('task', ACTS[me.place][age][s.job].task); show(); };
+        if ($('[data-end]')) $('[data-end]').onclick = endNow;
+      }
       else {
-        var bar = tools(reads + (me.log.length ? '<button type="button" class="button button-small ' + (me.solved ? 'button-yellow' : 'button-white') + '" data-end>' + (me.solved ? 'Finish' : 'End story') + '</button>' : SKIP));
+        var bar = tools(reads + (mayStop(me) ? '<button type="button" class="button button-small ' + (me.solved ? 'button-yellow' : 'button-white') + '" data-end>' + (me.solved ? 'Finish' : 'End story') + '</button>' : SKIP));
         side.innerHTML = (s.reply ? talk(s.speaker, s.reply, moodOf(me, s.speaker)) : '') + '<h1>' + safe(s.question) + '</h1>' +
           '<div class="story-choices">' + s.choices.map(function (c, i) { return '<button type="button" class="story-choice" data-choice="' + i + '">' + safe(c) + '</button>'; }).join('') + '</div>' +
           ideaForm(me) + bar;
@@ -1366,15 +1428,27 @@
       if ($('[data-read]')) $('[data-read]').onclick = function () { say([step[0]]); };
     }
 
+    // THINGS TO DO, like in the Chef job: only when the steps have one fixed order. The parts fill up, and when everything is done, it is gone.
+    var checks = { at: {}, name: '' };
+    function todo(list) {
+      if (!list || !list.order || list.every(function (s) { return s.done; })) return '';
+      var now = Date.now(), name = list.map(function (s) { return s.text; }).join('|');
+      if (checks.name !== name) checks = { at: {}, name: name };
+      return '<div class="story-todo"><h2>Things to do</h2><ol class="story-steps story-capsule">' + list.map(function (s, i) {
+        if (!s.done) delete checks.at[i]; else if (!checks.at[i]) checks.at[i] = now;
+        var age = s.done ? now - checks.at[i] : 0;
+        return '<li class="' + (s.done ? 'is-done' : s.part ? 'is-half' : '') + (s.done && age < 700 ? ' is-new" style="--t:-' + age + 'ms' : '') + '">' + safe(s.text) + (s.done ? '<span class="sr-only"> (done)</span>' : '') + '</li>';
+      }).join('') + '</ol></div>';
+    }
     // The activity: the picture is live. The first bubble says what the job is
     function activity(me, side) {
-      var line = me.line || ['teacher', '', 'smile'], job = sceneOf(me).job, first = !me.line || me.first, own = first && line[0] === 'teacher', other = first && !own;
-      side.innerHTML = (other ? talk('teacher', job, 'smile') : '') + (own ? talk('teacher', job, line[2]).replace('</p></div></div>', '</p>' + (line[1] ? '<p>' + safe(line[1]) + '</p>' : '') + '</div></div>') : talk(line[0], line[1], line[2])) + '<button type="button" class="button button-yellow" data-done="' + (me.result ? me.result.sad ? 'sad' : safe(me.result.key) : '') + '"' + (me.result ? '' : ' aria-disabled="true"') + '>I’m done</button>' +
-        tools((root.speechSynthesis ? READ : '') + (me.waits ? '<button type="button" class="button button-white button-small" data-leave>Back to the room</button>' : '<button type="button" class="button button-white button-small" data-again>Show me again</button>' + SKIP));
+      var line = me.line || ['teacher', '', 'smile'], job = me.job ? ACTS[me.place][age][me.job].job : sceneOf(me).job, first = !me.line || me.first, own = first && line[0] === 'teacher', other = first && !own;
+      side.innerHTML = (other ? talk('teacher', job, 'smile') : '') + (own ? talk('teacher', job, line[2]).replace('</p></div></div>', '</p>' + (line[1] ? '<p>' + safe(line[1]) + '</p>' : '') + '</div></div>') : talk(line[0], line[1], line[2])) + todo(me.steps) + '<button type="button" class="button button-yellow" data-done="' + (me.result ? me.result.sad ? 'sad' : safe(me.result.key) : '') + '"' + (me.result ? '' : ' aria-disabled="true"') + '>I’m done</button>' +
+        tools((root.speechSynthesis ? READ : '') + (me.waits ? '<button type="button" class="button button-white button-small" data-leave>Back to the room</button>' : (me.job ? '' : '<button type="button" class="button button-white button-small" data-again>Show me again</button>') + SKIP));
       if ($('[data-leave]')) $('[data-leave]').onclick = function () { endTry(me); };
-      $('[data-done]').onclick = function () { if (!me.result) { hush(); me.line = null; show(); } else if (me.waits) endTry(me); else begin(me); }; // too early: the job once more
+      $('[data-done]').onclick = function () { if (!me.result) { hush(); me.line = ['teacher', 'You’re not done yet.', 'thinking']; me.first = true; show(); } else if (me.waits) endTry(me); else if (me.job) endJob(me); else begin(me); }; // too early: the job once more
       if ($('[data-again]')) $('[data-again]').onclick = function () { hush(); me.phase = 'show'; me.shown = 0; me.lit = -1; root.scrollTo({ top: 0, behavior: 'instant' }); show(); };
-      if ($('[data-read]')) $('[data-read]').onclick = function () { say((first ? [job] : []).concat(line[1] || [])); };
+      if ($('[data-read]')) $('[data-read]').onclick = function () { say((first ? [job] : []).concat(line[1] || [], [].map.call(side.querySelectorAll('.story-todo li'), function (x) { return x.textContent; }))); };
     }
 
     // The two mini skills on the last page. A child who was only unkind did not practice them.
@@ -1401,13 +1475,13 @@
       pages.push(['Try this next time', s.tips && s.tips.length ? s.tips : [s.next], 'proud']);
       me.page = Math.min(me.page, pages.length - 1);
       var at = pages[me.page], end = me.page === pages.length - 1, card = !at[3]; // a card has arrows, and somebody who talks has a Next button
-      side.innerHTML = '<div class="story-page' + (at[1].join('').length > 80 ? ' is-long' : '') + (me.slide ? ' is-from-' + me.slide : '') + '">' + (at[3] && at[3] !== 'teacher' ? child(at[3], moodOf(me, at[3])) : whole(at[2])) + (at[0] ? '<h1>' + at[0] + '</h1>' : '') + at[1].map(function (t) { return '<p>' + safe(t) + '</p>'; }).join('') +
-        (end ? '<p class="story-skill">' + safe(s.skill) + (s.understood ? ': ' + LEVELS[s.understood] : '') + '</p>' + (s.over ? '' : minis(me)) : '') + '</div>' +
+      side.innerHTML = (at[3] ? talk(at[3], at[1].join(' '), at[3] === 'teacher' ? at[2] : moodOf(me, at[3])) : '<div class="story-page' + (at[1].join('').length > 80 ? ' is-long' : '') + (me.slide ? ' is-from-' + me.slide : '') + '">' + whole(at[2]) + (at[0] ? '<h1>' + at[0] + '</h1>' : '') + at[1].map(function (t) { return '<p>' + safe(t) + '</p>'; }).join('') +
+        (end ? '<p class="story-skill">' + safe(s.skill) + (s.understood ? ': ' + LEVELS[s.understood] : '') + '</p>' + (s.over ? '' : minis(me)) : '') + '</div>') +
         (card ? '<div class="story-cards">' + (me.page ? arrow(-1, false, 'data-turn="-1"') : '') : '') + '<div class="story-pages" aria-label="Page ' + (me.page + 1) + ' of ' + pages.length + '" role="img">' + pages.map(function (x, i) { return '<i' + (i === me.page ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' + (card ? arrow(1, end, 'data-turn="1"') + '</div>' : '') +
         (me.problem ? '<p class="story-problem" role="alert">' + safe(me.problem) + '</p>' : '') +
         (card && !end ? '' : '<div class="story-end">' + (end ?
           '<button type="button" class="button button-yellow" data-save' + (me.saved ? ' disabled' : '') + '>' + (me.saved === 'busy' ? 'Saving' : me.saved ? 'Saved' : 'Save my story') + '</button>' +
-          (me.paused && !me.saved ? '<button type="button" class="button button-white" data-on>Keep playing</button>' : '<button type="button" class="button button-white" data-again>' + (me.made ? 'Another story' : 'Play again') + '</button>') :
+          (me.paused && !me.saved ? '<button type="button" class="button button-white" data-on>Keep playing</button>' : '<button type="button" class="button button-white" data-again>' + (me.made ? 'Another new story' : 'Play again') + '</button>') :
           '<button type="button" class="button button-yellow" data-turn="1">Next</button>' + (me.page ? '<button type="button" class="button button-white" data-turn="-1">Back</button>' : '')) + '</div>') + tools(reads + (end ? SKIP.replace('Skip story', 'Look around') : ''));
       me.slide = ''; pull(side);
       me.say = [at[0]].concat(at[1]);

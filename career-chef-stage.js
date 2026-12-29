@@ -157,7 +157,7 @@
   function play_(host, id, o) {
     S_NAMES = o.names || S_NAMES;
     if (id === 'door') return door(host, o);
-    var age = o.age, S = fresh(age), kept = {}, game = null, type = '', alive = true, mode = 'room', onTap = null, fun = false, dance = 0;
+    var age = o.age, S = fresh(age), kept = {}, game = null, type = '', alive = true, asleep = false, mode = 'room', onTap = null, fun = false, dance = 0;
     if (o.fresh) { S.at = o.fresh.at || {}; }
     host.innerHTML = '<div class="cs-stage"><div class="cs-view"></div><div class="cs-play" hidden></div></div>';
     var view = host.querySelector('.cs-view'), playBox = host.querySelector('.cs-play');
@@ -170,7 +170,6 @@
       else if (before) { Object.keys(kept).forEach(function (k) { delete kept[k]; }); Object.assign(kept, before.kept); ['beach', 'dish', 'board', 'light', 'tap', 'talks', 'thing'].forEach(function (k) { S[k] = before.S[k]; }); before = null; }
       S.free = Boolean(on); paint();
     }
-    function join() { before = null; S.free = false; } // the story goes on with what the child just made
     function paint() {
       if (!alive || mode === 'play') return; var N = S.free ? calm() : S, g = view.querySelector('.cs-room'), art = whole(id, N, age) + (S.funOn && !N.tap && !(id === 'dinner' && atTable(N)) && !atBeach(N) ? many(FUN[id][age], hot) : '');
       if (g) g.innerHTML = art; else view.innerHTML = wrap(art, TITLE[id]);
@@ -220,12 +219,12 @@
     var ended = null;
     function listen() { if ((fun ? game.won : game.end) && ended !== game) { ended = game; setTimeout(function () { var C = root.CareerSounds; if (alive && mode === 'play' && C) (C.later || C.play)('done', 0); }, 300); } }
     // the labels follow what the child does. A tap on a label is a tap on the thing itself
-    var labels = setInterval(function () { if (mode === 'play' && game && !document.hidden) { listen(); if (playBox.querySelector('.ch-introing')) return; if (game.end && !fun) { var l = playBox.querySelector('.cs-acts'); if (l && l.dataset.key) { l.dataset.key = ''; l.innerHTML = ''; } } else actLabels(playBox, type, game.api && game.api.state ? game.api.state() : {}); } }, 90);
+    var labels = setInterval(function () { if (!asleep && mode === 'play' && game && !document.hidden) { listen(); if (playBox.querySelector('.ch-introing')) return; if (game.end && !fun) { var l = playBox.querySelector('.cs-acts'); if (l && l.dataset.key) { l.dataset.key = ''; l.innerHTML = ''; } } else actLabels(playBox, type, game.api && game.api.state ? game.api.state() : {}); } }, 90);
     ['pointerdown', 'mousedown', 'touchstart'].forEach(function (t) { playBox.addEventListener(t, function (e) { if (e.target.closest('[data-act]')) { awake(); e.stopPropagation(); } }, { capture: true, passive: true }); }); // a finger on a label doesn't spread sauce
     playBox.addEventListener('click', function (e) { var a = e.target.closest('[data-act]'); if (!a) return; var to = a.parentNode.targets[+a.dataset.act]; e.stopPropagation(); if (to) to.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); }, true);
     var last = Date.now(), nudged = false; function awake() { last = Date.now(); nudged = false; }
     ['pointerdown', 'keydown'].forEach(function (t) { document.addEventListener(t, awake); });
-    var idle = setInterval(function () { if (game && (fun ? !game.won : !game.end) && !nudged && !playBox.querySelector('.ch-introing') && Date.now() - last > 16000 && !document.hidden) { nudged = true; if (game.mini) game.stuck(true); else game.stuck(); } }, 700);
+    var idle = setInterval(function () { if (!asleep && game && (fun ? !game.won : !game.end) && !nudged && !playBox.querySelector('.ch-introing') && Date.now() - last > 16000 && !document.hidden) { nudged = true; if (game.mini) game.stuck(true); else game.stuck(); } }, 700);
     function pressed(e) {
       if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
       var p = e.target.closest('[data-who]'), f = e.target.closest('[data-fun]');
@@ -244,7 +243,7 @@
       fun: function (on) { if (Boolean(S.funOn) !== Boolean(on)) { S.funOn = Boolean(on); paint(); } },
       act: function (name, task) { S.funOn = false; S.talks = S.thing = S.tap = ''; open(name === 'task' ? task.type : name, name === 'task' ? task.task || {} : task, false); },
       open: function (name) { open(name, {}, true); },
-      free: free, join: join,
+      free: free, pause: function (on) { asleep = on; awake(); }, // the child looks around, and this picture waits
       close: function () { shut(); paint(); }, back: function () { shut(); paint(); },
       api: function () { return game && game.api; },
       help: function () { if (game && speak.rest()) game.stuck(); }, undo: function (k) { if (game) game.undo(k); },

@@ -553,6 +553,7 @@
           plaster: function (x, y, s, turn) { return at(x, y, turn || 0, thin(plaster(96), 1.2 / s), s); }
         };
         function paint(focus) {
+          if (z.steps) z.steps(ORDER.map(function (k) { return TOOLS[k]; }), ORDER.filter(function (k) { return did[k]; }).length);
           var mood = now === 'needle' ? 'surprised' : now === 'plaster' ? 'happy' : now === 'cotton' ? 'smile' : 'worried', next = ORDER.filter(function (k) { return !did[k]; })[0];
           stuff.innerHTML = '<g class="front">' + at(830, 256, 0, shape('M-250 -130Q-270 -170 -220 -168Q0 -200 220 -168Q270 -170 250 -130Q280 100 260 320H-260Q-280 100 -250 -130Z', WHITE, 5)) + at(830, 326, 0, thin(drawKid('luna', { mood: mood, arms: 'hold', mark: false }), 0.72), 1.95) + shape('M-20 566Q300 540 640 562T1220 556V700H-20Z', WHITE, 5) + flat('M-20 604Q300 580 640 600T1220 594V700H-20Z', '#C9B9F2') + line('M-20 604Q300 580 640 600T1220 594', 5) + bear(350, 600, 2.75, { plaster: did.plaster }) +
             (now === 'cotton' ? '<g class="wipe">' + ART.cotton(520, 414, 1.1) + '</g>' : now === 'needle' ? '<g class="poke">' + ART.needle(612, 412, 1.35, 0) + '</g>' : '') +
@@ -770,7 +771,7 @@
 
     // Three children and three places. Ask first, then decide.
     queue: {
-      title: 'The board', hello: 'Tap a patient and listen to how they feel.',
+      title: 'The board', hello: 'They can tell you how they feel.',
       art: function () { return wall('#FFFAEC', '#FBEBC8', '#F6D594', 600) + line('M240 -10V40M960 -10V40', 16) + line('M240 -10V40M960 -10V40', 7, STEEL) + box(40, 30, 1120, 454, 50, '#A9DDD8', 6) + box(70, 60, 1060, 394, 30, '#EAF7F5', 5) + '<g class="zoom-stuff"></g>'; },
       start: function (z) {
         var OLD = z.age === '9-10', TOP = OLD ? 'yara' : 'malik', KIDS = OLD ? { mika: ['My ear hurts a bit, and I’m a little cold. But I can wait.', 'worried'], yara: ['My foot really hurts. I can’t stand on it.', 'worried'], bao: ['I’ve waited the longest! I only need a new band-aid.', 'bored'] } : { finn: ['I came first! I’m here for a check-up. I feel great.', 'smile'], noor: ['I scratched my knee. It stings a bit.', 'thinking'], malik: ['I can’t… breathe… very well.', 'worried'] };
@@ -1222,7 +1223,7 @@
 
   // WAITING ROOM, AGES 11-12: the power is out, and the battery can run only three of five things
   CLOSEUPS.power = {
-    title: 'The power box', hello: 'Pick three things for the battery. Tap a switch.',
+    title: 'The power box', hello: 'Tap a switch to turn something on.',
     art: function () { return '<g class="zoom-back"></g><g class="zoom-stuff"></g>'; },
     start: function (z) {
       // name, what somebody says when it is on, and when it is turned off again
@@ -1446,7 +1447,7 @@
       (crack ? line('M-22 -12L-6 -26L2 -14L16 -30L21 -26', 7) : '');
   }
   CLOSEUPS.compare = {
-    title: 'Two X-rays', hello: 'One leg is healthy. Tap the place where Grandma’s leg looks different.',
+    title: 'Two X-rays', hello: 'One leg is healthy, so you can compare them.',
     art: function () { return wall('#EFFAF8', '#D3EFEA', '#A4DCD5', 700) + box(60, 36, 1080, 700, 30, STEEL, 6) + '<g class="zoom-stuff"></g>'; },
     start: function (z) {
       var P = [336, 864], stuff = z.picture.querySelector('.zoom-stuff'), found = false, right = false, miss = '';
@@ -1482,6 +1483,7 @@
         function next(n) { return c.tell ? c.tell[n] : c.help[n]; }
         function blink() { var l = stuff.querySelector('.next-step'); if (!l) return; l.classList.remove('is-asking'); void l.getBoundingClientRect(); l.classList.add('is-asking'); }
         function paint(key) {
+          if (c.tell && z.steps) z.steps(c.order.map(function (k) { return c.text[k][0]; }), step); // without tell, the child finds the order out
           var mood = step ? c.text[c.order[step - 1]][2] : c.first || 'worried', hint = c.hints[step];
           stuff.innerHTML = '<g class="front">' + shadow(X, 868, 190) + at(X, Y, 0, thin(c.draw(step, mood, taps).replace(/<ellipse[^>]*opacity="\.13"\/>/, '') + (hint ? '<path d="' + hint + '" fill="#FFE58F" fill-opacity="' + (step ? 0.16 : 0.5) + '" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round" stroke-dasharray="7 5"/>' : ''), 0.62), S) + '</g>' +
             many(c.shown, function (k, i) {
@@ -1589,7 +1591,7 @@
     return shape('M-470 -106Q-200 -126 0 -112T470 -100V104Q200 124 0 112T-470 106Z', '#8DA1DC', 0.1) + shape('M-240 -21H240Q268 -21 280 -34Q322 -38 318 0Q322 38 280 34Q268 21 240 21H-240Q-268 21 -280 34Q-322 38 -318 0Q-322 -38 -280 -34Q-268 -21 -240 -21Z', B, 5);
   }
   CLOSEUPS.armxray = {
-    title: 'The X-ray', hello: 'The top arm is healthy. Tap the place where Tama’s arm looks different.',
+    title: 'The X-ray', hello: 'The top arm is healthy, so you can compare them.',
     art: function () { return ROOMS.ward() + box(40, 30, 1120, 586, 30, STEEL, 6) + '<g class="zoom-stuff"></g>'; },
     start: function (z) {
       var stuff = z.picture.querySelector('.zoom-stuff'), found = false, right = false, tried = false, miss = '', no = '', CX = 742, K = 0.86, ROW = [178, 456];
@@ -1929,13 +1931,14 @@
       c.start({
         picture: picture, say: say, state: state, task: task, patient: (o.fresh || {}).patient, age: o.age, names: o.names || {}, room: merge, startMoods: startMoods(placeId, o.age),
         done: function (key, who, note, sad) { if (main && o.onDone) o.onDone(key ? { key: key, who: who || '', note: note, sad: Boolean(sad) } : null); },
+        steps: function (names, n) { if (main && o.onSteps) { var list = names.map(function (t, i) { return { text: t, done: i < n }; }); list.order = true; o.onSteps(list); } }, // Things to do: only for steps with one fixed order
         on: function (name, run) { picture.addEventListener(name, run); },
         keys: function (run) { picture.addEventListener('keydown', function (e) { var g = e.target.closest('.zoom-tap'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); run(g); } }); },
         end: function (run) { ends.push(run); },
         help: function (run) { inside.help = run; } // what to say when the child taps I'm done too early
       });
     }
-    function leave() { if (!inside) return ''; var id = inside.thing; inside.ends.forEach(function (run) { run(); }); inside = null; if (o.onZoom) o.onZoom(''); return id; }
+    function leave() { if (!inside) return ''; var id = inside.thing; inside.ends.forEach(function (run) { run(); }); inside = null; if (o.onSteps) o.onSteps(null); if (o.onZoom) o.onZoom(''); return id; }
     // The owl explains the problem: one part of the picture is lit and the rest is dark.
     // beat: { view: 'room' | 'close' | [x, y, width] (a closer look at the room), light: ['person-kai', '[data-pan="0"]'], tap: true, demo: what the close-up starts with }
     function explain(beat, onTap) {

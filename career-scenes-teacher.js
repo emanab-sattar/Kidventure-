@@ -335,7 +335,7 @@
       people: { teacher: [300, 790, 1.75] }, names: { teacher: [300, 832] }, spots: {}
     },
     'math-corner': {
-      skill: 'patience', bubble: 'Somebody is stuck', title: 'Help Adam Learn', where: 'The quiet maths corner',
+      skill: 'patience', bubble: 'Somebody is stuck', title: 'Help Adam Learn', where: 'The quiet math corner',
       skills: ['Empathy', 'Patience', 'Adaptability', 'Problem solving'],
       room: function () { return room('#EFF9F3', '#E7F5ED', 610, '#FCD9B6', 'planks'); },
       things: [
@@ -545,7 +545,7 @@
         for (var s in place.people) {
           var spot = place.people[s];
           if (spot[3] === 'seat') out += thing(s, at(spot[0], 700, 0, ITEMS.chair(), 0.88)); // chairs behind the table
-          if (s === 'table-middle' && sitting[s]) out += thing(s, at(606, 690, 0, ITEMS.chair())); // a second child in the maths corner
+          if (s === 'table-middle' && sitting[s]) out += thing(s, at(606, 690, 0, ITEMS.chair())); // a second child in the math corner
           if (spot[3] === 'desk' && !sitting[s]) out += thing(s, at(spot[0], spot[1] + 236 * spot[2], 0, ITEMS.desk(), spot[2])); // a desk nobody is using
         }
         return out + many(cast, function (first) { var p = Object.assign({}, first, (changes.people || {})[first.who]), s = place.people[p.spot]; return thing('person-' + p.who, at(s[0], s[1], 0, person(p, s), p.who === 'teacher' ? 1 : s[2])); });
@@ -639,10 +639,10 @@
           '<g class="zoom-stuff"></g>' + box(20, 806, 1160, 40, 20, MINT) + pens(300, 772);
       },
       start: function (z) {
-        var where = z.explain ? [1, 1, 1, 1, 2, 2] : [1, 1, 1, 2], X = [0, 360, 840], stuff = z.picture.querySelector('.zoom-stuff'), drag = null;
+        var new_ = z.task && z.task.apples, where = new_ ? Array.from({ length: new_ }, function () { return 0; }) : z.explain ? [1, 1, 1, 1, 2, 2] : [1, 1, 1, 2], X = [0, 360, 840], stuff = z.picture.querySelector('.zoom-stuff'), drag = null;
         function count(n) { return where.filter(function (w) { return w === n; }).length; }
         function spot(i) {
-          if (!where[i]) return [250 + i * 140, 210];
+          if (!where[i]) return new_ ? [240 + (i % 4) * 240, 146 + Math.floor(i / 4) * 148] : [250 + i * 140, 210];
           var order = where.slice(0, i).filter(function (w) { return w === where[i]; }).length;
           return [X[where[i]] + (order % 3 - 1) * 74 + (order > 2 ? 18 : 0), 512 - Math.floor(order / 3) * 62];
         }
@@ -655,12 +655,16 @@
         }
         function basket(n) { return '<g class="front" data-basket="' + n + '">' + at(X[n], 690, 0, ITEMS.basket({}) + box(-19, -44, 38, 36, 9, PAPER, 3) + words(0, -16, 28, count(n)), 2) + '</g>'; }
         function paint(focus) {
-          stuff.innerHTML = many(where, function (w, i) { var s = spot(i); return button('data-apple="' + i + '"', 'Apple ' + (i + 1) + (w ? ', in basket ' + w : ''), '<g transform="translate(' + s + ')">' + apple(0, 0, 1.75) + '</g>'); }) + basket(1) + basket(2);
+          stuff.innerHTML = many(where, function (w, i) { var s = spot(i); return button('data-apple="' + i + '"', 'Apple ' + (i + 1) + (w ? ', in basket ' + w : ''), '<g transform="translate(' + s + ')">' + (new_ && !w ? '<rect x="-76" y="-74" width="152" height="148" fill="transparent"/>' : '') + apple(0, 0, 1.75) + '</g>'); }) + basket(1) + basket(2);
           if (focus !== undefined) stuff.querySelector('[data-apple="' + focus + '"]').focus({ preventScroll: true });
         }
         function put(i, place, focus) {
           where[i] = place; paint(focus ? i : undefined);
           var left = count(0), a = count(1), b = count(2);
+          if (new_) { // the teacher makes a puzzle for Adam, so the baskets must not be the same
+            z.done(!left && a !== b && 'done', '', 'Made a new puzzle for Adam: ' + a + ' apples in one basket and ' + b + ' in the other.');
+            z.say(left ? (left === 1 ? 'One more apple to go.' : left + ' more apples to go.') : a === b ? 'Four and four are the same already. Then Adam has nothing to fix. Move one!' : a + ' and ' + b + '. That’s not the same, so Adam can fix it.', left || a === b ? 'smile' : 'happy'); return;
+          }
           if (left) z.say(left === 1 ? 'One more apple to go.' : left + ' more apples to go.', 'thinking', 'kai');
           else if (a === b) z.say('Two and two. Both are the same!', 'happy', 'kai');
           else z.say('One has ' + Math.max(a, b) + ' and one has ' + Math.min(a, b) + '. Is that the same?', 'confused', 'kai');
@@ -972,7 +976,7 @@
     // AGES 9-10: two plants, one grown by the window and one in a cupboard. The child picks who guesses, then shows them.
     // In the dark a young plant grows long, pale and weak, because it is looking for light.
     lab: {
-      title: 'The two plants', hello: 'Which plant grew taller? Let the class guess first. You can ask everyone with a question mark.',
+      title: 'The two plants', hello: 'Which plant grew taller? Tap a question mark to ask.',
       art: function () { return '<rect width="1200" height="900" fill="' + PEACH + '"/><g class="zoom-stuff"></g>'; },
       start: function (z) {
         var kids = ['kai', 'mika', 'isla', 'malik'], guessed = {}, shown = false, stuff = z.picture.querySelector('.zoom-stuff');
@@ -1033,6 +1037,186 @@
           z.say(r[2], r[1], r[0]);
           if (picked.length === 2) z.room({ people: r[1] === 'bored' ? { isla: { mood: 'bored' }, kai: { mood: 'smile' } } : { kai: { mood: 'happy' }, isla: { mood: 'happy' }, mika: { mood: 'smile' }, malik: { mood: 'happy' } } });
         }
+      }
+    },
+
+    // THE SECOND ACTIVITY of every ready story. The task in the story file says which one
+    // Check Adam's page: is the slice with the ring around it really the bigger one?
+    page: {
+      title: 'Adam’s page', art: function () { return backdrop(WOOD, '#E7C195') + box(70, 26, 1060, 848, 18, PAPER, 5) + words(600, 100, 46, 'Which slice is bigger?') + '<g class="zoom-stuff"></g>'; },
+      start: function (z) {
+        var ROWS = [[2, 4, 0], [6, 3, 1], [4, 3, 0], [5, 2, 1]], marks = [], stuff = z.picture.querySelector('.zoom-stuff'); // how many slices left and right, and where Adam's ring is
+        function right(i) { var r = ROWS[i]; return r[r[2]] < r[1 - r[2]]; }
+        function paint(focus) {
+          stuff.innerHTML = many(ROWS, function (r, i) {
+            var y = 214 + i * 182;
+            return line('M110 ' + (y - 91) + 'H1090', 3, '#D9CFE6') + many([0, 1], function (n) { var x = 250 + n * 330; return (r[2] === n ? '<ellipse cx="' + (x + 26) + '" cy="' + y + '" rx="150" ry="80" fill="none" stroke="' + BLUE + '" stroke-width="8"/>' : '') + at(x - 30, y, 0, slices(56, r[n], [0])) + words(x + 96, y + 16, 46, '1/' + r[n]); }) +
+              many([0, 1], function (n) { var x = 840 + n * 160, on = marks[i] === n; return button('data-mark="' + i + n + '" aria-pressed="' + on + '"', (n ? 'Look again' : 'Right') + ', number ' + (i + 1), '<rect x="' + (x - 80) + '" y="' + (y - 90) + '" width="160" height="180" fill="transparent"/>' + dot(x, y, 58, on ? (n ? YELLOW : MINT) : WHITE, 5) + (n ? words(x, y + 22, 62, '?') : line('M' + (x - 24) + ' ' + (y + 2) + 'l17 19l32 -40', 10))); });
+          });
+          if (focus) stuff.querySelector(focus).focus({ preventScroll: true });
+        }
+        function press(g, key) {
+          var i = +g.dataset.mark.charAt(0), n = +g.dataset.mark.charAt(1), all, bad; marks[i] = n; paint(key && '[data-mark="' + i + n + '"]');
+          all = ROWS.every(function (r, k) { return marks[k] !== undefined; }); bad = ROWS.filter(function (r, k) { return marks[k] !== undefined && (marks[k] === 0) !== right(k); }).length;
+          z.done(all && !bad && 'done', '', 'Checked Adam’s page and found the one he should look at again.');
+          if ((n === 0) !== right(i)) z.say('Look at the two slices again. Is the one in the ring really bigger?', 'thinking');
+          else z.say(all && !bad ? 'Now Adam can see what he knows, and what he should look at again.' : n ? 'Yes, 1/4 is smaller than 1/3. Adam should look at that one again.' : 'Yes, that one is bigger.', 'happy');
+        }
+        paint();
+        z.on('click', function (e) { var g = e.target.closest('[data-mark]'); if (g) press(g); });
+        z.keys(function (g) { press(g, true); });
+      }
+    },
+    // A new puzzle for the scale. The other side fills up by itself, so the scale is always level
+    puzzle: {
+      title: 'A new puzzle', art: function () { return backdrop('#EFF9F3', '#E2F3EA') + box(-20, 560, 1240, 380, 0, WOOD, 5) + flat('M-20 563H1220V584H-20Z', '#F6DDBB') + '<g class="zoom-stuff"></g>'; },
+      start: function (z) {
+        var n = [5, 3], low = [2, 1], high = [6, 4], stuff = z.picture.querySelector('.zoom-stuff'), NAME = ['In the bag', 'Next to the bag'];
+        function pan(x) { return line('M' + (x - 200) + ' 420L' + x + ' 160L' + (x + 200) + ' 420', 6) + shape('M' + (x - 220) + ' 420H' + (x + 220) + 'Q' + (x + 190) + ' 486 ' + x + ' 486T' + (x - 220) + ' 420Z', '#F7C95C', 5); }
+        function paint(focus) {
+          stuff.innerHTML = box(588, 130, 24, 430, 8, '#F7C95C', 5) + line('M280 160H920', 16) + line('M280 160H920', 7, '#F7C95C') + dot(600, 160, 24, '#F7C95C', 5) + box(480, 536, 240, 34, 14, '#F7C95C', 5) + pan(280) + pan(920) +
+            at(186, 420, 0, bag(1.3)) + many(Array.from({ length: n[1] }), function (x, i) { return apple(292 + (i % 2) * 82, 388 - Math.floor(i / 2) * 68, 1.6); }) + many(Array.from({ length: n[0] + n[1] }), function (x, i) { return apple(797 + (i % 4) * 82, 388 - Math.floor(i / 4) * 68, 1.6); }) +
+            many([0, 1], function (s) { var x = 300 + s * 600; return box(x - 250, 614, 500, 250, 30, PAPER, 5) + words(x, 676, 42, NAME[s]) + words(x, 796, 84, n[s]) +
+              many([-1, 1], function (d) { var off = d < 0 ? n[s] <= low[s] : n[s] >= high[s]; return off ? '<g opacity=".35">' + dot(x + d * 160, 768, 50, WHITE, 5) + words(x + d * 160, 790, 68, d < 0 ? '−' : '+') + '</g>' : button('data-more="' + s + (d < 0 ? '-' : '+') + '"', NAME[s] + (d < 0 ? ': one less' : ': one more'), '<rect x="' + (x + d * 160 - 78) + '" y="692" width="156" height="156" fill="transparent"/>' + dot(x + d * 160, 768, 50, '#FFE58F', 5) + words(x + d * 160, 790, 68, d < 0 ? '−' : '+')); }); });
+          if (focus) { var f = stuff.querySelector(focus) || stuff.querySelector('[data-more]'); f.focus({ preventScroll: true }); }
+        }
+        function press(g, key) {
+          var s = +g.dataset.more.charAt(0); n[s] += g.dataset.more.charAt(1) === '-' ? -1 : 1; paint(key && '[data-more="' + g.dataset.more + '"]');
+          var same = n[0] === 5 && n[1] === 3; z.done(!same && 'done', '', 'Made a new puzzle for Adam: a bag with ' + n[0] + ' and ' + n[1] + ' more apples, against ' + (n[0] + n[1]) + '.');
+          z.say(same ? 'That’s the puzzle he had today. Change a number, so it’s a new one.' : 'A bag and ' + n[1] + (n[1] === 1 ? ' apple' : ' apples') + ', against ' + (n[0] + n[1]) + '. You can still change it.', same ? 'thinking' : 'happy');
+        }
+        paint();
+        z.on('click', function (e) { var g = e.target.closest('[data-more]'); if (g) press(g); });
+        z.keys(function (g) { press(g, true); });
+      }
+    },
+    // Two carry the cups, and two sell. Tap a child to hear what they say
+    teams: {
+      title: 'Two teams', art: function () { return backdrop('#FFF8F0', '#FFF3E6') + '<g class="zoom-stuff"></g>'; },
+      start: function (z) {
+        var KIDS = ['kai', 'zuri', 'mika', 'ravi'], team = {}, TEAM = ['Carry', 'Sell'], stuff = z.picture.querySelector('.zoom-stuff');
+        var SAYS = { kai: ['smile', 'I like talking to people. I could ask them what they want.'], zuri: ['worried', 'Last time I carried all the cups alone. My arms were so tired.'], mika: ['happy', 'I don’t mind carrying things. I’m strong!'], ravi: ['smile', 'I can help to carry. Then it goes much faster.'] };
+        function paint(focus) {
+          stuff.innerHTML = many(KIDS, function (k, i) {
+            var x = 165 + i * 290, t = team[k];
+            return box(x - 134, 60, 268, 780, 30, PAPER, 5) + button('data-hear="' + k + '"', nameOf(k, z.names), dot(x, 210, 104, t === undefined ? CREAM : t ? '#FFF0B8' : '#DDF1FD', 5) + at(x, 214, 0, root.KidventureKids.draw(k, { mood: SAYS[k][0], place: 'face', mark: false }), 0.73) + words(x, 372, 46, nameOf(k, z.names))) +
+              many(TEAM, function (w, n) { var y = 482 + n * 190, on = t === n; return button('data-team="' + k + n + '" aria-pressed="' + on + '"', nameOf(k, z.names) + ': ' + w, box(x - 112, y - 66, 224, 156, 28, on ? (n ? YELLOW : SKY) : WHITE, on ? 7 : 4) + (n ? dot(x - 26, y - 14, 22, YELLOW, 4) + dot(x + 4, y - 14, 22, YELLOW, 4) + dot(x + 34, y - 14, 22, YELLOW, 4) : many([-34, 6, 46], function (c) { return shape('M' + (x + c - 24) + ' ' + (y - 38) + 'h36l-6 44h-24Z', CORAL, 4); })) + words(x, y + 66, 38, w)); });
+          });
+          if (focus) stuff.querySelector(focus).focus({ preventScroll: true });
+        }
+        function press(g, key) {
+          if (g.dataset.hear) { z.say(SAYS[g.dataset.hear][1], SAYS[g.dataset.hear][0], g.dataset.hear); return; }
+          var k = g.dataset.team.slice(0, -1), n = +g.dataset.team.slice(-1); team[k] = n; paint(key && '[data-team="' + k + n + '"]');
+          var got = Object.keys(team), carry = got.filter(function (x) { return team[x] === 0; }).length, ok = got.length === 4 && carry === 2;
+          z.done(ok && 'done', '', 'Made two teams for the lemonade stand. ' + KIDS.map(function (x) { return nameOf(x, z.names) + ': ' + (team[x] ? 'sell' : 'carry'); }).join(', ') + '.');
+          z.say(ok ? 'Two carry, and two sell. Nobody has to do it alone.' : got.length < 4 ? 'And the others? Tap a face to hear what they say.' : carry > 2 ? 'Too many carry the cups. We need two who carry and two who sell.' : 'Too many sell. We need two who carry and two who sell.', ok ? 'happy' : got.length < 4 ? 'smile' : 'thinking');
+        }
+        paint();
+        z.on('click', function (e) { var g = e.target.closest('[data-hear], [data-team]'); if (g) press(g); });
+        z.keys(function (g) { press(g, true); });
+      }
+    },
+    // Four letters from home, and the plan for the trip. Three lines need another look
+    letters: {
+      title: 'The letters', art: function () { return backdrop(WOOD, '#E7C195') + box(40, 24, 1120, 104, 14, '#FFF0B8', 5) + words(600, 92, 46, 'Our trip: Friday, bus at 9:00, snack: nut bars') + '<g class="zoom-stuff"></g>'; },
+      start: function (z) {
+        var KIDS = ['kai', 'zuri', 'mika', 'ravi'], LINES = ['Phone', 'Food', 'Signed'], stuff = z.picture.querySelector('.zoom-stuff'), found = [];
+        var FILLED = { kai: ['555-01', 'Eats everything', 'M. Karim'], zuri: ['555-0127', 'No nuts', 'A. Bello'], mika: ['555-0164', 'No meat', ''], ravi: ['555-0189', 'Eats everything', 'R. Shah'] };
+        var WRONG = { kai0: 'Adam’s number is too short. We couldn’t call his family.', zuri1: 'Zuri can’t eat nuts, and our snack is nut bars. We need another snack.', mika2: 'Nobody signed Mika’s letter. Without that, she can’t come.' };
+        function text(x, y, size, w, color) { return '<text x="' + x + '" y="' + y + '" font-family="Fredoka, sans-serif" font-weight="600" font-size="' + size + '" fill="' + color + '">' + w + '</text>'; }
+        function paint(focus) {
+          stuff.innerHTML = many(KIDS, function (k, i) {
+            var X = 40 + (i % 2) * 570, Y = 146 + Math.floor(i / 2) * 372;
+            return box(X, Y, 550, 356, 14, PAPER, 5) + at(X + 74, Y + 150, 0, root.KidventureKids.draw(k, { mood: 'smile', place: 'face', mark: false }), 0.44) + words(X + 74, Y + 250, 42, nameOf(k, z.names)) +
+              many(LINES, function (w, n) { var id = k + n, y = Y + 76 + n * 114, hit = found.indexOf(id) !== -1, own = FILLED[k][n]; return button('data-line="' + id + '"', nameOf(k, z.names) + ', ' + w + ': ' + (own || 'empty'), box(X + 146, y - 66, 394, 108, 20, hit ? YELLOW : PAPER, hit ? 5 : 0) + text(X + 162, y - 22, 28, w, '#6B5B80') + line('M' + (X + 162) + ' ' + (y + 26) + 'H' + (X + 524), 3, '#B9AFC9') + text(X + 166, y + 16, 38, own, '#3F63B5')); });
+          });
+          if (focus) stuff.querySelector(focus).focus({ preventScroll: true });
+        }
+        function press(g, key) {
+          var id = g.dataset.line, why = WRONG[id]; if (why && found.indexOf(id) === -1) found.push(id); paint(key && '[data-line="' + id + '"]');
+          z.done(found.length === 3 && 'done', '', 'Checked the letters from home and found a short phone number, a snack that Zuri can’t eat, and a letter that nobody signed.');
+          z.say(why ? why + (found.length === 3 ? ' That was the last one.' : '') : 'That one is okay. Look closely at the other lines, and at the plan at the top.', why ? 'happy' : 'smile');
+        }
+        paint();
+        z.on('click', function (e) { var g = e.target.closest('[data-line]'); if (g) press(g); });
+        z.keys(function (g) { press(g, true); });
+      }
+    },
+    // The hard words go next to the plant: tap a word, then tap its place
+    labels: {
+      title: 'Words for the plant', art: function () {
+        return backdrop('#EFF9F3', '#E7F5ED') + box(40, 34, 1120, 832, 34, MINT) + '<rect x="78" y="72" width="1044" height="756" rx="16" fill="' + PAPER + '" stroke="' + INK + '" stroke-width="5"/>' + flat('M80 600H1120V812Q1120 826 1106 826H94Q80 826 80 812Z', '#E3C3A0') + line('M80 600H1120', 5) +
+          line('M330 600Q316 660 250 700M330 600Q330 690 318 770M330 600Q350 670 420 710M290 670Q270 720 224 740M370 672Q388 720 440 760', 9, WOOD_DARK) + line('M330 604V290', 18) + line('M330 604V290', 9, GREEN) + shape('M330 500C280 420 200 420 170 440C190 500 260 530 330 500Z', GREEN, 5) + shape('M330 440C380 370 450 366 482 388C466 440 400 470 330 440Z', GREEN, 5) + flower(330, 214, PINK, 3.1) + '<g class="zoom-stuff"></g>';
+      },
+      start: function (z) {
+        var WORDS = ['Flower', 'Leaf', 'Stem', 'Roots'], PLACE = [[214, 408], [388, 476], [548, 338], [710, 432]], ORDER = [2, 0, 3, 1], put = [], held = -1, stuff = z.picture.querySelector('.zoom-stuff');
+        function paint(focus) {
+          stuff.innerHTML = many(PLACE, function (p, i) { return line('M' + p[1] + ' ' + p[0] + 'H560', 4) + dot(p[1], p[0], 9, INK, 0) + (put[i] ? box(560, p[0] - 40, 210, 80, 24, '#E2F8EC', 5) + words(665, p[0] + 15, 44, WORDS[i]) : button('data-place="' + i + '"', 'Place ' + (i + 1), '<rect x="545" y="' + (p[0] - 76) + '" width="240" height="152" fill="transparent"/><rect x="560" y="' + (p[0] - 40) + '" width="210" height="80" rx="24" fill="' + (held < 0 ? PAPER : '#FFF6D6') + '" stroke="' + INK + '" stroke-width="4" stroke-dasharray="3 12" stroke-linecap="round"/>')); }) +
+            many(ORDER, function (w, i) { var y = 210 + i * 160; return put[w] ? '' : button('data-word="' + w + '" aria-pressed="' + (held === w) + '"', WORDS[w], box(850, y - 56, 230, 112, 28, held === w ? '#FFE58F' : WHITE, held === w ? 7 : 5) + words(965, y + 17, 48, WORDS[w])); });
+          if (focus) { var f = stuff.querySelector(focus) || stuff.querySelector('.zoom-tap'); if (f) f.focus({ preventScroll: true }); }
+        }
+        function press(g, key) {
+          if (g.dataset.word) { held = +g.dataset.word; paint(key && '[data-word="' + held + '"]'); z.say('Where does “' + WORDS[held] + '” go? Tap its place next to the plant.', 'smile'); return; }
+          var i = +g.dataset.place;
+          if (held < 0) { z.say('First tap a word. Then tap its place.', 'smile'); return; }
+          if (held !== i) { z.say(['That’s the top of the plant, with all the colors. Which word fits?', 'That’s flat and green, and it catches the light. Which word fits?', 'That’s long and thin, and it holds the plant up. Which word fits?', 'That’s under the ground. Which word fits?'][i], 'thinking'); return; }
+          put[i] = true; held = -1; paint(key && '[data-word]'); var n = put.filter(Boolean).length;
+          z.done(n === 4 && 'done', '', 'Put the words flower, leaf, stem and roots next to the right parts of the plant.');
+          z.say(n === 4 ? 'All four words are there. Now everyone can see what they mean.' : ['The flower is at the top.', 'The leaf catches the light.', 'The stem holds the plant up.', 'The roots drink the water.'][i] + ' Now the next word.', 'happy');
+        }
+        paint();
+        z.on('click', function (e) { var g = e.target.closest('[data-word], [data-place]'); if (g) press(g); });
+        z.keys(function (g) { press(g, true); });
+      }
+    },
+    // A fair test: only one thing is different between the two plants
+    fair: {
+      title: 'A fair test', art: function () { return backdrop('#F6F0FD', '#F1E9FB') + '<g class="zoom-stuff"></g>'; },
+      start: function (z) {
+        var P = [[1, 1], [0, 0]], stuff = z.picture.querySelector('.zoom-stuff'), WORD = [['In the dark', 'In the light'], ['No water', 'Water']]; // light and water of each plant
+        function paint(focus) {
+          stuff.innerHTML = many(P, function (p, i) {
+            var x = 310 + i * 580;
+            return box(x - 260, 40, 520, 820, 34, PAPER, 5) + words(x, 104, 46, 'Plant ' + (i + 1)) + box(x - 220, 128, 440, 352, 24, p[0] ? SKY : '#8C7FA3', 5) + (p[0] ? dot(x + 148, 198, 38, YELLOW, 0) : '') + at(x, 468, 0, ITEMS.growing({ stage: 2 }), 1.8) + (p[1] ? at(x - 160, 296, 0, many([[0, 0], [34, 34], [-10, 60]], function (d) { return shape('M' + d[0] + ' ' + d[1] + 'q-18 26 0 32q18 -6 0 -32Z', BLUE, 4); })) : '') +
+              many([0, 1], function (n) { var y = 556 + n * 158; return button('data-turn="' + i + n + '"', 'Plant ' + (i + 1) + ': ' + WORD[n][p[n]] + '. Tap to change', box(x - 220, y - 56, 440, 148, 34, p[n] ? (n ? SKY : '#FFE58F') : WHITE, 5) + words(x, y + 34, 48, WORD[n][p[n]])); });
+          });
+          if (focus) stuff.querySelector(focus).focus({ preventScroll: true });
+        }
+        function press(g, key) {
+          var i = +g.dataset.turn.charAt(0), n = +g.dataset.turn.charAt(1); P[i][n] = 1 - P[i][n]; paint(key && '[data-turn="' + i + n + '"]');
+          var light = P[0][0] !== P[1][0], water = P[0][1] !== P[1][1], ok = water && !light;
+          z.done(ok && 'done', '', 'Set up a fair test with two plants. Only the water is different.');
+          z.say(ok ? 'Only the water is different. Now the class can find out what water does.' : light && water ? 'Two things are different. Then nobody can know which one it was.' : light ? 'Now only the light is different. But this time, we want to test the water.' : 'Both plants get the same now. Then there’s nothing to compare.', ok ? 'happy' : 'thinking');
+        }
+        paint();
+        z.on('click', function (e) { var g = e.target.closest('[data-turn]'); if (g) press(g); });
+        z.keys(function (g) { press(g, true); });
+      }
+    },
+    // Mika's plant gets a new pot. One fixed order, so there is a Things to do bar
+    repot: {
+      title: 'Mika’s plant', art: function () { return backdrop('#FFF8F0', '#FFF3E6') + box(-20, 640, 1240, 300, 0, WOOD, 5) + flat('M-20 643H1220V664H-20Z', '#F6DDBB') + '<g class="zoom-stuff"></g>'; },
+      start: function (z) {
+        var step = 0, NEED = ['soil', 'plant', 'soil', 'water'], STEPS = ['Soil', 'Plant', 'More soil', 'Water'], EARTH = '#A9795A', stuff = z.picture.querySelector('.zoom-stuff');
+        function green(up) { return line('M0 0Q-14 40 -44 62M0 0V76M0 0Q16 42 44 58', 7, WOOD_DARK) + line('M0 4V-150', 15) + line('M0 4V-150', 7, GREEN) + shape('M0 -50C-34 -96 -82 -92 -100 -78C-86 -40 -42 -26 0 -50Z', GREEN, 5) + shape('M0 -92C34 -138 82 -134 100 -120C86 -82 42 -68 0 -92Z', GREEN, 5) + shape('M0 -146C-26 -176 -22 -208 0 -226C22 -208 26 -176 0 -146Z', GREEN, 5) + (up ? '' : line('M-60 40l-8 14M52 34l10 12', 5, WOOD_DARK)); }
+        function paint(focus) {
+          var fill = step > 2 ? 500 : 610; // how high the soil is
+          stuff.innerHTML = shadow(600, 742, 190) + shape('M440 470H760L720 740H480Z', '#F7D9C4', 5) + (step ? flat(step > 2 ? 'M449 ' + fill + 'H751L717 735H483Z' : 'M464 ' + fill + 'H736L717 735H483Z', step > 3 ? '#8A5F45' : EARTH) : '') + (step > 1 ? at(600, 478, 0, green(true), 1.35) : '') + (step > 2 ? flat('M449 500H751L735 610H465Z', step > 3 ? '#8A5F45' : EARTH) : '') +
+            shape('M440 470H760L720 740H480Z', 'none', 5) + box(420, 440, 360, 46, 14, CORAL, 5) + (step > 3 ? many([[-70, 20], [60, 10], [-20, 40]], function (d) { return at(600 + d[0] * 2, 350 + d[1], 0, shape('M0 0q-14 20 0 26q14 -6 0 -26Z', BLUE, 4)); }) : '') +
+            button('data-use="soil"', 'Soil', shape('M90 470Q110 440 150 446H250Q292 440 310 470L322 740Q200 760 78 740Z', '#E3C3A0', 5) + box(110, 540, 180, 90, 18, PAPER, 5) + words(200, 602, 48, 'Soil')) +
+            (step < 2 ? button('data-use="plant"', 'Mika’s plant', '<rect x="830" y="410" width="320" height="260" fill="transparent"/>' + at(900, 592, 84, green(), 0.92) + words(990, 456, 46, 'Plant')) : '') +
+            button('data-use="water"', 'Water', at(1000, 806, 0, ITEMS.wateringCan(), 1.5) + words(1000, 866, 46, 'Water'));
+          if (focus) (stuff.querySelector(focus) || stuff.querySelector('.zoom-tap')).focus({ preventScroll: true });
+        }
+        function press(g, key) {
+          var id = g.dataset.use, ok = step < 4 && NEED[step] === id; if (ok) step++; paint(key && '[data-use="' + id + '"]'); z.steps(STEPS, step);
+          z.done(step === 4 && 'done', '', 'Planted Mika’s broken plant again, with new soil and water.');
+          if (!ok) { z.say(step === 4 ? 'That’s enough. It has everything it needs.' : step === 0 ? 'Not yet. Something else has to be in the pot first.' : 'Not yet. Something else comes first.', step === 4 ? 'smile' : 'thinking'); return; }
+          z.say(['', 'Good, a soft bed for the roots. Now the plant can go in.', 'It’s in! Now it needs something that holds it up.', 'Now it stands by itself. But it’s thirsty.', 'Mika’s plant stands again, and it has water.'][step], 'happy');
+        }
+        paint(); z.steps(STEPS, 0);
+        z.on('click', function (e) { var g = e.target.closest('[data-use]'); if (g) press(g); });
+        z.keys(function (g) { press(g, true); });
       }
     },
 
@@ -1254,16 +1438,17 @@
       var picture = box.querySelector('svg');
       inside = { thing: t.id, ends: ends };
       if (o.onZoom) o.onZoom(c.title);
-      if (c.hello || task) say(c.hello || task.hello, c.mood || 'smile', c.who);
+      if (!(task && task.apples) && (c.hello || (task && task.hello))) say(c.hello || task.hello, c.mood || 'smile', c.who);
       c.start({
         picture: picture, say: say, state: state, task: task, age: o.age, names: o.names || {}, room: merge, startMoods: startMoods(placeId, o.age),
         done: function (key, who, note, sad) { if (main && o.onDone) o.onDone(key ? { key: key, who: who || '', note: note, sad: Boolean(sad) } : null); },
         on: function (name, run) { picture.addEventListener(name, run); },
         keys: function (run) { picture.addEventListener('keydown', function (e) { var g = e.target.closest('.zoom-tap'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); run(g); } }); },
-        end: function (run) { ends.push(run); }
+        end: function (run) { ends.push(run); },
+        steps: function (names, n) { if (main && o.onSteps) { var l = names.map(function (w, i) { return { text: w, done: i < n }; }); l.order = true; o.onSteps(l); } } // Things to do, only for one fixed order
       });
     }
-    function leave() { if (!inside) return ''; var id = inside.thing; inside.ends.forEach(function (run) { run(); }); inside = null; if (o.onZoom) o.onZoom(''); return id; }
+    function leave() { if (!inside) return ''; var id = inside.thing; if (o.onSteps) o.onSteps(null); inside.ends.forEach(function (run) { run(); }); inside = null; if (o.onZoom) o.onZoom(''); return id; }
     // The owl explains the problem: one part of the picture is lit and the rest is dark.
     // beat: { view: 'room' | 'close' | [x, y, width] (a closer look at the room), light: ['person-kai', '[data-pan="0"]'], tap: true, demo: what the close-up starts with }
     function explain(beat, onTap) {

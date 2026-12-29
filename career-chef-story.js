@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
 
-  var NAMES = { cookPaloma: 'Paloma', cookNico: 'Nico', cookAmara: 'Amara', cookKenji: 'Kenji', kai: 'Adam', zuri: 'Zuri', mika: 'Mika', ravi: 'Ravi', noor: 'Noor', finn: 'Finn', luna: 'Luna', diego: 'Diego', imani: 'Imani', bao: 'Milo', isla: 'Isla', malik: 'Malik', anya: 'Anya', tama: 'Tama', yara: 'Yara', grandma: 'Grandma', grandpa: 'Grandpa', nana: 'Nana', dad: 'Oskar', dadBald: 'Tomas', dadBeard: 'Erik', mom: 'Nadia', momCurly: 'Lucia', momScarf: 'Salma', traveler1: 'Hugo', traveler2: 'Rita', traveler3: 'Mrs. Park', traveler4: 'Lena', traveler5: 'Kofi', cafe: 'Pia', maya: 'Maya', walter: 'Walter', leo: 'Leo', olga: 'Olga', nils: 'Nils' };
+  var NAMES = { cookPaloma: 'Paloma', cookNico: 'Nico', cookAmara: 'Amara', cookKenji: 'Kenji', kai: 'Adam', zuri: 'Zuri', mika: 'Mika', ravi: 'Ravi', noor: 'Noor', finn: 'Finn', luna: 'Luna', diego: 'Diego', imani: 'Imani', bao: 'Bao', isla: 'Isla', malik: 'Malik', anya: 'Anya', tama: 'Tama', yara: 'Yara', grandma: 'Grandma', grandpa: 'Grandpa', nana: 'Nana', dad: 'Oskar', dadBald: 'Tomas', dadBeard: 'Erik', mom: 'Nadia', momCurly: 'Carla', momScarf: 'Salma', traveler1: 'Hugo', traveler2: 'Rita', traveler3: 'Mrs. Park', traveler4: 'Lena', traveler5: 'Kofi', cafe: 'Pia', maya: 'Maya', walter: 'Walter', leo: 'Leo', olga: 'Olga', nils: 'Nils' };
   // For the cards on the page where the child picks a room
   var CARDS = {
     taste: { '6-8': ['Paloma’s soup tastes odd. Can you make it better?'], '9-10': ['Your guests leave something on their plates. Find out why.'], '11-12': ['40 guests want your dessert, and it takes too long.'] },
@@ -118,7 +118,7 @@
           flower: { ask: 'One flower takes 3 minutes. What do you do with Paloma’s flowers?', options: [
             { say: 'Make one flower for each table', then: ['cookPaloma:smile|Only 10 flowers, so I can do that! Then a table has to share one, though.'], next: 'simple', helped: 9, well: 'You kept Paloma’s flowers, but only one for each table. So they were still special, and there was time.' },
             { say: 'Leave them out, and change the menu', then: ['cookPaloma:sad|I worked on them all week. But you’re right, dessert has to be on time.'], next: 'simple', helped: 7, well: 'You left out the flowers and changed the menu too. So nobody waited for something that didn’t come.' },
-            { say: 'Keep all 40, and hurry up', then: ['cookPaloma:worried|I’m trying! But when I hurry, they break. That’s the third one already.'], next: 'flowerFix', hurt: 7, tricky: '40 big flowers were too much for one hour, so some of them broke.', tip: 'Make fewer flowers, or make smaller ones.' }] },
+            { say: 'Keep all 40, and hurry up', then: ['cookPaloma:worried|I’m trying! But when I hurry, they break. That’s the third one already.'], next: 'flowerFix', hurt: 7, tricky: '40 big flowers were too much for 40 minutes, so some of them broke.', tip: 'Make fewer flowers, or make smaller ones.' }] },
           flowerFix: { ask: 'Three flowers are broken, and there’s less time now. What do you do?', options: [
             { say: 'Make only one flower for each table', then: ['cookPaloma:smile|Only 10? Then I don’t have to hurry, and they won’t break.'], next: 'simple', helped: 8, well: 'You made only one flower for each table. So Paloma could work calmly.' },
             { say: 'Stop now, and change the menu', then: ['cookPaloma:sad|I’m sad about it, but you’re right. Dessert has to be on time.'], next: 'simple', helped: 7, well: 'You took the flowers off the menu in time. So nobody had to wait for them.' },
@@ -146,10 +146,10 @@
           simpleFix: { ask: 'You lost five minutes, and 20 plates are still missing. What do you do now?', options: [
             { say: 'Do the last 20 now, and don’t stop', then: ['cookPaloma:happy|Okay! If we start right now, we’ll still make it.'], next: 'tomorrow', show: 'late', helped: 8, well: 'You stopped fixing small things, and you made the last 20 plates.' },
             { say: 'Ask Nico to help with the last 20', then: ['cookPaloma:smile|Nico is coming! With three of us, we’ll be ready at 8:00.'], next: 'tomorrow', show: 'late', helped: 8, well: 'You asked Nico to help with the last 20 plates. So all the plates were ready.' },
-            { say: 'Check every new plate twice', then: ['cookPaloma:worried|That took so long! The last guests had to wait for their dessert.'], next: 'tomorrow', show: 'late', hurt: 3, tricky: 'Checking twice took too long, and the guests had to wait.', tip: 'Check only what the guests will notice.' } ] },
+            { say: 'Check every new plate twice', then: ['cookPaloma:worried|That took so long! Now we really have to hurry. Nico helped me with the last plates.'], next: 'tomorrow', show: 'late', hurt: 3, tricky: 'Checking twice took too long, so you almost ran out of time.', tip: 'Check only what the guests will notice.' } ] },
           tomorrow: { ask: '40 new guests come tomorrow. What’s your plan?', options: [
             { say: 'Make the big flowers in the morning', then: ['cookPaloma:excited|Then there’s time for all 40! I’ll have to start two hours earlier, but I want to.'], next: 'end', helped: 9, well: 'You’ll make the big flowers in the morning. So there’s enough time for them.' },
-            { say: 'Do it the same way as today', then: ['cookPaloma:smile|Good, we know that it works. So we’ll be on time again!'], next: 'end', helped: 8, well: 'The small flowers worked today, so you’ll make them again tomorrow. That will be calm.' },
+            { say: 'Do it the same way as today', then: ['cookPaloma:smile|Good, we know that it works. So we’ll be on time again!'], next: 'end', helped: 8, well: 'Your plan worked today, so you’ll do the same tomorrow. That will be calm.' },
             { say: 'Make 40 big flowers, and start an hour earlier', then: ['cookPaloma:worried|In one hour, I can only make 20. What do the other 20 guests get?'], next: 'tomorrowFix', hurt: 6, tricky: 'Paloma can only make 20 big flowers in one hour, not 40.', tip: 'Ask how long the work takes before you plan it.' }] },
           tomorrowFix: { ask: 'In one hour, you get only 20 big flowers for 40 guests. What’s your plan now?', options: [
             { say: 'Start two hours earlier', then: ['cookPaloma:excited|Then there’s time for all 40! That’s early, but I want to do it.'], next: 'end', helped: 8, well: 'You’ll start two hours earlier. So there’s enough time for all 40 flowers.' },
@@ -208,57 +208,65 @@
         first: 'sauce',
         close: 'teacher:proud|Mistakes happen in every kitchen. You found them in time, and you told Maya the truth. That’s why people trust you!',
         more: 'Look once more before something goes out. It’s easier to fix it now than later.',
-        lead: { nut: 'cookKenji:worried|The nut came from my cake, Chef. I’m so sorry! What do we tell Maya?' },
+        lead: { busy: 'cookNico:worried|Six more plates are ready, Chef! Checking all of them takes so long. Can’t we just look at a few?', nut: 'cookKenji:worried|The nut came from my cake, Chef. I’m so sorry! What do we tell Maya?' },
         acts: { nut: { type: 'nutTrail', title: 'Find out how the nut got there', job: 'Look for clues, and find the thing that brought the nut onto Maya’s plate.', after: 'maya:thinking|Thank you! But everybody else is almost done eating. Why did my food take so long?' } },
         q: {
           sauce: { ask: 'Amara mixed up two bottles that look the same. What do you do?', options: [
-            { say: 'Put a big label on each bottle', then: ['cookAmara:happy|Now I can see it right away, even when I’m in a hurry!'], next: 'nut', helped: 9, well: 'You put big labels on the bottles. Now nobody mixes them up so easily.' },
-            { say: 'Taste a drop before it goes on the plate', then: ['cookAmara:smile|One drop on a spoon. That’s quick, and then I’m sure.'], next: 'nut', helped: 8, well: 'You asked Amara to taste a drop first. So a mix-up gets noticed before it’s on a plate.' },
+            { say: 'Put a big label on each bottle', then: ['cookAmara:happy|Now I can see it right away, even when I’m in a hurry!'], next: 'busy', helped: 9, well: 'You put big labels on the bottles. Now nobody mixes them up so easily.' },
+            { say: 'Taste a drop before it goes on the plate', then: ['cookAmara:smile|One drop on a spoon. That’s quick, and then I’m sure.'], next: 'busy', helped: 8, well: 'You asked Amara to taste a drop first. So a mix-up gets noticed before it’s on a plate.' },
             { say: 'Tell Amara to be more careful', then: ['cookAmara:worried|I am careful! But look, I just took the wrong bottle again.'], next: 'sauceFix', hurt: 5, tricky: 'Amara was careful already, but the bottles still look the same.', tip: 'Change the thing that makes the mistake so easy.' }] },
           sauceFix: { ask: 'It happened again, although Amara was careful. What do you do now?', options: [
-            { say: 'Put the bottles in two different places', then: ['cookAmara:happy|One on the left, one on the right. Now I can’t mix them up!'], next: 'nut', helped: 8, well: 'You put the bottles in two different places. So it’s hard to mix them up.' },
-            { say: 'Ask Amara what would help her', then: ['cookAmara:smile|A big label on each bottle! Then I see it right away.'], next: 'nut', helped: 8, well: 'You asked Amara what would help with the bottles, and she had a good idea.' },
-            { say: 'Ask Amara to work more slowly', then: ['cookAmara:worried|Then the guests wait longer. And the bottles still look the same!'], next: 'nut', hurt: 3, tricky: 'Amara was slower, but the two bottles still looked the same.', tip: 'Change the thing that makes the mistake so easy.' } ] },
+            { say: 'Put the bottles in two different places', then: ['cookAmara:happy|One on the left, one on the right. Now I can’t mix them up!'], next: 'busy', helped: 8, well: 'You put the bottles in two different places. So it’s hard to mix them up.' },
+            { say: 'Ask Amara what would help her', then: ['cookAmara:smile|A big label on each bottle! Then I see it right away.'], next: 'busy', helped: 8, well: 'You asked Amara what would help with the bottles, and she had a good idea.' },
+            { say: 'Ask Amara to work more slowly', then: ['cookAmara:worried|Then the guests wait longer. And the bottles still look the same!'], next: 'busy', hurt: 3, tricky: 'Amara was slower, but the two bottles still looked the same.', tip: 'Change the thing that makes the mistake so easy.' } ] },
           missing: { ask: 'Nico forgot something for the third time tonight. What do you do?', options: [
-            { say: 'Ask Nico what makes it so hard tonight', then: ['cookNico:thinking|I can’t read the cards from the stove. So I try to remember them all.', 'cookNico:happy|I could hang them up right here!'], next: 'nut', helped: 9, well: 'You asked Nico why the work was so hard tonight. So you found out the real reason.' },
-            { say: 'Hang the cards where Nico can see them', then: ['cookNico:happy|Oh, that’s much better! I don’t have to remember everything now.'], next: 'nut', helped: 9, well: 'You hung up the cards for Nico. Now Nico can look instead of trying to remember.' },
+            { say: 'Ask Nico what makes it so hard tonight', then: ['cookNico:thinking|I can’t read the cards from the stove. So I try to remember them all.', 'cookNico:happy|I could hang them up right here!'], next: 'busy', helped: 9, well: 'You asked Nico why the work was so hard tonight. So you found out the real reason.' },
+            { say: 'Hang the cards where Nico can see them', then: ['cookNico:happy|Oh, that’s much better! I don’t have to remember everything now.'], next: 'busy', helped: 9, well: 'You hung up the cards for Nico. Now Nico can look instead of trying to remember.' },
             { say: 'Do Nico’s plates yourself from now on', then: ['cookNico:sad|Then you don’t trust me anymore, right?'], next: 'missingFix', hurt: 7, tricky: 'You did Nico’s work, so Nico couldn’t learn how to do it better.', tip: 'Find out why it goes wrong, and change that.' }] },
           missingFix: { ask: 'Nico is sad, and now you have twice as much work. What do you do?', options: [
-            { say: 'Ask Nico what makes it so hard', then: ['cookNico:happy|I can’t read the cards from the stove. Can I hang them up right here?'], next: 'nut', helped: 9, well: 'You asked Nico what makes the work so hard. So you found out what the real problem was.' },
-            { say: 'Check the plates together with Nico', then: ['cookNico:smile|Then we both look at the card before a plate goes out. That helps!'], next: 'nut', helped: 7, well: 'You checked the plates together with Nico. So nothing gets forgotten, and Nico can learn it.' },
-            { say: 'Give Nico’s plates to Kenji', then: ['cookKenji:worried|But I can’t read the cards from there either!'], next: 'nut', hurt: 3, tricky: 'Kenji had the same problem. The cards were too far away.', tip: 'First find out why it goes wrong.' } ] },
+            { say: 'Ask Nico what makes it so hard', then: ['cookNico:happy|I can’t read the cards from the stove. Can I hang them up right here?'], next: 'busy', helped: 9, well: 'You asked Nico what makes the work so hard. So you found out what the real problem was.' },
+            { say: 'Check the plates together with Nico', then: ['cookNico:smile|Then we both look at the card before a plate goes out. That helps!'], next: 'busy', helped: 7, well: 'You checked the plates together with Nico. So nothing gets forgotten, and Nico can learn it.' },
+            { say: 'Give Nico’s plates to Kenji', then: ['cookKenji:worried|But I can’t read the cards from there either!'], next: 'busy', hurt: 3, tricky: 'Kenji had the same problem. The cards were too far away.', tip: 'First find out why it goes wrong.' } ] },
           extra: { ask: 'Kenji wants to know what to do with the plate with onions. What do you say?', options: [
-            { say: 'We make a new plate for Salma', then: ['momScarf:happy|Thank you! I always taste onions, even a tiny bit.'], next: 'nut', helped: 9, well: 'You made a new plate without onions. So Salma got what she asked for.' },
-            { say: 'Ask Salma if a new one is worth the wait', then: ['momScarf:smile|How nice that you ask! Yes, please. I’m happy to wait.'], next: 'nut', helped: 8, well: 'You told Salma about the onions, and she could choose. So waiting was okay for her.' },
+            { say: 'We make a new plate for Salma', then: ['momScarf:happy|Thank you! I always taste onions, even a tiny bit.'], next: 'busy', helped: 9, well: 'You made a new plate without onions. So Salma got what she asked for.' },
+            { say: 'Ask Salma if a new one is worth the wait', then: ['momScarf:smile|How nice that you ask! Yes, please. I’m happy to wait.'], next: 'busy', helped: 8, well: 'You told Salma about the onions, and she could choose. So waiting was okay for her.' },
             { say: 'Pick the onions off. Nobody will notice', then: ['momScarf:thinking|Hm. I can still taste onions. Didn’t anybody read my card?'], next: 'extraFix', hurt: 7, tricky: 'You hid the mistake, but Salma could taste it.', tip: 'Make it right, or say what happened.' }] },
           extraFix: { ask: 'Salma can taste the onions. What do you do now?', options: [
-            { say: 'Say sorry, and make a new plate', then: ['momScarf:smile|Thank you. This time without any onions, please. I’m happy to wait.'], next: 'nut', helped: 8, well: 'You said sorry, and Salma got a new plate without onions.' },
-            { say: 'Tell her honestly what happened', then: ['momScarf:thinking|You picked them off? Thank you for telling me. Then a new plate, please.'], next: 'nut', helped: 8, well: 'You told Salma the truth about the onions. Then she could decide what she wants.' },
-            { say: 'Take off the onions that are left', then: ['momScarf:sad|There are still some in the sauce. I can taste them.'], next: 'nut', hurt: 3, tricky: 'Salma could still taste the onions in the sauce.', tip: 'When the food is wrong, make a new plate.' } ] },
+            { say: 'Say sorry, and make a new plate', then: ['momScarf:smile|Thank you. This time without any onions, please. I’m happy to wait.'], next: 'busy', helped: 8, well: 'You said sorry, and Salma got a new plate without onions.' },
+            { say: 'Tell her honestly what happened', then: ['momScarf:thinking|You picked them off? Thank you for telling me. Then a new plate, please.'], next: 'busy', helped: 8, well: 'You told Salma the truth about the onions. Then she could decide what she wants.' },
+            { say: 'Take off the onions that are left', then: ['momScarf:sad|There are still some in the sauce. I can taste them.'], next: 'busy', hurt: 3, tricky: 'Salma could still taste the onions in the sauce.', tip: 'When the food is wrong, make a new plate.' } ] },
           table: { ask: 'Table 7 is already eating Tomas’s dinner. What do you do?', options: [
-            { say: 'Let them eat, and cook a new one for Tomas', then: ['dadBald:smile|Oh, so that’s what happened! No problem, I still have my bread.'], next: 'nut', helped: 9, well: 'You cooked a new plate for Tomas, and Table 7 could go on eating. So everybody had a good dinner.' },
-            { say: 'Go to both tables and explain it', then: ['dadBald:happy|You came yourself? That’s really nice. Then I’ll wait a little longer.'], next: 'nut', helped: 9, well: 'You told Tomas and Table 7 about the mix-up. So nobody sat there wondering.' },
+            { say: 'Let them eat, and cook a new one for Tomas', then: ['dadBald:smile|Oh, so that’s what happened! No problem, I still have my bread.'], next: 'busy', helped: 9, well: 'You cooked a new plate for Tomas, and Table 7 could go on eating. So everybody had a good dinner.' },
+            { say: 'Go to both tables and explain it', then: ['dadBald:happy|You came yourself? That’s really nice. Then I’ll wait a little longer.'], next: 'busy', helped: 9, well: 'You told Tomas and Table 7 about the mix-up. So nobody sat there wondering.' },
             { say: 'Bring Tomas the plate from Table 7', then: ['dadBald:surprised|But somebody has already eaten from this one!'], next: 'tableFix', hurt: 8, tricky: 'You gave Tomas a plate that another guest had already eaten from.', tip: 'Cook the food again.' }] },
           tableFix: { ask: 'Now Tomas has no dinner, and Table 7 has lost its plate. What do you do?', options: [
-            { say: 'Cook new food for both tables', then: ['dadBald:smile|That’s fair! I still have my bread, so I can wait.'], next: 'nut', helped: 8, well: 'You cooked new food for both tables. It took longer, but nobody was left out.' },
-            { say: 'Say sorry at both tables first', then: ['dadBald:happy|You came yourself? That’s really nice. Then I’ll wait for a new one.'], next: 'nut', helped: 8, well: 'You went to both tables and said sorry. So the guests knew what was going on.' },
-            { say: 'Give Tomas the plate for Table 8', then: ['dadBald:surprised|But then Table 8 has no dinner!'], next: 'nut', hurt: 3, tricky: 'Now a different table had no dinner.', tip: 'Don’t fix one problem by making a new one.' } ] },
+            { say: 'Cook new food for both tables', then: ['dadBald:smile|That’s fair! I still have my bread, so I can wait.'], next: 'busy', helped: 8, well: 'You cooked new food for both tables. It took longer, but nobody was left out.' },
+            { say: 'Say sorry at both tables first', then: ['dadBald:happy|You came yourself? That’s really nice. Then I’ll wait for a new one.'], next: 'busy', helped: 8, well: 'You went to both tables and said sorry. So the guests knew what was going on.' },
+            { say: 'Give Tomas the plate for Table 8', then: ['dadBald:surprised|But then Table 8 has no dinner!'], next: 'busy', hurt: 3, tricky: 'Now a different table had no dinner.', tip: 'Don’t fix one problem by making a new one.' } ] },
           cold: { ask: 'Erik has been waiting a long time. What do you do?', options: [
-            { say: 'Tell Erik what happened, and bring some bread', then: ['dadBeard:smile|Thanks for telling me! With bread, I can wait a bit longer.'], next: 'nut', helped: 9, well: 'You told Erik why he had to wait. Waiting is easier when you know why.' },
-            { say: 'Cook Erik’s plate before all the others', then: ['cookNico:smile|Okay! Then the next table waits two minutes longer. That’s fair.'], next: 'nut', helped: 8, well: 'Erik had waited the longest, so you put his plate first.' },
+            { say: 'Tell Erik what happened, and bring some bread', then: ['dadBeard:smile|Thanks for telling me! With bread, I can wait a bit longer.'], next: 'busy', helped: 9, well: 'You told Erik why he had to wait. Waiting is easier when you know why.' },
+            { say: 'Cook Erik’s plate before all the others', then: ['cookNico:smile|Okay! Then the next table waits two minutes longer. That’s fair.'], next: 'busy', helped: 8, well: 'Erik had waited the longest, so you put his plate first.' },
             { say: 'Say nothing. It’ll be ready soon', then: ['dadBeard:cross|Did everybody forget about me? Maybe I should just go home.'], next: 'coldFix', hurt: 6, tricky: 'Erik’s food was almost ready, but he didn’t know that.', tip: 'Tell people why they have to wait, and how long.' }] },
           coldFix: { ask: 'Erik is putting on his jacket. What do you do?', options: [
-            { say: 'Say sorry, and tell him how long it takes', then: ['dadBeard:smile|Five more minutes? I can do that. Thanks for telling me!'], next: 'nut', helped: 8, well: 'You said sorry, and you told Erik how long his food takes. Then he wanted to stay.' },
-            { say: 'Bring some bread, and cook his plate next', then: ['dadBeard:smile|Oh, bread! And mine is next? Then I’ll stay.'], next: 'nut', helped: 8, well: 'Erik saw that you didn’t forget him. With some bread, waiting was easier.' },
-            { say: 'Ask Erik to wait a bit longer', then: ['dadBeard:cross|I’ve been waiting all evening! How much longer?'], next: 'nut', hurt: 3, tricky: 'Erik still didn’t know why he had to wait, or how long.', tip: 'Say why, and how much longer it takes.' } ] },
+            { say: 'Say sorry, and tell him how long it takes', then: ['dadBeard:smile|Five more minutes? I can do that. Thanks for telling me!'], next: 'busy', helped: 8, well: 'You said sorry, and you told Erik how long his food takes. Then he wanted to stay.' },
+            { say: 'Bring some bread, and cook his plate next', then: ['dadBeard:smile|Oh, bread! And mine is next? Then I’ll stay.'], next: 'busy', helped: 8, well: 'Erik saw that you didn’t forget him. With some bread, waiting was easier.' },
+            { say: 'Ask Erik to wait a bit longer', then: ['dadBeard:cross|I’ve been waiting all evening! How much longer?'], next: 'busy', hurt: 3, tricky: 'Erik still didn’t know why he had to wait, or how long.', tip: 'Say why, and how much longer it takes.' } ] },
           hair: { ask: 'Amara doesn’t know about the hair. How do you say it?', options: [
-            { say: 'Tell Amara quietly, just the two of you', then: ['cookAmara:surprised|Oh! Thanks for telling me like this. I’ll go and get my hat.'], next: 'nut', helped: 9, well: 'You told Amara quietly about the hair. So she wasn’t embarrassed in front of everybody.' },
-            { say: 'Remind the whole team to wear a hat', then: ['cookAmara:happy|Oh, right! Mine is still in my bag.'], next: 'nut', helped: 8, well: 'You reminded the whole team to wear a hat. So nobody looked only at Amara.' },
+            { say: 'Tell Amara quietly, just the two of you', then: ['cookAmara:surprised|Oh! Thanks for telling me like this. I’ll go and get my hat.'], next: 'busy', helped: 9, well: 'You told Amara quietly about the hair. So she wasn’t embarrassed in front of everybody.' },
+            { say: 'Remind the whole team to wear a hat', then: ['cookAmara:happy|Oh, right! Mine is still in my bag.'], next: 'busy', helped: 8, well: 'You reminded the whole team to wear a hat. So nobody looked only at Amara.' },
             { say: 'Say it loudly, so that everybody learns from it', then: ['cookAmara:sad|Now they’re all looking at me. I didn’t do it on purpose.'], next: 'hairFix', hurt: 8, tricky: 'Everybody heard about Amara’s mistake, and she was embarrassed.', tip: 'Talk about a mistake when nobody else is listening.' }] },
           hairFix: { ask: 'Everybody is looking at Amara. What do you do now?', options: [
-            { say: 'Say sorry to Amara, just the two of you', then: ['cookAmara:smile|Thank you. I know that you didn’t mean it that way. I’ll get my hat.'], next: 'nut', helped: 9, well: 'You saw that you had hurt Amara, and you said sorry in a quiet moment.' },
-            { say: 'Tell the team that it happens to everyone', then: ['cookAmara:smile|That helps. My hat is in my bag. I’ll go and get it!'], next: 'nut', helped: 7, well: 'You showed the team that everybody makes mistakes. Then nobody looked at Amara anymore.' },
-            { say: 'Say that it was only a joke', then: ['cookAmara:sad|But it wasn’t funny for me.'], next: 'nut', hurt: 3, tricky: 'The joke didn’t help. Amara was still embarrassed.', tip: 'When you hurt somebody, say sorry.' } ] },
+            { say: 'Say sorry to Amara, just the two of you', then: ['cookAmara:smile|Thank you. I know that you didn’t mean it that way. I’ll get my hat.'], next: 'busy', helped: 9, well: 'You saw that you had hurt Amara, and you said sorry in a quiet moment.' },
+            { say: 'Tell the team that it happens to everyone', then: ['cookAmara:smile|That helps. My hat is in my bag. I’ll go and get it!'], next: 'busy', helped: 7, well: 'You showed the team that everybody makes mistakes. Then nobody looked at Amara anymore.' },
+            { say: 'Say that it was only a joke', then: ['cookAmara:sad|But it wasn’t funny for me.'], next: 'busy', hurt: 3, tricky: 'The joke didn’t help. Amara was still embarrassed.', tip: 'When you hurt somebody, say sorry.' } ] },
+          busy: { ask: 'Nico only wants to check a few of the six plates. What do you say?', options: [
+            { say: 'We check all of them, and you help me', then: ['cookNico:happy|Okay! You take three, and I take three. Then it’s twice as fast.'], next: 'nut', helped: 9, well: 'You checked every plate, and Nico helped you. So it was safe, and it was still quick.' },
+            { say: 'Each cook checks a plate from someone else', then: ['cookAmara:happy|Good idea! I always see other people’s mistakes faster than my own.'], next: 'nut', helped: 9, well: 'You let the cooks check each other’s plates. A second pair of eyes finds more.' },
+            { say: 'Okay, a few are enough when we’re busy', then: ['cookAmara:worried|But which ones? From here, I can’t see which plate has a mistake.'], next: 'busyFix', hurt: 6, tricky: 'With only a few plates checked, a mistake could still get out to a guest.', tip: 'Check every plate, also when you’re in a hurry.' }] },
+          busyFix: { ask: 'Nobody knows which plate could have a mistake. What do you do now?', options: [
+            { say: 'Check all six plates together', then: ['cookNico:smile|One for you, one for me, one for Amara. Look, we’re already done!'], next: 'nut', helped: 8, well: 'You checked all six plates together. Then it didn’t take long at all.' },
+            { say: 'Ask the guests for five more minutes', then: ['cookNico:smile|They said yes! They’d rather wait than get the wrong food.'], next: 'nut', helped: 8, well: 'You asked the guests for more time. So you could look at every plate.' },
+            { say: 'Check only the plates with sauce', then: ['cookAmara:worried|But a plate without sauce can have a mistake too, Chef.'], next: 'nut', hurt: 3, tricky: 'The plates without sauce still went out without a check.', tip: 'Check every plate, and not only some of them.' } ] },
           nut: { ask: 'Maya wants to know why her food took so long. What do you say?', options: [
             { say: 'There was a nut on your first plate. This one is safe', then: ['maya:surprised|Oh! Good that you looked so closely. Thank you!'], next: 'end', helped: 9, well: 'You told Maya about the nut. She has to know that, because nuts make her sick.' },
             { say: 'It was our mistake. Do you want to see how we fixed it?', then: ['maya:happy|Yes, please! A clean one just for me? Now I can eat without worrying.'], next: 'end', helped: 9, well: 'You told Maya honestly about the mistake. So she could trust your food.' },
@@ -279,17 +287,25 @@
         first: 'box',
         close: 'teacher:proud|Tonight, food that was almost trash became a warm dinner. You made that happen, Chef!',
         more: 'Before you throw something away, think about who could still use it.',
-        lead: { plates: 'cookKenji:worried|But Chef, I called the neighborhood table! Ten people are waiting there, and they have nothing warm to eat yet.' },
+        lead: { call: 'cookKenji:thinking|I’m calling the neighborhood table now, Chef. What should I ask them before we cook?', plates: 'cookKenji:worried|But Chef, we promised it to the neighborhood table! Ten people are waiting there, and they have nothing warm to eat yet.' },
         acts: { plates: { type: 'rescueDish', title: 'Invent the rescue dish', job: 'Invent a new dish from the food that’s left.', after: 'mom:excited|Mmm, what smells so good? Are you still open? We’d buy all ten plates, and we’ll pay well!' } },
         q: {
           box: { ask: 'It’s late, and there’s a box full of good food. What do you do?', options: [
-            { say: 'Cook one big dish for the neighborhood table', then: ['cookAmara:happy|Yes! I’ll get the big pot.'], next: 'plates', helped: 9, well: 'You saw that the food was still good, and that people nearby could use it.' },
-            { say: 'Ask who has time to stay and help', then: ['cookNico:smile|Okay, half an hour. If we all help, it’s quick.'], next: 'plates', helped: 9, well: 'It was late, so you asked who had time to stay. The ones who stayed wanted to help.' },
+            { say: 'Cook one big dish for the neighborhood table', then: ['cookAmara:happy|Yes! I’ll get the big pot.'], next: 'call', helped: 9, well: 'You saw that the food was still good, and that people nearby could use it.' },
+            { say: 'Ask who has time to stay and help', then: ['cookNico:smile|Okay, half an hour. If we all help, it’s quick.'], next: 'call', helped: 9, well: 'It was late, so you asked who had time to stay. The ones who stayed wanted to help.' },
             { say: 'Throw it away. We’ll get fresh food tomorrow', then: ['cookAmara:sad|All of it? These carrots only look funny. And around the corner, people have nothing for dinner.'], next: 'boxFix', hurt: 7, tricky: 'The food was still good, and people around the corner were hungry.', tip: 'Ask who could still eat the food.' }] },
           boxFix: { ask: 'Amara doesn’t want to throw it all away. What do you do now?', options: [
-            { say: 'Keep it, and cook one big dish', then: ['cookAmara:happy|Thank you, Chef! I’ll get the big pot.'], next: 'plates', helped: 8, well: 'You listened to Amara and changed your mind. So the good food wasn’t wasted.' },
-            { say: 'Ask the whole team what they think', then: ['cookNico:smile|It’s late, but it’s good food. If we all help, it’s quick. Let’s cook!'], next: 'plates', helped: 8, well: 'You asked the team about the good food, and everybody wanted to cook. Together, it was quick.' },
-            { say: 'Put the box outside for hungry people', then: ['cookAmara:worried|Raw carrots on a cold night? They can’t cook them! We need a warm dish.'], next: 'plates', hurt: 3, tricky: 'People without a kitchen can’t cook raw carrots.', tip: 'Think about what people can really use.' } ] },
+            { say: 'Keep it, and cook one big dish', then: ['cookAmara:happy|Thank you, Chef! I’ll get the big pot.'], next: 'call', helped: 8, well: 'You listened to Amara and changed your mind. So the good food wasn’t wasted.' },
+            { say: 'Ask the whole team what they think', then: ['cookNico:smile|It’s late, but it’s good food. If we all help, it’s quick. Let’s cook!'], next: 'call', helped: 8, well: 'You asked the team about the good food, and everybody wanted to cook. Together, it was quick.' },
+            { say: 'Put the box outside for hungry people', then: ['cookAmara:worried|Raw carrots on a cold night? They can’t cook them! We need a warm dish.'], next: 'call', hurt: 3, tricky: 'People without a kitchen can’t cook raw carrots.', tip: 'Think about what people can really use.' } ] },
+          call: { ask: 'Kenji has the neighborhood table on the phone. What should Kenji ask?', options: [
+            { say: 'Is there anything that somebody can’t eat?', then: ['cookKenji:happy|Good that we asked! One of them can’t have nuts. And there are ten people.'], next: 'plates', helped: 9, well: 'You asked what the people can’t eat. So the dish was safe for all ten of them.' },
+            { say: 'How many people are there tonight?', then: ['cookKenji:happy|Ten people, and it’s really cold outside. Now we know how much to cook.'], next: 'plates', helped: 8, well: 'You asked how many people were there. So nobody got too little.' },
+            { say: 'Do they want what our guests didn’t want?', then: ['cookKenji:worried|I can’t ask that, Chef! It’s good food, but now it sounds like trash.'], next: 'callFix', hurt: 6, tricky: 'The question made good food sound like trash, and that can hurt people.', tip: 'Invite people the way that you’d like to be invited.' }] },
+          callFix: { ask: 'Kenji doesn’t want to say it like that. What should Kenji ask now?', options: [
+            { say: 'Would you like a warm dinner tonight?', then: ['cookKenji:happy|They said yes right away! Ten people are there, and they’re all hungry.'], next: 'plates', helped: 8, well: 'You found a friendly way to ask. So the ten people felt invited.' },
+            { say: 'What would you like to eat tonight?', then: ['cookKenji:happy|Something warm, they said. All ten of them have been cold since this morning.'], next: 'plates', helped: 8, well: 'You asked what they would like, the way you ask every guest.' },
+            { say: 'Can you use our leftovers?', then: ['cookKenji:thinking|They said yes, but they went very quiet. I don’t think they felt invited.'], next: 'plates', hurt: 3, tricky: 'The ten people got food, but they didn’t feel like guests.', tip: 'Ask everybody the way you ask your guests.' } ] },
           plates: { ask: 'Nadia wants to buy all ten plates, but the neighborhood table is waiting. What do you do?', options: [
             { say: 'All ten plates go to the neighborhood table', then: ['mom:smile|Oh, of course! Then I’ll come back for dinner tomorrow.', 'walter:excited|A warm dinner! I haven’t eaten since this morning. Thank you so much!'], show: 'fed', next: 'end', helped: 9, well: 'You had earned enough today, so you gave all ten plates to the neighborhood table.' },
             { say: 'Sell two plates and give away eight', then: ['mom:happy|Two are enough for us. And here’s some extra money for the table!', 'olga:smile|The plates are so full that we can share. Look, Nils has already finished!'], show: 'fed', next: 'end', helped: 8, well: 'You sold two plates and gave away eight. So Nadia got dinner, and the neighborhood table did too.' },
@@ -303,10 +319,10 @@
     },
     truck: {
       '6-8': {
-        start: [['teacher', 'Oh no, the cones are all gone! Milo is first in line. Tap Milo!'],
+        start: [['teacher', 'Oh no, the cones are all gone! Bao is first in line. Tap Bao!'],
           ['bao', 'No cones? But I need one hand for my scooter!'],
           ['teacher', 'Then let’s find another way! We can make a new kind of cone.']],
-        job: 'Make a new cone that Milo can hold with one hand.',
+        job: 'Make a new cone that Bao can hold with one hand.',
         after: ['bao:excited|I only need one hand! This is better than the old cones!'],
         first: 'luna',
         close: 'teacher:happy|No cones and no straws, and still everyone got something. Well done, Chef!',
@@ -367,7 +383,7 @@
           beachFix: { ask: 'The ice cream is getting soft, and there’s no table. What do you do?', options: [
             { say: 'Ask the swimmers for help', then: ['imani:excited|We have a surfboard and two crates. There’s your table!'], next: 'tomorrow', helped: 8, well: 'You asked the swimmers for help, and they had a surfboard. That was a good table!' },
             { say: 'Start right now, from the boat', then: ['finn:happy|Like an ice cream truck, but in the water! I’ll stand in line.'], next: 'tomorrow', helped: 8, well: 'You gave out the ice cream right from the boat. So it was still cold.' },
-            { say: 'Put the bowls down in the sand', then: ['finn:surprised|Now there’s sand in my ice cream!'], next: 'tomorrow', hurt: 3, tricky: 'The wind blew sand into the ice cream.', tip: 'Look for a clean and flat place.' } ] },
+            { say: 'Put the bowls down in the sand', then: ['finn:surprised|Now there’s sand in my ice cream! Can I have a new bowl? Thank you!'], next: 'tomorrow', hurt: 3, tricky: 'The wind blew sand into the ice cream.', tip: 'Look for a clean and flat place.' } ] },
           tomorrow: { ask: 'The bridge stays closed until Friday. What’s your plan for tomorrow?', options: [
             { say: 'Ask Grandpa now if he has time tomorrow', then: ['grandpa:happy|I’ll fish early, and then I’m all yours. Good that you asked today!'], next: 'end', helped: 9, well: 'You asked Grandpa today if he can row you tomorrow. So he could plan his day too.' },
             { say: 'Write down the way and what goes in the boat', then: ['traveler4:happy|Smart! Then you’ll be here much faster tomorrow.'], next: 'end', helped: 8, well: 'You wrote down the way and what goes in the boat. So tomorrow will be easier.' },
@@ -487,13 +503,13 @@
     },
     dinner: {
       '6-8': { facts: 'It is taco night. Nico, Amara and Kenji are the three cooks of the head chef. Nico wanted to do everything alone and got tired. Now the jobs are shared, and the food is ready. Kenji is done and wants to help more. Four plates have to go on the table, and Amara still cuts cheese. Amara cuts the pieces too big for a taco, because nobody told her the size. Grandma is the first guest. She does not know that the three cooks helped.', did: 'The head chef gave each cook a job that they are good at.', cast: ['cookNico', 'cookAmara', 'cookKenji', 'grandma'] },
-      '9-10': { facts: 'It is a busy evening. The head chef looks at every plate before it goes out to the guests. Nico, Amara and Kenji are the three cooks. Erik sits at Table 1, Tomas at Table 2, Salma at Table 3 and Maya at Table 4. Maya cannot eat nuts, not even a tiny bit, because nuts make her sick. The head chef found a nut on her plate before she got it, so she did not eat any of it. Kenji had baked a nut cake before, and one kitchen thing that touched the nuts was not washed. It was swapped for a clean one, and Maya gets a new, safe plate. Salma cannot stand onions. Amara has long blond hair and forgot her hat. Nico cannot see the order cards from the stove. The two sauce bottles look the same.', did: { sauce: 'The head chef found the wrong sauce on a plate. Amara had mixed up two bottles.', missing: 'The head chef saw that something was missing on a plate. Nico had forgotten it.', extra: 'The head chef found onions on Salma’s plate, and Salma had asked for no onions.', table: 'The head chef saw that a plate was for another table. Table 7 has already started eating Tomas’s dinner.', cold: 'The head chef saw that Erik’s plate was cold. Now Erik waits longer.', hair: 'The head chef found a blond hair on a plate. It is Amara’s.' } },
+      '9-10': { facts: 'It is a busy evening. The head chef looks at every plate before it goes out to the guests. Nico, Amara and Kenji are the three cooks. Erik sits at Table 1, Tomas at Table 2, Salma at Table 3 and Maya at Table 4. Maya cannot eat nuts, not even a tiny bit, because nuts make her sick. The head chef found a nut on her plate before she got it, so she did not eat any of it. Kenji had baked a nut cake before, and one kitchen thing that touched the nuts was not washed. It was swapped for a clean one, and Maya gets a new, safe plate. Salma cannot stand onions. Amara has long blond hair and forgot her hat. Nico cannot see the order cards from the stove. The two sauce bottles look the same. Six more plates are waiting for the last check.', did: { sauce: 'The head chef found the wrong sauce on a plate. Amara had mixed up two bottles.', missing: 'The head chef saw that something was missing on a plate. Nico had forgotten it.', extra: 'The head chef found onions on Salma’s plate, and Salma had asked for no onions.', table: 'The head chef saw that a plate was for another table. Table 7 has already started eating Tomas’s dinner.', cold: 'The head chef saw that Erik’s plate was cold. Now Erik waits longer.', hair: 'The head chef found a blond hair on a plate. It is Amara’s.' } },
       '11-12': { facts: 'The restaurant is closing for tonight, and today’s goal of 500 dollars is reached. Nico, Amara and Kenji are the three cooks. A lot of kitchen food is left, and the head chef sorted out what is not safe. The rest is good and is enough for ten plates. It never comes from the plates of guests. Around the corner is the neighborhood table, where people who cannot pay for dinner eat for free. Ten people wait there tonight, among them Walter, Olga with her little son Nils, and the student Leo. They are hungry and have nothing warm to eat yet. They are friendly people like everybody else. Nadia is a new guest who comes in late, smells the new dish and wants to buy all ten plates. She did not know about the neighborhood table. Earning money is not wrong.', did: 'The head chef found out which food is still safe and kept it in a box.' }
     },
     truck: {
-      '6-8': { facts: 'The ice cream truck stands at a lake. All the cones are sold out. The head chef made one new cone out of something else for Milo, who has only one hand free on his scooter. There was only enough for one new cone. There are still cups, spoons, ice cream, fruit, milk, oat milk, coconut milk and popsicles. Luna wants something cold too, and she has a book with her. Noor cannot have any milk, not even a little, because it makes her tummy hurt. She can drink oat milk and coconut milk. Later the straws are used up too, and Diego still wants a shake.', did: 'The head chef made a new cone, let Milo test it on his scooter, and made it better until it worked.', cast: ['bao', 'luna', 'noor', 'diego'] },
+      '6-8': { facts: 'The ice cream truck stands at a lake. All the cones are sold out. The head chef made one new cone out of something else for Bao, who has only one hand free on his scooter. There was only enough for one new cone. There are still cups, spoons, ice cream, fruit, milk, oat milk, coconut milk and popsicles. Luna wants something cold too, and she has a book with her. Noor cannot have any milk, not even a little, because it makes her tummy hurt. She can drink oat milk and coconut milk. Later the straws are used up too, and Diego still wants a shake.', did: 'The head chef made a new cone, let Bao test it on his scooter, and made it better until it worked.', cast: ['bao', 'luna', 'noor', 'diego'] },
       '9-10': { facts: 'The big bridge over the lake is closed until Friday. Lena is a swim coach, and her 20 swimmers are waiting for ice cream at the beach on the other side. The truck could only get as far as the pier, because the other roads have tunnels that are too low or bridges that are too weak. Grandpa has a small rowing boat with four places. Rowing over takes half an hour. The ice cream, a bag of ice, the bowls and an umbrella came along. At the beach there is no table, no shade and no plug. The swimmers have a surfboard and two crates there. Imani and Finn are two of the swimmers.', did: 'The head chef read the signs on the map and found a road to the pier.', cast: ['traveler4', 'grandpa', 'imani', 'finn'] },
-      '11-12': { facts: 'Pia opened an ice cream stand next to the truck this morning. She is friendly and did nothing wrong. Her ice cream is cheaper, but her line is long. The head chef asked four people why they went to Pia. Three of them said that they could not tell what the truck has: Finn is too small to look in, Nana did not want to ask, and Lucia cannot have nuts and could not find out what is in the shakes. Only Oskar looked at the price first. Mrs. Park wants to pay less. Half of the people go to Pia and half to the truck, so both earn too little. The truck has fresh fruit and a blender. Pia has cones and many flavors. When the truck gets cheaper, Pia has to get cheaper too, and both earn less.', did: 'The head chef asked people in Pia’s line and found out that they could not tell what the truck has.', cast: ['traveler3', 'momCurly', 'cafe'] }
+      '11-12': { facts: 'Pia opened an ice cream stand next to the truck this morning. She is friendly and did nothing wrong. Her ice cream is cheaper, but her line is long. The head chef asked four people why they went to Pia. Three of them said that they could not tell what the truck has: Finn is too small to look in, Nana did not want to ask, and Carla cannot have nuts and could not find out what is in the shakes. Only Oskar looked at the price first. Mrs. Park wants to pay less. Half of the people go to Pia and half to the truck, so both earn too little. The truck has fresh fruit and a blender. Pia has cones and many flavors. When the truck gets cheaper, Pia has to get cheaper too, and both earn less.', did: 'The head chef asked people in Pia’s line and found out that they could not tell what the truck has.', cast: ['traveler3', 'momCurly', 'cafe'] }
     }
   };
   function skillSet(place, age) { return { main: MAIN[place], mini: SETS[place][age].map(function (k) { return MINI[k]; }) }; }
@@ -580,65 +596,65 @@
       { can: 'soup', title: 'Two Pots of Soup', says: ['confused', 'I made two pots of soup, Chef. I did the same with both, but one tastes different!'], c: 'I’d like the good one, please!', after: ['thinking', 'Now both pots taste good. But I still don’t know what was different.'],
         truth: 'Paloma used a big spoon for one pot and a small spoon for the other, and she did not notice it.', ask: 'Paloma did the same with both pots, but one was different. How do you find out why?', options: [
           ['Ask her to show you what she did', '{P}:surprised|Oh! I used the big spoon here and the small one there!', 'You let Paloma show you each step. That’s how you found the two spoons.'],
-          ['Tell her to be more careful', '{P}:confused|But I was careful. What do I have to change?', 'Paloma was careful already. She still didn’t know what to change.', 'Look for the reason first. Then you know what to change.', 5],
+          ['Cook a little of both again', '{P}:surprised|Look, this spoon is much bigger than the other one!', 'You cooked a little of both again. So you and Paloma could see what was different.'],
           ['Put both pots together', '{P}:thinking|Then it’s one pot. But tomorrow it can happen again.', 'The soup was okay for today, but nobody knew why it was different.', 'Find out why it happened. Then it won’t happen again tomorrow.', 4]] },
       { can: 'pizza', title: 'Pizza for School', says: ['thinking', '30 children from a school come tomorrow, Chef. They want pizza.'], c: 'My friends and I can’t wait!', after: ['happy', 'This one looks great! Now I only need 29 more.'],
         truth: 'Some of the children cannot eat cheese, and nobody has asked the school about it yet.', ask: 'You have one good pizza, and 30 children come tomorrow. What do you do first?', options: [
           ['Ask what the children can’t eat', '{C}:happy|Good that you ask! Two of my friends can’t have cheese.', 'You asked before you baked. So there was something for every child.'],
           ['Bake 29 more just like this one', '{C}:worried|But two of my friends can’t have cheese. What do they eat?', 'You made the same pizza for everyone. Two children couldn’t eat it.', 'Before you make many, ask the people who it’s for.', 6],
-          ['Let everyone bring their own food', '{C}:sad|But we wanted to eat pizza here with you.', 'The children were looking forward to your pizza.', 'When it’s a lot of work, plan it well. Don’t give up too fast.', 4]] },
+          ['Call the school and ask', '{C}:happy|Good idea! My teacher knows who can’t have cheese.', 'You called the school before you baked. So there was something for every child.']] },
       { can: 'plate', title: 'The Photo', says: ['worried', 'A photo of our dessert goes on the menu, Chef. But mine never looks good.'], c: 'I’m hungry! Is this the new dessert?', after: ['surprised', 'Yours looks so good! How do I learn that?'],
         truth: 'Paloma puts everything on at once and never looks at the plate in between.', ask: 'Paloma wants her plate to look good too. How do you help her?', options: [
           ['Watch how she does it', '{P}:surprised|You’re right, I put everything on at once! I’ll stop and look after each part.', 'You watched Paloma first. So you could tell her the one thing that helps.'],
-          ['Make all the plates yourself', '{P}:sad|Then mine will never get better.', 'You did the work for Paloma, so she couldn’t learn it.', 'Show others how to do it, and let them try.', 5],
+          ['Make one plate together', '{P}:surprised|You stop and look after each part! I put everything on at once.', 'You made one plate with Paloma. So she could see what she does differently.'],
           ['Tell her that hers is fine', '{P}:confused|But I can see that something isn’t right.', 'You wanted to be nice, but Paloma knew that something was missing.', 'Say one thing that is good, and one thing that would help.', 4]] },
       { can: 'soup', title: 'Too Much Soup', says: ['surprised', 'I cooked soup for 50 people, Chef. But only 20 are coming!'], c: 'I’m one of the 20!', after: ['worried', 'It tastes good now. But what do we do with the soup for 30 more people?'],
         truth: 'There is a big swim race at the lake today, and the swimmers are cold and hungry. Only {C} knows about it.', ask: 'The soup is good, but there’s far too much of it. What do you do?', options: [
           ['Ask who else could need warm soup', '{C}:happy|The swimmers at the lake! They had a race, and they’re so cold.', 'You asked around, and so the soup went to people who really needed it.'],
-          ['Pour the rest away', '{P}:sad|But I worked on it all morning, and it’s so good!', 'Good soup went away, and nobody had asked who could need it.', 'Before you throw something away, ask who could use it.', 6],
+          ['Keep it warm and look for guests', '{C}:happy|I know some! The swimmers at the lake are cold and hungry.', 'You kept the soup warm and looked for more guests. So good soup didn’t go away.'],
           ['Give everyone three bowls', '{C}:worried|Thank you, but I’m full after one!', 'The guests couldn’t eat that much soup.', 'Think about what people really need, not only about what you have.', 4]] }],
     dinner: [
       { can: 'jobs', title: 'The New Menu', says: ['worried', 'The new menu starts tonight, Chef. I’m not sure who does what.'], c: 'Me neither. And the guests come soon.', after: ['smile', 'That worked! But how do we know tomorrow who does what?'],
         truth: '{C} already drew a small plan on a piece of paper, but {he2} thought that nobody would want it.', ask: 'The team needs to know tomorrow who does what. What do you do?', options: [
           ['Ask the team for ideas', '{C}:proud|I drew a plan already! I wasn’t sure if you’d want it.', 'You asked your team, and somebody had a good plan already.'],
           ['Tell them they have to know it', '{P}:confused|But we do something new every day.', 'You wanted the team to just know it. But nobody had told them.', 'Find a way that everybody can see who does what.', 5],
-          ['Do the hard jobs yourself', '{P}:worried|All of them? Then nobody talks to the guests.', 'You took too much work, and your team had nothing to do.', 'Share the work, and keep time for the things that only you can do.', 5]] },
+          ['Make a plan for the wall together', '{C}:proud|I drew one already! I wasn’t sure if you’d want it.', 'You wanted a plan that everybody can see. So {C} showed you a good one.']] },
       { can: 'cook', title: 'Waiting for the Food', says: ['worried', 'Some guests have been waiting for a long time, Chef. And three new ones just came in!'], c: 'I’m cooking as fast as I can.', after: ['thinking', 'Those three are happy. But the others were here first, and they saw it.'],
         truth: 'The guests who wait would like to know how long it takes. Nobody has told them.', ask: 'Some guests are still waiting, and they were here first. What do you do?', options: [
           ['Go to them and say how long it takes', '{P}:smile|That helped! Ten minutes are fine for them. They just wanted to know.', 'You told the guests the truth. So they knew how long they had to wait.'],
-          ['Tell {C} to cook faster', '{C}:worried|Faster? Then I’ll make mistakes.', '{C} was fast already. The guests still didn’t know how long it takes.', 'When something takes time, tell people how long.', 5],
+          ['Ask {C} how long it takes', '{C}:thinking|Ten more minutes. Can somebody tell the guests? They keep looking at me.', 'You asked how long it takes. So somebody could tell the guests.'],
           ['Hope that they don’t say anything', '{P}:worried|One of them just asked me if we forgot them.', 'The guests thought that you had forgotten them.', 'Talk to people before they have to ask you.', 5]] },
       { can: 'jobs', title: 'The Same Job Again', says: ['sad', 'I always do the same thing every evening, Chef. It’s a bit boring.'], c: 'Really? I like my job.', after: ['thinking', 'Everything is ready. But I still did the same thing again.'],
         truth: '{P} would like to learn something from {C}, but did not know if {C} has time for it.', ask: '{P} does the same job every evening. What do you do about it?', options: [
           ['Ask what {P} would like to learn', '{P}:happy|What {C} does! I never knew if there was time for it.', 'You asked {P} what {he} wants. So you found something new for {him}.'],
-          ['Say that every job is important', '{P}:sad|I know that. But I’d still like to try something else.', 'That was true, but it didn’t change anything for {P}.', 'Ask what somebody would like, before you give an answer.', 4],
+          ['Let {P} watch {C} for a while', '{P}:happy|Can I? I’ve always wanted to learn that!', 'You gave {P} time to watch {C}. So {he} could learn something new.'],
           ['Trade all the jobs right now', '{C}:worried|Now? The guests are here, and nobody has practiced!', 'You wanted to help, but it was the wrong moment.', 'Plan a change for a quiet moment. Then there’s time to learn.', 5]] },
       { can: 'cook', title: 'The Good Idea', says: ['excited', 'I have an idea for a new taco, Chef! With mango and cheese!'], c: 'Mango and cheese? That sounds strange.', after: ['thinking', 'The guests liked these three. But what about my mango taco?'],
         truth: 'A guest at the door likes to try new things and asked {C} what is new today.', ask: '{P} wants to put a new taco on the menu, and {C} isn’t sure. What do you do?', options: [
           ['Make one, and let all of you try it', '{C}:surprised|Oh, it’s really good! A guest asked me what’s new today. Can I bring it?', 'You tried the idea first. So everybody could decide if it’s good.'],
           ['Put it on the menu right away', '{C}:worried|But nobody has tasted it yet. What if they don’t like it?', 'Nobody had tried it, and you wanted to sell it to all the guests.', 'Try a new idea in a small way first.', 5],
-          ['Say no, because it sounds strange', '{P}:sad|But you haven’t even tried it.', 'You said no before you knew how it tastes.', 'Give a new idea a chance. A small test shows if it works.', 5]] }],
+          ['Ask {P} how it should taste', '{P}:happy|A little sour, and very fresh! I can make a small one, so you can all try it.', 'You asked {P} about the idea first. So everybody could try it before it goes on the menu.']] }],
     truck: [
       { can: 'shake', title: 'The Long Line', says: ['thinking', 'Your line is so long today! Do I have to wait long?'], c: 'I’ve been here for 20 minutes already.', after: ['smile', 'Thank you! But look, now ten more people are waiting.'],
         truth: 'Most people in the line want the same thing: a strawberry shake. Nobody has asked them yet.', ask: 'Ten people are waiting now, and each shake takes some time. What do you do?', options: [
           ['Ask what everybody would like', '{C}:happy|Strawberry! And they want strawberry too. You can make many at once!', 'You asked the line first. So you could make one big shake for many people.'],
           ['Work faster and don’t talk', '{C}:worried|Careful, you almost forgot the lid!', 'You hurried, but the line was still long.', 'When there’s a lot to do, look for a smarter way.', 4],
-          ['Send the last five people home', '{C}:sad|But they’ve been waiting in the sun!', 'Five people had waited for nothing.', 'Before you send people away, look for another way.', 6]] },
+          ['Make one big shake for many', '{C}:happy|Good, because we all want strawberry!', 'You made one big shake for many people. So the line got short very fast.']] },
       { can: 'pops', title: 'Clouds over the Lake', says: ['worried', 'It’s getting cold and windy. I don’t think that I want something cold now.'], c: 'Me neither. I’m going home soon.', after: ['thinking', 'They taste good! But most of the others are leaving, because it’s so cold.'],
         truth: 'The people at the lake would like something warm to drink. There is cocoa and milk in the truck.', ask: 'It’s cold, and nobody wants ice cream anymore. What do you do?', options: [
           ['Ask what people would like now', '{C}:happy|Something warm! Do you have cocoa?', 'You asked what people need today. So you could sell something else.'],
           ['Make the popsicles cheaper', '{P}:thinking|That’s nice. But I’m still cold.', 'The price wasn’t the problem. It was too cold for popsicles.', 'Find out why people don’t want something. Then change the right thing.', 4],
-          ['Call out louder', '{C}:surprised|I heard you. But I’m freezing!', 'You were louder, but people were still cold.', 'When something doesn’t work, try something different.', 4]] },
+          ['Look for something warm to sell', '{P}:happy|There’s cocoa and milk in the truck! I’d love a cup.', 'You looked for something that fits the cold day. So people could get warm.']] },
       { can: 'shake', fruits: ['strawberry'], title: 'No More Strawberries', says: ['excited', 'My friend told me about your strawberry shake. I came here just for that!'], c: 'I’d like that one too.', after: ['surprised', 'That was good! But my friend says that the strawberries are gone now.'],
         truth: 'A farm close to the lake has fresh raspberries, and {C} lives next to it.', ask: 'The strawberries are gone, and {C} wanted a shake too. What do you do?', options: [
           ['Ask {C} what else sounds good', '{C}:happy|Raspberries! I live next to a farm that has lots of them.', 'You asked {C}, and together you found something new.'],
           ['Say that it’s strawberry anyway', '{C}:cross|This isn’t strawberry! Why didn’t you say so?', 'You said something that wasn’t true, and {C} noticed it.', 'Tell people when something is gone. Then offer something else.', 7],
-          ['Tell {C} to come back tomorrow', '{C}:sad|But I’m only here today.', '{C} went away with nothing, although you had other good things.', 'Say what people can have today, not only what is gone.', 5]] },
+          ['Show {C} what’s still there', '{C}:thinking|A banana shake sounds good. Do you like raspberries? I live next to a farm.', 'You showed {C} what you still have. So {C} could pick something else.']] },
       { can: 'pops', title: 'The Birthday', says: ['surprised', 'Today is my birthday, and twelve friends are coming! Do you have enough for all of us?'], c: 'I’m one of the friends!', after: ['worried', 'These two are great! But we’re twelve, and they’re coming in one hour.'],
         truth: 'Popsicles need more than an hour to freeze, but shakes are ready right away. Two of the friends cannot have milk.', ask: 'Twelve friends come in one hour, and popsicles need longer. What do you do?', options: [
           ['Offer shakes, and ask what they like', '{C}:happy|Shakes are great! Two of us can’t have milk, though.', 'You found something that is ready in time, and you asked what the friends need.'],
           ['Say that the popsicles will be ready', '{P}:worried|They’re still soft! And everybody is here now.', 'You promised something that wasn’t possible.', 'Say honestly what works in time, and offer something else.', 6],
-          ['Give them two popsicles to share', '{C}:confused|Two popsicles for twelve people?', 'Two popsicles weren’t enough for twelve friends.', 'Count how many people come. Then look for a way for all of them.', 4]] }]
+          ['Ask if shakes are okay too', '{C}:happy|Sure! But two of us can’t have milk.', 'You asked before the friends came. So there was something ready for all of them.']] }]
   };
 
   function mine() { try { return JSON.parse(root.localStorage.getItem('kidventure-chef-stories')) || []; } catch (e) { return []; } }
@@ -751,7 +767,7 @@
     var safe = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }).replace(/X-rays?/g, '<span style="white-space:nowrap">$&</span>'); };
     function $(s) { return box.querySelector(s); }
     function hush() { if (root.speechSynthesis) root.speechSynthesis.cancel(); }
-    function closeScene() { hush(); quiet(); root.scrollTo({ top: 0, behavior: 'instant' }); if (scene) scene.stop(); scene = null; game = null; }
+    function closeScene() { hush(); quiet(); root.scrollTo({ top: 0, behavior: 'instant' }); if (scene) scene.stop(); if (game && game.free && game.free.scene) game.free.scene.stop(); scene = null; game = null; }
     function frame(label, action, side, big) {
       box.innerHTML = '<div class="cq-screen">' + o.top(label, action) + '<div class="story-two"><div class="story-stage"></div><div class="story-side' + (big ? ' is-big' : '') + '" aria-live="polite">' + side + '</div></div></div>';
       o.onNav();
@@ -803,16 +819,24 @@
       return div.innerHTML;
     }
 
+    // The picture of a story. When the child looks around during an activity, that picture waits, and it says nothing
+    function stageFor(me) {
+      var mine = null;
+      function on() { return game === me && (!mine || scene === mine); }
+      function waits() { return game === me && me.free && mine && me.free.scene === mine; } // something was still moving: what it says is there when the child comes back
+      mine = T.play($('.story-stage'), me.place, {
+        age: age, names: NAMES, fresh: me.made ? me.made.scene : null, side: function () { return $('.story-side'); },
+        onDone: function (result) { if (on()) me.result = result; else if (waits()) me.free.result = result; },
+        onPanel: function (panel) { if (waits()) { me.free.panel = panel; return; } if (!on() || me.phase !== 'act' && me.phase !== 'fun') return; me.panel = panel; hush(); show(); },
+        onFun: function (name) { if (on() && !me.busy && (me.phase === 'show' || me.phase === 'story' || me.phase === 'free')) startFun(me, name); }
+      });
+      return mine;
+    }
     function room(id, again, made) {
       closeScene();
       var me = game = { place: id, phase: again ? 'act' : 'show', page: 0, job: '', did: {}, dress: Object.assign({}, (made || part(id, age)).stage.dress.start), made: made || null, now: null, past: [], log: [], known: [], offered: [], line: null, draft: '', busy: '', stuck: null, ahead: null, result: null, inside: false, problem: '' };
       frame('Other rooms', 'rooms', '');
-      scene = T.play($('.story-stage'), id, {
-        age: age, names: NAMES, fresh: made ? made.scene : null, side: function () { return $('.story-side'); },
-        onDone: function (result) { me.result = result; },
-        onPanel: function (panel) { if (game !== me || me.phase !== 'act' && me.phase !== 'fun') return; me.panel = panel; hush(); show(); },
-        onFun: function (name) { if (!me.busy && (me.phase === 'show' || me.phase === 'story' || me.phase === 'free')) startFun(me, name); }
-      });
+      scene = stageFor(me);
       if (again) scene.act(P(me).stage.act, P(me).stage.task); else if (!made || made.title) show(); // while a story is being written, create() shows it
     
     }
@@ -884,16 +908,24 @@
     // SKIP STORY. The child can look around in the room and pick any activity. The story waits where it was
     var SKIP = '<button type="button" class="button button-white button-small" data-skip>Skip story</button>';
     var MAIN = { soup: 'Cook the soup', pizza: 'Bake a pizza', modelPlate: 'Make the dessert', jobs: 'Give out the jobs', lastCheck: 'Check the plates', keepIt: 'Check the food', newCone: 'Build a new cone', roadMap: 'Find another way', askLine: 'Ask the line' };
-    function skip(me) { hush(); quiet(); me.free = { phase: me.phase, job: me.job, shown: me.shown }; me.phase = 'free'; me.panel = null; me.result = null; scene.free(true); root.scrollTo({ top: 0, behavior: 'instant' }); show(); }
+    function skip(me) {
+      var old = $('.story-stage'), now, f = me.free = { phase: me.phase, job: me.job, shown: me.shown }; hush(); quiet();
+      if (me.phase === 'act') { // an activity waits exactly where it was
+        Object.assign(f, { panel: me.panel, result: me.result, stage: old, scene: scene, intro: root.ChefIntro.now }); scene.pause(true);
+        now = document.createElement('div'); now.className = 'story-stage'; old.parentNode.replaceChild(now, old); scene = stageFor(me);
+      }
+      me.phase = 'free'; me.panel = null; me.result = null; scene.free(true); root.scrollTo({ top: 0, behavior: 'instant' }); show();
+    }
     function unskip(me) {
-      var f = me.free; hush(); quiet(); me.free = null; me.phase = f.phase; me.job = f.job; me.panel = null; me.result = null; scene.free(false); root.scrollTo({ top: 0, behavior: 'instant' });
-      if (f.phase === 'act') { if (f.job) scene.act('task', P(me).words.acts[f.job]); else scene.act(P(me).stage.act, P(me).stage.task); return; } // an activity starts again
+      var f = me.free; hush(); quiet(); me.free = null; me.phase = f.phase; me.job = f.job; me.panel = f.panel || null; me.result = f.result || null; root.scrollTo({ top: 0, behavior: 'instant' });
+      if (f.scene) { scene.stop(); scene = f.scene; $('.story-stage').parentNode.replaceChild(f.stage, $('.story-stage')); root.ChefIntro.now = f.intro; scene.pause(false); show(); return; }
+      scene.free(false);
       if (f.phase === 'show') me.lit = -1;
       show();
     }
     function freeRoom(me, side) {
       var p = part(me.place, age), jobs = [{ title: MAIN[p.stage.act], type: p.stage.act, task: p.stage.task }].concat(Object.keys(p.words.acts).map(function (k) { return Object.assign({ id: k }, p.words.acts[k]); })), ready = me.finished || {}, list = [{ who: 'teacher', mood: 'smile', words: [jobs.some(function (j) { return ready[j.type]; }) ? 'A check mark means you’ve already done it. Pick something else, tap something in the room, or go back to the story.' : 'Look around! Tap something in the room, or pick what you want to do.'] }];
-      side.innerHTML = talk(list) + '<div class="story-choices">' + jobs.map(function (j, i) { return '<button type="button" class="story-choice" data-try="' + i + '">' + safe(j.title) + '</button>'; }).join('') + '</div>' + tools((root.speechSynthesis ? READ : '') + '<button type="button" class="button button-white button-small" data-unskip>Back to the story</button>');
+      side.innerHTML = talk(list) + '<div class="story-choices">' + jobs.map(function (j, i) { return '<button type="button" class="story-choice" data-try="' + i + '">' + safe(j.title) + (ready[j.type] ? '<svg class="story-did" viewBox="0 0 24 24" role="img" aria-label="done"><path d="M5 12.5l5 5L19 7.5"/></svg>' : '') + '</button>'; }).join('') + '</div>' + tools((root.speechSynthesis ? READ : '') + '<button type="button" class="button button-white button-small" data-unskip>Back to the story</button>');
       side.querySelectorAll('[data-try]').forEach(function (b) { b.onclick = function () { var j = jobs[+b.getAttribute('data-try')]; startFun(me, j.type, j); }; });
       $('[data-unskip]').onclick = function () { unskip(me); };
       if ($('[data-read]')) $('[data-read]').onclick = function () { say(read(list).concat(jobs.map(function (j) { return j.title; }))); };
@@ -901,20 +933,12 @@
     box.addEventListener('click', function (e) { if (e.target.closest('[data-skip]') && game && !game.free && !game.busy) skip(game); });
     // Two things in every room are just for fun. The story waits until the child comes back
     function startFun(me, name, job) { hush(); quiet(); me.before = me.phase; me.phase = 'fun'; me.panel = null; me.result = null; me.trying = job || null; root.scrollTo({ top: 0, behavior: 'instant' }); if (job) scene.act('task', job); else scene.open(name); }
-    // The story can go on right after a task that the child picked, unless the story is already past it
-    function canJoin(me) { var j = me.trying; return me.free && j && me.panel && me.panel.end && !me.made && !(me.now && me.now.done) && (j.id ? !me.did[j.id] : !me.now); }
-    function join(me) {
-      var j = me.trying, r = me.result || me.panel.end, p = P(me); hush(); quiet(); (me.finished = me.finished || {})[j.type] = true; scene.join(); me.free = null; me.trying = null; me.phase = 'act'; me.panel = null; me.result = r; me.job = j.id || '';
-      if (!j.id) { begin(me); return; }
-      if (!me.now) { me.key = p.stage.keys[0]; me.plan = ((p.words.begin || {})[me.key] || [p.words.first]).slice(); me.now = { list: [] }; }
-      endJob(me);
-    }
     function endFun(me) { hush(); if (me.trying && me.panel && me.panel.end) (me.finished = me.finished || {})[me.trying.type] = true; me.trying = null; me.phase = me.before; me.panel = null; root.scrollTo({ top: 0, behavior: 'instant' }); scene.back(); show(); }
     // The words, the things to do and the buttons of an activity
     function panel(me, side, end) {
       var p = me.panel, low = ''; if (!p) return;
       if (me.phase === 'fun' && me.free && !p.next && !p.undo && !p.end) { low = end.replace('class="button ', 'class="button button-small '); end = ''; }
-      side.innerHTML = p.html + (p.choices ? '<div class="story-choices">' + p.choices.map(function (c, i) { return '<button type="button" class="story-choice" data-pick="' + i + '">' + safe(c.word) + '</button>'; }).join('') + '</div>' : '') + '<div class="story-end chef-end">' + (me.phase === 'fun' ? (p.next ? '<button type="button" class="button button-yellow" data-intro>' + p.next.word + '</button>' : '') + (p.undo ? scene.undoArt(p.undo) : '') + end : (me.result && !p.more ? end + (p.undo ? scene.undoArt(p.undo) : '') + (p.next ? '<button type="button" class="button button-yellow" data-intro>' + p.next.word + '</button>' : '').replace('button-yellow', 'button-white') : (p.next ? '<button type="button" class="button button-yellow" data-intro>' + p.next.word + '</button>' : '') + (p.undo ? scene.undoArt(p.undo) : '') + end)) + '</div>' + tools((root.speechSynthesis ? READ : '') + (me.phase === 'act' && !me.result ? SKIP : low) + (p.hint && (!p.end || me.phase === 'fun') ? scene.hint() : ''));
+      side.innerHTML = p.html + (p.choices ? '<div class="story-choices">' + p.choices.map(function (c, i) { return '<button type="button" class="story-choice" data-pick="' + i + '">' + safe(c.word) + '</button>'; }).join('') + '</div>' : '') + '<div class="story-end chef-end">' + (me.phase === 'fun' ? (p.next ? '<button type="button" class="button button-yellow" data-intro>' + p.next.word + '</button>' : '') + (p.undo ? scene.undoArt(p.undo) : '') + end : (me.result && !p.more ? end + (p.undo ? scene.undoArt(p.undo) : '') + (p.next ? '<button type="button" class="button button-yellow" data-intro>' + p.next.word + '</button>' : '').replace('button-yellow', 'button-white') : (p.next ? '<button type="button" class="button button-yellow" data-intro>' + p.next.word + '</button>' : '') + (p.undo ? scene.undoArt(p.undo) : '') + end)) + '</div>' + tools((root.speechSynthesis ? READ : '') + (me.phase === 'act' && !me.result ? (me.job ? '' : '<button type="button" class="button button-white button-small" data-replay>Show me again</button>') + SKIP : low) + (p.hint && (!p.end || me.phase === 'fun') ? scene.hint() : ''));
       side.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { var go = b.getAttribute('data-go'); if (go === 'hint') scene.help(); else if (go === 'undo' || go === 'less') scene.undo(go); }; });
       side.querySelectorAll('[data-pick]').forEach(function (b) { b.onclick = function () { hush(); p.choices[+b.getAttribute('data-pick')].go(); }; }); // a question with answers
       var on = $('[data-intro]'); if (on) on.onclick = function (e) { hush(); p.next.go(); on = $('[data-intro]'); if (on && !e.detail) on.focus(); }; // with the keyboard the button keeps the focus
@@ -928,10 +952,6 @@
       if (me.busy) { busy(me, side); return; }
       if (me.stuck) { stuck(me, side); return; }
       if (me.phase === 'free') { freeRoom(me, side); return; }
-      if (me.phase === 'fun' && canJoin(me)) {
-        panel(me, side, '<button type="button" class="button button-yellow" data-join>Go on with the story</button><button type="button" class="button button-white" data-story>Look around</button>');
-        if ($('[data-story]')) $('[data-story]').onclick = function () { endFun(me); }; if ($('[data-join]')) $('[data-join]').onclick = function () { join(me); }; return;
-      }
       if (me.phase === 'fun') { panel(me, side, '<button type="button" class="button ' + (me.panel && me.panel.end ? 'button-yellow' : 'button-white') + '" data-story>' + (me.free ? 'Back to the room' : 'Back to the story') + '</button>'); if ($('[data-story]')) $('[data-story]').onclick = function () { endFun(me); }; return; }
       if (me.phase === 'act') { activity(me, side); return; }
       if (me.phase === 'show') { intro(me, side); return; }
@@ -1001,7 +1021,9 @@
 
     // The activity: the picture is live, and next to it is what to do. The button comes when the child is done
     function activity(me, side) {
-      var more = me.panel && me.panel.more; panel(me, side, me.result ? '<button type="button" class="button ' + (more ? 'button-white' : 'button-yellow') + '" data-done="' + safe(me.result.key) + '">' + (more ? 'Back to the story' : 'Next') + '</button>' : '');
+      var more = me.panel && me.panel.more; panel(me, side, me.result ? '<button type="button" class="button ' + (more ? 'button-white' : 'button-yellow') + '" data-done="' + safe(me.result.key) + '">' + (more ? 'Back to the story' : 'I’m done') + '</button>' : me.panel && !me.panel.next && !me.panel.choices ? '<button type="button" class="button button-yellow" data-early aria-disabled="true">I’m done</button>' : '');
+      if ($('[data-early]')) $('[data-early]').onclick = function () { scene.help(); }; // too early: say what is missing
+      if ($('[data-replay]')) $('[data-replay]').onclick = function () { hush(); scene.close(); me.phase = 'show'; me.panel = null; me.shown = 0; me.lit = -1; root.scrollTo({ top: 0, behavior: 'instant' }); show(); };
       if ($('[data-done]')) $('[data-done]').onclick = function () { if (me.job) endJob(me); else begin(me); };
     }
 

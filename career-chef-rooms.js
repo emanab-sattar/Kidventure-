@@ -118,7 +118,7 @@
 
   // ================================================================
   // COOKING THE TACOS: warm a tortilla in the pan, fill it, put sauce on it, and the plate slides to the guest
-  var GUESTS = [['grandma', 'Grandma'], ['malik', 'Malik'], ['momCurly', 'Lucia']], HAVE = ['shrimp', 'chicken', 'beans', 'cabbage', 'avocado', 'radish', 'cheese'], MEAT = ['shrimp', 'chicken'], SAUCES = ['salsa', 'lime', 'creamy'], SAUCENAME = { salsa: 'Tomato', lime: 'Lime', creamy: 'Yogurt' };
+  var GUESTS = [['grandma', 'Grandma'], ['malik', 'Malik'], ['momCurly', 'Carla']], HAVE = ['shrimp', 'chicken', 'beans', 'cabbage', 'avocado', 'radish', 'cheese'], MEAT = ['shrimp', 'chicken'], SAUCES = ['salsa', 'lime', 'creamy'], SAUCENAME = { salsa: 'Tomato', lime: 'Lime', creamy: 'Yogurt' };
   FILL.chicken = 'Chicken'; FILL.cheese = 'Cheese';
   var PANAT = [212, 468], BOARDAT = [608, 520], PLATEAT = [1112, 602];
   function face(id, mood) { return root.KidventureKids.draw(id, { place: 'face', mood: mood || 'smile', mark: false }); }
@@ -211,7 +211,7 @@
   function foodArt(k) { return root.ChefShake.food[k](); }
   // everybody who may come to the truck. Four of them stand in line, other ones every time
   var PEOPLE = [
-    { id: 'bao', who: 'Milo', cup: 'paper', wish: ['cold', 'sweet'], hello: 'Hi! I’m riding my scooter around the lake. What can I take with me?', ask: 'Something cold with {F}, please! And I can only hold it with one hand.', yes: 'Mmm, cold and sweet! And now I can ride on.', end: 'I can hold it with one hand. This is even better than a cone!' },
+    { id: 'bao', who: 'Bao', cup: 'paper', wish: ['cold', 'sweet'], hello: 'Hi! I’m riding my scooter around the lake. What can I take with me?', ask: 'Something cold with {F}, please! And I can only hold it with one hand.', yes: 'Mmm, cold and sweet! And now I can ride on.', end: 'I can hold it with one hand. This is even better than a cone!' },
     { id: 'grandpa', who: 'Grandpa', cup: 'glass', wish: ['nomilk', 'fruity'], hello: 'Hello! It’s my turn. Milk makes my tummy hurt. Is there anything for me?', ask: 'A shake with {F}, please, but without milk.', sit: 'I’ll sit down here.', free: true, yes: 'So fruity, and no milk! I’ll enjoy it.', end: 'And no milk! I haven’t had one in years.' },
     { id: 'yara', who: 'Yara', cup: 'bowl', wish: ['nonuts', 'choc'], hello: 'Hi! I’d love something for my brother and me. But no nuts, please!', ask: 'A smoothie bowl with {F}, please, for me and my brother! But no nuts. They make me sick.', yes: 'Yes, chocolate! My brother and I want to eat it together.', end: 'It’s big enough for both of us, and I can eat all of it!' },
     { id: 'zuri', who: 'Zuri', cup: 'paper', wish: ['cold', 'fruity'], hello: 'I ran all the way here, and I’m so hot! Do you have anything for me?', ask: 'Something cold with {F}, please. I have to run on in a minute!', yes: 'That’s just what I need! Now I have to go on.', end: 'Now I’ll be the fastest one today!' },
@@ -223,7 +223,7 @@
   // these three only come in a story
   var MORE = [
     { id: 'noor', who: 'Noor', cup: 'glass', wish: ['nomilk', 'fruity'], hello: 'Hi! Milk makes my tummy hurt.', ask: 'Can I have a shake with {F}, please? But no milk!', sit: 'I’ll drink it right here.', free: true, yes: 'So fruity, and no milk!', end: 'And no milk at all!' },
-    { id: 'momCurly', who: 'Lucia', cup: 'paper', wish: ['nonuts', 'fruity'], hello: 'Hi! I can’t have nuts.', ask: 'A shake with {F}, please, and no nuts.', sit: 'I’ll sit down right here.', free: true, yes: 'Fresh fruit, and no nuts!', end: 'And you know exactly what’s in it!' }];
+    { id: 'momCurly', who: 'Carla', cup: 'paper', wish: ['nonuts', 'fruity'], hello: 'Hi! I can’t have nuts.', ask: 'A shake with {F}, please, and no nuts.', sit: 'I’ll sit down right here.', free: true, yes: 'Fresh fruit, and no nuts!', end: 'And you know exactly what’s in it!' }];
   function byId(id) { return PEOPLE.concat(MORE).filter(function (p) { return p.id === id; })[0]; }
   function newLine() { // four people who need different things
     for (var l, i = 0; i < 80; i++) { l = PEOPLE.map(function (p) { return [Math.random(), p]; }).sort(function (a, b) { return a[0] - b[0]; }).slice(0, 4).map(function (p) { return p[1]; }); if (['paper', 'glass', 'bowl'].every(function (c) { return l.some(function (p) { return p.cup === c; }); }) && ['nomilk', 'nonuts'].every(function (w) { return l.some(function (p) { return p.wish[0] === w; }); })) break; }

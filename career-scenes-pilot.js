@@ -1445,7 +1445,7 @@
   var SKY = { '6-8': 'storm', '9-10': 'day', '11-12': 'fog' };
   var LEO = { '6-8': 'smile', '9-10': 'smile', '11-12': 'smile' };
   var HAND = shape('M-10 8C-10 -6 12 -6 12 8V52C16 44 32 44 34 56C40 48 54 50 55 62C62 56 74 60 74 72V104C74 132 56 146 30 146C6 146 -4 136 -16 118L-42 80C-50 66 -34 56 -24 66L-10 82Z', WHITE, 5) + line('M12 52V78M34 58V80M55 64V82', 4);
-  var STEP = { belts: ['Turn on the belts light', 'belts'], wipers: ['Turn on the wipers', 'wipers'], lights: ['Turn on the lights', 'lights'], slow: ['Turn the speed to Slow', 'speed'], gear: ['Let the wheels down', 'gear'] };
+  var STEP = { belts: ['Belts', 'belts'], wipers: ['Wipers', 'wipers'], lights: ['Lights', 'lights'], slow: ['Slow down', 'speed'], gear: ['Wheels', 'gear'] };
   // What Omar knows about the fog
   var FOG = {
     hello: ['Hello, Captain! You can’t land here right now. What do you want to know?'],
@@ -1597,22 +1597,22 @@
         act.quiet = true; var later_ = false, list = t.steps, at_ = 0, mixed = false; list.forEach(function (k) { cabin.set(k, false); });
         allow(['belts', 'wipers', 'lights', 'speed', 'gear']);
         host.querySelectorAll('.ck-tag').forEach(function (g) { g.style.display = list.some(function (k) { return STEP[k][1] === g.dataset.tap; }) ? '' : 'none'; });
-        function draw() { o.onSteps(list.map(function (k, i) { return { text: STEP[k][0], done: i < at_ }; })); }
+        act.order = true; act.bar = function () { return list.map(function (k, i) { return [STEP[k][0], i < at_]; }); }; function draw() { bar(); }
         var WHERE = { belts: 'Tap the Belts switch at the top.', wipers: 'Tap the Wipers switch at the top.', lights: 'Tap the Lights switch at the top.', slow: 'Turn the speed to Slow.', gear: 'Tap Wheels.' }, WELL = { belts: 'Now everyone knows: sit down, belt on!', wipers: 'The wipers are on. Now we can see better.', lights: 'The lights are on. Now others can see us better.', slow: 'Good. The speed is on Slow now.', gear: 'The wheels are down, and all three lights are green.' };
         var wasGear = cabin.gear();
         act.check = function () {
           var gear = cabin.gear(); if (gear !== wasGear) { wasGear = gear; if (gear === 'fast') { mixed = true; say('That’s Fast! Then the plane shakes even more. Turn the speed down to Slow.', 'worried', PILOT); return; } if (gear === 'normal' && list.indexOf('slow') >= 0) { mixed = true; say(at_ > list.indexOf('slow') ? 'Wait, now we’re faster again. Turn the speed back to Slow.' : 'This is our normal speed. That’s still too fast. Turn it to Slow.', 'thinking', PILOT); if (at_ > list.indexOf('slow')) return; } }
           list.forEach(function (k, i) {
             if (i < at_ && !cabin.has(k)) { if (k === 'slow') { if (cabin.gear() === 'fast' || later_) return; later_ = true; later(function () { later_ = false; if (act && !cabin.has('slow')) { cabin.set('slow', true); wasGear = 'slow'; } }, 2600); } else cabin.set(k, true); }
-            if (i > at_ && cabin.has(k)) { cabin.set(k, false); mixed = true; say('Not yet. First do number ' + (at_ + 1) + '. ' + WHERE[list[at_]], 'thinking'); }
+            if (i > at_ && cabin.has(k)) { cabin.set(k, false); mixed = true; var pic = one('svg'); pic.classList.remove('is-no'); void pic.getBoundingClientRect(); pic.classList.add('is-no'); say('Not yet. Something else comes first. ' + WHERE[list[at_]], 'thinking'); } // is-no = the sound for "not yet"
           });
           if (at_ < list.length && cabin.has(list[at_])) { var k = list[at_++], own = one('.ck-tag[data-tap=' + STEP[k][1] + ']'); if (own) own.style.display = 'none'; draw(); if (at_ === list.length) done(mixed ? 'mixed' : 'order'); say(WELL[k] + (at_ < list.length ? ' Next: ' + WHERE[list[at_]] : ''), at_ === list.length ? 'happy' : 'smile'); }
         };
         watch = setInterval(function () { if (act && act.check && !(host.querySelector('.ck-lever') || {}).held) act.check(); }, 220);
-        act.help = function () { say('Now do number ' + (at_ + 1) + '. ' + WHERE[list[at_]], 'thinking'); };
+        act.help = function () { say(WHERE[list[at_]], 'thinking'); };
         act.end = function () { clearInterval(watch); if (act.dry && rainy) one('svg').classList.remove('is-dry'); if (t.sky) { cabin.stop(); cabin = null; host.innerHTML = airport(false, 'Green Bay'); one('svg').classList.add('is-story', 'fade-in'); allow([]); } };
         if (t.sky) cabin.low();
-        draw(); say('Start with number 1. ' + WHERE[list[0]], 'smile');
+        draw(); say('First things first. ' + WHERE[list[0]], 'smile');
       },
       // bumpy air: the wind pushes the plane, and the captain holds it straight. The ball stays in the green part
       level: function () {
@@ -1800,8 +1800,9 @@
         show(); say('Your name is on this list. Tap the clipboard, and pick a line to check.', 'smile');
       },
       check: function () { // the short list before a flight: fans, lights, tires
-        act.quiet = false; var at_ = 0, LIST = ['Check the fans in the engines', 'Check the lights on the wings', 'Check all three pairs of tires'], SAY = ['Start with number 1. Tap Fans.', 'Now number 2. Tap Lights.', 'Now number 3. Tap Tires.'], USE = [['fan'], ['lights'], ['tires', 'set']];
-        function next() { o.onSteps(LIST.map(function (t, i) { return { text: t, done: i < at_ }; })); allow(USE[at_] || []); }
+        act.quiet = false; var at_ = 0, SAY = ['First, check the fans. Tap Fans.', 'Now the lights. Tap Lights.', 'Now the tires. Tap Tires.'], USE = [['fan'], ['lights'], ['tires', 'set']];
+        act.order = true; act.bar = function () { return ['Fans', 'Lights', 'Tires'].map(function (t, i) { return [t, i < at_]; }); };
+        function next() { bar(); allow(USE[at_] || []); }
         host.addEventListener('click', act.click = function (e) {
           var k = (e.target.closest('[data-tap]') || { dataset: {} }).dataset.tap; if (act.over || !USE[at_] || USE[at_].indexOf(k) < 0) return;
           if (at_ < 2) { var was = act.heard; at_++; next(); say(was + ' ' + SAY[at_], conf.bad === k ? 'worried' : 'smile', FIXER); } else if (host.querySelectorAll('.hg-set.is-checked').length === 3) { at_ = 3; act.over = true; next(); done('all'); }
@@ -1829,10 +1830,10 @@
     ['clues', 'weigh', 'ask', 'board'].forEach(function (name) {
       ACTS[name] = function () { allow({ clues: ['window', 'board'], weigh: ['weigh', 'load', 'later', 'back'], ask: ['who'], board: ['door'] }[name]); act.help = gate.help; act.end = gate.end; if (gate.bar(name)) act.bar = function () { return gate.bar(name); }; gate.start(name); };
     });
-    // It always shows what is done and what is still missing
+    // What is done and what is still missing. order: the steps have one fixed order, so the story shows them as Things to do
     var barClock = 0, barWas = '';
     function bar() {
-      if (!act || !act.bar || !o.onSteps) return; var list = act.bar().map(function (b) { return { text: b[0], done: !!b[1], part: b[1] ? 1 : b[2] || 0 }; }), now = JSON.stringify(list); if (now === barWas) return; barWas = now; list.capsule = true; list.order = Boolean(act.order); o.onSteps(list);
+      if (!act || !act.bar || !o.onSteps) return; var list = act.bar().map(function (b) { return { text: b[0], done: !!b[1], part: b[1] ? 1 : b[2] || 0 }; }), now = JSON.stringify(list); if (now === barWas) return; barWas = now; list.order = Boolean(act.order); o.onSteps(list);
     }
     function leave() { if (!act) return; clearInterval(barClock); barWas = ''; var a = act; if (a.end) a.end(); act = null; host.classList.remove('is-flying'); allow([]); if (o.onChat) o.onChat(null); if (o.onSteps) o.onSteps(null); }
 
@@ -1871,6 +1872,7 @@
       explain: explain,
       act: function (name, task) { if (shutFun) shutFun(); paper(false); leave(); host.querySelectorAll('.scene-light').forEach(function (g) { g.remove(); }); tour = false; var t = Object.assign({}, task), kind = t.type || name; act = {}; host.classList.toggle('is-flying', /^(level|land|steer)$/.test(kind)); ACTS[kind](t); bar(); barClock = setInterval(bar, 150); },
       close: leave, back: function () {},
+      free: function () { allow([]); }, // the child looks around: everything to play with is open
       // the phone opens over the picture: who it is, and if it still rings
       phone: function (who, state, mood) {
         var pic = one('svg'), g = one('.ph'); if (!who) { if (g) g.remove(); return; } if (shutFun) shutFun();

@@ -117,6 +117,9 @@ body { margin: 0; background: #FFFCF7; color: #514168; font: 700 17px/1.4 "Nunit
 .story-owl p { font-size: 19px; }
 .tip { text-align: center; font-size: 16px; }
 .button { min-height: 48px; padding: 10px 24px; border: 2px solid #514168; border-radius: 26px; background: #FFE58F; color: #514168; font: 600 18px/1.2 "Fredoka", sans-serif; cursor: pointer; }
+.button.button-white { background: #fff; } /* yellow is only for the next step */
+.button.button-white:hover { background: #EFE4FC; }
+.button:disabled { opacity: .5; cursor: default; }
 .button.is-soft { background: #EFE4FC; border-color: rgba(81, 65, 104, .3); }
 .button:focus-visible { outline: 3px solid #514168; outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -325,6 +328,8 @@ svg.ch[data-heat="0"] .ch-knob .ch-ask { fill: #FFE07A; opacity: 1; r: 50px; }
 @keyframes cs-hand { 50% { transform: translateY(-14px); } }
 @keyframes cs-talk { 40% { transform: translateY(-9px); } }
 .story-side .chef-end:empty { display: none; }
+.story-side .chef-end > .button:only-child { flex: 1 1 100%; } /* one button is as wide as in the other jobs */
+.story-side .chef-end [aria-disabled="true"] { opacity: 0.45; }
 .preview-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-bottom: 12px; }
 .preview-ages { display: flex; gap: 6px; }
 
@@ -354,9 +359,6 @@ svg.ch[data-heat="0"] .ch-knob .ch-ask { fill: #FFE07A; opacity: 1; r: 50px; }
 @media (max-width: 480px) { .story-tools { gap: 6px; } .story-tools .button { padding-left: 11px; padding-right: 11px; font-size: 16px; } }
 @media (max-width: 480px) { .story-tools:has(.hint-timer) { flex-wrap: wrap; } .story-tools:has(.hint-timer) .hint-timer { margin-top: 0; } }
 
-/* going back is always on the left */
-.story-tools [data-story] { order: -1; }
-
 /* the buttons and the hint clock never leave the white panel: first they get a bit smaller, then they use two rows */
 .story-tools { flex-wrap: wrap; }
 @media (min-width: 861px) and (max-width: 1240px) { .story-tools { gap: 6px; } .story-tools .button { padding-left: 11px; padding-right: 11px; font-size: 15px; } }
@@ -364,8 +366,6 @@ svg.ch[data-heat="0"] .ch-knob .ch-ask { fill: #FFE07A; opacity: 1; r: 50px; }
 /* a narrower window: a smaller owl, so the words get the room */
 @media (min-width: 861px) and (max-width: 1180px) { .story-side .story-owl { gap: 10px; } .story-side .story-owl:not(.is-child) svg { width: 104px !important; margin: 0 -4px 0 -10px !important; } .story-side .story-owl.is-child svg { width: 100px !important; margin: 0 -2px 0 -8px !important; } .story-side .story-owl p { font-size: 18px !important; line-height: 1.34 !important; } .story-side .story-bubble { padding: 10px 14px 12px; } }
 
-.story-choice .did { flex: none; margin-left: auto; vertical-align: middle; }
-.story-choice:has(.did) { display: flex; align-items: center; gap: 10px; }
 /* two buttons and the hint clock beside each other */
 @media (min-width: 861px) { .story-tools:has(.button + .button + .hint-timer) { gap: 6px; flex-wrap: nowrap; } .story-tools:has(.button + .button + .hint-timer) .button { padding-left: 9px; padding-right: 9px; font-size: 14px; } .story-tools:has(.button + .button + .hint-timer) .hint-timer { min-width: 62px; } }
 @media (min-width: 861px) and (max-width: 1150px) { .story-tools:has(.button + .button + .hint-timer) { flex-wrap: wrap; row-gap: 2px; } .story-tools:has(.button + .button + .hint-timer) .hint-timer { margin-top: 0; } }

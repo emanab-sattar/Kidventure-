@@ -2912,7 +2912,7 @@
   function label(x, y, t) { var w = t.length * 15 + 44; return '<g pointer-events="none">' + box(x - w / 2, y - 25, w, 50, 25, YELLOW) + words(x, y + 10, 28, t) + '</g>'; }
 
   // ---- THE GUESTS. want: how their place has to be. sad: what they say when it isn't right
-  var NAME = { imani: 'Imani', dadBeard: 'Erik', traveler5: 'Kofi', tama: 'Tama', bao: 'Milo', diego: 'Diego', momScarf: 'Salma', yara: 'Yara', grandma: 'Grandma', nana: 'Nana', noor: 'Noor', isla: 'Isla', luna: 'Luna', grandpa: 'Grandpa', traveler3: 'Mrs. Park' };
+  var NAME = { imani: 'Imani', dadBeard: 'Erik', traveler5: 'Kofi', tama: 'Tama', bao: 'Bao', diego: 'Diego', momScarf: 'Salma', yara: 'Yara', grandma: 'Grandma', nana: 'Nana', noor: 'Noor', isla: 'Isla', luna: 'Luna', grandpa: 'Grandpa', traveler3: 'Mrs. Park' };
   var NEED = {
     wheel: { who: ['imani', 'dadBeard', 'traveler5'], want: { chair: 'none' }, card: ['I come in my', 'own wheelchair.'], sad: { chair: 'There’s a chair in my spot. I can’t get to the table with my wheelchair.' }, tip: 'Somebody who sits in a wheelchair already has a seat. What’s in the way?' },
     small: { who: ['tama', 'bao'], want: { chair: 'high', cup: 'lid' }, card: ['I’m still small,', 'and I spill a lot.'], sad: { chair: 'Hello? I can’t see over the table!', cup: 'Oops! My juice is all over the table.' }, tip: 'What helps somebody who is small? And which cup doesn’t spill?' },
@@ -4557,7 +4557,7 @@
 })(typeof window !== 'undefined' ? window : this);
 
 // Career Quest, CHEF: "Finding another way" at the ice cream truck.
-//   newCone   ages 6-8: build a cone from what is in the truck, and let Milo test it on his scooter
+//   newCone   ages 6-8: build a cone from what is in the truck, and let Bao test it on his scooter
 //   roadMap   ages 9-10: read the signs and find a way for the truck
 //   loadBoat  ages 9-10: take what the beach needs and keep the boat level
 //   askLine   ages 11-12: ask people why they go to Pia, and find out what they have in common
@@ -4603,14 +4603,14 @@
       solid('M-62 -66Q0 -44 62 -66L8 90Q0 100 -8 90Z', B.c, flat('M24 -70H70L4 104Q-2 100 0 90Z', B.d) + spots(C.base, [[-28, -30, 11], [8, -6, 12], [-6, 34, 9], [32, -36, 9]]) + shine('M-46 -44L-20 26', 6, .6), 5) + line('M30 -57Q22 10 4 88', 3.6) +
       (C.plug ? '' : oval(0, 93, 10, 5, INK, 0)) + (C.wrap ? solid('M-46 -20Q0 -4 46 -20L10 86Q0 96 -10 86Z', '#8FB4F2', many(range(5), function (i) { return line('M' + (-44 + i * 22) + ' -24L' + (-10 + i * 5) + ' 90', 8, '#FFFFFF', ' opacity=".5"'); }) + many([2, 28, 54], function (y) { return line('M-50 ' + y + 'Q0 ' + (y + 12) + ' 50 ' + y, 7, '#FFFFFF', ' opacity=".5"'); }) + flat('M20 -20H50L4 100Q4 60 20 -20Z', '#5F87D2', .4), 5) : '') + (C.ice ? at(0, -76, 0, scoop(C.ice)) : '');
   }
-  function rider(mood, o) { // Milo on his scooter, one hand at the bar and one hand for the ice cream. 0,0 is the ground under him
+  function rider(mood, o) { // Bao on his scooter, one hand at the bar and one hand for the ice cream. 0,0 is the ground under him
     o = o || {}; var hx = -84, hy = 28;
     return oval(6, 4, 118, 10, INK, 0, .14) + at(38, 0, 0, root.ChefFront.scooter(), 1.36) + at(-22, -232, 0, draw('bao', { feels: mood, limbs: { left: ['M-38 86Q-86 92 ' + hx + ' ' + (hy + 14), hx, hy], right: ['M38 86Q70 78 100 52', 104, 48] } }), .94) + '<g class="mk-held" transform="translate(' + (-22 + hx * .94) + ' ' + (-232 + (hy - 34) * .94) + ') scale(.78)">' + (o.held || '') + '</g>' + at(-22 + hx * .94, -232 + hy * .94, 0, dot(0, 0, 13, '#F9D3B4', 4.4));
   }
   var FACE = { ride: { look: [8, -2], mouth: 'smile', brows: 'up' }, wow: { look: [-9, 0], mouth: 'gasp', brows: 'up' }, sad: { look: [-8, 9], mouth: 'frown', brows: 'worried' }, joy: { look: [-8, -4], mouth: 'open', brows: 'up' } };
   function bench() {
     return rect(0, 0, 1200, 480, '#CFEFE6') + many(range(13), function (i) { return i % 2 ? rect(i * 96, 0, 48, 480, '#BFE6DB') : ''; }) + rect(0, 470, 1200, 430, '#F9C6D5') + many([560, 668, 776], function (y) { return line('M0 ' + y + 'H1200', 3, '#EFAEC2'); }) + box(-10, 456, 1220, 26, 0, PAPER, 5) +
-      // the window with Milo
+      // the window with Bao
       box(36, 58, 372, 372, 26, '#F28FB0', 5.4) + '<clipPath id="mk-w1"><rect x="58" y="80" width="328" height="318" rx="14"/></clipPath><g clip-path="url(#mk-w1)">' + rect(58, 80, 328, 320, '#BDE3F8') + flat('M58 270Q150 226 240 262T400 244V410H58Z', '#A9DDB2') + flat('M58 330Q200 300 400 330V410H58Z', '#8CCB9C') + g('mk-milo') + '</g><rect x="58" y="80" width="328" height="318" rx="14" fill="none" stroke="' + INK + '" stroke-width="5"/>' +
       many(range(6), function (i) { var x = 30 + i * 64; return solid('M' + x + ' 46H' + (x + 64) + 'V88Q' + (x + 32) + ' 116 ' + x + ' 88Z', i % 2 ? PAPER : '#7FA7F0', '', 4.6); }) + box(22, 398, 400, 24, 10, PAPER, 5) +
       // two shelves
@@ -4630,9 +4630,9 @@
   // Marco's clipboard asks four questions, one after the other. For each one there are only three things on the shelf.
   var CHECKS = [
     { q: ['Can we', 'roll it?'], of: ['pancake', 'cookie', 'bread'], say: 'Question one: can we roll it? Tap something that can bend.' },
-    { q: ['Is the hole', 'closed?'], of: ['marsh', 'drops', 'berry'], say: 'Question two: is the hole closed? Look, there’s a hole at the bottom, and it would drip on Milo’s shoes! What can close it?' },
-    { q: ['Does it stay', 'closed?'], of: ['leaf', 'napkin', 'spoon'], say: 'Question three: does it stay closed? When Milo rides over a stone, it could open. What can we wrap around it?' },
-    { q: ['Is there ice', 'cream in it?'], of: ['pink', 'mint', 'van'], say: 'Last question: is there ice cream in it? Pick one for Milo!' }];
+    { q: ['Is the hole', 'closed?'], of: ['marsh', 'drops', 'berry'], say: 'Question two: is the hole closed? Look, there’s a hole at the bottom, and it would drip on Bao’s shoes! What can close it?' },
+    { q: ['Does it stay', 'closed?'], of: ['leaf', 'napkin', 'spoon'], say: 'Question three: does it stay closed? When Bao rides over a stone, it could open. What can we wrap around it?' },
+    { q: ['Is there ice', 'cream in it?'], of: ['pink', 'mint', 'van'], say: 'Last question: is there ice cream in it? Pick one for Bao!' }];
   function dropsJar() { // a jar of sprinkles
     var c = ['#F589AE', '#8FB1EE', '#FFD15C', '#8ED19B', '#B69AE4'];
     return solid('M-42 -34H42Q52 -24 52 -8V48Q52 62 38 62H-38Q-52 62 -52 48V-8Q-52 -24 -42 -34Z', '#E8F5FC', many(range(26), function (n) { var x = -42 + (n * 37) % 86, y = 54 - Math.floor(n / 6) * 15 - (n % 3) * 3; return at(x, y, n * 50, line('M-6 0H6', 8.6) + line('M-6 0H6', 5, c[n % 5])); }) + flat('M26 -40H60V70H14Q36 20 26 -40Z', INK, .07) + shine('M-42 -8V26', 5, .9), 4.6) + box(-48, -56, 96, 26, 9, '#F9B9D2', 4.6);
@@ -4640,9 +4640,9 @@
   function bigLeaf() { return solid('M0 58C-46 40 -58 -10 0 -62C58 -10 46 40 0 58Z', '#A5E3C1', flat('M0 -66H70V64H0Z', '#7ECBA2') + line('M0 58V-40M0 34L-26 14M0 34L26 14M0 8L-28 -12M0 8L28 -12M0 -16L-18 -32M0 -16L18 -32', 3.4, '#E3FAEA'), 4.6); }
   function woodSpoon() { return at(0, 0, 24, solid('M-9 -6H9L7 64Q0 72 -7 64Z', '#E9BE8A', flat('M2 -10H14V74H2Z', '#CF9A60'), 4.6) + solid('M0 -66C24 -66 30 -44 28 -28C26 -10 12 0 0 0S-26 -10 -28 -28C-30 -44 -24 -66 0 -66Z', '#E9BE8A', flat('M10 -70H36V4H4Q22 -30 10 -70Z', '#CF9A60') + shine('M-16 -40Q-14 -52 -4 -56', 4.4, .7), 4.6)); }
   M.newCone = {
-    title: 'A new cone', job: 'Build a new cone from what we have, and let Milo test it.', steps: ['Roll', 'Close', 'Wrap', 'Fill'],
+    title: 'A new cone', job: 'Build a new cone from what we have, and let Bao test it.', steps: ['Roll', 'Close', 'Wrap', 'Fill'],
     start: function (host, o) {
-      var S = K.stage(host, o, 'Inside the ice cream truck. Milo looks in at the window. Three things on a shelf, a clipboard with four questions, and a big wooden board.', g('mk-bench', bench() + g('mk-shelf') + g('mk-list') + g('mk-work') + g('mk-act')) + '<g transform="translate(-150 -225) scale(1.25)">' + g('mk-road mk-is-off') + '</g>', '.mk-swipe{animation:mk-sw 1.500s ease-in-out infinite}@keyframes mk-sw{0%{transform:translateX(-70px);opacity:0}25%{opacity:1}75%{opacity:1}100%{transform:translateX(90px);opacity:0}}.mk-leak{animation:mk-lk 1.7s ease-in infinite;opacity:0}@keyframes mk-lk{0%{transform:translateY(0);opacity:0}15%{opacity:1}75%{opacity:1}100%{transform:translateY(62px);opacity:0}}.mk-flap{transform-origin:6px 88px;animation:mk-fl 1.6s ease-in-out infinite}@keyframes mk-fl{0%,30%,100%{transform:rotate(0)}60%,72%{transform:rotate(16deg)}}.mk-tick{transform-box:fill-box;transform-origin:center;animation:mk-tk .4s cubic-bezier(.23,1,.32,1)}@keyframes mk-tk{from{transform:scale(.6);opacity:0}60%{transform:scale(1.15);opacity:1}}');
+      var S = K.stage(host, o, 'Inside the ice cream truck. Bao looks in at the window. Three things on a shelf, a clipboard with four questions, and a big wooden board.', g('mk-bench', bench() + g('mk-shelf') + g('mk-list') + g('mk-work') + g('mk-act')) + '<g transform="translate(-150 -225) scale(1.25)">' + g('mk-road mk-is-off') + '</g>', '.mk-swipe{animation:mk-sw 1.500s ease-in-out infinite}@keyframes mk-sw{0%{transform:translateX(-70px);opacity:0}25%{opacity:1}75%{opacity:1}100%{transform:translateX(90px);opacity:0}}.mk-leak{animation:mk-lk 1.7s ease-in infinite;opacity:0}@keyframes mk-lk{0%{transform:translateY(0);opacity:0}15%{opacity:1}75%{opacity:1}100%{transform:translateY(62px);opacity:0}}.mk-flap{transform-origin:6px 88px;animation:mk-fl 1.6s ease-in-out infinite}@keyframes mk-fl{0%,30%,100%{transform:rotate(0)}60%,72%{transform:rotate(16deg)}}.mk-tick{transform-box:fill-box;transform-origin:center;animation:mk-tk .4s cubic-bezier(.23,1,.32,1)}@keyframes mk-tk{from{transform:scale(.6);opacity:0}60%{transform:scale(1.15);opacity:1}}');
       var C = { base: '', roll: 0, plug: '', wrap: false, ice: '' }, n = 0, gone = {}, busy = true, over = false, missed = false, from = null, svg = S.svg, X = [508, 662, 818];
       var NAME = { marsh: 'Marshmallow', berry: 'Strawberry', drops: 'Sprinkles', napkin: 'Napkin', leaf: 'Leaf', spoon: 'Spoon', pink: 'Berry', mint: 'Mint', van: 'Vanilla' };
       function ready() { return C.base && C.roll === 2; }
@@ -4665,7 +4665,7 @@
       }
       function yes(text) { // this question is answered: the check mark comes, then the next question
         busy = true; missed = false; n++; milo('happy'); work(true); list(n - 1); sound('c-right'); say(text, 'happy');
-        S.later(n === 4 ? 1500 : 2300, function () { busy = false; milo('smile'); shelf(); work(); if (n === 4) say('Four check marks! Now Milo can test it on his scooter.', 'proud'); else say(CHECKS[n].say, 'thinking'); });
+        S.later(n === 4 ? 1500 : 2300, function () { busy = false; milo('smile'); shelf(); work(); if (n === 4) say('Four check marks! Now Bao can test it on his scooter.', 'proud'); else say(CHECKS[n].say, 'thinking'); });
       }
       function roll() {
         if (busy || !C.base || ready()) return;
@@ -4689,10 +4689,10 @@
         if (k === 'leaf') return fails(k, ['A leaf? Let’s see.', 'It’s too small, so it slides off. What’s big enough to go all the way around?'], { to: [600, 700, .8], fall: function (t) { return at(600 + Math.sin(t * 7) * 50 * t, 700 + 130 * t, Math.sin(t * 7) * 40, bigLeaf(), .8); } });
         if (k === 'spoon') return fails(k, ['A spoon? Let’s see.', 'It can’t bend, so it falls down. What’s soft and goes all the way around?'], { to: [600, 700, .9], fall: function (t) { return at(600 + 90 * t, 700 + 125 * t * t, 80 * t, woodSpoon(), .9); } });
         busy = true; if (n === 1) return fly(k, [600, 800, .5], function () { C.plug = k; yes('Plop! The hole is closed. Now nothing drips out.'); });
-        if (n === 2) return fly(k, [600, 720, 1], function () { C.wrap = true; yes('The napkin holds it together, and Milo’s hand stays clean.'); });
+        if (n === 2) return fly(k, [600, 720, 1], function () { C.wrap = true; yes('The napkin holds it together, and Bao’s hand stays clean.'); });
         if (n === 3) return fly(k, [600, 590, .8], function () { C.ice = k; yes('Yum! That’s a real cone now.'); });
       }
-      // Milo rides over the stone, and everything holds
+      // Bao rides over the stone, and everything holds
       function ride() {
         if (busy || over || n < 4) return; busy = true;
         var R = S.q('.mk-road'); R.innerHTML = outside() + rect(0, 700, 1200, 200, '#F3DFC0') + line('M0 700H1200', 5) + many(range(9), function (i) { return line('M' + (i * 150 - 20) + ' 846h70', 6, '#E2C498'); }) + solid('M560 806Q578 768 626 764Q676 762 690 806Z', '#B9B4CC', flat('M640 760Q660 780 650 810H700V760Z', '#9791B2') + shine('M586 788Q600 776 618 774', 5, .7), 5) + g('mk-rider', rider(FACE.ride, { held: cone(C) }));
@@ -4709,7 +4709,7 @@
       S.on(svg, 'pointermove', function (e) { if (!from || from === 'moved' || !e.buttons) return; var p = S.point(e); if (Math.abs(p.x - from.x) > 110) { from = 'moved'; roll(); } });
       S.on(svg, 'pointerup', function () { setTimeout(function () { from = null; }, 60); });
       shelf(); list(); milo('smile'); work();
-      root.ChefIntro(svg, [{ lit: ['.mk-list'], text: 'Milo needs a cone for one hand. My clipboard has four questions. When all four have a check mark, our cone is good!' }], function (t) { say(t, 'smile', { hint: false }); }, function () { busy = false; say(CHECKS[0].say); });
+      root.ChefIntro(svg, [{ lit: ['.mk-list'], text: 'Bao needs a cone for one hand. My clipboard has four questions. When all four have a check mark, our cone is good!' }], function (t) { say(t, 'smile', { hint: false }); }, function () { busy = false; say(CHECKS[0].say); });
       return { stop: S.stop, undo: function () {}, state: function () { return { busy: busy, over: over, n: n, C: C }; }, stuck: function () { if (busy || over) return; if (n === 4) return say('Tap Test ride, and we’ll see if it works!'); if (n === 0 && C.base) return say('Swipe over it to the right.', 'thinking'); say(['Something flat and soft can bend. Try the pancake or the flat bread.', 'It has to be big and soft. A marshmallow or a strawberry fits.', 'The napkin is soft and big. It goes all the way around.', 'Tap the ice cream that you like best.'][n], 'thinking'); } };
     }
   };

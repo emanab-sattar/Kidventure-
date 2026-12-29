@@ -75,7 +75,7 @@
           way: { ask: 'We’ll be in the bumpy air in 10 minutes. What do you do?', options: [
             { say: 'Fly higher, over the bumpy air', then: ['control:smile|It’s Omar again. Yes, you can fly higher. There’s no other plane in your way.'], next: 'ready', show: 'is-high', helped: 8, well: 'You asked the other pilots first, and then you flew over the bumpy air. That was a safe choice.' },
             { say: 'Fly around it, even if it takes longer', then: ['control:smile|It’s Omar again. Yes, you can fly around it. There’s no other plane in your way.'], next: 'ready', show: 'is-around', helped: 8, well: 'You flew around the bumpy air. It took longer, but it was safe.' },
-            { say: 'Fly straight ahead, because it’s faster', then: ['copilot:worried|It’s starting to shake, Captain! And it goes on like this for 50 kilometers.'], next: 'wayFix', hurt: 8, tricky: 'The fast way goes right through the bumpy air.', tip: 'Take the calm way, even if it takes longer.' }] },
+            { say: 'Fly straight ahead, because it’s faster', then: ['copilot:worried|It’s starting to shake, Captain! And it goes on like this for the next 50 kilometers.'], next: 'wayFix', hurt: 8, tricky: 'The fast way goes right through the bumpy air.', tip: 'Take the calm way, even if it takes longer.' }] },
           wayFix: { ask: 'It’s already shaking, and it gets worse ahead. What do you do now?', options: [
             { say: 'Ask Omar if we can still fly higher', then: ['control:smile|It’s Omar. Yes, you can! There’s no other plane in your way.'], next: 'ready', show: 'is-high', helped: 8, well: 'The plane was shaking, so you changed your plan and asked if you can fly higher.' },
             { say: 'Ask Omar if we can still fly around it', then: ['control:smile|It’s Omar. Yes, you can! There’s no other plane in your way.'], next: 'ready', show: 'is-around', helped: 8, well: 'You changed your plan and flew around the bumpy air, even if it took longer.' },
@@ -122,7 +122,7 @@
           waited: { ask: 'You can’t wait much longer. What do you do?', options: [
             { say: 'Stop waiting and fly to Green Bay', then: ['copilot:smile|Okay. We have enough fuel to get there.'], next: 'tell', helped: 8, well: 'The fog stayed, so you stopped waiting and flew to Green Bay in time.' },
             { say: 'Wait for 15 more minutes', then: ['copilot:worried|After 30 minutes, we can’t get to Green Bay anymore! And now two more minutes are gone.'], next: 'waitedFix', hurt: 8, tricky: 'With too much waiting, there isn’t enough fuel to get to Green Bay.', tip: 'Decide how long you can wait before you start.' },
-            { say: 'Ask Omar how the fog looks now', then: ['control:sad|It’s even thicker now, Captain. I’m sorry.'], next: 'waitedFix' }] },
+            { say: 'Ask Omar how the fog looks now', then: ['control:sad|It’s even thicker now, Captain. I’m sorry.'], next: 'waitedFix', helped: 5, well: 'You asked Omar about the fog again. So you knew that waiting didn’t help.' }] },
           waitedFix: { ask: 'You have three minutes left, and the fog is still here. What do you do?', options: [
             { say: 'Fly to Green Bay right now', then: ['copilot:smile|Okay! We still have enough fuel to get there.'], next: 'tell', helped: 8, well: 'You left for Green Bay while there was still time. So the plane had enough fuel.' },
             { say: 'Ask Leo about the fuel, and then leave', then: ['copilot:smile|It’s enough if we go now. So let’s fly to Green Bay!'], next: 'tell', helped: 8, well: 'You asked about the fuel first, and then you left quickly.' },
@@ -360,7 +360,7 @@
           fairFix: { ask: 'Luna feels bad about her suitcase. What do you tell her?', options: [
             { say: 'Yours is so light that it wouldn’t help.', then: ['luna:smile|Oh! So it wouldn’t change anything if mine stays here.'], next: 'open', helped: 8, well: 'You told Luna that her suitcase is too light to help. Then she didn’t feel bad anymore.' },
             { say: 'I asked what everyone needs, and then I chose.', then: ['luna:smile|So you thought about all of us. That sounds fair to me.'], next: 'open', helped: 8, well: 'You told Luna that you thought about everyone. So she could see that it was fair.' },
-            { say: 'It’s okay. Oskar and Carla don’t mind.', then: ['luna:sad|But they looked so upset. I don’t think that’s true.'], next: 'open', hurt: 3, tricky: 'Oskar and Carla did mind, and Luna could see that.', tip: 'Give an honest reason, even if it’s short.' } ] }
+            { say: 'It’s okay. Nobody minds waiting.', then: ['luna:sad|But somebody looked really upset. I don’t think that’s true.'], next: 'open', hurt: 3, tricky: 'Somebody did mind, and Luna could see that.', tip: 'Give an honest reason, even if it’s short.' } ] }
         }
       },
       '11-12': {
@@ -597,68 +597,68 @@
         truth: '{C} did not know that it would get bumpy. Many cups are still full.', ask: 'It gets bumpy soon, and {C} still has a lot of hot tea. What do you do?', options: [
           ['Ask {C} to stop and sit down', '{C}:smile|Okay. I’ll put the tea away and sit down too.', 'You thought about {C} and the hot tea. So nothing spilled, and nobody got hurt.'],
           ['Say nothing and hope it’s quick', '{C}:surprised|Whoa! The plane shook, and the tea fell over!', '{C} didn’t know that it would get bumpy. So the tea fell over.', 'Tell your team before it gets bumpy. Then they can get ready too.', 5],
-          ['Tell {C} to hurry up', '{C}:worried|I’m faster now, but I’m still standing.', '{C} was faster, but still standing when it got bumpy.', 'Think about what is safe first. Sitting down is safer than being fast.', 4]] },
+          ['Tell {C} when it gets bumpy', '{C}:surprised|Oh, that soon? Then I’ll put the tea away now.', 'You told {C} when it gets bumpy. So there was enough time to put the hot tea away.']] },
       { can: 'fog', title: 'Everything Is White', says: ['worried', 'Everything outside is white, Captain. I can’t see the airport.'], c: 'Everyone back here asks why it’s so white outside.', after: ['thinking', 'Good, now others can see our lights. But how do we find the airport?'],
         truth: 'The screen in the cockpit shows the way to the airport, also in fog. {P} was so busy with the window that {he} forgot to look at it.', ask: '{P} can’t see the airport. How do you find the way?', options: [
           ['Look at the screen together', '{P}:surprised|There it is! I only looked out of the window.', 'You and {P} used the screen. It showed you the way, even in fog.'],
           ['Fly lower to see more', '{P}:worried|Wait! We don’t know what is under us.', 'You wanted to fly lower, but you couldn’t see what was there. That isn’t safe.', 'When you can’t see, look at your screen or ask flight control. Don’t guess.', 6],
-          ['Fly straight and hope for the best', '{P}:confused|But what if the airport isn’t straight ahead?', 'You guessed the way, and {P} got worried.', 'Before you go on, find out where you are. A screen or another person can help you.', 4]] },
+          ['Ask flight control for the way', '{P}:smile|They can see us, and they’ll guide us. Now I can look at our screen again too.', 'You asked flight control for the way. So nobody had to guess in the fog.']] },
       { can: 'steer', title: 'Three Big Clouds', says: ['surprised', 'Captain, there are three big clouds in our way!'], c: 'Everyone is sitting, with a belt on. You can go!', after: ['happy', 'We flew around all of them! But now we’re 10 minutes late.'],
         truth: 'One passenger has to catch another flight right after this one, and only {C} has heard about it.', ask: 'You’re 10 minutes late now. What do you do about it?', options: [
           ['Tell everyone that we’re late', '{C}:thinking|Good that you said it. One man has to catch another flight right after this one.', 'You told everyone about the 10 minutes. That’s how you heard about the man who needs help.'],
           ['Fly as fast as the plane can', '{P}:worried|Then we need much more fuel. And we can’t see new clouds in time.', 'You wanted to win back the 10 minutes. But flying that fast wasn’t a safe idea.', 'Being a little late is okay. Tell people about it, and then you can plan together.', 5],
-          ['Don’t talk about it', '{C}:worried|They all look at the clock. And they keep asking me.', 'The passengers saw that you were late, but nobody told them why.', 'Say it early when something changes. Then people don’t have to guess.', 4]] },
+          ['Ask {C} who has to hurry', '{C}:thinking|One man does. He has to catch another flight right after this one.', 'You asked who has to hurry. That’s how you heard about the man who needs help.']] },
       { can: 'omar', title: 'One More Circle', says: ['thinking', 'We’re almost there, Captain. But flight control says we can’t land yet.'], c: 'Everyone back here has packed their things already.', radio: [['Why can’t we land?', 'A plane with a flat tire is there. It is on the runway. Planes land on that long road. We have to pull it away first.'], ['How long does it take?', 'About 20 minutes. Maybe a little longer.'], ['Can we wait in the air?', 'Yes. Fly in a big circle. You have enough fuel for that.']], after: ['thinking', 'A plane is on the runway. Planes land on that long road. So we fly in a big circle. That takes 20 minutes, maybe more.'],
         truth: 'Some passengers are scared, because they see the same lake again and again and nobody told them why.', ask: 'You have to wait 20 minutes before you can land. What do you do first?', options: [
           ['Tell the passengers why we wait', '{C}:smile|That helps! Some of them were scared, because they saw the same lake three times.', 'You told the passengers why the plane flew in a circle. Then they weren’t scared anymore.'],
-          ['Land now, but very carefully', '{P}:worried|But there’s a plane on the runway! We have no space.', 'You wanted to land, but the runway wasn’t free. That was dangerous.', 'Use what flight control tells you. Wait until there’s enough space.', 7],
+          ['Ask {C} how the passengers feel', '{C}:worried|Some of them are scared, because they saw the same lake three times. I’ll tell them why.', 'You asked how the passengers feel. So {C} could tell them why the plane flies in a circle.'],
           ['Fly in a circle and say nothing', '{C}:worried|Some of them are scared. They think that we’re lost.', 'Nobody told the passengers why you flew in a circle. So they got scared.', 'When you have to wait, tell people why and how long. Then they can stay calm.', 4]] }],
     hangar: [
       { can: 'look', title: 'The First Day', crew: 'cabin', says: ['smile', 'It’s my first day with this plane, Captain. Can you look at it too?'], c: 'Everyone wants to get in. Can they come?', after: ['worried', 'Oh, three things! I can fix them. But I need more time.'],
         truth: '{P} needs 30 minutes and was scared to say it, because the flight leaves in 20 minutes.', ask: 'The flight leaves in 20 minutes, and {P} looks worried. What do you do?', options: [
           ['Ask {P} how much time {he} needs', '{P}:smile|30 minutes. I was scared to say that on my first day.', 'You asked {P} about the time. So {he} could tell you the truth.'],
-          ['Fly now and fix it later', '{P}:worried|No, Captain! This plane can’t fly like that.', 'You wanted to fly with three things that weren’t okay. That isn’t safe.', 'First everything has to be okay. Then the plane can fly, even if it’s late.', 7],
+          ['Tell {P} that the flight can wait', '{P}:smile|Really? Then I can do it well. I need 30 minutes.', 'You gave {P} enough time. So {he} could fix all three things well.'],
           ['Tell {P} to fix only one thing', '{P}:confused|Which one? All three have to be okay.', '{P} would have left two things as they were. The plane couldn’t fly like that.', 'Ask how long everything takes. Then the flight can wait until everything is okay.', 5]] },
       { can: 'flaps', title: 'The New Screw', says: ['smile', 'I was here all night, Captain. I think the plane is ready.'], c: '', after: ['worried', 'Oh no. I put a new screw in there last night. Maybe I did it wrong.'],
         truth: '{P} was very tired, because {he} worked all night alone. Another mechanic starts work in 10 minutes and can help.', ask: '{P} worked all night and is very tired. The part still gets stuck. What do you do?', options: [
           ['Ask {P} who else can help', '{P}:smile|Someone starts work in 10 minutes. Two of us see more than one.', 'You saw that {P} was tired, and you asked for help. So two people fixed it together.'],
           ['Tell {P} to fix it alone, quickly', '{P}:sad|I can try. But my eyes are really tired.', '{P} was too tired to do it alone. Then it’s easy to make another mistake.', 'When someone is tired, find a second person. Two people see more.', 5],
-          ['Fly anyway and be careful', '{P}:worried|No, Captain! You need that part to land.', 'You wanted to fly with a part that gets stuck. That isn’t safe.', 'First everything has to work. Then the plane can fly, even if it’s late.', 7]] },
+          ['Give {P} a break first', '{P}:smile|Thank you. The next mechanic starts in 10 minutes. We can fix it together.', 'You saw how tired {P} was. After a short break, two people fixed it together.']] },
       { can: 'tires', title: 'The Cold Night', says: ['smile', 'I filled all the tires yesterday, Captain. They must be fine.'], c: '', after: ['confused', 'One pair needs air? But I filled them all yesterday!'],
         truth: 'The night was very cold. The big door of the hangar was open, and only this pair of tires stood in the cold air. In the cold the needle goes down. {P} did nothing wrong.', ask: '{P} filled the tires yesterday, and now one pair needs air. What do you do?', options: [
           ['Ask {P} what was different last night', '{P}:surprised|The big door was open, and this pair stood in the cold! In the cold, the needle goes down.', 'You asked what had changed. That’s how you and {P} found the reason.'],
-          ['Say that {P} forgot this pair', '{P}:sad|I didn’t forget it. I even wrote it down.', 'You said it was {P}’s mistake before you knew the reason.', 'Ask first what could be the reason. Then nobody gets blamed for nothing.', 5],
+          ['Look at {P}’s list together', '{P}:thinking|I filled all of them. But this pair stood by the open door, in the cold!', 'You looked at the list with {P}. So you both saw that nobody forgot the tires.'],
           ['Fill them and tell nobody', '{P}:confused|Who filled these? Now my list isn’t right anymore.', '{P} didn’t know what you did. So the list wasn’t right.', 'Tell your team what you found and what you did. Then everyone knows the same.', 4]] },
       { can: 'check', title: 'Three Quick Checks', crew: 'cabin', says: ['thinking', 'This plane came back late last night. Can we check it together?'], c: 'We’re on our way to you, Captain.', after: ['thinking', 'I can fix that in 15 minutes. But the passengers are coming already.'],
         truth: 'The passengers cannot sit in the plane while {P} works on it. At the gate there are seats and drinks for them.', ask: '{P} needs 15 minutes, and the passengers are coming. What do you do?', options: [
           ['Let everyone wait at the gate', '{C}:smile|Good idea. They can sit there and drink something.', 'You let {P} work first. And the passengers had a good place to wait.'],
           ['Let everyone get in now', '{P}:worried|But I’m still working on the plane. That isn’t safe.', 'You let people into a plane that wasn’t ready.', 'First the plane has to be okay. After that, the passengers can get in.', 6],
-          ['Fix it yourself, so it’s faster', '{P}:confused|Do you know how? I learned that for three years.', 'You wanted to do {P}’s job, but you didn’t learn it.', 'Give the job to the person who knows how. You can help with something else.', 4]] },
+          ['Tell the passengers how long it takes', '{C}:smile|15 minutes? That’s fine. They’ll sit down at the gate and drink something.', 'You told the passengers how long it takes. So {P} could work in peace.']] },
       { can: 'look', title: 'The Missing Part', crew: 'cabin', says: ['smile', 'This plane flew all night, Captain. Now it needs a good look.'], c: 'Everyone wants to fly at 3 o’clock.', after: ['thinking', 'I can fix all three today. But I also found a broken part inside. The new one comes tomorrow.'],
         truth: 'There is another plane in the next hangar. It is ready to fly, but nobody has asked about it yet.', ask: 'The new part comes tomorrow, but the passengers want to fly today. What do you do?', options: [
           ['Ask if there’s another plane', '{P}:happy|Yes! There’s one in the next hangar, and it’s ready.', 'You looked for another way. So the passengers could fly today in a safe plane.'],
-          ['Fly without the new part', '{P}:worried|No, Captain. Without this part, the plane stays here.', 'You wanted to fly with a part that wasn’t okay. That isn’t safe.', 'If something isn’t safe, change the plan. There’s often another way.', 7],
+          ['Ask the team for another way', '{P}:thinking|Wait, there’s another plane in the next hangar! I’ll ask if we can take it.', 'You asked your team for ideas, and {P} remembered another plane.'],
           ['Tell everyone to come back tomorrow', '{C}:sad|Everyone? Some of them have to be there today.', 'You sent everyone home too early. Nobody had looked for another way.', 'Before you say no, ask your team if someone has an idea.', 4]] }],
     gate: [
       { can: 'weigh', title: 'Boots and a Present', says: ['worried', 'Someone said that the plane is too full. Is that true?'], c: 'We all have big suitcases.', about: ['There’s a birthday present in there. The party is tomorrow afternoon.', 'My boots are in there. I need them next week.', 'My camera is in there. I need it for work in two days.'],
         truth: '{K} thinks that the suitcase could get lost, because nobody said how it gets to Sunny Island.', ask: '{K} wants to know why it’s this suitcase. What do you say?', options: [
-          ['“Without it, we’re light enough. It flies tomorrow at 8.”', '{K}:thinking|Okay, now I get it. And who brings it to me then?', 'You told {K} the reason and the time. That made it easier to say yes.'],
-          ['“That’s just how it is today.”', '{K}:cross|But why? You have to have a reason.', '{K} had a real question, and you didn’t answer it.', 'Say why, and say what happens next. Then people can understand your choice.', 5],
-          ['“Don’t worry, it flies today too.”', '{K}:confused|But it’s standing over there. So that isn’t true!', 'You said something that wasn’t true. {K} noticed it right away.', 'Tell the truth, even when it’s not nice to hear. People can plan with it.', 6]] },
+          ['Without it, we’re light enough. It flies tomorrow at 8.', '{K}:thinking|Okay, now I get it. And who brings it to me then?', 'You told {K} the reason and the time. That made it easier to say yes.'],
+          ['We’re too heavy. I’ll show you the numbers.', '{K}:thinking|Oh, I see. And how does it get to Sunny Island?', 'You showed {K} the numbers. That made it easier to understand your choice.'],
+          ['Don’t worry, it flies today too.', '{K}:confused|But it’s standing over there. So that isn’t true!', 'You said something that wasn’t true. {K} noticed it right away.', 'Tell the truth, even when it’s not nice to hear. People can plan with it.', 6]] },
       { can: 'ask', title: 'The Wrong Suitcase', says: ['worried', 'This isn’t my suitcase! It only looks like mine.'], c: 'Oh no! Who has yours, then?', clue: ['Mine has a red ribbon on it. This one doesn’t.', 'I saw a woman in a yellow coat. Her suitcase had a red ribbon on it.', 'A woman in a yellow coat walked past me. She went to Gate 6.'], after: ['surprised', 'So the woman in the yellow coat has my suitcase, and she’s at Gate 6!'],
         truth: 'The woman in the yellow coat has not noticed it yet. Her plane at Gate 6 leaves in 20 minutes.', ask: 'The woman at Gate 6 has {P}’s suitcase, and her plane leaves soon. What do you do?', options: [
           ['Call Gate 6 right now', '{P}:happy|They found her! She didn’t notice it. She’s bringing it back.', 'You called Gate 6 right away. So {P} got the suitcase back in time.'],
           ['Run to Gate 6 yourself', '{C}:worried|Wait, Captain! Our plane leaves soon too. We need you here.', 'You wanted to help, but then nobody was here for your own flight.', 'Think about who can do it faster. A phone is often faster than running.', 4],
-          ['Tell {P} to buy new things', '{P}:sad|But I can’t buy my old photos again.', '{P} needed help, and you gave up too early.', 'Use what you just found out. You knew where the suitcase was.', 6]] },
+          ['Ask {C} to call the woman', '{C}:happy|I called her name on the speaker, and she’s coming back with it!', 'You asked {C} for help. So the woman heard about the suitcase in time.']] },
       { can: 'late', title: 'Standing in Line', says: ['confused', 'It’s time to fly. Why does nobody open the door?'], c: 'I’ve been standing in line for an hour. My legs hurt.', after: ['thinking', 'Oh, a storm. So we wait 30 minutes.'],
         truth: '{C} is scared to miss the flight and does not dare to sit down.', ask: '{C} is still standing, and that hurts. What do you tell everyone?', options: [
-          ['“Sit down. I’ll call you when we go.”', '{C}:smile|Really? I was scared that I’d miss the flight.', 'You told everyone what happens next. So {C} could finally sit down.'],
-          ['“Stay in line. Then we’ll be fast.”', '{C}:sad|30 more minutes? My legs really hurt.', 'You thought about being fast. But {C} couldn’t stand any longer.', 'Look at how people are doing. When there’s time, they can sit down.', 5],
-          ['“You can all do what you want.”', '{P}:confused|Can I go to the café, then? How do I know when we go?', 'Nobody knew what to do, because you didn’t say it clearly.', 'Tell people where to wait, and how they’ll know when it’s time.', 4]] },
+          ['Sit down. I’ll call you when we go.', '{C}:smile|Really? I was scared that I’d miss the flight.', 'You told everyone what happens next. So {C} could finally sit down.'],
+          ['Stay in line. Then we’ll be fast.', '{C}:sad|30 more minutes? My legs really hurt.', 'You thought about being fast. But {C} couldn’t stand any longer.', 'Look at how people are doing. When there’s time, they can sit down.', 5],
+          ['There’s a seat for you right here.', '{C}:smile|Oh, thank you! But please tell me when we go, so I don’t miss it.', 'You saw that {C} couldn’t stand any longer, and you found a seat.']] },
       { can: 'ask', title: 'Two Different Times', says: ['confused', 'My phone says 11:30, but the board says 10:30. When do we fly?'], c: 'My phone says 10:30!', clue: ['My message came last night. It says 11:30.', 'I got a new message this morning. It says 10:30.', 'A man in the café thinks that we fly at 11:30. He’s eating pancakes.'], after: ['worried', 'So my message was old! And the man in the café doesn’t know it.'],
         truth: 'The flight was moved to an earlier time in the morning, and not everybody got the new message.', ask: 'The man in the café thinks he has one more hour. What do you do?', options: [
           ['Say the new time on the microphone', '{D}:happy|Look, there he comes! He even left his pancakes.', 'You told the whole airport the new time. So the man came to the gate.'],
-          ['Leave without him', '{D}:sad|But he got the wrong time. That’s not his fault.', 'The man didn’t know the new time, and nobody told him.', 'Before you leave, make sure that everyone got the message.', 6],
+          ['Send somebody to the café', '{D}:happy|There he comes! He even left his pancakes.', 'You sent somebody to the café. So the man heard the new time and came to the gate.'],
           ['Wait and see if he comes', '{C}:worried|It’s 10:20 already! He doesn’t know that he has to hurry.', 'You waited, but the man couldn’t know that he was late.', 'Don’t just wait. Tell the person who needs to know.', 4]] }]
   };
 
@@ -845,7 +845,7 @@
       closeScene();
       // The same page as in the Teacher job. This page looks the same in every job; only the pictures and words are different.
       box.innerHTML = '<div class="cq-screen">' + o.top('Back to Jobs', 'select') +
-        '<div class="story-hello">' + whole('happy') + '<div><h1>Where should we start?</h1><p>You are the captain today! I’m Captain Eva, your helper. Pick a room.</p></div></div>' +
+        '<div class="story-hello">' + whole('happy') + '<div><h1>Where should we start?</h1><p>You’re the captain today! I’m Captain Eva, your helper. Pick a room.</p></div></div>' +
         '<div class="story-rooms">' + T.places.filter(function (p) { return p.bubble; }).map(function (p) {
           var ready = part(p.id, age);
           return '<button type="button" class="story-room' + (ready ? '' : ' is-later') + '" data-room="' + p.id + '"' + (ready ? '' : ' disabled') + '><span class="story-room-picture" aria-hidden="true">' + small(p) + '</span><b>' + ((part(p.id, age) && T.bubble(p.id, age)) || p.bubble) + '</b><span>' + (ready ? card(p.id, age)[0] : 'We’re still working on this room.') + '</span></button>';
@@ -908,7 +908,7 @@
     // Every activity starts in a tidy room
     function freshRoom(me) {
       var old = $('.story-stage'), now = document.createElement('div'); now.className = 'story-stage'; if (scene !== me.waits.scene) scene.stop();
-      old.parentNode.replaceChild(now, old); me.inside = false; me.line = []; me.steps = me.chat = null; me.result = null; scene = T.play(now, me.place, hooks(me));
+      old.parentNode.replaceChild(now, old); me.inside = false; me.line = []; me.steps = me.chat = null; me.result = null; me.aside = null; scene = T.play(now, me.place, hooks(me)); if (me.phase === 'free') scene.free();
     }
     function unskip(me) {
       var w = me.waits; hush(); quiet(); scene.stop(); scene = w.scene; game = w.me; $('.story-stage').parentNode.replaceChild(w.stage, $('.story-stage'));
@@ -1004,10 +1004,9 @@
       hush(); me.aside = e.detail; if (me.phase === 'act' && me.aside.step === 'thanks') me.aside.text = 'You found all three things! Finish your job first. Then tap ' + me.aside.who + ' for a sticker.'; show(); // nobody else can be tapped during a job
     }
     function aside(me, side) {
-      var a = me.aside, list = [{ who: 'teacher', mood: a.mood, words: a.step === 'look' ? [a.text, a.job] : [a.text] }], over = a.step === 'over', look = a.step === 'look';
-      a.steps.capsule = true;
-      side.innerHTML = talk(list) + (look ? '<div class="pilot-steps">' + capsule(a.steps) + '</div>' : '') + (over ? '<button type="button" class="button button-yellow" data-story>Back to the story</button>' : '') +
-        tools((root.speechSynthesis ? READ : '') + (over ? '' : '<button type="button" class="button button-white button-small" data-story>Back to the story</button>'));
+      var a = me.aside, left = a.steps.filter(function (s) { return !s.done; }).map(function (s) { return 'the ' + s.text.toLowerCase(); }), lost = left.length > 1 ? left.slice(0, -1).join(', ') + ' and ' + left[left.length - 1] : left[0], list = [{ who: 'teacher', mood: a.mood, words: a.step === 'look' && lost ? [a.text, 'Look for ' + lost + '.'] : [a.text] }], over = a.step === 'over';
+      side.innerHTML = talk(list) + (over ? '<button type="button" class="button button-yellow" data-story>' + (me.waits ? 'Back to the room' : 'Back to the story') + '</button>' : '') +
+        tools((root.speechSynthesis ? READ : '') + (over ? '' : '<button type="button" class="button button-white button-small" data-story>' + (me.waits ? 'Back to the room' : 'Back to the story') + '</button>'));
       $('[data-story]').onclick = function () { hush(); me.aside = null; var shut = $('.story-stage [data-fun=close]'); if (shut) shut.dispatchEvent(new MouseEvent('click', { bubbles: true })); show(); };
       if ($('[data-read]')) $('[data-read]').onclick = function () { say(read(list)); };
     }
@@ -1123,36 +1122,38 @@
       if ($('[data-read]')) $('[data-read]').onclick = function () { say(read(list)); };
     }
 
-    // Shows what is done and what is still missing. A new check pops in once, also when the words next to it change at the same time
+    // THINGS TO DO, like in the Chef job: only when the steps have one fixed order. The parts fill up, and when everything is done, it is gone.
+    // at: when a part was done, so that filling up goes on where it was when this side is drawn again
     var checks = { at: {}, name: '' };
-    function capsule(list) {
-      var n = list.filter(function (s) { return s.done; }).length, all = n === list.length, now = Date.now(), name = list.map(function (s) { return s.text; }).join('|'), next = list.capsule && !list.order ? -1 : n;
+    function todo(list) {
+      if (!list || !list.order || list.every(function (s) { return s.done; })) return '';
+      var now = Date.now(), name = list.map(function (s) { return s.text; }).join('|');
       if (checks.name !== name) checks = { at: {}, name: name };
-      return '<div class="story-steps-top"><span>Done so far</span><b>' + n + ' of ' + list.length + '</b></div><ol class="story-steps' + (list.capsule ? ' story-capsule' : '') + (all ? ' is-all' : '') + '">' + list.map(function (s, i) {
+      return '<div class="story-todo"><h2>Things to do</h2><ol class="story-steps story-capsule">' + list.map(function (s, i) {
         if (!s.done) delete checks.at[i]; else if (!checks.at[i]) checks.at[i] = now;
-        var age = s.done ? now - checks.at[i] : 0, fresh = s.done && age < 700;
-        return '<li class="' + (s.done ? 'is-done' : s.part ? 'is-half' : i === next ? 'is-now' : '') + (fresh ? ' is-new" style="--t:-' + age + 'ms' : '') + '"><i aria-hidden="true">' + (s.done ? '<svg viewBox="0 0 24 24"><path d="M5.500 12.500L10 17L18.500 7.500"/></svg>' : list.capsule && !list.order ? '' : i + 1) + '</i><span>' + safe(s.text) + (s.done ? '<span class="sr-only"> (done)</span>' : '') + '</span></li>';
-      }).join('') + '</ol>';
+        var age = s.done ? now - checks.at[i] : 0;
+        return '<li class="' + (s.done ? 'is-done' : s.part ? 'is-half' : '') + (s.done && age < 700 ? ' is-new" style="--t:-' + age + 'ms' : '') + '">' + safe(s.text) + (s.done ? '<span class="sr-only"> (done)</span>' : '') + '</li>';
+      }).join('') + '</ol></div>';
     }
-    // The activity: the picture is live. The first bubble says what the job is, and the checklist shows what is still missing
+    // The activity: the picture is live. The first bubble says what the job is, and Things to do shows the steps when they have an order
     function withJob(line, job) { return line.length && line[0].who === 'teacher' ? [Object.assign({}, line[0], { words: [job].concat(line[0].words) })].concat(line.slice(1)) : [{ who: 'teacher', mood: 'smile', words: [job] }].concat(line); }
     function activity(me, side) {
       var line = me.line || [], words = P(me).words, job = me.job ? words.acts[me.job].job : words.job;
       if (me.chat) { // a talk on the radio: what they say, and what the child can say
         var chat = me.chat;
-        side.innerHTML = (chat.mine ? '<p class="story-mine"><b>You said</b>' + safe(chat.mine) + '</p>' : '') + (chat.says ? talk([{ who: chat.who, mood: chat.mood || 'smile', words: [chat.says] }]) : '') + (chat.options ? '<h1>' + safe(chat.ask) + '</h1><div class="story-choices">' + chat.options.map(function (t, i) { return '<button type="button" class="story-choice" data-chat="' + i + '">' + safe(t) + '</button>'; }).join('') + '</div>' : '') + (me.steps && me.steps.capsule ? '<div class="story-todo">' + capsule(me.steps) + '</div>' : '') + tools((root.speechSynthesis ? READ : '') + (me.waits ? '<button type="button" class="button button-white button-small" data-leave>Back to the room</button>' : SKIP));
+        side.innerHTML = (chat.mine ? '<p class="story-mine"><b>You said</b>' + safe(chat.mine) + '</p>' : '') + (chat.says ? talk([{ who: chat.who, mood: chat.mood || 'smile', words: [chat.says] }]) : '') + (chat.options ? '<h1>' + safe(chat.ask) + '</h1><div class="story-choices">' + chat.options.map(function (t, i) { return '<button type="button" class="story-choice" data-chat="' + i + '">' + safe(t) + '</button>'; }).join('') + '</div>' : '') + tools((root.speechSynthesis ? READ : '') + (me.waits ? '<button type="button" class="button button-white button-small" data-leave>Back to the room</button>' : SKIP));
         if ($('[data-leave]')) $('[data-leave]').onclick = function () { endTry(me); };
         box.querySelectorAll('[data-chat]').forEach(function (b) { b.onclick = function () { hush(); chat.pick(+b.getAttribute('data-chat')); }; });
         if ($('[data-read]')) $('[data-read]').onclick = function () { say((chat.says ? [chat.says] : []).concat(chat.options ? [chat.ask].concat(chat.options) : [])); };
         return;
       }
       if (!line.length || me.first) line = withJob(line, job);
-      side.innerHTML = talk(line) + (me.steps ? '<div class="pilot-steps">' + capsule(me.steps) + '</div>' : '') + '<button type="button" class="button button-yellow" data-done="' + (me.result ? me.result.sad ? 'sad' : safe(me.result.key) : '') + '"' + (me.result ? '' : ' aria-disabled="true"') + '>I’m done</button>' +
+      side.innerHTML = talk(line) + todo(me.steps) + '<button type="button" class="button button-yellow" data-done="' + (me.result ? me.result.sad ? 'sad' : safe(me.result.key) : '') + '"' + (me.result ? '' : ' aria-disabled="true"') + '>I’m done</button>' +
         tools((root.speechSynthesis ? READ : '') + (me.waits ? '<button type="button" class="button button-white button-small" data-leave>Back to the room</button>' : (me.job ? '' : '<button type="button" class="button button-white button-small" data-again>Show me again</button>') + SKIP));
       if ($('[data-leave]')) $('[data-leave]').onclick = function () { endTry(me); };
       $('[data-done]').onclick = function () { if (!me.result) scene.help(); else if (me.waits) endTry(me); else if (me.job) endJob(me); else begin(me); }; // too early: say what is missing
       if ($('[data-again]')) $('[data-again]').onclick = function () { hush(); me.phase = 'show'; me.shown = 0; me.lit = -1; root.scrollTo({ top: 0, behavior: 'instant' }); show(); };
-      if ($('[data-read]')) $('[data-read]').onclick = function () { say(read(line)); };
+      if ($('[data-read]')) $('[data-read]').onclick = function () { say(read(line).concat([].map.call(side.querySelectorAll('.story-todo li'), function (x) { return x.textContent; }))); };
     }
 
     // The main skill and the two mini skills that this room practices

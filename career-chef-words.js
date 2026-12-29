@@ -4,11 +4,16 @@
   'use strict';
   function start(getSide, show) {
   var K, now = '', BACK = '<i data-back></i>'; function side_() { return getSide() || document.createElement('div'); }
-  var FACES = { Grandma: 'grandma', Malik: 'malik', 'Lucia': 'momCurly', Grandpa: 'grandpa', Yara: 'yara', Noor: 'noor', Zuri: 'zuri', Luna: 'luna', Diego: 'diego', Nana: 'nana', Tama: 'tama', Paloma: 'cookPaloma', Nico: 'cookNico', Amara: 'cookAmara', Kenji: 'cookKenji', Milo: 'bao' };
+  var FACES = { Grandma: 'grandma', Malik: 'malik', 'Carla': 'momCurly', Grandpa: 'grandpa', Yara: 'yara', Noor: 'noor', Zuri: 'zuri', Luna: 'luna', Diego: 'diego', Nana: 'nana', Tama: 'tama', Paloma: 'cookPaloma', Nico: 'cookNico', Amara: 'cookAmara', Kenji: 'cookKenji', Bao: 'bao' };
   function person(who, mood) { return '<svg viewBox="-134 -162 320 388" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">' + root.ChefRooms.person(FACES[who], mood || 'smile', /happy|excited|proud/.test(mood) ? 'cheer' : 'down', true) + '</svg>'; }
   function owl(mood) { return ChefKitchen.owl(mood); }
   function say(who, mood, text, urgent) { return '<div class="story-owl' + (FACES[who] ? ' is-child' : '') + '">' + (FACES[who] ? person(who, mood) : owl(mood)) + '<div class="story-bubble' + (urgent ? ' is-urgent' : '') + '"><b>' + who + '</b><p>' + text + '</p></div></div>'; }
-  function steps(list, n) { return [SOUP, PIZZA, SHAKE].indexOf(list) < 0 || n >= list.length ? '' : '<div class="todo"><h2>Things to do</h2><ol class="story-steps story-capsule">' + list.map(function (t, i) { return '<li class="' + (i < n ? 'is-done' : '') + '">' + t + (i < n ? '<span class="sr-only"> done</span>' : '') + '</li>'; }).join('') + '</ol></div>'; }
+  var full = { list: null, at: [] }; // when each part got full, so it fills up only once
+  function steps(list, n) {
+    var now = Date.now(); if (full.list !== list) full = { list: list, at: [] };
+    list.forEach(function (t, i) { if (i >= n) delete full.at[i]; else if (!full.at[i]) full.at[i] = now; });
+    return [SOUP, PIZZA, SHAKE].indexOf(list) < 0 || n >= list.length ? '' : '<div class="todo"><h2>Things to do</h2><ol class="story-steps story-capsule">' + list.map(function (t, i) { return '<li class="' + (i < n ? 'is-done' + (now - full.at[i] < 700 ? ' is-new" style="--t:-' + (now - full.at[i]) + 'ms' : '') : '') + '">' + t + (i < n ? '<span class="sr-only"> done</span>' : '') + '</li>'; }).join('') + '</ol></div>';
+  }
   function button(id, t, soft) { return '<button type="button" class="button' + (soft ? ' is-soft' : '') + '" data-go="' + id + '">' + t + '</button>'; }
   // a secret outfit: the bubbles dance and the words hop in one after the other
   var STARS = '<svg class="party-stars" viewBox="0 0 74 56" aria-hidden="true">' + [[20, 20, 1, '#FFE07A'], [48, 14, .7, '#F9B2CA'], [60, 38, .85, '#9FD8F2']].map(function (a) { var p = [], i, r, w; for (i = 0; i < 10; i++) { r = (i % 2 ? 6.5 : 14) * a[2]; w = i * Math.PI / 5 - Math.PI / 2; p.push((a[0] + Math.cos(w) * r).toFixed(1) + ' ' + (a[1] + Math.sin(w) * r).toFixed(1)); } return '<path d="M' + p.join('L') + 'Z" fill="' + a[3] + '" stroke="#514168" stroke-width="1.4" stroke-linejoin="round"/>'; }).join('') + '</svg>';
@@ -175,7 +180,7 @@
       if (m.did === 'extra') return C(say(m.who, 'thinking', 'I didn’t ask for ' + m.what + '. Can I have it without, please?') + M('smile', 'Of course! Tap the ' + m.what + ' bowl to take it out.'));
       if (m.did === 'fold') return C(M('happy', 'Fold it, and off it goes to ' + m.who + '!'), 3);
       if (m.did === 'gets') return C(say(m.who, 'excited', 'Ooh, is that for me?'), 3);
-      if (m.did === 'served') return C(say(m.who, 'happy', { Grandma: 'Mmm! So warm and crunchy. That’s just what I wanted!', Malik: 'Yum! This is the best taco ever!', Lucia: 'Oh, that’s good! And everything I wished for.' }[m.who]), 3);
+      if (m.did === 'served') return C(say(m.who, 'happy', { Grandma: 'Mmm! So warm and crunchy. That’s just what I wanted!', Malik: 'Yum! This is the best taco ever!', Carla: 'Oh, that’s good! And everything I wished for.' }[m.who]), 3);
       if (m.did === 'nextone') return C(M('happy', 'One happy guest! The next taco is for ' + m.who + '. Tap the pan!'));
       if (m.did === 'dinner') return put((m.many > 1 ? say('Malik', 'excited', 'Wow, exactly what I wanted!') : '') + M('proud', 'You looked at every wish, and you got it just right.') + steps(JOBS, m.story ? 3 : 4), BACK);
     }
@@ -196,7 +201,7 @@
   function tellTruck(m) {
     if (m.at === 'truck') {
       if (m.did === 'served') return put(m.next ? say(m.next.who, 'smile', m.next.hello) + say('Chef Marco', 'thinking', 'Everybody needs something different. Let’s find another way again!') : say('Chef Marco', 'proud', 'No cones, and still everybody is happy! You listened to what each person needs.'), '');
-      return put(say((m.next || { who: 'Milo' }).who, 'sad', 'Oh no, are the ice cream cones sold out? I was really looking forward to one.') + say('Chef Marco', 'thinking', 'The last cone is gone, and look at the line! But we have ice cream and lots of fruit. There must be another way!'), '');
+      return put(say((m.next || { who: 'Bao' }).who, 'sad', 'Oh no, are the ice cream cones sold out? I was really looking forward to one.') + say('Chef Marco', 'thinking', 'The last cone is gone, and look at the line! But we have ice cream and lots of fruit. There must be another way!'), '');
     }
     if (m.at === 'shake') {
       var W = m.who, end = (m.fresh ? UNDO('less') : '') + BACK, AGAIN = BACK, S = function (n) { return steps(SHAKE, n); }, marco = function (mood, t, ask) { return (ask ? say(W, 'smile', 'The ' + m.straw + ' straw, please!') : '') + say('Chef Marco', mood, t); };
