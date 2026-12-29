@@ -206,7 +206,57 @@
   function horseshoe(c) { var d = 'M-64 -46C-88 -50 -101 -24 -99 4C-98 28 -92 46 -76 52L-56 40V-40Z'; return shape(d, c) + mirror(shape(d, c)); }
   // One thick braid from the head down to the chest
   function braid(x, y, parts, c, tie) { var out = ''; for (var i = parts - 1; i >= 0; i--) out += shape('M' + (x - 15 + i) + ' ' + (y + i * 17) + 'Q' + x + ' ' + (y - 12 + i * 17) + ' ' + (x + 15 - i) + ' ' + (y + i * 17) + 'Q' + (x + 15 - i) + ' ' + (y + 17 + i * 17) + ' ' + x + ' ' + (y + 23 + i * 17) + 'Q' + (x - 15 + i) + ' ' + (y + 17 + i * 17) + ' ' + (x - 15 + i) + ' ' + (y + i * 17) + 'Z', c, 3.6); var e = y + parts * 17 + 4; return shape('M' + (x - 6) + ' ' + (e + 2) + 'L' + (x - 9) + ' ' + (e + 20) + 'Q' + x + ' ' + (e + 27) + ' ' + (x + 9) + ' ' + (e + 20) + 'L' + (x + 6) + ' ' + (e + 2) + 'Z', c, 3.6) + out + box(x - 9, e - 4, 18, 10, 4, tie, 3.2); }
+  // Thin light threads that stay inside a shape
+  var nets = 0;
+  function net(d, lines, c, o, w) { var id = 'kid-net' + (++nets); return '<clipPath id="' + id + '"><path d="' + d + '"/></clipPath><g clip-path="url(#' + id + ')" opacity="' + o + '">' + line(lines, w, c) + '</g>'; }
+  // A plain T-shirt with a round neck. The three cooks wear it, an apron goes on top (see the option apron)
+  function tee(kid, color, rib, shade) {
+    return fill(color) + '<path d="M36 100C38 118 37 136 32 160H64V96Z" fill="' + shade + '"/>' + shape('M-31 56Q0 100 31 56Z', rib, 3.2) + '<path d="M-23 56Q0 84 23 56Z" fill="' + kid.skin + '"/>' + line('M-23 56Q0 84 23 56', 3) + line('M-50 139Q0 145 50 139', 2.4, rib);
+  }
   var ADULTS = {
+    // ---- THE RESTAURANT KITCHEN
+    cookNico: {
+      name: 'Nico', about: 'Cooks in the dinner kitchen. Blond hair under a soft blue checked cap. Works hard and forgets to ask for help.', skin: '#FDE0CC', blush: '#F9ABA0', hair: '#F6CE73', freckles: '#E5A083', markAt: [140, -84],
+      sleeve: '#A9D9FA', shortSleeve: true, tee: '#82BFEA', bottoms: '#7D93C9', longLegs: true, shoes: '#F9B27C',
+      front: function (c, kid, bare) { // bare: another hat goes on top, so only the hair
+        if (bare) return shape('M-88 12C-101 -40 -76 -95 0 -95C76 -95 101 -40 88 12C82 2 78 -10 76 -22C66 -16 56 -18 48 -26C40 -16 26 -14 14 -26C4 -14 -12 -14 -20 -26C-30 -16 -44 -14 -52 -24C-58 -16 -66 -16 -76 -20C-78 -8 -82 2 -88 12Z', c);
+        var cap = 'M-88 -38C-102 -88 -60 -116 0 -116C60 -116 102 -88 88 -38Q0 -66 -88 -38Z', g = '', x; for (x = -120; x <= 120; x += 30) g += 'M' + x + ' -130L' + x * .92 + ' -20M-120 ' + (x / 1.6 - 60) + 'Q0 ' + (x / 1.6 - 88) + ' 120 ' + (x / 1.6 - 60);
+        return shape('M-88 12C-98 -10 -96 -34 -86 -50H86C96 -34 98 -10 88 12C82 2 78 -10 76 -22C66 -16 56 -18 48 -26C40 -16 26 -14 14 -26C4 -14 -12 -14 -20 -26C-30 -16 -44 -14 -52 -24C-58 -16 -66 -16 -76 -20C-78 -8 -82 2 -88 12Z', c) + shape(cap, '#8FB1EE') + net(cap, g, '#C9DBFA', .9, 6) + shape(cap, 'none') + shape('M-90 -34Q0 -64 90 -34L88 -52Q0 -82 -88 -52Z', '#6F95DB') + line('M-70 -55Q-40 -63 -14 -65', 3.4, '#A9C4F5');
+      },
+      wear: function () { return tee(this, '#A9D9FA', '#82BFEA', '#97CDF3'); }
+    },
+    cookAmara: {
+      name: 'Amara', about: 'Cooks in the dinner kitchen. A golden braid lies around her head like a crown. Quick hands, big laugh.', skin: '#855845', blush: '#C4694F', hair: '#F2C04F', markAt: [142, -78],
+      sleeve: '#C9BBF0', shortSleeve: true, tee: '#A794DE', bottoms: '#6FBFB6', longLegs: true, shoes: '#F59A90',
+      front: function (c, kid, bare) { // bare: a hat goes on top, so the braid only shows beside it
+        var out = shape('M-88 8C-99 -40 -72 -92 0 -92C72 -92 99 -40 88 8C82 -4 78 -16 75 -30Q36 -36 0 -56Q-36 -36 -75 -30C-78 -16 -82 -4 -88 8Z', c) + line('M0 -58V-70M-34 -44Q-38 -54 -46 -60M34 -44Q38 -54 46 -60', 3), i;
+        for (i = 0; i < 11; i++) { if (bare && i > 0 && i < 10) continue; var t = (-172 + i * 16.4) * Math.PI / 180; out += at(Math.cos(t) * 89, -22 + Math.sin(t) * 78, -172 + i * 16.4 + 90, shape('M-17 6C-17 -12 2 -17 15 -11C19 2 4 15 -9 14C-15 13 -17 10 -17 6Z', i % 2 ? c : '#F8D274', 3.4)); }
+        return out + dot(-88, 40, 7, '#F59A90', 3) + dot(88, 40, 7, '#F59A90', 3);
+      },
+      wear: function () { return tee(this, '#C9BBF0', '#A794DE', '#BAAAE8'); }
+    },
+    cookKenji: {
+      name: 'Kenji', about: 'Cooks in the dinner kitchen. Dark blue hair, round glasses and a small white paper cap. Calm and exact.', skin: '#F0C7A0', blush: '#F2A08C', hair: '#6374B8', glasses: true, markAt: [140, -84],
+      sleeve: '#FFFDF8', shortSleeve: true, tee: '#A5E3C1', bottoms: '#F59A90', longLegs: true, shoes: '#8FB1EE',
+      front: function (c, kid, bare) {
+        return shape('M-88 16C-100 -36 -78 -94 0 -94C78 -94 100 -36 88 16C81 8 78 -10 76 -30C60 -28 46 -32 36 -42C16 -28 -20 -22 -76 -28C-78 -10 -81 8 -88 16Z', c) + line('M36 -42Q40 -50 48 -56M-54 -34Q-46 -44 -36 -50', 3) + (bare ? '' :
+          at(0, 0, -3, shape('M-74 -58L-60 -112Q0 -96 60 -112L74 -58Q0 -82 -74 -58Z', WHITE) + '<path d="M22 -100L58 -109L71 -61Q48 -70 26 -73Z" fill="#E3E9F5"/>' + line('M-69 -72Q0 -94 69 -72', 7, '#F59A90') + shape('M-74 -58L-60 -112Q0 -96 60 -112L74 -58Q0 -82 -74 -58Z', 'none')));
+      },
+      wear: function () { return tee(this, '#FFFDF8', '#A5E3C1', '#EEEAF6'); }
+    },
+    cookPaloma: {
+      name: 'Paloma', about: 'Cooks with Chef Marco. Pink hair with a low side bun in a puffy hair net, and a coral jacket.', skin: '#D9A074', blush: '#EE8D72', hair: '#E0708A', markAt: [140, -80],
+      sleeve: '#F59A90', bottoms: '#7D93C9', longLegs: true, shoes: '#FFFFFF',
+      back: function (c) { return shape('M58 34C74 14 112 24 110 54C108 82 70 86 58 64Z', c) + line('M74 42C84 36 95 40 98 52M78 66C86 69 93 66 97 60', 3) + line('M62 34Q72 48 63 66', 13) + line('M62 34Q72 48 63 66', 6, WHITE); },
+      front: function (c) { // the side sweep shows in front. The net is a thin bubble around the rest, with small folds at the band
+        var cap = 'M-88 -30C-106 -74 -68 -109 0 -109C68 -109 106 -74 88 -30Q0 -84 -88 -30Z', g = '', x, folds = [[-58, -51, -8, -13], [-36, -59, -5, -14], [-13, -64, -2, -14], [11, -64, 2, -14], [34, -59, 5, -14], [56, -50, 8, -13]];
+        for (x = -240; x <= 240; x += 19) g += 'M' + x + ' -112Q' + (x + 50) + ' -66 ' + (x + 76) + ' 0M' + x + ' -112Q' + (x - 50) + ' -66 ' + (x - 76) + ' 0';
+        return shape('M-86 14C-98 -14 -94 -34 -84 -48H84C96 -34 98 -8 87 16C80 6 78 -8 74 -18C38 -8 -6 -14 -42 -44C-50 -32 -60 -26 -74 -22C-77 -8 -79 2 -86 14Z', c) + line('M-14 -36C10 -24 40 -22 66 -30', 3) +
+          shape(cap, '#F6F9FD') + '<path d="M-82 -30C-97 -70 -62 -101 0 -101C62 -101 97 -70 82 -30Q0 -84 -82 -30Z" fill="' + c + '"/>' + line('M-52 -64C-46 -78 -34 -88 -18 -92', 7, '#F2A0B3') + net(cap, g, '#8E2F4B', .42, 1.7) + shape(cap, 'none') +
+          folds.map(function (f) { return line('M' + f[0] + ' ' + f[1] + 'l' + f[2] + ' ' + f[3], 2.8); }).join('') + line('M-88 -32Q0 -84 88 -32', 15) + line('M-88 -32Q0 -84 88 -32', 7.5, WHITE) + dot(-88, 38, 5, YELLOW, 3) + dot(88, 38, 5, YELLOW, 3);
+      },
+      wear: function () { return fill('#F59A90') + shape('M-22 56L0 78L22 56L30 62L4 90H-4L-30 62Z', WHITE, 3.2) + dot(-14, 84, 3, WHITE, 2.4) + dot(14, 84, 3, WHITE, 2.4) + shape('M-52 100H52V154H-52Z', WHITE, 3.6) + line('M-52 106H52', 5, MINT) + box(-17, 118, 34, 20, 5, '#EAF7F0', 3); }
+    },
     grandma: {
       name: 'Grandma', about: 'Silver bun and round glasses. Tells the best stories.', skin: '#F9D8B4', blush: '#F7A896', hair: '#E3EBD6', sleeve: PLUM, bottoms: TEAL, skirt: true, shoes: CORAL, socks: WHITE, glasses: true, markAt: [128, -100],
       back: function (c) { return puff(0, -112, 36, 9, c) + line('M-16 -112C-14 -128 14 -128 14 -110', 3.4); },
@@ -266,6 +316,56 @@
           line('M-71 8C-71 -34 -42 -53 0 -53C42 -53 71 -34 71 8C71 46 42 69 0 69C-42 69 -71 46 -71 8Z') + line('M-64 -36C-42 -62 42 -62 64 -36', 7, '#7CCBA0') + line('M58 60C52 76 30 86 8 88', 3.4);
       },
       wear: function () { return fill(PINK) + dot(0, 108, 3.4, INK, 0) + dot(0, 126, 3.4, INK, 0) + shape('M14 118H36V132Q25 142 14 132Z', '#FBD0E2', 3.4); }
+    },
+    maya: {
+      name: 'Maya', about: 'Cannot eat nuts, and says so. Two long braids and a dress with lemons.', skin: '#C98E60', blush: '#E8806B', hair: '#5E6FB5',
+      sleeve: '#FFF6D8', bottoms: '#7CCBB0', skirt: true, shoes: '#F28FA8', socks: WHITE,
+      back: function (c) { return many2([-1, 1], function (m) { return '<g transform="scale(' + m + ' 1)">' + shape('M66 10C92 8 104 24 100 40C110 48 110 62 102 70C108 80 104 94 94 98L78 96C68 90 66 78 72 70C64 60 64 48 72 40C64 32 60 20 66 10Z', c) + line('M72 40Q86 46 100 40M72 70Q88 76 102 70', 3.2) + shape('M76 94H98L104 118Q88 126 74 116Z', c) + box(75, 88, 24, 12, 6, '#F28FA8', 3.4) + '</g>'; }); },
+      front: function (c) { return shape('M-90 14C-102 -40 -74 -94 0 -94C74 -94 102 -40 90 14C82 0 78 -12 76 -24C44 -26 16 -42 0 -62C-16 -42 -44 -26 -76 -24C-78 -12 -82 0 -90 14Z', c) + line('M0 -92V-64M-62 -58C-52 -70 -42 -76 -30 -80M62 -58C52 -70 42 -76 30 -80', 3.2); },
+      wear: function () { return fill('#7CCBB0') + shape('M-60 52H60V80Q0 92 -60 80Z', '#FFF6D8') + many2([[-24, 106], [16, 98], [-4, 130], [32, 126], [-36, 136]], function (p) { return at(p[0], p[1], 24, shape('M-9 0Q-6 -7 0 -7T9 0Q6 7 0 7T-9 0Z', YELLOW, 2.8)); }); }
+    },
+    walter: {
+      name: 'Walter', about: 'An older man from around the corner. A checked cap, a big curled mustache, round glasses and a knitted cardigan.', skin: '#F3CDAE', blush: '#EE9E8C', hair: '#E6E0F6', glasses: true,
+      sleeve: '#EE9384', bottoms: '#7F9BD6', longLegs: true, shoes: '#9A7159',
+      back: function (c) { return horseshoe(c) + line('M-92 -18Q-99 4 -92 26M92 -18Q99 4 92 26', 3, '#C3B8E2'); },
+      front: function (c, kid, hat) {
+        var CAP = 'M-90 -24C-104 -58 -76 -92 -40 -98C-8 -110 40 -108 66 -92C96 -78 104 -48 90 -26C50 -46 -46 -46 -90 -24Z', PEAK = 'M-94 -20C-72 -50 40 -56 78 -36C70 -20 10 -14 -40 -12C-66 -11 -88 -10 -94 -20Z';
+        return at(0, 3, 0, shape('M0 33C-9 25 -25 26 -34 36C-39 42 -47 42 -51 34C-54 48 -40 56 -25 51C-14 48 -5 45 0 40C5 45 14 48 25 51C40 56 54 48 51 34C47 42 39 42 34 36C25 26 9 25 0 33Z', '#F4F0FA', 3.6) + line('M-12 37Q-22 36 -31 44M12 37Q22 36 31 44', 2.6, '#BDB1DE')) +
+          (hat ? '' : '<clipPath id="kid-cap"><path d="' + CAP + '"/></clipPath>' + shape(CAP, '#F3C25B') + '<g clip-path="url(#kid-cap)">' + [-70, -34, 4, 42, 78].map(function (x) { return line('M' + x + ' -112Q' + (x * 1.2) + ' -70 ' + (x * 1.22) + ' -20', 7, '#FBDD94'); }).join('') + line('M-104 -78Q0 -112 106 -76M-108 -52Q0 -84 108 -50', 7, '#FBDD94') + line('M-106 -65Q0 -98 108 -63', 2.6, '#D9973C') + [-52, -14, 24, 62].map(function (x) { return line('M' + x + ' -112Q' + (x * 1.2) + ' -70 ' + (x * 1.22) + ' -20', 2.6, '#D9973C'); }).join('') + '</g>' + shape(CAP, 'none') + shape(PEAK, '#D9973C') + line('M-72 -26Q-20 -42 44 -38', 3.4, '#F3C25B') + dot(8, -106, 7, '#D9973C', 3.6));
+      },
+      wear: function () { return fill('#FFFDF7') + line('M-10 70V150M10 70V150', 2.6, '#BFD3EA') + shape('M-14 54L0 74L14 54L22 66L8 86L0 76L-8 86L-22 66Z', '#FFFFFF', 3.2) + shape('M-62 50H-24L-6 108V156H-62Z', '#EE9384') + shape('M62 50H24L6 108V156H62Z', '#EE9384') + line('M-46 96V146M-34 88V146M-22 98V146M46 128V146M34 128V146M22 128V146', 3, '#D9766A') + at(-8, 6, 0, shape('M20 98H42V116Q31 124 20 116Z', '#F6AEA2', 3) + shape('M22 98L27 86L32 95L38 87L41 98Z', '#8FD9CC', 3)) + dot(-13, 118, 3.8, '#C98F52', 2.8) + dot(-13, 136, 3.8, '#C98F52', 2.8); }
+    },
+    leo: {
+      name: 'Leo', about: 'A student with little money. Blue locs tied up with a yellow band, a hoodie and a backpack.', skin: '#93624A', blush: '#CB6F55', hair: '#6F86D6', markAt: [128, -78],
+      sleeve: '#8FD9C2', bottoms: '#5E74A8', longLegs: true, shoes: '#F4F0FA',
+      back: function (c) { // the locs on top fall out of the band to all sides
+        function loc(x, y, t, l) { return at(x, y, t, shape('M-10 4V' + -(l - 10) + 'Q-10 ' + -l + ' 0 ' + -l + 'T10 ' + -(l - 10) + 'V4Z', c, 3.8) + line('M-9 ' + -(l * .32) + 'L9 ' + -(l * .46) + 'M-9 ' + -(l * .62) + 'L9 ' + -(l * .76), 2.8, '#4F63B4')); }
+        return [[-74, 52], [74, 52], [-48, 56], [48, 56], [-24, 54], [24, 54], [0, 56]].map(function (a) { return loc(a[0] * .14, -88, a[0], a[1]); }).join('') + [-1, 1].map(function (m) { return loc(m * 84, 2, 180 - m * 6, 82) + loc(m * 70, 6, 180 - m * 4, 70); }).join('');
+      },
+      front: function (c) {
+        var d = '#4F63B4', l = '#94A7EC'; return shape('M-90 16C-100 -40 -74 -92 0 -92C74 -92 100 -40 90 16C84 12 80 4 78 -10C74 -26 66 -34 56 -40C38 -50 18 -54 0 -54C-18 -54 -38 -50 -56 -40C-66 -34 -74 -26 -78 -10C-80 4 -84 12 -90 16Z', c) +
+          line('M-58 -40Q-42 -72 -14 -88M-34 -49Q-24 -72 -6 -88M34 -49Q24 -72 6 -88M58 -40Q42 -72 14 -88M0 -54V-88M-78 -14Q-74 -54 -32 -82M78 -14Q74 -54 32 -82', 3.2, d) + line('M-66 -34Q-54 -60 -34 -74M46 -52Q38 -66 26 -76', 3.4, l) + box(-25, -103, 50, 17, 8.5, YELLOW, 3.8) + line('M-15 -97H-4', 3, '#FFF3B8') + [-1, 1].map(function (m) { return dot(m * 90, 38, 5.5, YELLOW, 3.2); }).join('');
+      },
+      wear: function () { return fill('#8FD9C2') + shape('M-34 52C-30 80 -12 86 0 86S30 80 34 52Z', '#6BBFA6', 3.4) + line('M-10 84V108M10 84V104', 4.4, INK) + line('M-10 85V106M10 85V102', 1.8, WHITE) + shape('M-26 124H26L32 156H-32Z', '#A9E6D3', 3.2) + shape('M-48 56H-31L-29 154H-47ZM48 56H31L29 154H47Z', '#F28FA8') + line('M-38 66L-37 146M38 66L37 146', 2.8, '#FBC3D2') + box(-44, 98, 13, 12, 3, YELLOW, 3) + box(31, 98, 13, 12, 3, YELLOW, 3); }
+    },
+    olga: {
+      name: 'Olga', about: 'Nils’s mom. Long apricot waves with a mint headband, freckles, leaf earrings and a warm coat.', skin: '#FCDCC4', blush: '#F8A89B', hair: '#F2A27E', freckles: '#E09A78',
+      sleeve: '#8C9BE0', bottoms: '#6A79B8', longLegs: true, shoes: '#C98F52',
+      long: function (c) { return shape('M-84 -24C-108 0 -92 22 -104 44C-114 64 -94 76 -100 96C-102 112 -84 120 -66 112C-50 106 -46 92 -44 70V30H44V70C46 92 50 106 66 112C84 120 102 112 100 96C94 76 114 64 104 44C92 22 108 0 84 -24Z', c) + line('M-88 14Q-80 34 -88 52T-82 92M-72 44Q-66 62 -72 78M88 14Q80 34 88 52T82 92M72 44Q66 62 72 78', 3.4, '#D07C58'); },
+      front: function (c) {
+        return shape('M-90 26C-106 -34 -78 -94 -4 -96C76 -98 106 -36 90 26C82 16 77 4 76 -14C66 -18 58 -28 54 -42C30 -24 -6 -26 -22 -52C-30 -32 -52 -20 -74 -18C-76 2 -82 16 -90 26Z', c) + line('M-22 -52Q-16 -44 -6 -38M54 -42Q50 -34 40 -30', 3) + line('M-62 -30Q-50 -40 -42 -52M62 -52Q72 -40 76 -26M8 -42Q24 -40 36 -46', 3.2, '#D07C58') +
+          line('M-86 -34C-62 -78 48 -90 84 -40', 16) + line('M-86 -34C-62 -78 48 -90 84 -40', 8, '#8FD9CC') + line('M-46 -79Q-30 -85 -12 -86', 3.6, '#FBC7AC') + [-1, 1].map(function (m) { return at(m * 91, 44, m * -8, shape('M0 -8C-9 0 -8 12 0 18C8 12 9 0 0 -8Z', '#7CCB8B', 3) + line('M0 -4V12', 2.2, '#3F8F57')); }).join('');
+      },
+      wear: function () { return fill('#8C9BE0') + shape('M-28 50H28V74Q0 90 -28 74Z', '#FFF6E2', 3.6) + line('M-16 62V78M-5 64V82M6 64V82M17 62V78', 2.8, '#E3D2AE') + line('M0 84V152', 3.6) + [98, 122].map(function (y) { return line('M-15 ' + y + 'H15', 3) + box(-20, y - 5, 13, 10, 4, '#E7B27E', 2.8) + box(7, y - 5, 13, 10, 4, '#E7B27E', 2.8); }).join('') + line('M-42 132H-24M24 132H42', 3.8, '#5F6FBE'); }
+    },
+    nils: {
+      name: 'Nils', about: 'Olga’s little son. Wild apricot curls, freckles, a gap in his teeth and a yellow sweater with a sailboat.', skin: '#FCDCC4', blush: '#F8A89B', hair: '#F7B48F', freckles: '#E09A78', markAt: [138, -86],
+      sleeve: '#FFD978', bottoms: '#6FA8DC', shoes: '#F28F86', socks: WHITE,
+      front: function (c) {
+        var d = '#D98A63'; return shape('M-88 12C-104 4 -108 -16 -96 -28C-110 -44 -98 -68 -80 -68C-82 -90 -56 -104 -40 -94C-32 -114 -4 -116 6 -102C20 -116 48 -110 50 -92C70 -98 90 -80 84 -62C102 -58 108 -36 95 -24C106 -10 102 6 88 12C82 4 79 -6 77 -18C66 -14 54 -20 52 -32C40 -22 24 -26 20 -38C10 -26 -8 -28 -14 -40C-22 -28 -40 -28 -46 -38C-52 -24 -66 -18 -77 -20C-79 -6 -82 4 -88 12Z', c) +
+          line('M-78 -40C-88 -48 -78 -62 -68 -54C-62 -48 -70 -40 -74 -46M-42 -66C-54 -72 -46 -88 -34 -80C-28 -74 -36 -66 -40 -72M4 -74C-8 -78 -2 -96 10 -88C16 -82 8 -74 4 -80M46 -66C36 -72 44 -86 54 -78C60 -72 52 -64 48 -70M76 -34C66 -40 74 -52 82 -46', 3, d) + line('M-80 -61Q-76 -70 -66 -74M16 -96Q26 -102 36 -97', 3.6, '#FFD7BE');
+      },
+      wear: function () { return fill('#FFD978') + line('M-24 62C-16 78 16 78 24 62', 9) + line('M-24 62C-16 78 16 78 24 62', 3.4, '#FFF1C4') + shape('M-24 118H24C22 130 14 134 0 134S-22 130 -24 118Z', '#F28F86', 3.2) + line('M0 118V86', 3.4) + shape('M4 88C18 94 22 104 21 112H4Z', WHITE, 3) + shape('M-4 94C-13 98 -17 106 -17 112H-4Z', '#A9D9FA', 3) + line('M-44 143Q-33 137 -22 143T0 143T22 143T44 143', 3.6, '#5B9BD6'); }
     },
     grandpa: {
       name: 'Grandpa', about: 'White hair, a bow tie and a walking stick. Knows every bird.', skin: '#CF9263', blush: '#E67F66', hair: '#F4F0FA', stick: '#EBC79C',
@@ -499,6 +599,7 @@
     }
   };
   var EVERYBODY = Object.assign({}, KIDS, ADULTS);
+  function many2(list, f) { return list.map(f).join(''); }
   function fill(color) { return '<rect x="-62" y="52" width="124" height="104" fill="' + color + '"/>'; }
 
   // Overalls on top of a shirt
@@ -594,19 +695,25 @@
   function sleeve(d, color, width) {
     return '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="' + (width + 8) + '" stroke-linejoin="round"/>' + line(d, width, color);
   }
+  var HEMS = {}; HEMS[YELLOW] = '#F2C35A'; HEMS[CREAM] = '#EADBC0'; HEMS[MINT] = '#7CCBA4'; // the rolled edge is a little darker than the sleeve
+  // Short sleeve of a T-shirt: the first part of the same curve as the arm, with a rolled edge. The hand lies on top.
+  function teeArm(kid, arm) {
+    var c = arm[0].match(/-?\d*\.?\d+/g).map(Number), hand = dot(arm[1], arm[2], 14, kid.skin), bends = !/^M[^A-Z]+Q[^A-Z]+$/i.test(arm[0]);
+    function on(t) { var u = 1 - t; return [u * u * c[0] + 2 * u * t * c[2] + t * t * c[4], u * u * c[1] + 2 * u * t * c[3] + t * t * c[5]]; }
+    var t = 0, l = 0, p = on(0), q; while (l < 25 && t < .6) { t += .01; q = on(t); l += Math.hypot(q[0] - p[0], q[1] - p[1]); p = q; }
+    var m = [c[0] + (c[2] - c[0]) * t, c[1] + (c[3] - c[1]) * t], x = p[0] - m[0], y = p[1] - m[1], n = Math.hypot(x, y), f = function (v) { return v.toFixed(1); }; x /= n; y /= n;
+    function edge(along, across) { return f(p[0] + x * along - y * across) + ' ' + f(p[1] + y * along + x * across); }
+    var d = 'M' + c[0] + ' ' + c[1] + 'Q' + f(m[0]) + ' ' + f(m[1]) + ' ' + f(p[0]) + ' ' + f(p[1]), hem = 'M' + edge(0, 13) + 'Q' + edge(5, 0) + ' ' + edge(0, -13);
+    var b = on(t * .7), e = [c[2] + (c[4] - c[2]) * t * .7, c[3] + (c[5] - c[3]) * t * .7], bare = 'M' + f(b[0]) + ' ' + f(b[1]) + 'Q' + f(e[0]) + ' ' + f(e[1]) + ' ' + c[4] + ' ' + c[5]; if (bends) bare = arm[0]; // the arm starts inside the sleeve
+    return sleeve(bare, kid.skin, 17) + '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="30"/><path d="M' + f(c[0] - Math.sign(c[0]) * 1.5) + ' ' + (c[1] - 1) + 'L' + d.slice(1) + '" fill="none" stroke="' + kid.sleeve + '" stroke-width="22" stroke-linejoin="round"/>' + dot(c[0], c[1], 8, kid.sleeve, 0) + shape(hem + 'L' + edge(-5, -13) + 'Q' + edge(0, 0) + ' ' + edge(-5, 13) + 'Z', kid.tee || HEMS[kid.sleeve] || kid.sleeve, 3) + hand;
+  }
   function drawArm(kid, arm, long) { // long: long sleeves for everybody, for a sling or a cast
+    if ((kid.tee || kid.shortSleeve) && !long) return teeArm(kid, arm);
     var hand = dot(arm[1], arm[2], 14, kid.skin);
-    if (!kid.shortSleeve || long) return sleeve(arm[0], kid.sleeve, 20) + hand;
-    // Short sleeve: a bare arm with only the first part covered
-    var c = arm[0].match(/-?\d+/g).map(Number), x = c[2] - c[0], y = c[3] - c[1], length = Math.hypot(x, y);
-    x /= length; y /= length;
-    function point(along, across) { return (c[0] + x * along - y * across).toFixed(1) + ' ' + (c[1] + y * along + x * across).toFixed(1); }
-    var cuff = 'L' + point(22, 15) + 'Q' + point(27, 0) + ' ' + point(22, -15);
-    return sleeve(arm[0], kid.skin, 17) + hand +
-      '<path d="M' + point(-7, 11) + cuff + 'L' + point(-7, -11) + 'Z" fill="' + kid.sleeve + '"/>' + line('M' + point(0, 13) + cuff + 'L' + point(0, -13));
+    return sleeve(arm[0], kid.sleeve, 20) + hand;
   }
 
-  function drawHead(kid, mood) {
+  function drawHead(kid, mood, hat) { // hat: SVG that replaces the own hat
     var look = mood.look || [0, 0], turn = look[0] * 0.5, size = 15.5 * (mood.pupil || 1);
     function ear(side) { return dot(side * 88, 18, 15, kid.skin) + line('M' + side * 95 + ' 11Q' + side * 86 + ' 15 ' + side * 91 + ' 24', 3.2); }
     function eye(x) {
@@ -618,7 +725,7 @@
       shape('M-84 -4C-84 -58 -46 -84 0 -84C46 -84 84 -58 84 -4C84 46 46 70 0 70C-46 70 -84 46 -84 -4Z', kid.skin) +
       '<g transform="translate(' + turn + ' 5)"><ellipse cx="-50" cy="39" rx="12" ry="8" fill="' + kid.blush + '" opacity=".75"/><ellipse cx="50" cy="39" rx="12" ry="8" fill="' + kid.blush + '" opacity=".75"/>' +
       eye(-34) + eye(34) + (kid.freckles ? [[-52, 34], [-43, 39], [-55, 43], [52, 34], [43, 39], [55, 43]].map(function (f) { return dot(f[0], f[1], 2.2, kid.freckles, 0); }).join('') : '') + '<ellipse cx="' + turn + '" cy="27" rx="5.5" ry="4" fill="#C9685A"/>' + MOUTHS[mood.mouth]() + (kid.glasses ? '<g fill="none" stroke="' + INK + '" stroke-width="4.2" stroke-linecap="round"><circle cx="-34" cy="6" r="30"/><circle cx="34" cy="6" r="30"/><path d="M-5 3Q0 0 5 3M-63 2L-76 -2M63 2L76 -2"/></g>' : '') + '</g>' +
-      at(0, kid.hairUp || -5, 0, kid.front(kid.hair, kid)) + (mood.brows ? '<g transform="translate(' + turn + ' 7)">' + line(BROWS[mood.brows], 4.6) + '</g>' : '');
+      at(0, kid.hairUp || -5, 0, kid.front(kid.hair, kid, !!hat) + (hat || '')) + (mood.brows ? '<g transform="translate(' + turn + ' 7)">' + line(BROWS[mood.brows], 4.6) + '</g>' : '');
   }
 
   function drawLegs(kid) {
@@ -631,7 +738,7 @@
 
   var count = 0;
   function drawBody(kid) {
-    var id = 'kid-body-' + (++count), d = 'M-34 60C-46 74 -48 110 -46 146Q0 152 46 146C48 110 46 74 34 60Z';
+    var id = 'kid-body-' + (++count), d = kid.tee ? 'M-33 58Q-39 67 -45.5 75.5C-48 100 -47 124 -46 146Q0 152 46 146C47 124 48 100 45.5 75.5Q39 67 33 58Z' : 'M-34 60C-46 74 -48 110 -46 146Q0 152 46 146C48 110 46 74 34 60Z';
     return '<clipPath id="' + id + '"><path d="' + d + '"/></clipPath><g clip-path="url(#' + id + ')">' + kid.wear() + '</g>' + shape(d, 'none');
   }
 
@@ -645,22 +752,24 @@
 
   var VIEWS = { stand: [-190, -160, 380, 372], desk: [-190, -160, 380, 410], face: [-196.179, -160, 392.358, 254] };
 
-  // The drawing only, so a scene can place it inside its own svg
+  // The drawing only, so a scene can place it inside its own svg.
+  // Clothes for dressing up, each an SVG string: apron (over the body, under head and arms), scarf (over the apron, under the chin), hat (instead of the own hat)
   function draw(id, options) {
-    var kid = EVERYBODY[id], o = options || {}, mood = MOODS[o.mood] || MOODS.smile, desk = o.place === 'desk';
+    var kid = EVERYBODY[id], o = options || {}, mood = o.feels || MOODS[o.mood] || MOODS.smile, desk = o.place === 'desk';
     if (!kid) return '';
     var tilt = mood.look && mood.look[0] ? (mood.look[0] > 0 ? 4 : -4) : 0;
     function turned(art) { return '<g transform="rotate(' + tilt + ' 0 60)">' + art + '</g>'; }
-    var head = '<g class="kid-head">' + turned(drawHead(kid, mood)) + '</g>', longHair = kid.long ? turned(kid.long(kid.hair)) : '';
+    var head = '<g class="kid-head">' + turned(drawHead(kid, mood, o.hat)) + '</g>', longHair = kid.long ? turned(kid.long(kid.hair)) : '';
     var mark = mood.mark && o.mark !== false ? '<g class="kid-mark">' + at((o.markAt || kid.markAt || [116, -84])[0], (o.markAt || kid.markAt || [116, -84])[1], 0, (o.markAt ? edge(MARKS[mood.mark]()) : '') + MARKS[mood.mark]()) + '</g>' : '';
+    var body = drawBody(kid) + (o.apron ? '<g class="kid-apron">' + o.apron + '</g>' : '') + (o.scarf ? '<g class="kid-scarf">' + o.scarf + '</g>' : '');
     if (o.place === 'face') return longHair + (kid.over ? turned(kid.over(kid.hair)) : '') + head + mark;
-    var arms = (desk ? DESK_ARMS : ARMS)[o.arms] || (!desk && CARE_ARMS[o.arms]) || (desk ? DESK_ARMS : ARMS)[mood.arms];
+    var arms = o.limbs || (desk ? DESK_ARMS : ARMS)[o.arms] || (!desk && CARE_ARMS[o.arms]) || (desk ? DESK_ARMS : ARMS)[mood.arms];
     var both = '<g class="kid-arm-left">' + drawArm(kid, arms.left, o.sleeves === 'long') + '</g><g class="kid-arm-right">' + drawArm(kid, arms.right, o.sleeves === 'long') + '</g>';
     var shadow = '<ellipse cx="0" cy="' + (desk ? 236 : 198) + '" rx="' + (desk ? 146 : 66) + '" ry="9" fill="' + INK + '" opacity=".13"/>';
-    if (desk) return shadow + drawDesk(false) + '<g transform="translate(0 30)">' + drawLegs(kid) + '</g>' + longHair + drawBody(kid) + head + drawDesk(true) + openBook(0, 126) + both + mark;
-    if (o.place === 'sit') { var L = kid.longLegs ? kid.bottoms : kid.skin; return longHair + drawBody(kid) + [-1, 1].map(function (s) { return box(s * 19 - 11, 150, 22, 30, 8, L) + shape('M' + (s * 20 - 17) + ' 190V184Q' + (s * 20 - 17) + ' 172 ' + (s * 20) + ' 172T' + (s * 20 + 17) + ' 184V190Z', kid.shoes) + box(s * 19 - 19, 120, 38, 40, 17, kid.bottoms); }).join('') + head + both + (kid.over ? kid.over(kid.hair) + head : '') + mark; }
+    if (desk) return shadow + drawDesk(false) + '<g transform="translate(0 30)">' + drawLegs(kid) + '</g>' + longHair + body + head + drawDesk(true) + openBook(0, 126) + both + mark;
+    if (o.place === 'sit') { var L = kid.longLegs ? kid.bottoms : kid.skin; return longHair + body + [-1, 1].map(function (s) { return box(s * 19 - 11, 150, 22, 30, 8, L) + shape('M' + (s * 20 - 17) + ' 190V184Q' + (s * 20 - 17) + ' 172 ' + (s * 20) + ' 172T' + (s * 20 + 17) + ' 184V190Z', kid.shoes) + box(s * 19 - 19, 120, 38, 40, 17, kid.bottoms); }).join('') + head + both + (kid.over ? kid.over(kid.hair) + head : '') + mark; }
     var stick = kid.stick && arms.right[1] === 60 ? line('M64 196V122Q64 106 78 106Q88 106 88 116', 13) + line('M64 196V122Q64 106 78 106Q88 106 88 116', 6, kid.stick) : '';
-    return shadow + longHair + drawLegs(kid) + drawBody(kid) + head + stick + both + (kid.over ? kid.over(kid.hair) + head : '') + mark;
+    return shadow + longHair + drawLegs(kid) + body + head + stick + both + (kid.over ? kid.over(kid.hair) + head : '') + mark;
   }
 
   function svg(id, options) {

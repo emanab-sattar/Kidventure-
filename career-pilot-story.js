@@ -1190,7 +1190,7 @@
         '<div class="story-end">' + (end ?
           '<button type="button" class="button button-yellow" data-save' + (me.saved ? ' disabled' : '') + '>' + (me.saved === 'busy' ? 'Saving' : me.saved ? 'Saved' : 'Save my story') + '</button>' +
           '<button type="button" class="button button-white" data-again>' + (me.made ? 'Another new story' : 'Play again') + '</button>' :
-          (me.page ? '<button type="button" class="button button-white" data-turn="-1">Back</button>' : '') + '<button type="button" class="button button-yellow" data-turn="1">Next</button>') + '</div>' + tools(root.speechSynthesis ? READ : '');
+          '<button type="button" class="button button-yellow" data-turn="1">Next</button>' + (me.page ? '<button type="button" class="button button-white" data-turn="-1">Back</button>' : '')) + '</div>' + tools(root.speechSynthesis ? READ : '');
       if ($('[data-read]')) $('[data-read]').onclick = function () { say(me.page ? [at[0], at[1]] : read(s.list)); };
       box.querySelectorAll('[data-turn]').forEach(function (b) { b.onclick = function () { hush(); me.page += +b.getAttribute('data-turn'); show(); var to = $('[data-turn="1"]') || $('[data-save]'); if (to) to.focus({ preventScroll: true }); }; });
 

@@ -1,4 +1,4 @@
-// Career Quest: the sounds for all three jobs (Teacher, Doctor, Pilot).
+// Career Quest: the sounds for all four jobs (Teacher, Doctor, Pilot, Chef).
 // A sound plays only when the child really does something: waters the plant, listens to a heart, takes a photo.
 // Reading, choosing an answer, opening and closing stay quiet.
 // All rules are in this one file. The scenes know nothing about sounds, so they also work without it.
@@ -26,7 +26,8 @@
     shared: { cheer: [0.1, 0.8, 0.74], click: [1.044, 0.09, 0.03], done: [1.278, 0.8, 0.74], door: [2.222, 0.38, 0.32], end: [2.739, 0.93, 0.87], enginedown: [3.811, 1.6, 1.54], engineup: [5.552, 1.62, 1.56], hangup: [7.313, 0.44, 0.38], heartbeat: [7.893, 1.9, 1.84], helicopter: [9.933, 1.68, 1.62], injection: [11.748, 0.13, 0.07], miss: [12.015, 1.07, 0.6], oops: [13.221, 0.64, 0.58], pickup: [14.004, 0.4, 0.34], pop: [14.544, 0.14, 0.08], radio: [14.826, 0.67, 0.61], rain: [15.639, 1.59, 1.53], ring: [17.372, 1.28, 1.22], siren: [18.796, 2.66, 2.6], turbulence: [21.601, 1.79, 1.73] },
     teacher: { tApple: [0.1, 0.32, 0.26], tBook: [0.565, 0.83, 0.77], tCoin: [1.535, 0.29, 0.23], tCoinBack: [1.968, 0.2, 0.14], tColor: [2.306, 1.16, 1.1], tCut: [3.61, 0.55, 0.49], tDraw: [4.299, 0.64, 0.58], tFlip: [5.083, 0.45, 0.39], tGlobe: [5.676, 1.36, 1.3], tGrow: [7.177, 0.72, 0.66], tHand: [8.042, 0.44, 0.38], tLevel: [8.623, 0.8, 0.74], tLine1: [9.567, 0.46, 0.4], tLine2: [10.162, 0.42, 0.36], tLine3: [10.717, 0.39, 0.33], tLine4: [11.246, 0.35, 0.29], tMarker: [11.736, 0.4, 0.34], tPage: [12.275, 0.83, 0.77], tPin: [13.245, 0.22, 0.16], tPlate: [13.603, 0.41, 0.35], tTip: [14.148, 0.58, 0.52], tWater: [14.866, 1.2, 1.14], tWipe: [16.21, 0.72, 0.66] },
     doctor: { bead: [0.1, 0.57, 0.51], blow: [0.808, 0.91, 0.85], bones: [1.861, 1.36, 1.3], bottle: [3.362, 0.32, 0.26], breathe: [3.819, 1.1, 1.04], bubble: [5.059, 0.16, 0.1], cast: [5.36, 0.58, 0.52], clock: [6.076, 2.09, 2.03], cloth: [8.308, 0.66, 0.6], cotton: [9.106, 0.6, 0.54], crab: [9.847, 0.42, 0.36], 'd-ambulance': [10.411, 2.66, 2.6], 'd-arrive': [13.215, 3.92, 3.86], 'd-baby': [17.273, 1.85, 1.79], dial: [19.267, 0.17, 0.11], feed: [19.578, 0.34, 0.28], feelgood: [20.059, 0.8, 0.74], fingers: [21.003, 0.71, 0.65], fluff: [21.851, 0.55, 0.49], found: [22.545, 0.8, 0.74], knot: [23.489, 0.66, 0.6], label: [24.287, 0.26, 0.2], machine: [24.684, 1.24, 1.18], magnet: [26.065, 0.18, 0.12], mask: [26.387, 0.61, 0.55], ouch: [27.137, 1.36, 1.3], plaster: [28.634, 0.39, 0.33], pour: [29.163, 1.05, 0.99], pourback: [30.357, 1.05, 0.99], power: [31.55, 1.08, 1.02], roll: [32.769, 0.84, 0.78], rope: [33.744, 0.9, 0.84], sticker: [34.786, 0.59, 0.53], 'switch': [35.517, 0.28, 0.22], thermo: [35.937, 1.04, 0.98], tickle: [37.115, 0.43, 0.37], torch: [37.69, 0.37, 0.31], touchdown: [38.198, 0.56, 0.5], water: [38.9, 1.2, 1.14], week: [40.244, 0.47, 0.41], wrap: [40.852, 0.63, 0.57], write: [41.621, 0.82, 0.76] },
-    pilot: { 'p-air': [0.1, 0.85, 0.79], 'p-bags': [1.087, 3.11, 3.05], 'p-belts': [4.333, 1.11, 1.05], 'p-blink': [5.586, 1.09, 1.03], 'p-boarding': [6.82, 1.43, 1.37], 'p-bulb': [8.391, 0.7, 0.64], 'p-car1': [9.229, 1.11, 1.05], 'p-car2': [10.476, 1.21, 1.15], 'p-car3': [11.825, 1.06, 1.0], 'p-check': [13.025, 0.29, 0.23], 'p-cover': [13.455, 1.3, 1.24], 'p-fan': [14.895, 1.11, 1.05], 'p-flaps': [16.142, 0.88, 0.82], 'p-flip': [17.16, 0.59, 0.53], 'p-food': [17.887, 0.96, 0.9], 'p-found': [18.99, 0.8, 0.74], 'p-fuel': [19.933, 2.74, 2.68], 'p-gauge': [22.818, 0.21, 0.15], 'p-knock': [23.17, 0.5, 0.44], 'p-landing': [23.809, 3.06, 3.0], 'p-lost': [27.013, 0.67, 0.61], 'p-marshal': [27.821, 0.49, 0.43], 'p-nope': [28.446, 1.36, 1.3], 'p-paint1': [29.943, 0.78, 0.72], 'p-paint2': [30.865, 0.78, 0.72], 'p-paint3': [31.787, 0.78, 0.72], 'p-paint4': [32.709, 0.78, 0.72], 'p-part': [33.63, 0.79, 0.73], 'p-past-cloud': [34.561, 0.41, 0.35], 'p-photo': [35.114, 0.86, 0.8], 'p-sign': [36.117, 1.26, 1.2], 'p-spray': [37.518, 0.78, 0.72], 'p-steer': [38.44, 1.66, 1.6], 'p-sticker': [40.244, 0.51, 0.45], 'p-storm': [40.893, 1.62, 1.56], 'p-suitcase': [42.658, 0.61, 0.55], 'p-suitcase-off': [43.403, 0.49, 0.43], 'p-switch': [44.036, 0.09, 0.03], 'p-tool': [44.271, 0.23, 0.17], 'p-torch': [44.638, 0.3, 0.24], 'p-walk': [45.079, 0.91, 0.85], 'p-wheels': [46.132, 0.85, 0.79], 'p-wind': [47.124, 1.39, 1.33], 'p-wipers': [48.658, 1.08, 1.02] }
+    pilot: { 'p-air': [0.1, 0.85, 0.79], 'p-bags': [1.087, 3.11, 3.05], 'p-belts': [4.333, 1.11, 1.05], 'p-blink': [5.586, 1.09, 1.03], 'p-boarding': [6.82, 1.43, 1.37], 'p-bulb': [8.391, 0.7, 0.64], 'p-car1': [9.229, 1.11, 1.05], 'p-car2': [10.476, 1.21, 1.15], 'p-car3': [11.825, 1.06, 1.0], 'p-check': [13.025, 0.29, 0.23], 'p-cover': [13.455, 1.3, 1.24], 'p-fan': [14.895, 1.11, 1.05], 'p-flaps': [16.142, 0.88, 0.82], 'p-flip': [17.16, 0.59, 0.53], 'p-food': [17.887, 0.96, 0.9], 'p-found': [18.99, 0.8, 0.74], 'p-fuel': [19.933, 2.74, 2.68], 'p-gauge': [22.818, 0.21, 0.15], 'p-knock': [23.17, 0.5, 0.44], 'p-landing': [23.809, 3.06, 3.0], 'p-lost': [27.013, 0.67, 0.61], 'p-marshal': [27.821, 0.49, 0.43], 'p-nope': [28.446, 1.36, 1.3], 'p-paint1': [29.943, 0.78, 0.72], 'p-paint2': [30.865, 0.78, 0.72], 'p-paint3': [31.787, 0.78, 0.72], 'p-paint4': [32.709, 0.78, 0.72], 'p-part': [33.63, 0.79, 0.73], 'p-past-cloud': [34.561, 0.41, 0.35], 'p-photo': [35.114, 0.86, 0.8], 'p-sign': [36.117, 1.26, 1.2], 'p-spray': [37.518, 0.78, 0.72], 'p-steer': [38.44, 1.66, 1.6], 'p-sticker': [40.244, 0.51, 0.45], 'p-storm': [40.893, 1.62, 1.56], 'p-suitcase': [42.658, 0.61, 0.55], 'p-suitcase-off': [43.403, 0.49, 0.43], 'p-switch': [44.036, 0.09, 0.03], 'p-tool': [44.271, 0.23, 0.17], 'p-torch': [44.638, 0.3, 0.24], 'p-walk': [45.079, 0.91, 0.85], 'p-wheels': [46.132, 0.85, 0.79], 'p-wind': [47.124, 1.39, 1.33], 'p-wipers': [48.658, 1.08, 1.02] },
+    chef: { 'c-low': [0.100, 5.00, 4.94], 'c-high': [5.230, 5.00, 4.94], 'c-stir': [10.360, 1.80, 1.74], 'c-oven': [12.290, 0.74, 0.68], 'c-timer': [13.160, 1.34, 1.28], 'c-bell': [14.630, 2.00, 1.94], 'c-top': [16.760, 0.30, 0.24], 'c-water': [17.190, 2.00, 1.94], 'c-cut': [19.320, 0.42, 0.36], 'c-drop': [19.870, 0.58, 0.52], 'c-put': [20.576, 0.40, 0.34], 'c-pan': [21.101, 3.20, 3.14], 'c-plate': [24.426, 1.70, 1.64], 'c-pour': [26.251, 5.00, 4.94], 'c-tick': [31.381, 6.60, 6.54], 'c-write': [38.111, 0.62, 0.56], 'c-label': [38.861, 0.36, 0.30], 'c-right': [39.351, 0.83, 0.77], 'c-job': [40.307, 0.27, 0.21], 'c-sauce': [40.711, 0.64, 0.58], 'c-veg': [41.481, 0.35, 0.29], 'c-secret': [41.964, 2.60, 2.54], 'c-drive': [44.694, 4.95, 4.89], 'c-paint': [49.778, 2.90, 2.84], 'c-row': [52.808, 0.88, 0.82], 'c-pound': [53.819, 0.50, 0.44], 'c-scrape': [54.449, 0.80, 0.74], 'c-sprinkle': [55.379, 0.70, 0.64], 'c-scoop': [56.209, 0.50, 0.44], 'c-stretch': [56.839, 1.09, 1.03], 'c-roll': [58.062, 1.39, 1.33], 'c-balloon': [59.584, 1.18, 1.12], 'c-chop': [60.895, 0.29, 0.23], 'c-cream': [61.317, 1.80, 1.74], 'c-blend': [63.247, 2.30, 2.24], 'c-ride': [65.677, 2.80, 2.74], 'c-clack': [68.607, 0.31, 0.25], 'c-fold': [69.044, 0.50, 0.44], 'c-dust': [69.674, 1.60, 1.54], 'c-milk': [71.404, 2.00, 1.94], 'c-rollup': [73.534, 0.90, 0.84], 'c-ball': [74.564, 0.45, 0.39], 'c-nuts': [75.144, 0.70, 0.64] }
   };
   var WHERE = {}; Object.keys(CLIPS).forEach(function (g) { Object.keys(CLIPS[g]).forEach(function (n) { WHERE[n] = g; }); });
   function load(g) {
@@ -35,21 +36,52 @@
   // The files are fetched after the first tap: the shared one, and the one for the job that is open
   function fetchAll() {
     if (!box) return; load('shared'); var q = root.document.querySelector('.cq-screen'), t = q ? q.textContent : '';
-    if (/Ms\. Hannah/.test(t)) load('teacher'); if (/Dr\. Samira/.test(t)) load('doctor'); if (/Captain Eva/.test(t)) load('pilot');
+    if (/Ms\. Hannah/.test(t)) load('teacher'); if (/Dr\. Samira/.test(t)) load('doctor'); if (/Captain Eva/.test(t)) load('pilot'); if (/Chef Marco/.test(t)) load('chef');
   }
-  var ringing = null, busyCar = null;
+  var ringing = null, busyCar = null, cooking = null;
+  function calmDown() { if (!cooking) return; var k = cooking, t = box.c.currentTime; cooking = null; try { k.g.gain.setValueAtTime(1, t); k.g.gain.linearRampToValueAtTime(0, t + .06); k.s.stop(t + .07); } catch (e) { /* it is over */ } } // Chef: a new sound ends the old one, so two never play together
+  // Chef: a soft sound in the background for as long as something cooks. what() says which one, or '' when the flame is off or the picture is gone.
+  // The clip is played again and again, and each time it melts into the next one, so there is no gap
+  var BEHIND = { 'c-low': .55, 'c-high': .42, 'c-pan': .5, 'c-pour': .55, 'c-tick': .8, 'c-drive': .32, 'c-cream': .9, 'c-ride': .8, 'c-milk': .8, 'c-paint': .9 }, MELT = 1, bed = null, bedTimer = null;
+  function behind(what) { bedTimer = bedTimer || setInterval(simmer, 120); behind.what = what; simmer(); }
+  function fade(b, secs) { var t = box.c.currentTime; b.live.forEach(function (l) { try { l.g.gain.cancelScheduledValues(t); l.g.gain.setTargetAtTime(0, t, secs / 3); l.s.stop(t + secs * 1.6); } catch (e) { /* it is over */ } }); }
+  function simmer() {
+    var n = '', c; try { n = on && !root.document.hidden && behind.what && behind.what() || ''; } catch (e) { n = ''; }
+    if (!n && !bed) { if (!behind.what || !behind.what()) { clearInterval(bedTimer); bedTimer = null; } return; }
+    if (bed && bed.name !== n) { fade(bed, /pour|tick|drive|paint|row|cream|ride|milk/.test(bed.name) ? .1 : .25); bed = null; } if (!n || !wake()) return;
+    if (!bed) bed = { name: n, live: [], next: 0 }; var mine = bed; box.out.gain.value = level(); if (mine.waits) return; c = CLIPS.chef[n];
+    if (box.c.currentTime < mine.next - .3) return; mine.waits = true;
+    load('chef').then(function (b) { mine.waits = false; if (!b || bed !== mine) return;
+      var t = Math.max(box.c.currentTime + .02, mine.next), s = box.c.createBufferSource(), g = box.c.createGain(), end = t + c[1]; s.buffer = b; s.connect(g); g.connect(box.out);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(BEHIND[n], t + (mine.next ? .7 : .15)); // the clip gets quiet at its end by itself
+      s.start(t, c[0], c[1]); mine.live = mine.live.slice(-1).concat({ s: s, g: g }); mine.next = end - MELT; });
+  }
+  // Chef, ice cream trip: quiet music for as long as the child is in a country. what() says which country, or '' when the child is gone.
+  // Each piece is its own small file (career-italy.mp3 and so on). It gets quieter while a voice reads
+  var MUSIC = .3, band = null, bandTimer = null;
+  function tune(what) { tune.what = what; bandTimer = bandTimer || setInterval(playTune, 250); playTune(); }
+  function playTune() {
+    var n = '', b = band; try { n = on && !root.document.hidden && tune.what && tune.what() || ''; } catch (e) { n = ''; }
+    if (b && b.name !== n) { band = null; if (b.s) { var t = box.c.currentTime; b.g.gain.cancelScheduledValues(t); b.g.gain.setTargetAtTime(0, t, .2); b.s.stop(t + 1.2); } }
+    if (!n) { if (!tune.what || !tune.what.stays || !tune.what.stays()) { clearInterval(bandTimer); bandTimer = null; } return; }
+    if (!wake()) return; if (band) { if (band.s) band.g.gain.setTargetAtTime(MUSIC * level(), box.c.currentTime, .3); return; }
+    var mine = band = { name: n }; load(n).then(function (d) {
+      if (band !== mine) return; if (!d) { setTimeout(function () { if (band === mine) band = null; }, 16000); return; }
+      mine.s = box.c.createBufferSource(); mine.g = box.c.createGain(); mine.s.buffer = d; mine.s.loop = true; mine.g.gain.value = 0; mine.s.connect(mine.g); mine.g.connect(box.c.destination); mine.s.start(); mine.g.gain.setTargetAtTime(MUSIC * level(), box.c.currentTime, .5); });
+  }
   function hush() { if (busyCar) { try { busyCar.stop(); } catch (e) { /* it is over */ } busyCar = null; } }
   function clip(name) {
     var g = WHERE[name], c = CLIPS[g][name], asked = Date.now();
     if (ringing && /^(pickup|hangup)$/.test(name)) { try { ringing.stop(); } catch (e) { /* it is over */ } ringing = null; }
-    load(g).then(function (b) { if (!b || !on || Date.now() - asked > 400) return; var s = box.c.createBufferSource(); s.buffer = b; s.connect(box.out); s.start(0, c[0], c[1]); if (name === 'ring') ringing = s; if (/^p-(bags|fuel|food|steer|landing)$/.test(name)) { hush(); busyCar = s; } });
+    load(g).then(function (b) { if (!b || !on || Date.now() - asked > 400) return; var s = box.c.createBufferSource(); s.buffer = b; calmDown(); if (g === 'chef') { var own = box.c.createGain(); s.connect(own); own.connect(box.out); cooking = { s: s, g: own }; busyUntil = Date.now() + Math.min(1.4, c[1]) * 1000; } else s.connect(box.out); s.start(0, c[0], c[1]); if (name === 'ring') ringing = s; if (/^p-(bags|fuel|food|steer|landing)$/.test(name)) { hush(); busyCar = s; } });
   }
 
   var heard = [];
   // One sound at a time. The same sound can't start again before it is over, so fast tapping stays calm.
-  function play(name) {
+  // anew = start it from the beginning, even if it is still playing
+  function play(name, anew) {
     var s = WHERE[name] && CLIPS[WHERE[name]][name], now = Date.now(); if (!on || !s || root.document.hidden || !wake()) return false;
-    if (last[name] && now - last[name] < Math.max(110, s[2] * 800)) return false;
+    if (!anew && last[name] && now - last[name] < Math.max(110, s[2] * 800)) return false;
     last[name] = now; busyUntil = now + s[2] * 1000; box.out.gain.value = level(); heard.push(name); if (heard.length > 200) heard.shift();
     try { clip(name); } catch (e) { /* a sound must never stop the game */ } return true;
   }
@@ -274,5 +306,5 @@
   function start() { new root.MutationObserver(look).observe(doc.body, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'disabled', 'aria-disabled'] }); look([]); }
   if (doc.body) start(); else doc.addEventListener('DOMContentLoaded', start);
 
-  root.CareerSounds = { play: play, names: Object.keys(WHERE), heard: heard, isOn: function () { return on; } };
+  root.CareerSounds = { play: play, behind: behind, tune: tune, playing: function () { return band && band.s ? band.name : ''; }, calm: calmDown, later: later, names: Object.keys(WHERE), heard: heard, isOn: function () { return on; } };
 })(window);
