@@ -14,8 +14,10 @@
   // ---------------------------------------------------------------
   // THE WORDS
   // start: [who, what they say], one part at a time        after: how the story begins, for each way to do the activity
-  // option: say = the button, then = 'who:face|words', next = the next question, 'again' = the same question once more, or 'end'
+  // option: say = the button, then = 'who:face|words', next = the next question, or 'end'
   //   helped + well: a choice that worked.   hurt + tricky + tip: a choice that hurt somebody, and how much.   show: what changes in the picture
+  //   A choice that hurt somebody never asks the same question again. It leads to its own question (nameFix), about what happened because of it.
+  //   There, two answers help. The third one sounds nice, but it doesn’t help enough, and the story goes on with that.
   // lead: what somebody says before a question      acts: the other jobs that the child does with the hands
   // ---------------------------------------------------------------
   var STORIES = {
@@ -32,18 +34,30 @@
         lead: { belt: 'hostessNia:worried|This is Nia. I’m with the passengers. One person is still standing!', rain: 'copilot:thinking|It’s raining hard now. You steer. What can I do?', fly: 'copilot:smile|The rain is gone. Can I turn off the belts light?' },
         acts: { fly: { type: 'steer', title: 'Fly around the clouds', job: 'Leo tells you where the big clouds are. Turn the wheel away from them.', after: 'copilot:happy|We did it! We flew around the big clouds.' } },
         q: {
-          belt: { ask: 'One person is standing, and it gets bumpy soon. What do you do?', again: 'That person is still standing. What do you do now?', options: [
+          belt: { ask: 'One person is standing, and it gets bumpy soon. What do you do?', options: [
             { say: 'Ask the person to sit down', then: ['hostessNia:happy|They heard you! Now they sit, with a belt on.'], next: 'rain', show: 'rain', helped: 8, well: 'You saw that one person was still standing, and you asked them to sit. So nobody fell.' },
-            { say: 'Ask Nia to help that person', then: ['hostessNia:happy|I helped them. Now everyone is sitting!'], next: 'rain', show: 'rain', helped: 7, well: 'You gave the job to Nia, because she was close by. So it was fast.' },
-            { say: 'Fly into the rain right now', then: ['copilot:worried|Oh no! The plane shook. That person almost fell!'], next: 'again', hurt: 9, tricky: 'You flew on while one person was standing. That person almost fell.', tip: 'First check that everyone is ready. Then go.' }] },
-          rain: { ask: 'Leo wants to help you. What do you say?', again: 'Leo still wants to help. What do you say now?', options: [
+            { say: 'Ask Nia to help that person', then: ['hostessNia:happy|I helped them. Now everyone is sitting!'], next: 'rain', show: 'rain', helped: 7, well: 'You asked Nia to help the person who was standing, because Nia was close by.' },
+            { say: 'Fly into the rain right now', then: ['copilot:worried|Oh no! The plane shook. That person almost fell!'], next: 'beltFix', show: 'rain', hurt: 9, tricky: 'One person was still standing, and almost fell.', tip: 'Check first that everyone is ready.' }] },
+          beltFix: { ask: 'The plane is shaking, and one person is still standing. What do you do now?', options: [
+            { say: 'Say sorry, and ask them to sit', then: ['hostessNia:happy|They sat down right away! And now they have a belt on.'], next: 'rain', helped: 7, well: 'You said sorry, and you helped that person sit down. Then everyone was safe.' },
+            { say: 'Ask the people next to them to help', then: ['hostessNia:happy|They helped, and now everyone is sitting!'], next: 'rain', helped: 8, well: 'One person was still standing, so you asked the people nearby to help.' },
+            { say: 'Tell them to hold on tight', then: ['hostessNia:worried|They held on, but their arms got so tired! Now they’re sitting down.'], next: 'rain', hurt: 3, tricky: 'Holding on is hard when the plane shakes.', tip: 'Everyone needs a seat and a belt.' } ] },
+          rain: { ask: 'Leo wants to help you. What do you say?', options: [
             { say: 'Please look for clouds for me', then: ['copilot:happy|Okay! I’ll tell you where they are.'], next: 'fly', helped: 8, well: 'You gave Leo a real job. So you could steer, and Leo looked for clouds.' },
             { say: 'Tell everyone it’s only rain', then: ['copilot:happy|I told them. Now they’re calm. And I’ll look for clouds!'], next: 'fly', helped: 8, well: 'You asked Leo to talk to everyone. So they were calm, and you could steer.' },
-            { say: 'Nothing. I can do it alone', then: ['copilot:sad|But I’m a pilot too. I can help you!'], next: 'again', hurt: 5, tricky: 'You wanted to do everything alone. Leo had nothing to do, and you had too much.', tip: 'Give the other person a job too. Two people see more than one.' }] },
-          fly: { ask: 'Leo wants to turn off the belts light. What do you do first?', again: 'The light is on again. What do you do first now?', options: [
+            { say: 'Nothing. I can do it alone', then: ['copilot:sad|Okay. Then I’ll just sit here.', 'teacher:worried|Oh no, a dark cloud! You didn’t see it, and now we’re shaking.'], next: 'rainFix', hurt: 5, tricky: 'You had too much to do, and Leo had nothing to do.', tip: 'Give the other person a job too.' }] },
+          rainFix: { ask: 'The plane is shaking, and Leo is sad. What do you do now?', options: [
+            { say: 'Ask Leo to look for clouds', then: ['copilot:happy|Yes! I’ll tell you where they are.'], next: 'fly', helped: 8, well: 'You asked Leo for help. Now Leo looks for clouds, and you can steer.' },
+            { say: 'Say sorry. We’re a team!', then: ['copilot:smile|Yes, we are! I’ll look for clouds for you.'], next: 'fly', helped: 7, well: 'You said sorry to Leo. Then you were a team again.' },
+            { say: 'Tell Leo to cheer up', then: ['copilot:sad|I’ll try. But I’d feel better if I could help you.'], next: 'fly', hurt: 3, tricky: 'Leo was still sad, because he wanted to help you.', tip: 'Do something together with a friend who is sad.' } ] },
+          fly: { ask: 'Leo wants to turn off the belts light. What do you do first?', options: [
             { say: 'Look for more clouds', then: ['copilot:smile|I see no more clouds. Now I turn it off.'], next: 'end', show: 'belts-off', helped: 7, well: 'You checked the sky first. Then you knew that it was safe.' },
-            { say: 'Tell Leo to turn it off now', then: ['copilot:surprised|Oops! One more bump! I turned the light on again.'], next: 'again', hurt: 6, tricky: 'The belts light went off too soon. Then there was one more bump.', tip: 'Look one more time before you say that it’s over.' },
-            { say: 'Wait until nothing shakes', then: ['copilot:smile|It’s calm now. So I turn it off.'], next: 'end', show: 'belts-off', helped: 7, well: 'You waited until the plane was calm. Then you knew that it was safe.' }] }
+            { say: 'Tell Leo to turn it off now', then: ['copilot:surprised|Oops! One more bump! And some people were already standing.'], next: 'flyFix', show: 'belts-off', hurt: 6, tricky: 'The belts light went off too soon. Then there was one more bump.', tip: 'Look at the sky once more before you turn off the light.' },
+            { say: 'Wait until nothing shakes', then: ['copilot:smile|It’s calm now. So I turn it off.'], next: 'end', show: 'belts-off', helped: 7, well: 'You waited until the plane was calm. Then you knew that it was safe.' }] },
+          flyFix: { ask: 'Some people are standing, and it shook again. What do you do now?', options: [
+            { say: 'Turn the belts light on again', then: ['copilot:smile|Everyone sat down again. We waited, and now it’s calm. So I turned it off.'], next: 'end', helped: 8, well: 'You turned the belts light on again. So everyone was sitting until it was calm.' },
+            { say: 'Ask Nia if everyone is okay', then: ['hostessNia:smile|Yes, everyone is okay! They all sat down again. And now it’s calm.'], next: 'end', helped: 7, well: 'You asked about the people first. Nia helped them, and everyone was okay.' },
+            { say: 'Say that it was only one bump', then: ['hostessNia:worried|But then there was one more, and some juice got spilled! Now everyone is sitting.'], next: 'end', hurt: 3, tricky: 'You didn’t know if there were more bumps, and there was one more.', tip: 'Look first, and then tell people.' } ] }
         }
       },
       '9-10': {
@@ -58,18 +72,30 @@
         lead: { ready: 'control:thinking|It’s Omar. Three more planes are on their way to the bumpy air. What do I tell them, Captain?', photo: 'copilot:happy|Captain, look! I took a photo of a cloud that looks like a fish!' },
         acts: { ready: { type: 'level', title: 'Hold the plane steady', job: 'The wind pushes the plane. Turn the wheel until the ball is in the green part, and hold it.', after: 'copilot:happy|You held it steady, Captain! It only shakes a little now.' } },
         q: {
-          way: { ask: 'We’ll be in the bumpy air in 10 minutes. What do you do?', again: 'Captain Amira is still in the bumpy air. Which way do you go?', options: [
-            { say: 'Fly higher, over the bumpy air', then: ['control:smile|It’s Omar again. Yes, you can fly higher. There’s no other plane in your way.'], next: 'ready', show: 'is-high', helped: 8, well: 'You asked the others first, and then you flew over the bumpy air. That was a safe choice.' },
+          way: { ask: 'We’ll be in the bumpy air in 10 minutes. What do you do?', options: [
+            { say: 'Fly higher, over the bumpy air', then: ['control:smile|It’s Omar again. Yes, you can fly higher. There’s no other plane in your way.'], next: 'ready', show: 'is-high', helped: 8, well: 'You asked the other pilots first, and then you flew over the bumpy air. That was a safe choice.' },
             { say: 'Fly around it, even if it takes longer', then: ['control:smile|It’s Omar again. Yes, you can fly around it. There’s no other plane in your way.'], next: 'ready', show: 'is-around', helped: 8, well: 'You flew around the bumpy air. It took longer, but it was safe.' },
-            { say: 'Fly straight ahead, because it’s faster', then: ['copilot:worried|But Captain Amira’s whole plane is shaking! Do we want that too?'], next: 'again', hurt: 8, tricky: 'You wanted to fly straight into the bumpy air, and you already knew how much it shakes there.', tip: 'Use what other people told you. The fast way isn’t always the safe way.' }] },
-          ready: { ask: 'Three planes are behind you. What do you tell Omar?', again: 'The other planes still don’t know enough. What do you tell Omar now?', options: [
-            { say: 'It shakes a lot there. It’s calm higher up.', then: ['control:smile|Thank you! Then they can fly higher from the start.'], next: 'photo', helped: 9, well: 'You told Omar how bad it was, and where it was calm. So three other planes had a better flight.' },
-            { say: 'It’s fine now. They can just come.', then: ['control:worried|The first one is in there now, and everything shakes! Why did nobody tell them?'], next: 'again', hurt: 7, tricky: 'You only talked about your own plane. The next pilots didn’t know what was ahead of them.', tip: 'When you know about a problem, tell the people who come after you.' },
-            { say: 'Ask Captain Amira. She was in the middle of it.', then: ['control:smile|Good idea. She knows how bad it is. I’ll call her right away.'], next: 'photo', helped: 7, well: 'You sent Omar to the person who knew the most. So he could tell the other planes.' }] },
-          photo: { ask: 'You’re steering, and it still shakes a little. What do you tell Leo?', again: 'You still have to steer. What do you tell Leo?', options: [
+            { say: 'Fly straight ahead, because it’s faster', then: ['copilot:worried|It’s starting to shake, Captain! And it goes on like this for 50 kilometers.'], next: 'wayFix', hurt: 8, tricky: 'The fast way goes right through the bumpy air.', tip: 'Take the calm way, even if it takes longer.' }] },
+          wayFix: { ask: 'It’s already shaking, and it gets worse ahead. What do you do now?', options: [
+            { say: 'Ask Omar if we can still fly higher', then: ['control:smile|It’s Omar. Yes, you can! There’s no other plane in your way.'], next: 'ready', show: 'is-high', helped: 8, well: 'The plane was shaking, so you changed your plan and asked if you can fly higher.' },
+            { say: 'Ask Omar if we can still fly around it', then: ['control:smile|It’s Omar. Yes, you can! There’s no other plane in your way.'], next: 'ready', show: 'is-around', helped: 8, well: 'You changed your plan and flew around the bumpy air, even if it took longer.' },
+            { say: 'Keep going, but fly slowly', then: ['copilot:worried|It shook the whole way, Captain. Some passengers feel sick now.'], next: 'ready', show: 'is-high', hurt: 3, tricky: 'Flying slowly helped a little, but the bumpy air went on and on.', tip: 'When a plan doesn’t work, change it early.' } ] },
+          ready: { ask: 'Three planes are behind you. What do you tell Omar?', options: [
+            { say: 'It shakes a lot there. It’s calm higher up.', then: ['control:smile|Thank you! Then they can fly higher from the start.'], next: 'photo', helped: 9, well: 'You told Omar where the air was bumpy, and where it was calm. So three other planes had a better flight.' },
+            { say: 'It’s fine now. They can just come.', then: ['control:worried|The first one is in there now, and everything shakes! Why did nobody tell them?'], next: 'readyFix', hurt: 7, tricky: 'The next pilots didn’t know about the bumpy air.', tip: 'Tell the people who come after you.' },
+            { say: 'Ask Captain Amira. She was in the middle of it.', then: ['control:smile|Good idea. She knows how bad it is. I’ll call her right away.'], next: 'photo', helped: 7, well: 'You told Omar to ask Captain Amira, because she knew the most about the bumpy air.' }] },
+          readyFix: { ask: 'Two more planes are almost there. What do you tell Omar now?', options: [
+            { say: 'I was wrong. It’s calm higher up.', then: ['control:smile|Thank you for telling me! Now they can all fly higher.'], next: 'photo', helped: 8, well: 'You told Omar quickly that you were wrong about the bumpy air. So the other planes could still fly higher.' },
+            { say: 'Please warn the other two right away.', then: ['control:smile|I’m calling them now. They still have time to fly higher.'], next: 'photo', helped: 8, well: 'You asked Omar to warn the other two planes. So they had time to fly higher.' },
+            { say: 'They’ll feel it, and then they’ll fly higher.', then: ['control:worried|They did feel it, Captain. But then it was too late, and people got scared.'], next: 'photo', hurt: 3, tricky: 'The other pilots found out too late.', tip: 'Tell people about a problem before they get there.' } ] },
+          photo: { ask: 'You’re steering, and it still shakes a little. What do you tell Leo?', options: [
             { say: 'Show me after the bumpy part.', then: ['copilot:smile|Okay! First we fly. Then I’ll show you.'], next: 'end', show: 'level', helped: 7, well: 'You kept your eyes on the sky, and Leo could still show you the photo later.' },
-            { say: 'Keep it for me, and look for clouds.', then: ['copilot:smile|Okay! I’m looking. We’re almost through it.'], next: 'end', show: 'level', helped: 8, well: 'You kept looking ahead, and you gave Leo something to do that helped you both.' },
-            { say: 'Wow, show me right now!', then: ['copilot:worried|Careful, Captain! We’re leaning to the left!'], next: 'again', show: 'lean', hurt: 6, tricky: 'You looked at a photo while you had to steer. The plane started to lean.', tip: 'Finish the important thing first. The fun thing can wait a few minutes.' }] }
+            { say: 'Keep it for me, and look for clouds.', then: ['copilot:smile|Okay! I’m looking. We’re almost through it.'], next: 'end', show: 'level', helped: 8, well: 'You kept steering, and you asked Leo to look for clouds. That helped you both.' },
+            { say: 'Wow, show me right now!', then: ['copilot:worried|Careful, Captain! We’re leaning to the left!'], next: 'photoFix', show: 'lean', hurt: 6, tricky: 'You looked at a photo while you were steering, and the plane leaned.', tip: 'Finish the important thing first.' }] },
+          photoFix: { ask: 'The plane is leaning, and Leo is still holding the photo. What do you do?', options: [
+            { say: 'Steer first, and forget about the photo', then: ['copilot:smile|Now we’re level again. The photo can wait!'], next: 'end', show: 'level', helped: 8, well: 'You went on steering and forgot about the photo. A photo can wait, but steering can’t.' },
+            { say: 'Ask Leo to help you steer', then: ['copilot:smile|I’m helping. Look, we’re level again! I’ll show you the photo later.'], next: 'end', show: 'level', helped: 7, well: 'You asked Leo to help you steer. Together, you got the plane level again.' },
+            { say: 'Take one quick look, and then steer', then: ['copilot:surprised|Whoa, now we’re leaning even more! I’ll put the photo away. Please steer!'], next: 'end', show: 'level', hurt: 3, tricky: 'One quick look was enough to make the plane lean more.', tip: 'Some jobs need your eyes all the time.' } ] }
         }
       },
       '11-12': {
@@ -83,24 +109,40 @@
         close: 'teacher:proud|It wasn’t the landing we planned, but everyone is safe.',
         more: 'Before you start with a plan, think about what you’ll do if it doesn’t work.',
         lead: { waited: 'copilot:worried|We’ve waited for 25 minutes, and the fog is still here. We can only wait for 5 more minutes.', tell: 'controlTheo:thinking|This is Theo at the airport on Sunny Island. Many families are waiting here for your passengers. One family waits for the singer of their wedding tonight.', ahead: 'copilot:smile|We’ll be in Green Bay in 20 minutes. From there, it’s 2 hours by bus.' },
-        acts: { land: { type: 'land', sky: 'day', title: 'Land in Green Bay', job: 'Land the plane, step by step. Captain Eva tells you what to do.', after: 'copilot:happy|We’re on the ground, and everyone is okay.' } },
+        acts: { land: { type: 'land', sky: 'day', title: 'Land in Green Bay', job: 'Let’s land the plane, step by step.', after: 'copilot:happy|We’re on the ground, and everyone is okay.' } },
         q: {
-          plan: { ask: 'You can wait for 30 minutes, or fly to Green Bay. What do you do?', again: 'Landing here isn’t safe. What do you do instead?', options: [
-            { say: 'Wait here, and hope that the fog goes away', then: ['control:smile|Okay, Captain. Fly in circles. I’ll call you if anything changes.'], next: 'waited', helped: 5, well: 'You gave Sunny Island a chance, and you knew how long you could wait.' },
-            { say: 'Fly to Green Bay now, while there’s lots of fuel', then: ['control:smile|Okay, Captain. I’ll tell Green Bay that you’re coming.'], next: 'tell', helped: 7, well: 'You chose the safe airport early. It cost everyone time, but you never had to worry about fuel.' },
-            { say: 'Land here anyway, but very slowly', then: ['copilot:worried|I can’t see the ground, Captain. That’s not safe, not even slowly.'], next: 'again', hurt: 9, tricky: 'You wanted to land without seeing the runway. Leo had to stop you.', tip: 'If one choice isn’t safe, take it away first. Then choose from what is left.' }] },
-          waited: { ask: 'You can’t wait much longer. What do you do?', again: 'The fog is still here, and there’s less fuel now. What do you do?', options: [
-            { say: 'Stop waiting and fly to Green Bay', then: ['copilot:smile|Okay. We have enough fuel to get there.'], next: 'tell', helped: 8, well: 'You waited, saw that it didn’t work, and changed your plan in time.' },
-            { say: 'Wait for 15 more minutes', then: ['copilot:worried|Then we don’t have enough fuel for Green Bay. 30 minutes was the most.'], next: 'again', hurt: 8, tricky: 'You wanted to wait longer than your fuel allowed. Then you couldn’t have reached Green Bay.', tip: 'Decide how long you’ll wait before you start. When the time is over, change your plan.' },
-            { say: 'Ask Omar how the fog looks now', then: ['control:sad|It’s even thicker now, Captain. I’m sorry.'], next: 'again' }] },
-          tell: { ask: 'The families don’t know anything yet. What do you tell Theo?', again: 'The families still want to know what’s going on. What do you tell Theo?', options: [
-            { say: 'We land in Green Bay. Then it’s 2 hours by bus.', then: ['controlTheo:thinking|The wedding family is sad. But now they know when she’ll be here, and they can eat first and sing later.'], next: 'ahead', helped: 8, well: 'You told the families the bad news early. They were sad, but they could still change their plans.' },
+          plan: { ask: 'You can wait for 30 minutes, or fly to Green Bay. What do you do?', options: [
+            { say: 'Wait here, and hope that the fog goes away', then: ['control:smile|Okay, Captain. Fly in circles. I’ll call you if anything changes.'], next: 'waited', helped: 5, well: 'You waited for the fog to go away, and you knew how long you could wait.' },
+            { say: 'Fly to Green Bay now, while there’s lots of fuel', then: ['control:smile|Okay, Captain. I’ll tell Green Bay that you’re coming.'], next: 'tell', helped: 7, well: 'You flew to Green Bay early. That took longer, but there was enough fuel.' },
+            { say: 'Land here anyway, but very slowly', then: ['copilot:worried|I want to get ready to land, but I still can’t see the runway, Captain!'], next: 'planFix', hurt: 9, tricky: 'Nobody could see the runway, so it wasn’t safe to land.', tip: 'If a place isn’t safe, look for another one.' }] },
+          planFix: { ask: 'Nobody can see the runway, and you have to decide now. What do you do?', options: [
+            { say: 'Don’t land here. Fly to Green Bay', then: ['control:smile|Good decision, Captain. I’ll tell Green Bay that you’re coming.'], next: 'tell', helped: 9, well: 'You couldn’t see the runway, so you didn’t land. It’s hard to change your mind, but you did it in time.' },
+            { say: 'Don’t land yet. Wait for a while', then: ['control:smile|Okay, Captain. Fly in circles. I’ll call you if anything changes.'], next: 'waited', helped: 8, well: 'You couldn’t see the runway, so you didn’t land. That was much safer.' },
+            { say: 'Fly lower, to see the runway better', then: ['copilot:worried|Still only fog, and now we’re very low!', 'control:worried|Go up again, Captain! You can land in Green Bay.'], next: 'tell', hurt: 3, tricky: 'Close to the ground, it’s even more dangerous when you can’t see.', tip: 'Stop the landing first. Then look for another way.' } ] },
+          waited: { ask: 'You can’t wait much longer. What do you do?', options: [
+            { say: 'Stop waiting and fly to Green Bay', then: ['copilot:smile|Okay. We have enough fuel to get there.'], next: 'tell', helped: 8, well: 'The fog stayed, so you stopped waiting and flew to Green Bay in time.' },
+            { say: 'Wait for 15 more minutes', then: ['copilot:worried|After 30 minutes, we can’t get to Green Bay anymore! And now two more minutes are gone.'], next: 'waitedFix', hurt: 8, tricky: 'With too much waiting, there isn’t enough fuel to get to Green Bay.', tip: 'Decide how long you can wait before you start.' },
+            { say: 'Ask Omar how the fog looks now', then: ['control:sad|It’s even thicker now, Captain. I’m sorry.'], next: 'waitedFix' }] },
+          waitedFix: { ask: 'You have three minutes left, and the fog is still here. What do you do?', options: [
+            { say: 'Fly to Green Bay right now', then: ['copilot:smile|Okay! We still have enough fuel to get there.'], next: 'tell', helped: 8, well: 'You left for Green Bay while there was still time. So the plane had enough fuel.' },
+            { say: 'Ask Leo about the fuel, and then leave', then: ['copilot:smile|It’s enough if we go now. So let’s fly to Green Bay!'], next: 'tell', helped: 8, well: 'You asked about the fuel first, and then you left quickly.' },
+            { say: 'Wait just two more minutes here', then: ['copilot:worried|It’s still here! Now we have just enough fuel for Green Bay, and nothing extra.'], next: 'tell', hurt: 3, tricky: 'The fog stayed, and there was no extra fuel anymore.', tip: 'Decide before the last minute.' } ] },
+          tell: { ask: 'The families don’t know anything yet. What do you tell Theo?', options: [
+            { say: 'We land in Green Bay. Then it’s 2 hours by bus.', then: ['controlTheo:thinking|The wedding family is sad. But now they know when she’ll be here, and they can eat first and sing later.'], next: 'ahead', helped: 8, well: 'You told the families early that you land in Green Bay. So they could still change their plans.' },
             { say: 'We land in Green Bay. I’ll tell you more on the ground.', then: ['controlTheo:thinking|Okay. But they keep asking me how late it will be, and I don’t know what to say.'], next: 'ahead', helped: 4, well: 'You told the families where you would land, before they started to guess.' },
-            { say: 'Nothing yet. They’ll only get upset.', then: ['controlTheo:worried|They see that no plane has landed. Now they’re guessing, and they’re getting scared.'], next: 'again', hurt: 7, tricky: 'You wanted to keep the bad news to yourself. The families saw that no plane had landed, and got scared.', tip: 'Tell people bad news early. Then they have time to do something about it.' }] },
-          ahead: { ask: 'What do you get ready before we land?', again: 'We land soon, and nothing is ready in Green Bay. What do you do?', options: [
+            { say: 'Nothing yet. They’ll only get upset.', then: ['controlTheo:worried|They see that no plane has landed. Now they’re guessing, and they’re getting scared.'], next: 'tellFix', hurt: 7, tricky: 'The families saw that no plane had landed, and they got scared.', tip: 'Tell people bad news early.' }] },
+          tellFix: { ask: 'The families are scared, because nobody tells them anything. What do you tell Theo?', options: [
+            { say: 'Everyone is safe. We land in Green Bay.', then: ['controlTheo:smile|They’re so glad to hear that! Now they want to know how you’ll all get here.'], next: 'ahead', helped: 8, well: 'You told the families the most important thing first: everyone is safe.' },
+            { say: 'I’m sorry. It’s 2 hours by bus from Green Bay.', then: ['controlTheo:thinking|Some of them are upset that they had to wait for the news. But now they can plan.'], next: 'ahead', helped: 7, well: 'You said sorry, and you told the families about the 2 hours by bus. So they could plan again.' },
+            { say: 'Tell them that they don’t have to worry.', then: ['controlTheo:worried|I told them. But they’re still asking where the plane is.'], next: 'ahead', hurt: 3, tricky: 'The families still didn’t know where the plane was.', tip: 'Give people facts. That helps more than “don’t worry.”' } ] },
+          ahead: { ask: 'What do you get ready before we land?', options: [
             { say: 'Ask Omar to order the buses now', then: ['control:smile|Good idea. The buses will be there when you land.'], next: 'land', helped: 7, well: 'You asked for the buses before you landed, so nobody had to wait for them.' },
             { say: 'Find out who needs to get there first', then: ['copilot:smile|The singer and two others are in a hurry. I’ll ask Omar for buses, and they get on the first one.'], next: 'land', helped: 7, well: 'You found out who was in a hurry before you landed. So the first bus helped the right people.' },
-            { say: 'Nothing. We’ll see when we get there', then: ['control:thinking|Then everyone has to wait there, Captain. The buses need 20 minutes to get to the airport.'], next: 'again', hurt: 4, tricky: 'You didn’t want to get anything ready. Then everyone would have waited even longer.', tip: 'When you know what comes next, start with it now.' }] }
+            { say: 'Nothing. We’ll see when we get there', then: ['control:worried|Ten minutes are over, Captain, and nobody has ordered a bus! Buses need 20 minutes, and you land in 10.'], next: 'aheadFix', hurt: 4, tricky: 'Nobody had ordered the buses, so your passengers had to wait.', tip: 'Order the buses before you land.' }] },
+          aheadFix: { ask: 'You land in 10 minutes, and nobody will pick you up. What do you do?', options: [
+            { say: 'Order the buses, and tell everyone about it', then: ['control:smile|They’re on their way! Your passengers have to wait a bit, but they know why.'], next: 'land', helped: 7, well: 'You still ordered the buses, and you told the passengers why they had to wait.' },
+            { say: 'Order them, and ask who is in a hurry', then: ['copilot:smile|The singer and two others are in a hurry. They get on the first bus that comes.'], next: 'land', helped: 8, well: 'You ordered the buses, and you thought of the people who were in a hurry.' },
+            { say: 'Ask everyone to take a taxi', then: ['control:worried|There are only three taxis in Green Bay, Captain. Most people will wait a long time.'], next: 'land', hurt: 3, tricky: 'Three taxis weren’t enough for a whole plane.', tip: 'Think about how many people need help.' } ] }
  }
       }
     },
@@ -117,18 +159,30 @@
         lead: { lights: 'mechanic:smile|I fixed everything. Do you want to get in now?' },
         acts: { lights: { type: 'bulbs', title: 'Check the lights', job: 'Turn on the lights. Is one of them dark? Then find the right bulb.', after: 'mechanic:happy|Now all the lights work. Other planes can see us from far away!' } },
         q: {
-          door: { ask: 'The small door on the plane is open. What do you do?', again: 'The small door is still open. What do you do now?', options: [
+          door: { ask: 'The small door on the plane is open. What do you do?', options: [
             { say: 'Ask Rosa to close it', then: ['mechanic:happy|Click! It’s closed. And I took off the red cover too.'], next: 'crack', show: 'door cover', helped: 7, well: 'You saw the small open door and asked Rosa to help. Now it can’t break when you fly.' },
-            { say: 'Leave it. It’s only a small door', then: ['mechanic:worried|Oh no! The wind can break it when we fly.'], next: 'again', hurt: 7, tricky: 'You wanted to leave the small door open. The wind can break it.', tip: 'Tell someone about small things too. Small things can get big.' },
+            { say: 'Leave it. It’s only a small door', then: ['mechanic:worried|Oh no, I bumped into it! Now the little door is stuck.'], next: 'doorFix', hurt: 7, tricky: 'The small door stayed open, and Rosa bumped into it.', tip: 'Tell someone about small problems too.' },
             { say: 'Show Rosa where it is', then: ['mechanic:happy|There it is! Click! And I took off the red cover too.'], next: 'crack', show: 'door cover', helped: 7, well: 'You saw the small open door and showed it to Rosa. Now it can’t break when you fly.' }] },
-          crack: { ask: 'One engine has a crack. You can’t fix that. What do you do?', again: 'The engine still has a crack. What do you do now?', options: [
-            { say: 'Put some tape on it', then: ['mechanic:worried|Stop! Tape is not strong enough for a plane.'], next: 'again', hurt: 8, tricky: 'You wanted to fix the engine with tape. Tape is not strong enough.', tip: 'If you don’t know how, ask someone who does.' },
+          doorFix: { ask: 'The little door is open, and now it’s stuck. What do you do?', options: [
+            { say: 'Say sorry, and help Rosa close it', then: ['mechanic:happy|You push, and I turn. Click! It’s closed. And I took off the red cover too.'], next: 'crack', show: 'door cover', helped: 7, well: 'You said sorry, and you helped Rosa. Together, you closed the little door.' },
+            { say: 'Ask Rosa what we need', then: ['mechanic:happy|Just a little oil! Click! It’s closed. And I took off the red cover too.'], next: 'crack', show: 'door cover', helped: 8, well: 'You asked Rosa, because she knows how a plane works. Then it was easy to close the little door.' },
+            { say: 'Push it as hard as you can', then: ['mechanic:worried|It’s closed. But look, now the paint is scratched!'], next: 'crack', show: 'door cover', hurt: 3, tricky: 'The little door closed, but pushing so hard scratched it.', tip: 'When something is stuck, go slowly.' } ] },
+          crack: { ask: 'One engine has a crack. You can’t fix that. What do you do?', options: [
+            { say: 'Put some tape on it', then: ['mechanic:worried|I turned on the engine for a test. The tape came off right away!'], next: 'crackFix', hurt: 8, tricky: 'Tape isn’t strong enough to fix an engine.', tip: 'Ask someone who knows how to fix it.' },
             { say: 'Ask Rosa if she can fix it', then: ['mechanic:happy|Yes, I can! I put on a new part. Look!'], next: 'lights', show: 'dent +tools', helped: 8, well: 'You didn’t know how to fix the engine, so you asked Rosa. She knew how.' },
             { say: 'Don’t fly until it’s fixed', then: ['mechanic:happy|Good! Then I have time. I put on a new part. Look!'], next: 'lights', show: 'dent +tools', helped: 8, well: 'You didn’t fly with a crack in the engine. So Rosa could fix it first.' }] },
-          lights: { ask: 'What do you do before you get in?', again: 'What do you do first?', options: [
-            { say: 'Look at the plane one more time', then: ['mechanic:happy|Good idea! I’ll put my tools away. Now everything is okay.'], next: 'end', show: 'tools', helped: 7, well: 'You checked again before you got in. Then you were sure that it was okay.' },
-            { say: 'Ask Rosa if we forgot something', then: ['mechanic:happy|Oh yes, my tools! I’ll put them away. Now you can fly!'], next: 'end', show: 'tools', helped: 7, well: 'You asked Rosa one more time. Then nothing was left under the plane.' },
-            { say: 'Get in quickly and fly', then: ['mechanic:surprised|Wait! We didn’t look under the plane yet!'], next: 'again', hurt: 5, tricky: 'You wanted to fly right away. But Rosa’s tools were still under the plane.', tip: 'Stop and look one more time before you go.' }] }
+          crackFix: { ask: 'The tape came off, and the crack is still there. What do you do now?', options: [
+            { say: 'Ask Rosa for a new part', then: ['mechanic:happy|I have one here! I put it on. Look!'], next: 'lights', show: 'dent +tools', helped: 8, well: 'Tape wasn’t strong enough for the engine. So you asked Rosa for a new part.' },
+            { say: 'Give Rosa time to fix it well', then: ['mechanic:happy|Thank you! Then I can put on a new part. Look!'], next: 'lights', show: 'dent +tools', helped: 8, well: 'You gave Rosa time. So she could fix the engine well.' },
+            { say: 'Put on much stronger tape', then: ['mechanic:worried|That came off too, and we lost a lot of time. Now I’m putting in a new part.'], next: 'lights', show: 'dent +tools', hurt: 3, tricky: 'Even strong tape can’t hold on an engine.', tip: 'When something doesn’t work, try something different.' } ] },
+          lights: { ask: 'What do you do before you get in?', options: [
+            { say: 'Look at the plane one more time', then: ['mechanic:happy|Good idea! I’ll put my tools away. Now everything is okay.'], next: 'end', show: 'tools', helped: 7, well: 'You looked at the plane again before you got in. Then you were sure that it was okay.' },
+            { say: 'Ask Rosa if we forgot something', then: ['mechanic:happy|Oh yes, my tools! I’ll put them away. Now you can fly!'], next: 'end', show: 'tools', helped: 7, well: 'You asked Rosa if you forgot something. Then nothing was left under the plane.' },
+            { say: 'Get in quickly and fly', then: ['mechanic:surprised|Stop, Captain! My tools are still here!'], next: 'lightsFix', hurt: 5, tricky: 'You wanted to go, but Rosa’s tools were still under the plane.', tip: 'Look one more time before you go.' }] },
+          lightsFix: { ask: 'You almost left too early. What do you do now?', options: [
+            { say: 'Walk around the plane and look', then: ['mechanic:happy|I put my tools away, and you looked at the plane. Now everything is okay!'], next: 'end', show: 'tools', helped: 8, well: 'You walked around the plane one more time. Now you know that everything is okay.' },
+            { say: 'Help Rosa put the tools away', then: ['mechanic:happy|Thank you! All the tools are back. Now you can fly!'], next: 'end', show: 'tools', helped: 7, well: 'You helped Rosa put the tools away. So nothing was left next to the plane.' },
+            { say: 'Ask Rosa to get them quickly', then: ['mechanic:worried|I ran so fast that I dropped one on my foot. Ouch! But now I have them all.'], next: 'end', show: 'tools', hurt: 3, tricky: 'Rosa had to run, and then she got hurt.', tip: 'Take your time before you fly.' } ] }
         }
       },
       '9-10': {
@@ -140,21 +194,33 @@
         first: 'say',
         close: 'teacher:proud|The tires are good, and the plane is safe. Well done, Captain!',
         more: 'If something looks wrong to you, say it, even if someone else is sure that it’s fine.',
-        lead: { say: 'mechanic:smile|All the tires are fine, right? Then I’ll put my tools away.', wait: 'mechanic:thinking|You’re right, they need air. And I have to find out why. That takes 20 minutes.', fill: 'mechanic:thinking|A small cap on the tire was loose, so the air came out. I didn’t see that this morning.' },
+        lead: { say: 'mechanic:smile|All the tires are fine, right? Then I’ll put my tools away.', wait: 'mechanic:thinking|These tires need air. And I have to find out why they lost it. That takes 20 minutes.', fill: 'mechanic:thinking|A small cap on the tire was loose, so the air came out. I didn’t see that this morning.' },
         acts: { fill: { type: 'fill', title: 'Fill the tires', job: 'Pump air into the tires until the needle is in the green part.', after: 'mechanic:happy|The needle is green! They have enough air now.' } },
         q: {
-          say: { ask: 'One needle is red, but Rosa thinks that all the tires are fine. What do you say?', again: 'Rosa still doesn’t know about the red needle. What do you say?', options: [
+          say: { ask: 'One needle is red, but Rosa thinks that all the tires are fine. What do you say?', options: [
             { say: 'Can you look at this needle with me?', then: ['mechanic:surprised|Oh, it’s red! This morning it was green.'], next: 'wait', helped: 8, well: 'You showed Rosa the red needle, even though she was sure. So she could see it herself.' },
             { say: 'The tires on the right need more air.', then: ['mechanic:surprised|Really? Oh, you’re right. The needle is red!'], next: 'wait', helped: 8, well: 'You told Rosa clearly which tires needed air, even though she was sure that they were fine.' },
-            { say: 'Okay, you know more about tires than I do.', then: ['mechanic:smile|Great! Then you can go.', 'teacher:worried|But the needle is still red, Captain.'], next: 'again', hurt: 8, tricky: 'You saw the red needle, but you didn’t tell Rosa. The plane almost left with too little air in the tires.', tip: 'Say what you saw. The other person can only help when they know about it.' }] },
-          wait: { ask: 'The passengers are waiting, and Rosa needs 20 minutes. What do you do?', again: 'Rosa still needs 20 minutes to do it well. What do you do?', options: [
-            { say: 'Ask Rosa to do it in 5 minutes', then: ['mechanic:worried|Then I can only add air. I won’t find out why it came out.'], next: 'again', hurt: 6, tricky: 'You asked Rosa to hurry. Then she couldn’t find out why the tires lost air.', tip: 'Ask how long it takes to do it well, and then plan with that time.' },
-            { say: 'Tell the passengers that it takes 20 minutes', then: ['mechanic:smile|Thank you. Now nobody has to hurry.'], next: 'fill', helped: 8, well: 'You told the passengers how long it takes. So Rosa had time to do it well.' },
-            { say: 'Give Rosa the time, and help her', then: ['mechanic:smile|Thank you, Captain! You can use the pump.'], next: 'fill', helped: 8, well: 'You waited for Rosa, and you worked with her. So she could find out what was wrong.' }] },
-          fill: { ask: 'What do you tell Rosa?', again: 'Rosa already knows that she didn’t see it. What do you tell her?', options: [
-            { say: 'That’s why two people check the plane.', then: ['mechanic:smile|That’s true. One of us sees what the other one doesn’t.'], next: 'end', helped: 7, well: 'You let Rosa know that you work as a team. So she isn’t scared to tell you things.' },
-            { say: 'You should have seen that this morning!', then: ['mechanic:sad|I know. I just told you that myself.'], next: 'again', hurt: 6, tricky: 'Rosa told you the truth, and you were hard on her. Next time she might not tell you.', tip: 'When someone tells you about a mistake, talk about what you can do better together.' },
-            { say: 'Let’s check all the caps before I go.', then: ['mechanic:happy|Good idea! The other caps are all closed.'], next: 'end', helped: 8, well: 'You used the mistake to check the other tires too. That made the whole plane safer.' }] }
+            { say: 'Okay, you know more about tires than I do.', then: ['mechanic:smile|Great! Then you can go.', 'teacher:worried|But the needle is still red, Captain.'], next: 'sayFix', hurt: 8, tricky: 'You saw the red needle, but Rosa didn’t know about it.', tip: 'Say what you saw. Then others can help.' }] },
+          sayFix: { ask: 'Rosa is putting her tools away, but the needle is still red. What do you do?', options: [
+            { say: 'Say that you’re not sure about one tire', then: ['mechanic:thinking|Then let’s look at it together. Oh, it’s red! This morning it was green.'], next: 'wait', helped: 8, well: 'Rosa was sure about the tires, but you weren’t. You told her, and that isn’t easy.' },
+            { say: 'Show Rosa the tool with the needle', then: ['mechanic:surprised|It’s red! But this morning it was green. Good that you showed me.'], next: 'wait', helped: 9, well: 'You showed Rosa the red needle. So she could see it with her own eyes.' },
+            { say: 'Ask Rosa if she’s really sure', then: ['mechanic:confused|Yes! Why do you ask? Oh, the needle is red. Why didn’t you just tell me?'], next: 'wait', hurt: 3, tricky: 'Rosa didn’t know what you meant, because you didn’t tell her about the needle.', tip: 'Say clearly what you saw.' } ] },
+          wait: { ask: 'The passengers are waiting, and Rosa needs 20 minutes. What do you do?', options: [
+            { say: 'Ask Rosa to do it in 5 minutes', then: ['mechanic:worried|I only added air, and that was quick. But look, the needle is going down again!'], next: 'waitFix', hurt: 6, tricky: 'Rosa had to hurry, so she couldn’t find out why the tires lost air.', tip: 'Give good work the time that it needs.' },
+            { say: 'Tell the passengers that it takes 20 minutes', then: ['mechanic:smile|Thank you. Now nobody has to hurry.'], next: 'fill', helped: 8, well: 'You told the passengers that it takes 20 minutes. So Rosa had time to look at the tires well.' },
+            { say: 'Give Rosa the time, and help her', then: ['mechanic:smile|Thank you, Captain! You can use the pump.'], next: 'fill', helped: 8, well: 'You gave Rosa time, and you helped her. So she could find out what was wrong with the tire.' }] },
+          waitFix: { ask: 'The air is coming out again. What do you do now?', options: [
+            { say: 'Give Rosa the time that she needs', then: ['mechanic:smile|Thank you. I’ll find out why the air comes out, and you can use the pump.'], next: 'fill', helped: 8, well: 'Adding air quickly didn’t help. So you gave Rosa the time to fix the tire well.' },
+            { say: 'Say sorry for the hurry, and help her', then: ['mechanic:smile|That’s okay. I’ll find out why the air comes out, and you can use the pump.'], next: 'fill', helped: 8, well: 'You said sorry for the hurry, and you helped Rosa. So she could look for the real problem.' },
+            { say: 'Ask Rosa to add a lot more air', then: ['mechanic:worried|And it came out again! I have to find out why. Please use the pump while I look.'], next: 'fill', hurt: 3, tricky: 'More air didn’t help, because it just came out again.', tip: 'Find out why something happens. Then fix that.' } ] },
+          fill: { ask: 'What do you tell Rosa?', options: [
+            { say: 'That’s why two people check the plane.', then: ['mechanic:smile|That’s true. One of us sees what the other one doesn’t.'], next: 'end', helped: 7, well: 'You told Rosa that two people check the plane. So she isn’t scared to tell you about a mistake.' },
+            { say: 'You should have seen that this morning!', then: ['mechanic:sad|I know. I told you that myself. Next time, maybe I’ll just say nothing.'], next: 'fillFix', hurt: 6, tricky: 'Rosa told you the truth, and you were hard on her.', tip: 'Talk about what you can do better together.' },
+            { say: 'Let’s check all the caps before I go.', then: ['mechanic:happy|Good idea! The other caps are all closed.'], next: 'end', helped: 8, well: 'Rosa missed one tire, so you checked all the others too. That made the whole plane safer.' }] },
+          fillFix: { ask: 'Rosa was honest, and now she’s sorry that she told you. What do you say?', options: [
+            { say: 'I’m sorry. It was good that you told me.', then: ['mechanic:smile|Thank you. Then I’ll tell you the next time too.'], next: 'end', helped: 9, well: 'You said sorry, and you thanked Rosa for being honest. So she’ll tell you the truth next time too.' },
+            { say: 'I miss things too. That’s why we both check.', then: ['mechanic:smile|That’s true. One of us sees what the other one doesn’t.'], next: 'end', helped: 8, well: 'You told Rosa that you miss things too. Then she didn’t feel alone with her mistake.' },
+            { say: 'It’s okay. Just don’t miss it again.', then: ['mechanic:sad|I’ll try. But I can’t promise that I’ll always see everything.'], next: 'end', hurt: 3, tricky: 'Nobody can promise that they’ll never make a mistake.', tip: 'Thank people when they tell you about a mistake.' } ] }
         }
       },
       '11-12': {
@@ -169,22 +235,38 @@
         lead: { tell: 'mechanic:confused|Why are you reading the list again? You already signed it.', half: 'mechanic:thinking|But your name is under this list. How is that possible?', late: 'mechanic:thinking|I need 20 minutes to fix it. The passengers will ask why they have to wait.', fix: 'mechanic:smile|You looked at the wings and signed again, so the list is true now. How will you do it before your next flight?' },
         acts: { fix: { type: 'lever', title: 'Test it again', job: 'Move the lever all the way down and up. Watch both wings, and then sign.', after: 'mechanic:smile|Both wings move the same way now, and you saw it yourself.' } },
         q: {
-          tell: { ask: 'Rosa doesn’t know that you signed too early. What do you tell her?', again: 'Rosa still wants to know why you’re here. What do you tell her?', options: [
+          tell: { ask: 'Rosa doesn’t know that you signed too early. What do you tell her?', options: [
             { say: 'I signed too early. The flaps on one wing get stuck.', then: ['mechanic:thinking|I trusted that list, Captain. But I’m glad that you told me before the flight.'], next: 'late', helped: 9, well: 'You told Rosa yourself that you had signed too early. That wasn’t easy, but now she knows what is true.' },
             { say: 'The flaps on the right wing get stuck. I just saw it.', then: ['mechanic:surprised|You’re right, they do. Good that you saw it.'], next: 'half', helped: 4, well: 'You told Rosa about the wing before the flight, so the plane didn’t leave like that.' },
-            { say: 'Someone must have broken it after I looked.', then: ['mechanic:confused|But nobody was here, only you and me. Are you sure?'], next: 'again', hurt: 8, tricky: 'You made up a reason. Rosa started to look for something that never happened.', tip: 'Say what you did, even if it’s only one sentence. It gets harder when you wait.' }] },
-          half: { ask: 'Rosa sees that something isn’t right. What do you tell her?', again: 'Rosa is still waiting for an answer. What do you tell her?', options: [
-            { say: 'I was in a hurry, so I signed without looking.', then: ['mechanic:thinking|I wish you had told me right away. But thank you for telling me now.'], next: 'late', helped: 8, well: 'You didn’t tell Rosa everything at first. But when she asked, you told her the truth.' },
-            { say: 'It’s my mistake. Can we correct the list together?', then: ['mechanic:smile|Yes. Let’s cross it out and write down what is true.'], next: 'late', helped: 8, well: 'You said that it was your mistake, and you corrected the list together with Rosa.' },
-            { say: 'It’s only a list. The wing is what matters.', then: ['mechanic:cross|The next pilot reads that list. If it isn’t true, nobody can trust it.'], next: 'again', hurt: 6, tricky: 'You told Rosa that the list didn’t matter. But other pilots trust what is written there.', tip: 'Think about who else trusts what you write down.' }] },
-          late: { ask: 'What do you tell the passengers?', again: 'The passengers are still waiting for a reason. What do you tell them?', options: [
+            { say: 'Someone broke the flaps after I looked.', then: ['mechanic:confused|But nobody was here, only you and me. Do you think that it was me?'], next: 'tellFix', hurt: 8, tricky: 'You said that someone else broke the flaps, but that wasn’t true.', tip: 'Say what really happened. One sentence is enough.' }] },
+          tellFix: { ask: 'Rosa thinks that you blame her. What do you tell her?', options: [
+            { say: 'No. I signed the list without looking.', then: ['mechanic:thinking|That was hard to say, right? I’m glad that you told me before the flight.'], next: 'late', helped: 9, well: 'You told Rosa that you signed the list without looking. That takes courage.' },
+            { say: 'No, it wasn’t you. I’m sorry that I said that.', then: ['mechanic:thinking|Okay. Thank you for saying that.'], next: 'half', helped: 7, well: 'You told Rosa that the mistake wasn’t hers. That was fair.' },
+            { say: 'I really don’t know who it was.', then: ['mechanic:sad|But your name is under the list, Captain. So you do know it.'], next: 'late', hurt: 3, tricky: 'You did know it, and Rosa was sad when she found out.', tip: 'Say “It was me” early. Later, it only gets harder.' } ] },
+          half: { ask: 'Rosa sees that something isn’t right. What do you tell her?', options: [
+            { say: 'I was in a hurry, so I signed without looking.', then: ['mechanic:thinking|I wish you had told me right away. But thank you for telling me now.'], next: 'late', helped: 8, well: 'Rosa asked you about the list, and you told her honestly that you were in a hurry.' },
+            { say: 'It’s my mistake. Can we correct the list together?', then: ['mechanic:smile|Yes. Let’s cross it out and write down what is true.'], next: 'late', helped: 8, well: 'You told Rosa that the wrong list was your mistake, and you corrected it together.' },
+            { say: 'It’s only a list. The wing is what matters.', then: ['mechanic:cross|The next pilot reads that list. If it isn’t true, nobody can trust it.'], next: 'halfFix', hurt: 6, tricky: 'The list was wrong, and the next pilot trusts that list.', tip: 'Correct a mistake right away.' }] },
+          halfFix: { ask: 'Rosa is angry, because other pilots trust that list. What do you do?', options: [
+            { say: 'Cross out the wrong lines with her', then: ['mechanic:smile|Good. Now everybody can read what is really true.'], next: 'late', helped: 8, well: 'You corrected the list right away. So the next pilot can trust it again.' },
+            { say: 'Tell her that you signed it in a hurry', then: ['mechanic:thinking|Thank you for telling me. Then let’s correct it together.'], next: 'late', helped: 8, well: 'You told Rosa that you signed the list in a hurry. After that, you corrected it together.' },
+            { say: 'Tell her that you’ll write a new list tomorrow', then: ['mechanic:cross|And what if somebody reads this one today? I’ve crossed out the wrong lines.'], next: 'late', hurt: 3, tricky: 'Somebody could still trust the wrong list today.', tip: 'Correct a mistake right away.' } ] },
+          late: { ask: 'What do you tell the passengers?', options: [
             { say: 'A part on the wing gets stuck, and I noticed it late. I’m sorry.', then: ['gateAgent:smile|This is Joana at the gate. A few of them weren’t happy. But one man thanked you for telling the truth.'], next: 'fix', helped: 8, well: 'You told the passengers the real reason, and you didn’t blame anyone else.' },
             { say: 'We’re making sure that the plane is safe.', then: ['gateAgent:thinking|This is Joana at the gate. They’re fine with that. But now they’re asking me what is wrong with the plane.'], next: 'fix', helped: 5, well: 'You gave the passengers a reason that was true, so they knew why they had to wait.' },
-            { say: 'Rosa needs more time for the wing.', then: ['mechanic:sad|But I didn’t sign too early. Now they think that it’s my mistake.'], next: 'again', hurt: 8, tricky: 'The passengers thought that Rosa was the reason. But you had signed too early.', tip: 'Before you name someone else, ask yourself what your own part was.' }] },
-          fix: { ask: 'How do you use the list next time? Tell Rosa.', again: 'The same thing could happen again. What do you tell Rosa now?', options: [
-            { say: 'I look at one thing and sign, then the next.', then: ['mechanic:smile|That takes longer. But then every line is true.'], next: 'end', helped: 8, well: 'You found a way to use the list that works, even when you’re in a hurry.' },
-            { say: 'You read the list to me while I check.', then: ['mechanic:happy|Sure! It takes two of us, but then we don’t miss anything.'], next: 'end', helped: 8, well: 'You asked Rosa to do the list with you. So one of you notices when something is missing.' },
-            { say: 'The same way. Nothing bad happened.', then: ['mechanic:worried|Nothing happened because you looked again today. What if you don’t next time?'], next: 'again', hurt: 6, tricky: 'You didn’t want to change anything, only because it went well this time.', tip: 'When something almost goes wrong, change one thing right away.' }] }
+            { say: 'Rosa needs more time for the wing.', then: ['mechanic:sad|But I didn’t sign too early. Now they think that it’s my mistake.'], next: 'lateFix', hurt: 8, tricky: 'The passengers thought that the wait was Rosa’s fault.', tip: 'Tell people about your own part first.' }] },
+          lateFix: { ask: 'Now the passengers think that Rosa made the mistake. What do you do?', options: [
+            { say: 'Tell the passengers that it was you', then: ['gateAgent:smile|This is Joana at the gate. They were surprised. And one woman said to thank Rosa.'], next: 'fix', helped: 9, well: 'You told the passengers that the mistake was yours. That wasn’t easy, but it was fair to Rosa.' },
+            { say: 'Say sorry to Rosa, and ask what she needs', then: ['mechanic:thinking|Please tell Joana how it really was. Then she can tell the passengers.'], next: 'fix', helped: 7, well: 'The passengers blamed Rosa for your mistake. So you said sorry to her, and you asked what she needed.' },
+            { say: 'Tell Rosa that you know it wasn’t her', then: ['mechanic:sad|Thank you. But the passengers still think that it was me.'], next: 'fix', hurt: 3, tricky: 'Only Rosa heard it. The passengers still thought that it was her mistake.', tip: 'Tell everyone who heard the wrong story.' } ] },
+          fix: { ask: 'How do you use the list next time? Tell Rosa.', options: [
+            { say: 'I look at one thing and sign, then the next.', then: ['mechanic:smile|That takes longer. But then every line is true.'], next: 'end', helped: 8, well: 'You look at one thing, and then you sign. That works even when you’re in a hurry.' },
+            { say: 'You read the list to me while I check.', then: ['mechanic:happy|Sure! It takes two of us, but then we don’t miss anything.'], next: 'end', helped: 8, well: 'You asked Rosa to read the list while you check. So one of you notices when something is missing.' },
+            { say: 'The same way. Nothing bad happened.', then: ['mechanic:worried|Nothing happened because you looked again today. What if you don’t next time?'], next: 'fixFix', hurt: 6, tricky: 'Nothing changed, so the same mistake can happen again.', tip: 'Change one thing right away.' }] },
+          fixFix: { ask: 'Rosa isn’t sure if she can trust your next list. What do you tell her?', options: [
+            { say: 'I’ll look first, and only then sign.', then: ['mechanic:smile|Good. That’s a clear rule. Then I can trust your list again.'], next: 'end', helped: 8, well: 'You made a clear rule for yourself: first look, then sign. Rosa can count on that.' },
+            { say: 'Please stop me when I’m in a hurry.', then: ['mechanic:smile|I will! And please do the same for me.'], next: 'end', helped: 8, well: 'People make mistakes in a hurry, so you asked Rosa to stop you.' },
+            { say: 'I’ll try really hard next time.', then: ['mechanic:thinking|I believe you. But in a hurry, everybody forgets things.'], next: 'end', hurt: 3, tricky: 'Trying hard isn’t enough when you’re in a hurry.', tip: 'Make a small rule, like “First I look, then I sign.”' } ] }
         }
       }
     },
@@ -201,18 +283,30 @@
         lead: { long: 'momScarf:worried|Do we have to wait for a long time?', wind: 'malik:thinking|Why can’t a plane fly in a storm?' },
         acts: { open: { type: 'board', title: 'Open the door', job: '30 minutes are over, and the storm is gone. Open the door for everyone!', after: 'teacher:smile|Everyone is on the plane.' } },
         q: {
-          why: { ask: 'Everyone is listening. What do you tell them?', again: 'They still don’t know why. What do you tell them now?', options: [
+          why: { ask: 'Everyone is listening. What do you tell them?', options: [
             { say: 'There’s a storm, so we have to wait', then: ['dadBeard:surprised|Oh! That’s why we have to wait.'], next: 'long', helped: 8, well: 'You told everyone about the storm. Then they knew why they had to wait.' },
             { say: 'The wind is too strong to fly', then: ['dadBeard:surprised|Oh! Then I want to wait too.'], next: 'long', helped: 8, well: 'You told everyone about the strong wind. Then they knew why they had to wait.' },
-            { say: 'Our flight is late today', then: ['dadBeard:confused|I know that. But why is it late?'], next: 'again', hurt: 4, tricky: 'You said that the flight was late, but not why. Erik still didn’t know what was going on.', tip: 'Say the reason too. Then people understand it.' }] },
-          long: { ask: 'Salma wants to know how long it takes. What do you say?', again: 'Salma still doesn’t know how long. What do you say now?', options: [
-            { say: 'It takes about 30 minutes', then: ['momScarf:smile|Okay! Then I’ll sit down and read.'], next: 'wind', show: 'sit', helped: 8, well: 'You told Salma how long it takes. Then she could sit down and read.' },
-            { say: 'It won’t take very long', then: ['momScarf:confused|Is that 5 minutes, or 2 hours?'], next: 'again', hurt: 3, tricky: 'You didn’t say how long it takes. Salma still had to guess.', tip: 'Say how many minutes it takes. Then nobody has to guess.' },
+            { say: 'Our flight is late today', then: ['dadBeard:cross|I know that! But why? Is the plane broken? Did somebody forget us?'], next: 'whyFix', hurt: 4, tricky: 'Erik knew that the flight was late, but he didn’t know why.', tip: 'Say the reason too.' }] },
+          whyFix: { ask: 'Now everyone is guessing, and it gets loud. What do you tell them?', options: [
+            { say: 'The plane is okay. There’s a storm', then: ['dadBeard:surprised|Oh, a storm! That’s why we have to wait.'], next: 'long', helped: 8, well: 'You told everyone about the storm. Then nobody had to guess anymore.' },
+            { say: 'Please look out of the window', then: ['dadBeard:surprised|Wow, what a storm! Now I know why we have to wait.'], next: 'long', helped: 7, well: 'You showed everyone the storm outside. So they could see why the flight is late.' },
+            { say: 'I’ll tell you when I know more', then: ['dadBeard:cross|But it’s so dark outside! Is it a storm? Why don’t you tell us?'], next: 'long', hurt: 3, tricky: 'You knew about the storm already, but you didn’t say it.', tip: 'Tell people what you know.' } ] },
+          long: { ask: 'Salma wants to know how long it takes. What do you say?', options: [
+            { say: 'It takes about 30 minutes', then: ['momScarf:smile|Okay! Then I’ll sit down and read.'], next: 'wind', show: 'sit', helped: 8, well: 'You told Salma that you leave in 30 minutes. Then she could sit down and read.' },
+            { say: 'It won’t take very long', then: ['momScarf:worried|I wanted to buy some water. But I came back fast, because I don’t know when we leave!'], next: 'longFix', hurt: 3, tricky: 'Salma still didn’t know how long she had to wait.', tip: 'Say how many minutes it takes.' },
             { say: 'We leave at 10:30', then: ['momScarf:smile|Thank you! Then I’ll sit down and read.'], next: 'wind', show: 'sit', helped: 8, well: 'You told Salma when you leave. Then she could sit down and read.' }] },
-          wind: { ask: 'Malik has a question for you. What do you say?', again: 'Malik still wants to know. What do you say now?', options: [
-            { say: 'Ask someone else, please', then: ['malik:sad|But you are the pilot. I want to ask you.'], next: 'again', hurt: 5, tricky: 'Malik asked you a good question, and you sent him away. That made him sad.', tip: 'Listen to the question first. Then give a short answer.' },
-            { say: 'Strong wind can push the plane', then: ['malik:happy|Oh! So we wait until the wind is gone.'], next: 'open', helped: 7, well: 'You listened to Malik and gave him a real answer. Then he understood it.' },
-            { say: 'Look how strong the wind is', then: ['malik:surprised|Wow! It blows so hard out there.'], next: 'open', helped: 7, well: 'You showed Malik the wind outside. Then he could see it himself.' }] }
+          longFix: { ask: 'Salma ran back, and she’s still thirsty. What do you tell her?', options: [
+            { say: 'We leave at 10:30. You have time', then: ['momScarf:smile|Oh, good! I have some water now. Then I’ll sit down and read.'], next: 'wind', show: 'sit', helped: 8, well: 'You told Salma that you leave at 10:30. So she knew that she had time to get water.' },
+            { say: 'It takes 30 minutes. You can go', then: ['momScarf:smile|Thank you! I have some water now. Then I’ll sit down and read.'], next: 'wind', show: 'sit', helped: 8, well: 'You told Salma that you leave in 30 minutes. So she could get her water and come back.' },
+            { say: 'It won’t be long', then: ['momScarf:worried|How long is “not long”? Then I’d better sit here without my water.'], next: 'wind', show: 'sit', hurt: 3, tricky: 'Salma still didn’t know if she had time to get water.', tip: 'Say the time. Then people can plan.' } ] },
+          wind: { ask: 'Malik has a question for you. What do you say?', options: [
+            { say: 'Ask someone else, please', then: ['malik:sad|But you’re the pilot. Is it so bad that you can’t tell me?'], next: 'windFix', hurt: 5, tricky: 'Malik asked you a good question, and you sent him away.', tip: 'Listen first. Then give a short answer.' },
+            { say: 'Strong wind can push the plane', then: ['malik:happy|Oh! So we wait until the wind is gone.'], next: 'open', helped: 7, well: 'You told Malik that strong wind can push the plane. Then he understood why you wait.' },
+            { say: 'Look how strong the wind is', then: ['malik:surprised|Wow! It blows so hard out there.'], next: 'open', helped: 7, well: 'You showed Malik how strong the wind is. Then he understood why you wait.' }] },
+          windFix: { ask: 'Now Malik is a little scared. What do you say?', options: [
+            { say: 'It’s windy, so we wait where it’s safe', then: ['malik:smile|Oh, we stay here until it’s gone. That’s good!'], next: 'open', helped: 8, well: 'You told Malik about the wind in easy words. Then he wasn’t scared anymore.' },
+            { say: 'Good question! Let’s look outside', then: ['malik:surprised|Wow! It blows so hard out there. Now I know why we wait!'], next: 'open', helped: 8, well: 'You looked outside with Malik. Then he could see how windy it was.' },
+            { say: 'You don’t have to be scared', then: ['malik:sad|But I still don’t know why we can’t fly.'], next: 'open', hurt: 3, tricky: 'Malik was still scared, because he didn’t know the reason.', tip: 'Tell the reason. Then it’s less scary.' } ] }
         }
       },
       '9-10': {
@@ -227,26 +321,46 @@
         lead: { oskar: 'dad:worried|Captain, is something wrong with my suitcase?', carla: 'momCurly:worried|Captain, is something wrong with my suitcase?', fair: 'luna:thinking|My suitcase can fly today, but one of the others can’t. Is that fair?' },
         acts: { open: { type: 'board', title: 'Open the door', job: 'The plane is ready. Open the door for everyone!', after: 'teacher:smile|Everyone is on the plane.' } },
         q: {
-          oskar: { ask: 'Oskar’s suitcase flies tomorrow. What do you tell him?', again: 'Oskar still doesn’t understand it. What do you tell him now?', options: [
-            { say: 'The plane is too heavy. Your suitcase is the heaviest.', then: ['dad:thinking|I see. But my tools are in there. I need them tomorrow at noon.'], next: 'oskar2', helped: 8, well: 'You told Oskar the real reason why you chose his suitcase. He didn’t like it, but he understood it.' },
-            { say: 'Your suitcase has to stay here today.', then: ['dad:worried|Here? But why? And when do I get it back?'], next: 'again', hurt: 5, tricky: 'You told Oskar that his suitcase had to stay, but not why. He got worried about it.', tip: 'When you say no, tell the reason, and tell what happens next.' },
+          oskar: { ask: 'Oskar’s suitcase flies tomorrow. What do you tell him?', options: [
+            { say: 'The plane is too heavy. Your suitcase is the heaviest.', then: ['dad:thinking|I see. But my tools are in there. I need them tomorrow at noon.'], next: 'oskar2', helped: 8, well: 'You told Oskar why you chose his suitcase. He didn’t like it, but he understood it.' },
+            { say: 'Your suitcase has to stay here today.', then: ['dad:cross|Here? But why? No, then I’ll take it with me right now!'], next: 'oskarFix', hurt: 5, tricky: 'Oskar didn’t know why his suitcase had to stay.', tip: 'Tell the reason, and say what happens next.' },
             { say: 'If yours waits, only one suitcase has to wait.', then: ['dad:thinking|Okay, one is better than two. But my tools are in there. I need them tomorrow at noon.'], next: 'oskar2', helped: 8, well: 'You explained to Oskar that only one suitcase had to wait this way. That sounded fair to him.' }] },
-          oskar2: { ask: 'Oskar needs his tools tomorrow at noon. What do you do?', again: 'Oskar still needs his tools at noon. What can you really do?', options: [
-            { say: 'Put his suitcase on the first flight tomorrow', then: ['dad:smile|At 8 in the morning? Then I have it in time. Thank you!'], next: 'fair', helped: 9, well: 'You asked yourself what Oskar needed, and you found a way that worked for him.' },
-            { say: 'Give him a number to call about his suitcase', then: ['dad:thinking|Okay, then I can ask when it gets there tomorrow. I hope that’s before noon.'], next: 'fair', helped: 5, well: 'You gave Oskar something that he could do himself.' },
-            { say: 'Tell him that it comes today after all', then: ['dad:happy|Really? That’s great!', 'teacher:worried|But there’s no other flight today, Captain. He’ll wait for nothing.'], next: 'again', hurt: 7, tricky: 'You told Oskar something nice, but it wasn’t true. He would have waited for nothing.', tip: 'Only say what you can really do, even if it sounds less nice.' }] },
-          carla: { ask: 'Carla’s suitcase flies tomorrow. What do you tell her?', again: 'Carla still doesn’t understand it. What do you tell her now?', options: [
+          oskarFix: { ask: 'Oskar is upset and wants his suitcase back. What do you tell him?', options: [
+            { say: 'With all three, the plane is too heavy.', then: ['dad:thinking|Oh, so that’s why. But my tools are in there. I need them tomorrow at noon.'], next: 'oskar2', helped: 8, well: 'You told Oskar that the plane was too heavy. Then he wasn’t angry anymore.' },
+            { say: 'I’m sorry. Come, I’ll show you the scale.', then: ['dad:thinking|I see. All three are too much. But my tools are in there. I need them tomorrow at noon.'], next: 'oskar2', helped: 8, well: 'You said sorry, and you showed Oskar the scale. So he could see that the plane was too heavy.' },
+            { say: 'I’m sorry, but one suitcase has to stay.', then: ['dad:thinking|Okay, but why mine? Nobody tells me! And I need my tools tomorrow at noon.'], next: 'oskar2', hurt: 3, tricky: 'Oskar heard that you’re sorry, but he still didn’t know why it was his suitcase.', tip: 'Say sorry, and tell the reason too.' } ] },
+          oskar2: { ask: 'Oskar needs his tools tomorrow at noon. What do you do?', options: [
+            { say: 'Put his suitcase on the first flight tomorrow', then: ['dad:smile|At 8 in the morning? Then I have it in time. Thank you!'], next: 'fair', helped: 9, well: 'Oskar needs his tools tomorrow, so you put his suitcase on the first flight.' },
+            { say: 'Give him a number to call about his suitcase', then: ['dad:thinking|Okay, then I can ask when it gets there tomorrow. I hope that’s before noon.'], next: 'fair', helped: 5, well: 'You gave Oskar a number to call. So he can ask about his suitcase himself.' },
+            { say: 'Tell him that it comes today after all', then: ['dad:happy|Really? That’s great! Then I’ll call my boss and say that my tools come today.', 'teacher:worried|But there’s no other flight today, Captain!'], next: 'oskar2Fix', hurt: 7, tricky: 'Oskar would have waited for a suitcase that wasn’t coming.', tip: 'Only promise what you can really do.' }] },
+          oskar2Fix: { ask: 'Oskar wants to tell his boss something that isn’t true. What do you do?', options: [
+            { say: 'Stop him, and tell him the truth', then: ['dad:thinking|Good that you told me before I called. Then please send it as early as you can.'], next: 'fair', helped: 8, well: 'You told Oskar the truth before he called his boss. That was honest, and just in time.' },
+            { say: 'Say sorry. It flies at 8 tomorrow', then: ['dad:smile|At 8 in the morning? Then I still have it in time. Thank you for telling me!'], next: 'fair', helped: 9, well: 'You told Oskar that his suitcase flies at 8 tomorrow. That was honest, and it helped him.' },
+            { say: 'Let him call, and explain it to him later', then: ['dad:sad|Now my boss is waiting for tools that don’t come! Why didn’t you stop me?'], next: 'fair', hurt: 3, tricky: 'Oskar told his boss something that wasn’t true.', tip: 'Correct it right away, even if it’s hard.' } ] },
+          carla: { ask: 'Carla’s suitcase flies tomorrow. What do you tell her?', options: [
             { say: 'The plane is too heavy, and your play is on Friday.', then: ['momCurly:thinking|That’s true, I have three more days. But I have to be sure that it comes.'], next: 'carla2', helped: 8, well: 'You remembered that Carla needs her costumes on Friday. So you chose someone who could wait.' },
-            { say: 'Your suitcase has to stay here today.', then: ['momCurly:worried|Here? But why? And when do I get it back?'], next: 'again', hurt: 5, tricky: 'You told Carla that her suitcase had to stay, but not why. She got worried about it.', tip: 'When you say no, tell the reason, and tell what happens next.' },
+            { say: 'Your suitcase has to stay here today.', then: ['momCurly:cross|Here? But why? 20 children are waiting for my costumes!'], next: 'carlaFix', hurt: 5, tricky: 'Carla didn’t know why her suitcase had to stay.', tip: 'Tell the reason, and say what happens next.' },
             { say: 'One has to wait, and Oskar needs his before you do.', then: ['momCurly:thinking|Okay, I can wait a day. But I have to be sure that it comes.'], next: 'carla2', helped: 8, well: 'You looked at who needed their suitcase first, and you explained it to Carla.' }] },
-          carla2: { ask: 'Carla wants to be sure that her costumes come in time. What do you do?', again: 'Carla is still worried about the costumes. What do you do now?', options: [
-            { say: 'Put her suitcase on the first flight tomorrow', then: ['momCurly:smile|Then it comes two days before the play. Thank you!'], next: 'fair', helped: 9, well: 'You asked yourself what Carla needed, and you found a way that worked for her.' },
-            { say: 'Tell her not to worry about it', then: ['momCurly:worried|But I do worry! 20 children need those costumes.'], next: 'again', hurt: 5, tricky: 'You told Carla not to worry, but nothing changed for her. So she still worried.', tip: 'Do something about the problem. That helps more than saying that it’s fine.' },
-            { say: 'Give her a number to call about her suitcase', then: ['momCurly:smile|Good. Then I can call them and ask where it is.'], next: 'fair', helped: 6, well: 'You gave Carla something that she could do herself.' }] },
-          fair: { ask: 'Luna wants to know if it’s fair. What do you tell her?', again: 'Luna still wants to know. What do you tell her now?', options: [
+          carlaFix: { ask: 'Carla is upset, and she still doesn’t know why. What do you tell her?', options: [
+            { say: 'With all three, the plane is too heavy.', then: ['momCurly:thinking|Oh, I didn’t know that. The play is on Friday, so I can wait. But I have to be sure that it comes.'], next: 'carla2', helped: 8, well: 'You told Carla that the plane was too heavy. Then she wasn’t angry anymore.' },
+            { say: 'I’m sorry. Come, I’ll show you the scale.', then: ['momCurly:thinking|I see. All three are too much. But I have to be sure that my costumes come.'], next: 'carla2', helped: 8, well: 'You said sorry, and you showed Carla the scale. So she could see that the plane was too heavy.' },
+            { say: 'Don’t worry, it’s only for one day.', then: ['momCurly:thinking|One day is okay. But why mine? And I have to be sure that it comes.'], next: 'carla2', hurt: 3, tricky: 'Carla still didn’t know why it was her suitcase.', tip: 'Tell people the reason first.' } ] },
+          carla2: { ask: 'Carla wants to be sure that her costumes come in time. What do you do?', options: [
+            { say: 'Put her suitcase on the first flight tomorrow', then: ['momCurly:smile|Then it comes two days before the play. Thank you!'], next: 'fair', helped: 9, well: 'Carla needs her costumes on Friday, so you put her suitcase on the first flight.' },
+            { say: 'Tell her not to worry about it', then: ['momCurly:worried|But I do worry! 20 children need those costumes. Then I won’t get on this plane!'], next: 'carla2Fix', hurt: 5, tricky: 'Carla still had the same problem, so she still worried.', tip: 'Do something about the problem.' },
+            { say: 'Give her a number to call about her suitcase', then: ['momCurly:smile|Good. Then I can call them and ask where it is.'], next: 'fair', helped: 6, well: 'You gave Carla a number to call. So she can ask about her suitcase herself.' }] },
+          carla2Fix: { ask: 'Carla doesn’t want to fly without her suitcase. What do you do?', options: [
+            { say: 'Tell her when the first flight leaves', then: ['momCurly:smile|At 8 in the morning? Then it comes two days before the play. Okay, I’ll get on!'], next: 'fair', helped: 8, well: 'You told Carla exactly when her suitcase comes. Then she could stop worrying.' },
+            { say: 'Write down who she can call about it', then: ['momCurly:smile|Good. Then I can ask where it is. Okay, I’ll get on!'], next: 'fair', helped: 8, well: 'You gave Carla a number to call about her suitcase. So she didn’t have to worry.' },
+            { say: 'Promise her that nothing can go wrong', then: ['momCurly:worried|Nobody can promise that. I’ll get on, but I’ll worry the whole time.'], next: 'fair', hurt: 3, tricky: 'Nobody can promise that, so Carla still worried about her suitcase.', tip: 'Say what you’ll really do.' } ] },
+          fair: { ask: 'Luna wants to know if it’s fair. What do you tell her?', options: [
             { say: 'Yours is light. If it stays, we’re still too heavy.', then: ['luna:smile|Oh! So it wouldn’t help if mine stays here.'], next: 'open', helped: 8, well: 'You showed Luna why you didn’t choose her suitcase. Then she could see that it was fair.' },
-            { say: 'Someone has to wait, so I asked who needs what.', then: ['luna:smile|Okay. That sounds fair to me.'], next: 'open', helped: 8, well: 'You told Luna how you made your choice. Then she could see that it was fair.' },
-            { say: 'Be glad that it isn’t your suitcase.', then: ['luna:sad|I am glad. But I still want to know why.'], next: 'again', hurt: 5, tricky: 'Luna asked you a real question, and you didn’t answer it. She felt bad for asking.', tip: 'When someone asks if it’s fair, tell them how you chose.' }] }
+            { say: 'Someone has to wait, so I asked who needs what.', then: ['luna:smile|Okay. That sounds fair to me.'], next: 'open', helped: 8, well: 'You told Luna that you asked who needs what. Then she could see that it was fair.' },
+            { say: 'Be glad that it isn’t your suitcase.', then: ['luna:sad|I am glad. But now I feel bad, because mine can fly.'], next: 'fairFix', hurt: 5, tricky: 'Luna asked you a real question, but you didn’t answer it.', tip: 'Tell people how you chose.' }] },
+          fairFix: { ask: 'Luna feels bad about her suitcase. What do you tell her?', options: [
+            { say: 'Yours is so light that it wouldn’t help.', then: ['luna:smile|Oh! So it wouldn’t change anything if mine stays here.'], next: 'open', helped: 8, well: 'You told Luna that her suitcase is too light to help. Then she didn’t feel bad anymore.' },
+            { say: 'I asked what everyone needs, and then I chose.', then: ['luna:smile|So you thought about all of us. That sounds fair to me.'], next: 'open', helped: 8, well: 'You told Luna that you thought about everyone. So she could see that it was fair.' },
+            { say: 'It’s okay. Oskar and Carla don’t mind.', then: ['luna:sad|But they looked so upset. I don’t think that’s true.'], next: 'open', hurt: 3, tricky: 'Oskar and Carla did mind, and Luna could see that.', tip: 'Give an honest reason, even if it’s short.' } ] }
         }
       },
       '11-12': {
@@ -261,7 +375,7 @@
         lead: { wait: 'teacher:thinking|It’s 10:25. Walter needs 15 minutes, so he’s here at 10:40.', nadia: 'mom:cross|So I miss my next flight because of a man that I don’t even know?', walter: 'grandpa:sad|You’re leaving without me? My daughter is waiting for me on Sunny Island.', five: 'grandpa:sad|I’m walking as fast as I can, Captain! And now you’re leaving without me?' },
         acts: { open: { type: 'board', title: 'Open the door', job: 'It’s time to go. Open the door for everyone!', after: 'teacher:smile|The door is closed, and the plane is ready.' } },
         q: {
-          where: { ask: 'Think about what everyone told you. Where do you look for Walter?', again: 'Walter isn’t there. Where do you look now?', options: [
+          where: { ask: 'Think about what everyone told you. Where do you look for Walter?', options: [
             { say: 'At Gate 14', sure: ['You want to look for Walter at Gate 14.', 'Yes, go to Gate 14'], go: ['far', 'grandpa:surprised|Oh no, this is Gate 14? I’m at the wrong gate! And I walk so slowly.', 'teacher:thinking|You found him! It’s a long way back. Let’s call security, so someone can walk with him.', 'Call security'],
               call: { who: 'securityMara', name: 'Mara', at: 'Security', talk: [
                 ['smile', 'Hello, Captain! This is Mara from security. What happened?', [['A passenger is at the wrong gate.', 1], ['I need your help at Gate 14.', 1]]],
@@ -276,31 +390,44 @@
                 ['smile', 'Hello, this is Pia from the café!', [['Is Walter there with you?', 1], ['Do you know where Walter went?', 2]]],
                 ['thinking', 'A man with a cane? He was here, but he left 10 minutes ago.', [['Do you know where he went?', 2], ['Okay. Thank you, Pia!', -1]]],
                 ['thinking', 'He bought water, and then he looked for his gate. I didn’t see where he went.', [['Okay. Thank you, Pia!', -1]]]] },
-              then: ['teacher:thinking|So Walter isn’t at the café anymore. Who talked to him after that?'], next: 'again', hurt: 2, tricky: 'You called the café, but Tomas had told you that Walter wasn’t there anymore.', tip: 'Think about who saw him last, and start there.' },
+              then: ['teacher:thinking|So Walter isn’t at the café anymore. Who talked to him after that?'], next: 'whereFix', hurt: 2, tricky: 'You called the café, but Walter wasn’t there anymore.', tip: 'Think about who saw Walter last, and start there.' },
             { say: 'On the plane', sure: ['You want to look for Walter on the plane. Nia works there, so you can call her and ask.', 'Yes, look on the plane'],
               call: { who: 'hostessNia', name: 'Nia', at: 'On the plane', talk: [
                 ['smile', 'Hello, Captain! This is Nia. I’m on the plane, getting it ready.', [['Is Walter in his seat?', 1], ['Can you look for Walter, please?', 2]]],
                 ['thinking', 'No, Captain. His seat is empty.', [['Can you look at the other seats too?', 2], ['Okay. Thank you, Nia!', -1]]],
                 ['thinking', 'I looked everywhere. Nobody is on the plane yet.', [['Thank you for looking, Nia!', -1]]]] },
-              then: ['teacher:thinking|So Walter isn’t on the plane. Who saw him last?'], next: 'again', hurt: 2, tricky: 'You called the plane, but nobody had seen Walter there.', tip: 'Think about who saw him last, and start there.' }] },
+              then: ['teacher:thinking|So Walter isn’t on the plane. Who saw him last?'], next: 'whereFix', hurt: 2, tricky: 'You called the plane, but nobody had seen Walter there.', tip: 'Think about who saw Walter last, and start there.' }] },
           wait: { ask: 'After 10:35, Nadia misses her next flight. What do you do?', options: [
-            { say: 'Wait for Walter until 10:40', then: ['grandpa:happy|Thank you, Captain! We’re on our way.'], next: 'nadia', show: 'wait', helped: 6, well: 'You waited, so Walter wasn’t left behind. And you didn’t hide that it was hard for Nadia.' },
+            { say: 'Wait for Walter until 10:40', then: ['grandpa:happy|Thank you, Captain! We’re on our way.'], next: 'nadia', show: 'wait', helped: 6, well: 'You waited, so Walter wasn’t left behind. Now he can see his daughter today.' },
             { say: 'Take his suitcase out and leave at 10:30', then: ['mom:smile|Then I can still catch my next flight. Thank you!'], next: 'walter', show: 'leave', helped: 6, well: 'You left on time, so Nadia could catch her next flight. And you told Walter yourself.' },
             { say: 'Wait until 10:35, then leave without him', then: ['mom:thinking|Okay, until 10:35. Then I can still catch my next flight.'], next: 'five', show: 'leave5', helped: 5, well: 'You gave Walter 5 more minutes, and you still thought of Nadia. It wasn’t enough for him, but you tried.' }] },
-          nadia: { ask: 'Nadia is upset. What do you tell her?', again: 'Nadia still has a problem because of your choice. What do you tell her?', options: [
-            { say: 'Yes, and I’m sorry. I’ll ask for a later flight for you.', then: ['mom:thinking|I’m still not happy about it. But thank you for helping me.'], next: 'open', helped: 9, well: 'You waited for Walter, and you also helped Nadia with the problem that it caused.' },
-            { say: 'I didn’t want to leave Walter behind.', then: ['mom:thinking|I understand that. I still need a new flight, though.'], next: 'open', helped: 6, well: 'You told Nadia honestly why you waited. She understood it, even though it was bad for her.' },
-            { say: 'It’s only one flight. That’s not so bad.', then: ['mom:cross|For you, maybe. Now I don’t know how I’ll get there today.'], next: 'again', hurt: 7, tricky: 'You told Nadia that her problem was small. For her, it wasn’t.', tip: 'When your choice is bad for someone, say that you see it, and ask what they need.' }] },
-          walter: { ask: 'Walter can hear you on Mara’s phone. What do you tell him?', again: 'Walter still doesn’t know what to do. What do you tell him now?', options: [
+          nadia: { ask: 'Nadia is upset. What do you tell her?', options: [
+            { say: 'Yes, and I’m sorry. I’ll ask for a later flight for you.', then: ['mom:thinking|I’m still not happy about it. But thank you for helping me.'], next: 'open', helped: 9, well: 'You waited for Walter, and you also asked for a later flight for Nadia.' },
+            { say: 'I didn’t want to leave Walter behind.', then: ['mom:thinking|I understand that. I still need a new flight, though.'], next: 'open', helped: 6, well: 'You told Nadia that you didn’t want to leave Walter behind. She understood it, even if it was bad for her.' },
+            { say: 'It’s only one flight. That’s not so bad.', then: ['mom:cross|For you, maybe! Now I don’t know how I’ll get there today.'], next: 'nadiaFix', hurt: 7, tricky: 'You told Nadia that her problem was small. For her, it was big.', tip: 'Ask people what they need.' }] },
+          nadiaFix: { ask: 'Now Nadia is even more upset. What do you do?', options: [
+            { say: 'Say sorry, and ask for a later flight', then: ['mom:thinking|Thank you. I’m still not happy about it. But at least I’m not alone with it.'], next: 'open', helped: 8, well: 'You said sorry to Nadia, and you asked for a later flight for her.' },
+            { say: 'Ask Nadia what would help her now', then: ['mom:thinking|I need a new flight. Can you ask about that? Then I’ll call my family.'], next: 'open', helped: 8, well: 'You asked Nadia what would help her now. So you didn’t have to guess.' },
+            { say: 'Tell her that Walter needed more time', then: ['mom:cross|I know that. But how do I get there now?'], next: 'open', hurt: 3, tricky: 'Nadia knew the reason already. She needed help with her next flight.', tip: 'Tell people the reason, and then help them.' } ] },
+          walter: { ask: 'Walter can hear you on Mara’s phone. What do you tell him?', options: [
             { say: 'I’m sorry. Mara will bring you your suitcase.', then: ['grandpa:thinking|Okay. Then I’ll stay with Mara, and I’ll call my daughter.'], next: 'open', helped: 8, well: 'You left without Walter, but you made sure that Mara helps him.' },
-            { say: 'You went to the wrong gate. That’s your mistake.', then: ['grandpa:sad|I know that. But now I don’t know what to do.'], next: 'again', hurt: 7, tricky: 'Walter already knew that he was at the wrong gate. He needed help, and you only blamed him.', tip: 'When someone made a mistake, tell them what they can do now.' },
-            { say: 'Someone here would miss her next flight. You can fly tomorrow.', then: ['grandpa:thinking|I’m sad about it, but I understand. Then I’ll tell my daughter.'], next: 'open', helped: 7, well: 'You told Walter the real reason, and when he could fly.' }] }
+            { say: 'You went to the wrong gate. That’s your mistake.', then: ['grandpa:sad|I know that. But now I don’t know what to do.'], next: 'walterFix', hurt: 7, tricky: 'Walter already knew about his mistake. He needed help.', tip: 'Tell people what they can do now.' },
+            { say: 'Someone here would miss her next flight. You can fly tomorrow.', then: ['grandpa:thinking|I’m sad about it, but I understand. Then I’ll tell my daughter.'], next: 'open', helped: 7, well: 'You told Walter why you left without him, and when he can fly.' }] },
+          walterFix: { ask: 'Walter can’t fly with you today, and he needs help. What do you tell him?', options: [
+            { say: 'I’m sorry. Mara will stay with you and help.', then: ['grandpa:thinking|That’s good. Then we’ll get my suitcase, and I’ll call my daughter.'], next: 'open', helped: 8, well: 'You said sorry, and you made sure that Walter wasn’t alone.' },
+            { say: 'You can fly tomorrow. Mara will show you how.', then: ['grandpa:thinking|I’m still sad about today. But now I know what happens next.'], next: 'open', helped: 8, well: 'You told Walter what he can do now. That helped him more than hearing about his mistake.' },
+            { say: 'Next time, please look at the signs.', then: ['grandpa:sad|Yes, I know. But what do I do now?'], next: 'open', hurt: 3, tricky: 'Walter knew about his mistake already, but he still didn’t know what to do.', tip: 'Tell people what they can do now.' } ] }
         }
       }
     }
   };
   // Leaving after 5 more minutes asks the same as leaving on time
   STORIES.gate['11-12'].q.five = STORIES.gate['11-12'].q.walter;
+  // Walter wasn’t where the child looked first. Gate 14 and Mara are the same as before
+  STORIES.gate['11-12'].q.whereFix = { ask: 'It’s getting late, and Walter is still missing. What do you do now?', options: [
+    Object.assign({}, STORIES.gate['11-12'].q.where.options[0], { say: 'Look for him at Gate 14' }),
+    Object.assign({}, STORIES.gate['11-12'].q.where.options[0], { say: 'Ask Imani where she sent him', go: ['far', ['imani:smile|I showed him the way to Gate 14. Let’s look there!', STORIES.gate['11-12'].q.where.options[0].go[1]]].concat(STORIES.gate['11-12'].q.where.options[0].go.slice(2)), sure: ['Imani talked to Walter. You want to ask where he went.', 'Yes, ask Imani'], well: 'You asked Imani where Walter went, because she saw him last. So you found him.' }),
+    { say: 'Wait here until Walter comes back', then: ['securityMara:worried|I found him at Gate 14, Captain. He was lost, and he didn’t know the way back.', 'grandpa:worried|And I walk so slowly!'], next: 'wait', show: ['far', 'help'], hurt: 3, tricky: 'Walter was lost, so he couldn’t come back alone.', tip: 'When someone is lost, go and look for them.' }] };
 
   // What the picture shows while the words are said. One beat for each part of the start.
   var STAGE = {
@@ -394,7 +521,11 @@
     var bad = -1, well = null;
     past.forEach(function (c, i) { if (c.tricky && (bad < 0 || c.hurt > past[bad].hurt)) bad = i; });
     past.slice(bad + 1).forEach(function (c) { if (c.well && (!well || (bad < 0 && c.helped >= well.helped))) well = c; });
-    return { well: well ? well.well : 'You found out what was going on before you decided. That’s what a good captain does.', tricky: bad < 0 ? '' : past[bad].tricky, tip: bad < 0 ? more : past[bad].tip };
+    // every mistake, in the order of the story. With more than three, only the three biggest
+    var hard = past.filter(function (c) { return c.tricky; }).sort(function (a, b) { return b.hurt - a.hurt; }).slice(0, 3).sort(function (a, b) { return past.indexOf(a) - past.indexOf(b); });
+    if (!well) past.forEach(function (c) { if (c.well && (!well || c.helped >= well.helped)) well = c; }); // nothing good came after it, so it talks about something good from before
+    return { well: well ? well.well : 'You kept going until the end, even when it got hard. Now you know what you can try next time.', tricky: bad < 0 ? '' : past[bad].tricky, tip: bad < 0 ? more : past[bad].tip,
+      hard: hard, tips: hard.length ? hard.map(function (c) { return c.tip; }).filter(function (t, i, l) { return l.indexOf(t) === i; }) : [more] };
   }
 
   function mix(list) { for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = list[i]; list[i] = list[j]; list[j] = x; } return list; }
@@ -677,7 +808,7 @@
     var safe = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }).replace(/X-rays?/g, '<span style="white-space:nowrap">$&</span>'); };
     function $(s) { return box.querySelector(s); }
     function hush() { if (root.speechSynthesis) root.speechSynthesis.cancel(); }
-    function closeScene() { hush(); quiet(); root.scrollTo({ top: 0, behavior: 'instant' }); if (scene) scene.stop(); scene = null; game = null; }
+    function closeScene() { hush(); quiet(); root.scrollTo({ top: 0, behavior: 'instant' }); if (game && game.waits) game.waits.scene.stop(); if (scene) scene.stop(); scene = null; game = null; }
     function frame(label, action, side, big) {
       box.innerHTML = '<div class="cq-screen">' + o.top(label, action) + '<div class="story-two"><div class="story-stage"></div><div class="story-side' + (big ? ' is-big' : '') + '" aria-live="polite">' + side + '</div></div></div>';
       o.onNav();
@@ -732,29 +863,72 @@
       return div.innerHTML;
     }
 
-    function room(id, again, made) {
-      closeScene();
-      var me = game = { place: id, phase: again ? 'act' : 'show', page: 0, job: '', did: {}, dress: Object.assign({}, (made || part(id, age)).stage.dress.start), made: made || null, now: null, past: [], log: [], known: [], offered: [], line: null, draft: '', busy: '', stuck: null, ahead: null, result: null, inside: false, problem: '' };
-      frame('Other rooms', 'rooms', '');
-      scene = T.play($('.story-stage'), id, {
-        age: age, names: NAMES, fresh: made ? made.scene : null,
+    // Everything about a story that has just started
+    function blank(id, made, phase) { return { place: id, phase: phase, page: 0, job: '', did: {}, dress: Object.assign({}, (made || part(id, age)).stage.dress.start), made: made || null, now: null, past: [], log: [], known: [], offered: [], line: null, draft: '', busy: '', stuck: null, ahead: null, result: null, inside: false, problem: '' }; }
+    // What the picture tells us
+    function hooks(me) {
+      return {
+        age: age, names: NAMES, fresh: me.made ? me.made.scene : null,
         onZoom: function (title) { me.inside = Boolean(title); },
-        onDone: function (result) { me.result = result; show(); },
-        onChat: function (chat) { me.chat = chat; if (chat) hush(); if (me.phase === 'act') show(); },
-        onSteps: function (steps) { me.steps = steps; if (me.phase === 'act') show(); },
+        onDone: function (result) { me.result = result; if (game === me) show(); },
+        onChat: function (chat) { me.chat = chat; if (game !== me) return; if (chat) hush(); if (me.phase === 'act') show(); },
+        onSteps: function (steps) { me.steps = steps; if (game === me && me.phase === 'act') show(); },
         onSay: function (words, mood, who, more) {
+          if (game !== me) return; // this story waits, and the child looks around
           var list = [{ who: who, mood: mood, words: [words] }].concat((more || []).map(function (l) { return { who: l[0], mood: l[2], words: [l[1]] }; }));
           if (me.phase === 'watch' || me.phase === 'call') return; me.aside = null; if (me.busy && !me.inside) return; // nothing to tap there
-          if (me.phase === 'act') { hush(); me.line = list; show(); return; }
+          if (me.phase === 'act') { hush(); me.first = !(me.line && me.line.length); me.line = list; show(); return; }
           if ($('[data-back]')) { $('.story-talk').outerHTML = talk(list); return; }
           hush();
           $('.story-side').innerHTML = talk(list) + '<button type="button" class="button button-yellow" data-back>Back to the room</button>';
           $('[data-back]').onclick = function () { scene.back(); show(); };
         }
-      });
+      };
+    }
+
+    function room(id, again, made) {
+      closeScene();
+      var me = game = blank(id, made, again ? 'act' : 'show');
+      frame('Other rooms', 'rooms', '');
+      scene = T.play($('.story-stage'), id, hooks(me));
+
       if (again) scene.act(P(me).stage.act, P(me).stage.task); else if (!made || made.title) show(); // while a story is being written, create() shows it
     
     }
+
+    // SKIP STORY. The child looks around in the room and picks what to try. The story and its picture wait exactly where they were
+    var SKIP = '<button type="button" class="button button-white button-small" data-skip>Skip story</button>';
+    var TRY = { cockpit: { '6-8': 'Get the plane ready', '9-10': 'Call the other pilots', '11-12': 'Call Omar' }, hangar: { '6-8': 'Look closely at the plane', '9-10': 'Check the tires', '11-12': 'Go through the list' }, gate: { '6-8': 'Find out why it’s late', '9-10': 'Weigh the suitcases', '11-12': 'Look for Walter' } };
+    function skip(me) {
+      hush(); quiet(); var typing = $('.story-idea input'); if (typing) me.draft = typing.value;
+      var stage = $('.story-stage'), fun = blank(me.place, null, 'free');
+      fun.waits = { me: me, stage: stage, scene: scene }; fun.tried = me.tried = me.tried || {}; game = fun;
+      freshRoom(fun); root.scrollTo({ top: 0, behavior: 'instant' }); show();
+    }
+    // Every activity starts in a tidy room
+    function freshRoom(me) {
+      var old = $('.story-stage'), now = document.createElement('div'); now.className = 'story-stage'; if (scene !== me.waits.scene) scene.stop();
+      old.parentNode.replaceChild(now, old); me.inside = false; me.line = []; me.steps = me.chat = null; me.result = null; scene = T.play(now, me.place, hooks(me));
+    }
+    function unskip(me) {
+      var w = me.waits; hush(); quiet(); scene.stop(); scene = w.scene; game = w.me; $('.story-stage').parentNode.replaceChild(w.stage, $('.story-stage'));
+      root.scrollTo({ top: 0, behavior: 'instant' }); show();
+    }
+    function freeRoom(me, side) {
+      var p = P(me), jobs = [{ id: '', title: TRY[me.place][age] }].concat(Object.keys(p.words.acts).map(function (k) { return { id: k, title: p.words.acts[k].title }; })), any = jobs.some(function (j) { return me.tried[j.id]; });
+      var words = any ? 'A check mark means you’ve already done it. You can do it again, pick something else, tap something in the room, or go back to the story.' : 'Look around! Tap something in the room, or pick what you want to do.';
+      side.innerHTML = talk([{ who: 'teacher', mood: 'smile', words: [words] }]) + '<div class="story-choices">' + jobs.map(function (j, i) { return '<button type="button" class="story-choice" data-try="' + i + '">' + safe(j.title) + (me.tried[j.id] ? '<svg class="story-did" viewBox="0 0 24 24" role="img" aria-label="done"><path d="M5 12.5l5 5L19 7.5"/></svg>' : '') + '</button>'; }).join('') + '</div>' +
+        tools((root.speechSynthesis ? READ : '') + '<button type="button" class="button button-white button-small" data-unskip>Back to the story</button>');
+      side.querySelectorAll('[data-try]').forEach(function (b) { b.onclick = function () { tryJob(me, jobs[+b.getAttribute('data-try')].id); }; });
+      $('[data-unskip]').onclick = function () { unskip(me); };
+      if ($('[data-read]')) $('[data-read]').onclick = function () { say([words].concat(jobs.map(function (j) { return j.title; }))); };
+    }
+    function tryJob(me, id) {
+      hush(); me.phase = 'act'; freshRoom(me); root.scrollTo({ top: 0, behavior: 'instant' });
+      me.job = id; if (id) scene.act('task', P(me).words.acts[id]); else scene.act(P(me).stage.act, P(me).stage.task);
+    }
+    function endTry(me) { hush(); if (me.result) me.tried[me.job] = true; me.phase = 'free'; me.job = ''; freshRoom(me); root.scrollTo({ top: 0, behavior: 'instant' }); show(); }
+    box.addEventListener('click', function (e) { if (e.target.closest('[data-skip]') && game && !game.waits && !game.busy && !game.stuck) skip(game); });
 
     // Some people are asked first, before the captain treats them
     function askFirst(me) {
@@ -780,9 +954,7 @@
     // The other jobs that the child does with the hands come in the middle of the story
     function startJob(me, id) { hush(); me.aside = null; me.steps = me.chat = null; me.line = []; me.phase = 'act'; me.job = id; me.result = null; root.scrollTo({ top: 0, behavior: 'instant' }); scene.act('task', P(me).words.acts[id]); if (me.made) { me.handsOn = true; ahead(me); } }
     function endJob(me) { var id = me.job; hush(); me.steps = me.chat = null; me.did[id] = true; me.phase = 'story'; scene.close('task'); enterStep(me, [P(me).words.acts[id].after], id, 'smile'); root.scrollTo({ top: 0, behavior: 'instant' }); }
-    function enterStep(me, lines, next, owl, tried) {
-      if (next === 'again') { next = me.at; } else me.gone = [];
-      me.at = next; if (tried) me.gone.push(tried.say);
+    function enterStep(me, lines, next, owl) {
       var p = P(me), list = spoken(lines), q = p.words.q[next], job = !me.did[next] && p.words.acts[next], all = {};
       if (!job) Object.assign(me.dress, p.stage.dress[next]);
       Object.assign(me.dress, (p.stage.soon || {})[next]); // this is there before the next job starts
@@ -793,24 +965,24 @@
       var feels = (p.stage.feels || {})[next] || {}; Object.keys(feels).forEach(function (who) { set(who, { mood: feels[who] }); }); // somebody who still needs help doesn't smile
       list.forEach(function (l) { if (l.who !== 'teacher') set(l.who, Object.assign({ mood: l.mood, arms: undefined, away: false }, me.dress[l.who])); else owl = l.mood; });
       all.teacher = { mood: owl };
-      me.now = { next: next === 'ai' || (Boolean(me.made) && next === 'job'), list: list, job: job ? next : '', ask: q ? (me.gone.length && q.again) || q.ask : '', options: q ? mix(q.options.filter(function (x) { return me.gone.indexOf(x.say) < 0; })) : [], done: !q && !job && next !== 'ai' && !(me.made && next === 'job') };
+      me.now = { next: next === 'ai' || (Boolean(me.made) && next === 'job'), list: list, job: job ? next : '', ask: q ? q.ask : '', options: q ? mix(q.options.slice()) : [], done: !q && !job && next !== 'ai' && !(me.made && next === 'job') };
       me.page = 0; me.problem = '';
       // The next question is about somebody else: first Next, and then that person speaks
-      var lead = q && !job && !me.gone.length && (p.words.lead || {})[next], one = lead && spoken([lead])[0];
+      var lead = q && !job && (p.words.lead || {})[next], one = lead && spoken([lead])[0];
       if (one) { me.now.lead = one; me.now.view = (p.words.view || {})[next]; }
-      if (me.now.done) finish(me, spoken([p.words.close]));
+      if (me.now.done) finish(me, spoken([me.close || p.words.close]));
       scene.change(me.now.done && p.stage.last ? { people: all, things: p.stage.last } : { people: all }); // at the end the room can change too: the power is back
       show();
     }
     function finish(me, last) { var p = P(me); me.now.done = true; me.now.list = me.now.list.concat(last); me.now.back = lookBack(me.past, p.words.more); }
     function answer(c, typed) {
-      var me = game; hush(); quiet(); me.past.push(c);
+      var me = game; hush(); quiet(); me.past.push(c); me.close = c.close || '';
       me.log.push({ question: me.now.ask, choice: c.say, typed: Boolean(typed), ready: true, kind: c.tricky ? 'mistake' : 'helps', reply: spoken(c.then).map(function (l) { return (NAMES[l.who] || 'Captain Eva') + ' said: ' + l.words.join(' '); }).join(' ') });
       if (root.CareerSounds && /mistake|unkind/.test(c.tricky ? 'mistake' : '')) root.CareerSounds.play('oops'); // this answer didn't help
       var next = c.next;
       if (next === 'next') { Object.assign(me.dress, (P(me).stage.gets || {})[me.plan.shift()]); next = me.plan[0]; } // this problem is solved, and what they got stays on
-      if (c.show && scene.show) scene.show(c.show);
-      enterStep(me, c.then, next, c.tricky ? (c.hurt >= 5 ? 'worried' : 'thinking') : 'smile', next === 'again' ? c : null);
+      if (c.show && scene.show) [].concat(c.show).forEach(function (s) { scene.show(s); });
+      enterStep(me, c.then, next, c.tricky ? (c.hurt >= 5 ? 'worried' : 'thinking') : 'smile');
       if (next === 'ai' && waitsForJob(me) && (o.noAI || !c.tricky)) { toJob(me, me.now.list[0]); return; }
       if (next === 'ai') ahead(me);
       root.scrollTo({ top: 0, behavior: 'instant' });
@@ -832,12 +1004,12 @@
       hush(); me.aside = e.detail; if (me.phase === 'act' && me.aside.step === 'thanks') me.aside.text = 'You found all three things! Finish your job first. Then tap ' + me.aside.who + ' for a sticker.'; show(); // nobody else can be tapped during a job
     }
     function aside(me, side) {
-      var a = me.aside, list = [{ who: 'teacher', mood: a.mood, words: [a.text] }], over = a.step === 'over', look = a.step === 'look';
+      var a = me.aside, list = [{ who: 'teacher', mood: a.mood, words: a.step === 'look' ? [a.text, a.job] : [a.text] }], over = a.step === 'over', look = a.step === 'look';
       a.steps.capsule = true;
-      side.innerHTML = talk(list) + (look ? '<div class="story-job pilot-job"><b>Your job</b><h1>' + safe(a.job) + '</h1>' + capsule(a.steps) + '</div>' : '') + (over ? '<button type="button" class="button button-yellow" data-story>Back to the story</button>' : '') +
+      side.innerHTML = talk(list) + (look ? '<div class="pilot-steps">' + capsule(a.steps) + '</div>' : '') + (over ? '<button type="button" class="button button-yellow" data-story>Back to the story</button>' : '') +
         tools((root.speechSynthesis ? READ : '') + (over ? '' : '<button type="button" class="button button-white button-small" data-story>Back to the story</button>'));
       $('[data-story]').onclick = function () { hush(); me.aside = null; var shut = $('.story-stage [data-fun=close]'); if (shut) shut.dispatchEvent(new MouseEvent('click', { bubbles: true })); show(); };
-      if ($('[data-read]')) $('[data-read]').onclick = function () { say(read(list).concat(look ? a.job : [])); };
+      if ($('[data-read]')) $('[data-read]').onclick = function () { say(read(list)); };
     }
     box.addEventListener('owl-says', owlSays);
     function show() {
@@ -847,6 +1019,7 @@
       if (me.stuck) { stuck(me, side); return; }
       if (me.phase === 'call') return; // the phone has its own pages
       if (me.aside) { aside(me, side); return; }
+      if (me.phase === 'free') { if (!me.inside) freeRoom(me, side); return; }
       if (me.phase === 'act') { activity(me, side); return; }
       if (me.phase === 'show') { intro(me, side); return; }
       if (me.inside) return;
@@ -856,7 +1029,7 @@
       if (s.next && me.writing && me.whole !== null) { onward(me); return; } // the question comes right with this line
       if (s.next) { nextPage(me, side, s.list, function () { onward(me); }); return; }
       if (s.job) {
-        side.innerHTML = talk(s.list) + '<button type="button" class="button button-yellow" data-job>' + safe(P(me).words.acts[s.job].title) + '</button>' + tools((root.speechSynthesis ? READ : '') + (mayStop(me) ? '<button type="button" class="button button-white button-small" data-end>End story</button>' : ''));
+        side.innerHTML = talk(s.list) + '<button type="button" class="button button-yellow" data-job>' + safe(P(me).words.acts[s.job].title) + '</button>' + tools((root.speechSynthesis ? READ : '') + (mayStop(me) ? '<button type="button" class="button button-white button-small" data-end>End story</button>' : SKIP));
         $('[data-job]').onclick = function () { startJob(me, s.job); };
         if ($('[data-end]')) $('[data-end]').onclick = endNow;
         if ($('[data-read]')) $('[data-read]').onclick = function () { say(read(s.list)); };
@@ -865,7 +1038,7 @@
       side.innerHTML = talk(s.list) + '<h1>' + safe(s.ask) + '</h1>' +
         '<div class="story-choices">' + s.options.map(function (c, i) { return '<button type="button" class="story-choice" data-choice="' + i + '">' + safe(c.say) + '</button>'; }).join('') + '</div>' +
         ideaForm(me) +
-        tools((root.speechSynthesis ? READ : '') + (mayStop(me) ? '<button type="button" class="button button-white button-small" data-end>End story</button>' : ''));
+        tools((root.speechSynthesis ? READ : '') + (mayStop(me) ? '<button type="button" class="button button-white button-small" data-end>End story</button>' : SKIP));
       box.querySelectorAll('[data-choice]').forEach(function (b) { b.onclick = function () { var c = s.options[+b.getAttribute('data-choice')]; if (c.sure && scene.phone) areYouSure(me, c); else if (c.then) answer(c); else idea(me, c.say, false); }; });
       ideaWorks(me, function (text) { idea(me, text, true); });
       if ($('[data-end]')) $('[data-end]').onclick = endNow;
@@ -883,7 +1056,7 @@
     }
     // first the captain goes there, and then calls somebody who can help
     function goThere(me, c) {
-      scene.show(c.go[0]); var one = spoken([c.go[1]]), now = {}; now[one[0].who] = { mood: one[0].mood }; scene.change({ people: now });
+      scene.show(c.go[0]); var one = spoken([].concat(c.go[1])), now = {}; one.forEach(function (l) { now[l.who] = { mood: l.mood }; }); scene.change({ people: now });
       nextPage(me, $('.story-side'), one, function () { nextPage(me, $('.story-side'), spoken([c.go[2]]), function () { ring(me, c); }); $('[data-on]').textContent = c.go[3]; });
     }
     function sound(n) { if (root.CareerSounds) root.CareerSounds.play(n); }
@@ -904,7 +1077,7 @@
 
     // Only somebody talking, and a Next button
     function nextPage(me, side, list, run) {
-      side.innerHTML = talk(list) + '<button type="button" class="button button-yellow" data-on>Next</button>' + tools((root.speechSynthesis ? READ : '') + (mayStop(me) && me.phase === 'story' ? '<button type="button" class="button button-white button-small" data-end>End story</button>' : ''));
+      side.innerHTML = talk(list) + '<button type="button" class="button button-yellow" data-on>Next</button>' + tools((root.speechSynthesis ? READ : '') + (me.phase !== 'story' ? '' : mayStop(me) ? '<button type="button" class="button button-white button-small" data-end>End story</button>' : SKIP));
       $('[data-on]').onclick = function () { hush(); root.scrollTo({ top: 0, behavior: 'instant' }); run(); };
       if ($('[data-end]')) $('[data-end]').onclick = endNow;
       if ($('[data-read]')) $('[data-read]').onclick = function () { say(read(list)); };
@@ -933,11 +1106,11 @@
         hush(); me.shown = n; root.scrollTo({ top: 0, behavior: 'instant' });
         if (n < plan.beats.length) { show(); return; }
         if (me.made && me.made.askFirst) { askFirst(me); return; }
-        me.phase = 'act'; me.result = null; scene.act(plan.act, plan.task);
+        me.phase = 'act'; me.result = null; me.line = []; scene.act(plan.act, plan.task);
         if (me.made && !me.made.own && !me.made.keyed && !me.ahead) ahead(me); // the first question is written while the child is working
       }
       side.innerHTML = talk(list) + (at ? '<button type="button" class="button button-yellow" data-next>' + (last ? 'I get it' : 'Next') + '</button>' : '') +
-        tools((root.speechSynthesis ? READ : '') + (at ? '<button type="button" class="button button-white button-small" data-before>Back</button>' : ''));
+        tools((root.speechSynthesis ? READ : '') + (at ? '<button type="button" class="button button-white button-small" data-before>Back</button>' : '') + SKIP);
       if (at) { $('[data-next]').onclick = function () { go(at + 1); }; $('[data-before]').onclick = function () { go(at - 1); }; }
       if (me.lit !== at) {
         me.lit = at;
@@ -961,21 +1134,25 @@
         return '<li class="' + (s.done ? 'is-done' : s.part ? 'is-half' : i === next ? 'is-now' : '') + (fresh ? ' is-new" style="--t:-' + age + 'ms' : '') + '"><i aria-hidden="true">' + (s.done ? '<svg viewBox="0 0 24 24"><path d="M5.500 12.500L10 17L18.500 7.500"/></svg>' : list.capsule && !list.order ? '' : i + 1) + '</i><span>' + safe(s.text) + (s.done ? '<span class="sr-only"> (done)</span>' : '') + '</span></li>';
       }).join('') + '</ol>';
     }
-    // The activity: the picture is live, and the job stays next to it until the child is done
+    // The activity: the picture is live. The first bubble says what the job is, and the checklist shows what is still missing
+    function withJob(line, job) { return line.length && line[0].who === 'teacher' ? [Object.assign({}, line[0], { words: [job].concat(line[0].words) })].concat(line.slice(1)) : [{ who: 'teacher', mood: 'smile', words: [job] }].concat(line); }
     function activity(me, side) {
       var line = me.line || [], words = P(me).words, job = me.job ? words.acts[me.job].job : words.job;
       if (me.chat) { // a talk on the radio: what they say, and what the child can say
         var chat = me.chat;
-        side.innerHTML = (chat.mine ? '<p class="story-mine"><b>You said</b>' + safe(chat.mine) + '</p>' : '') + (chat.says ? talk([{ who: chat.who, mood: chat.mood || 'smile', words: [chat.says] }]) : '') + (chat.options ? '<h1>' + safe(chat.ask) + '</h1><div class="story-choices">' + chat.options.map(function (t, i) { return '<button type="button" class="story-choice" data-chat="' + i + '">' + safe(t) + '</button>'; }).join('') + '</div>' : '') + (me.steps && me.steps.capsule ? '<div class="story-todo">' + capsule(me.steps) + '</div>' : '') + tools(root.speechSynthesis ? READ : '');
+        side.innerHTML = (chat.mine ? '<p class="story-mine"><b>You said</b>' + safe(chat.mine) + '</p>' : '') + (chat.says ? talk([{ who: chat.who, mood: chat.mood || 'smile', words: [chat.says] }]) : '') + (chat.options ? '<h1>' + safe(chat.ask) + '</h1><div class="story-choices">' + chat.options.map(function (t, i) { return '<button type="button" class="story-choice" data-chat="' + i + '">' + safe(t) + '</button>'; }).join('') + '</div>' : '') + (me.steps && me.steps.capsule ? '<div class="story-todo">' + capsule(me.steps) + '</div>' : '') + tools((root.speechSynthesis ? READ : '') + (me.waits ? '<button type="button" class="button button-white button-small" data-leave>Back to the room</button>' : SKIP));
+        if ($('[data-leave]')) $('[data-leave]').onclick = function () { endTry(me); };
         box.querySelectorAll('[data-chat]').forEach(function (b) { b.onclick = function () { hush(); chat.pick(+b.getAttribute('data-chat')); }; });
         if ($('[data-read]')) $('[data-read]').onclick = function () { say((chat.says ? [chat.says] : []).concat(chat.options ? [chat.ask].concat(chat.options) : [])); };
         return;
       }
-      side.innerHTML = talk(line) + '<div class="story-job pilot-job"><b>Your job</b><h1>' + job + '</h1>' + (me.steps ? capsule(me.steps) : '') + '</div><button type="button" class="button button-yellow" data-done="' + (me.result ? me.result.sad ? 'sad' : safe(me.result.key) : '') + '"' + (me.result ? '' : ' aria-disabled="true"') + '>I’m done</button>' +
-        tools((root.speechSynthesis ? READ : '') + (me.job ? '' : '<button type="button" class="button button-white button-small" data-again>Show me again</button>'));
-      $('[data-done]').onclick = function () { if (me.result) { if (me.job) endJob(me); else begin(me); } else scene.help(); }; // too early: say what is missing
+      if (!line.length || me.first) line = withJob(line, job);
+      side.innerHTML = talk(line) + (me.steps ? '<div class="pilot-steps">' + capsule(me.steps) + '</div>' : '') + '<button type="button" class="button button-yellow" data-done="' + (me.result ? me.result.sad ? 'sad' : safe(me.result.key) : '') + '"' + (me.result ? '' : ' aria-disabled="true"') + '>I’m done</button>' +
+        tools((root.speechSynthesis ? READ : '') + (me.waits ? '<button type="button" class="button button-white button-small" data-leave>Back to the room</button>' : (me.job ? '' : '<button type="button" class="button button-white button-small" data-again>Show me again</button>') + SKIP));
+      if ($('[data-leave]')) $('[data-leave]').onclick = function () { endTry(me); };
+      $('[data-done]').onclick = function () { if (!me.result) scene.help(); else if (me.waits) endTry(me); else if (me.job) endJob(me); else begin(me); }; // too early: say what is missing
       if ($('[data-again]')) $('[data-again]').onclick = function () { hush(); me.phase = 'show'; me.shown = 0; me.lit = -1; root.scrollTo({ top: 0, behavior: 'instant' }); show(); };
-      if ($('[data-read]')) $('[data-read]').onclick = function () { say(read(line).concat(job)); };
+      if ($('[data-read]')) $('[data-read]').onclick = function () { say(read(line)); };
     }
 
     // The main skill and the two mini skills that this room practices
@@ -1189,23 +1366,32 @@
     function level(me) { return me.now.level || (me.now.back.tricky ? 'partly' : 'yes'); }
 
 
+    // An arrow next to the dots: it pulls the next card in, or the one before
+    function arrow(way, off, data) { return '<button type="button" class="story-arrow ' + (way > 0 ? 'is-next' : 'is-back') + '" ' + data + ' aria-label="' + (way > 0 ? 'Next' : 'Back') + '"' + (off ? ' disabled' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (way > 0 ? 'M9 5L16 12L9 19' : 'M15 5L8 12L15 19') + '"/></svg></button>'; }
+    function pull(side) { // with a finger: to the left for the next card, to the right for the one before
+      var from = null;
+      side.ontouchstart = function (e) { from = e.touches.length === 1 ? e.touches[0] : null; };
+      side.ontouchend = function (e) { var to = e.changedTouches[0], x = from ? to.clientX - from.clientX : 0, y = from ? to.clientY - from.clientY : 0, b; from = null; if (Math.abs(x) < 50 || Math.abs(x) < 1.5 * Math.abs(y)) return; b = side.querySelector('.story-cards ' + (x < 0 ? '.is-next' : '.is-back')); if (b && !b.disabled) b.click(); };
+    }
     // The ending: one short thing at a time
     function ending(me, side) {
       var s = me.now, b = s.back, pages = [[]];
-      if (b.well) pages.push(['What went well', b.well, 'happy']);
-      if (b.tricky) pages.push(['What was tricky', b.tricky, 'thinking']);
-      pages.push(['Try this next time', b.tip, 'proud']);
+      // Three pages: what went well, every mistake in a short sentence, and what to try next time. A story by Gemini has one mistake at most, in tricky and tip
+      if (b.well) pages.push(['What went well', [b.well], 'happy']);
+      if (b.tricky) pages.push(['What was tricky', b.hard ? b.hard.map(function (c) { return c.tricky; }) : [b.tricky], 'thinking']);
+      pages.push(['Try this next time', b.tips || [b.tip], 'proud']);
       me.page = Math.min(me.page, pages.length - 1);
       var at = pages[me.page], end = me.page === pages.length - 1;
-      side.innerHTML = (!me.page ? talk(s.list) : '<div class="story-page">' + whole(at[2]) + '<h1>' + at[0] + '</h1><p>' + safe(at[1]) + '</p>' + (end ? skillsShown(me) : '') + '</div>') +
-        '<div class="story-pages" aria-label="Page ' + (me.page + 1) + ' of ' + pages.length + '" role="img">' + pages.map(function (x, i) { return '<i' + (i === me.page ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
+      side.innerHTML = (!me.page ? talk(s.list) : '<div class="story-page' + (me.slide ? ' is-from-' + me.slide : '') + '">' + whole(at[2]) + '<h1>' + at[0] + '</h1>' + at[1].map(function (t) { return '<p>' + safe(t) + '</p>'; }).join('') + (end ? skillsShown(me) : '') + '</div>') +
+        (me.page ? '<div class="story-cards">' + arrow(-1, false, 'data-turn="-1"') : '') + '<div class="story-pages" aria-label="Page ' + (me.page + 1) + ' of ' + pages.length + '" role="img">' + pages.map(function (x, i) { return '<i' + (i === me.page ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' + (me.page ? arrow(1, end, 'data-turn="1"') + '</div>' : '') +
         (me.problem ? '<p class="story-problem" role="alert">' + safe(me.problem) + '</p>' : '') +
-        '<div class="story-end">' + (end ?
+        (me.page && !end ? '' : '<div class="story-end">' + (end ?
           '<button type="button" class="button button-yellow" data-save' + (me.saved ? ' disabled' : '') + '>' + (me.saved === 'busy' ? 'Saving' : me.saved ? 'Saved' : 'Save my story') + '</button>' +
           '<button type="button" class="button button-white" data-again>' + (me.made ? 'Another new story' : 'Play again') + '</button>' :
-          '<button type="button" class="button button-yellow" data-turn="1">Next</button>' + (me.page ? '<button type="button" class="button button-white" data-turn="-1">Back</button>' : '')) + '</div>' + tools(root.speechSynthesis ? READ : '');
-      if ($('[data-read]')) $('[data-read]').onclick = function () { say(me.page ? [at[0], at[1]] : read(s.list)); };
-      box.querySelectorAll('[data-turn]').forEach(function (b) { b.onclick = function () { hush(); me.page += +b.getAttribute('data-turn'); show(); var to = $('[data-turn="1"]') || $('[data-save]'); if (to) to.focus({ preventScroll: true }); }; });
+          '<button type="button" class="button button-yellow" data-turn="1">Next</button>') + '</div>') + tools((root.speechSynthesis ? READ : '') + (end ? SKIP.replace('Skip story', 'Look around') : ''));
+      me.slide = ''; pull(side);
+      if ($('[data-read]')) $('[data-read]').onclick = function () { say(me.page ? [at[0]].concat(at[1]) : read(s.list)); };
+      box.querySelectorAll('[data-turn]').forEach(function (b) { b.onclick = function () { hush(); var way = +b.getAttribute('data-turn'); me.page += way; me.slide = way > 0 ? 'right' : 'left'; show(); var to = $('[data-turn="1"]:not([disabled])') || $('[data-save]'); if (to) to.focus({ preventScroll: true }); }; });
 
       if ($('[data-again]')) $('[data-again]').onclick = function () { if (me.made) create(anyRoom()); else room(me.place, true); };
       if ($('[data-save]')) $('[data-save]').onclick = function () { if (o.save) save(me); else { me.problem = 'Saving works on the website, not in this preview.'; show(); } };
@@ -1218,7 +1404,7 @@
 
     function say(list) { hush(); list.forEach(function (t) { var u = new root.SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = age === '6-8' ? 0.9 : 1; root.speechSynthesis.speak(u); }); }
 
-    running = { end: function () { alive = false; hush(); quiet(); if (scene) scene.stop(); scene = null; game = null; } };
+    running = { end: function () { alive = false; hush(); quiet(); if (game && game.waits) game.waits.scene.stop(); if (scene) scene.stop(); scene = null; game = null; } };
     if (o.at === 'rooms') pick(); else door();
   }
 

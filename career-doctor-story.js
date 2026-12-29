@@ -35,29 +35,29 @@
       acts: { fit: { type: 'sling', title: 'Put on the sling', job: 'Put the sling on Bao in three steps. Start with number 1.', after: 'bao:smile|My arm can rest now.' } },
       q: {
         move: { ask: 'Now you want to see how well Bao can move his arm. What do you do?', options: [
-          { say: 'Lift his arm up for him', then: ['bao:sad|Ow! I wasn’t ready!'], next: 'hurt', hurt: 7, tricky: 'You moved Bao’s arm, and he wasn’t ready. That hurt him and scared him.', tip: 'Before you touch a patient, say what you are going to do. Then wait until they are ready.' },
+          { say: 'Lift his arm up for him', then: ['bao:sad|Ow! I wasn’t ready!'], next: 'hurt', hurt: 7, tricky: 'Bao wasn’t ready when you moved his arm, and it hurt.', tip: 'Say what you’ll do next. Then wait until the patient is ready.' },
           { say: 'Ask him to move it slowly', then: ['bao:worried|Like this? It goes up a bit. More than that hurts.'], next: 'tell', helped: 6, well: 'You let Bao move his arm by himself. He could stop when it hurt.' },
-          { say: 'Tell him to be quick', then: ['bao:sad|Ow! That was too fast.'], next: 'hurt', hurt: 5, tricky: 'Bao hurried because you told him to. That made his arm hurt more.', tip: 'Give a patient time when something hurts. Slow is better than fast.' }] },
+          { say: 'Tell him to be quick', then: ['bao:sad|Ow! That was too fast.'], next: 'hurt', hurt: 5, tricky: 'Bao had to hurry, and that hurt his arm even more.', tip: 'Give a patient time when something hurts.' }] },
         hurt: { ask: 'That hurt Bao. Now he holds his arm close and doesn’t want to move it. What do you do?', options: [
           { say: 'Say sorry and wait a little', then: ['bao:smile|It’s better now. I can try again, but slowly.'], next: 'tell', helped: 6, well: 'You said sorry and gave Bao a break. Then he wanted to try again.' },
-          { say: 'Tell him he can say “stop”', then: ['bao:smile|And then you really stop? Okay, I’ll try.'], next: 'tell', helped: 6, well: 'You gave Bao a word that stops everything. That made him feel safe with you.' },
-          { say: 'Show it on your own arm', then: ['bao:thinking|Oh, only that far? I can do that.'], next: 'tell', helped: 5, well: 'You showed Bao what you wanted to see. After that he knew what to do.' }] },
+          { say: 'Tell him he can say “stop”', then: ['bao:smile|And then you really stop? Okay, I’ll try.'], next: 'tell', helped: 6, well: 'You told Bao that he can say “stop.” That made him feel safe with you.' },
+          { say: 'Tell him that it’s not so bad', then: ['bao:sad|But it is bad! It really hurts when I move it.'], next: 'tell', hurt: 3, tricky: 'Bao’s arm really hurt, but you told him that it’s not so bad.', tip: 'Believe a patient who says that something hurts.' }] },
         tell: { ask: 'Bao’s elbow is sore. It needs a sling and two weeks of rest. How do you tell him?', options: [
-          { say: 'Tell him only about the sling', then: ['bao:happy|A sling? Cool! Then I can skate tomorrow!'], next: 'left', hurt: 6, tricky: 'You told Bao about the sling, but you left out the rest. So he thought he could skate tomorrow.', tip: 'Tell a patient everything important, even if it isn’t nice to hear. Then they know what to do.' },
-          { say: 'Tell him both things kindly', then: ['bao:sad|No skating for two weeks? That’s long. But okay.'], next: 'fit', helped: 7, well: 'You told Bao everything, and you were kind about it. He was a bit sad, but he could believe you.' },
+          { say: 'Tell him only about the sling', then: ['bao:happy|A sling? Cool! Then I can skate tomorrow!'], next: 'left', hurt: 6, tricky: 'Bao didn’t know about the two weeks of rest, so he wanted to skate tomorrow.', tip: 'Tell a patient everything important, in a kind way.' },
+          { say: 'Tell him both things kindly', then: ['bao:sad|No skating for two weeks? That’s long. But okay.'], next: 'fit', helped: 7, well: 'You told Bao about the sling and the two weeks of rest. He was a bit sad, but he could believe you.' },
           { say: 'Show him the sling and explain', then: ['bao:thinking|My arm can lie in there? And no skating for two weeks… okay.'], next: 'fit', helped: 7, well: 'You let Bao see the sling before you put it on. So he knew what it was for.' }] },
         left: { ask: 'Bao thinks he can skate tomorrow, but he can’t. What do you do?', options: [
-          { say: 'Say that you forgot a part', then: ['bao:sad|Two weeks? Oh. Thank you for telling me.'], next: 'fit', helped: 7, well: 'You noticed your mistake and told Bao the rest. That’s what a good doctor does.' },
-          { say: 'Explain why his arm needs rest', then: ['bao:thinking|So it can get better? Okay, then I’ll wait.'], next: 'fit', helped: 7, well: 'You told Bao the reason. It was easier for him to wait when he knew why.' },
-          { say: 'Count the days with him', then: ['bao:smile|Fourteen days. I can cross them out at home!'], next: 'fit', helped: 6, well: 'You told Bao how long he has to wait, and you made it easy to understand. Now he can count the days himself.' }] },
+          { say: 'Say that you forgot a part', then: ['bao:sad|Two weeks? Oh. Thank you for telling me.'], next: 'fit', helped: 7, well: 'You told Bao that you forgot to tell him about the two weeks of rest. That’s what a good doctor does.' },
+          { say: 'Explain why his arm needs rest', then: ['bao:thinking|So it can get better? Okay, then I’ll wait.'], next: 'fit', helped: 7, well: 'You told Bao why his arm needs rest. So it was easier for him to wait.' },
+          { say: 'Tell him to skate very slowly', then: ['bao:thinking|Slowly? I can do that. But what if I fall on my arm?'], next: 'fit', hurt: 3, tricky: 'Bao’s arm needs rest, and he can also fall when he skates slowly.', tip: 'Say clearly what a patient can’t do yet.' }] },
         fit: { ask: 'The sling is on. You want to be sure that it really helps Bao. What do you do?', options: [
-          { say: 'Ask him how it feels', then: ['bao:smile|Good! It hurts less when my arm can rest.', 'grandma:happy|Thank you, doctor!'], next: 'end', helped: 7, well: 'You checked your work with your patient. Only Bao can tell you if it still hurts.' },
-          { say: 'Pull it tight, so it stays', then: ['bao:worried|Ow! It’s pinching my neck.'], next: 'tight', hurt: 4, tricky: 'You wanted the sling to stay on. But it was too tight, and it pinched Bao.', tip: 'When you put something on a patient, ask how it feels. Then change it until it’s right.' },
-          { say: 'Look at his arm once more', then: ['bao:smile|Is it okay like this?', 'teacher:happy|Yes, his arm lies nice and flat.'], next: 'end', helped: 6, well: 'You looked at your work again before Bao went home. That’s how doctors find small mistakes.' }] },
+          { say: 'Ask him how it feels', then: ['bao:smile|Good! It hurts less when my arm can rest.', 'grandma:happy|Thank you, doctor!'], next: 'end', helped: 7, well: 'You asked Bao how the sling feels. Only Bao can tell you if his arm still hurts.' },
+          { say: 'Pull it tight, so it stays', then: ['bao:worried|Ow! It’s pinching my neck.'], next: 'tight', hurt: 4, tricky: 'The sling was too tight, and it pinched Bao.', tip: 'Ask how it feels, and change it until it’s right.' },
+          { say: 'Look at his arm once more', then: ['bao:smile|Is it okay like this?', 'teacher:happy|Yes, his arm lies nice and flat.'], next: 'end', helped: 6, well: 'You looked at Bao’s arm again before he went home. That’s how doctors find small mistakes.' }] },
         tight: { ask: 'The sling is too tight, and it pinches Bao. What do you do?', options: [
-          { say: 'Make it looser right away', then: ['bao:smile|Ah, that’s much better!'], next: 'end', helped: 6, well: 'You helped Bao at once when something was wrong. Now his arm can rest.' },
-          { say: 'Take it off and start again', then: ['bao:happy|This time it feels soft!'], next: 'end', helped: 6, well: 'You did it a second time, slowly. It’s okay to start again when it helps your patient.' },
-          { say: 'Ask him where it pinches', then: ['bao:thinking|Here, at the back. Yes, now it’s good!'], next: 'end', helped: 6, well: 'You let Bao show you the place. So you knew what you had to change.' }] } }
+          { say: 'Make it looser right away', then: ['bao:smile|Ah, that’s much better!'], next: 'end', helped: 6, well: 'You made the tight sling looser right away. Now Bao’s arm can rest.' },
+          { say: 'Take it off and start again', then: ['bao:happy|This time it feels soft!'], next: 'end', helped: 6, well: 'You put on the sling a second time, slowly. It’s okay to start again when it helps your patient.' },
+          { say: 'Tell him that he’ll get used to it', then: ['bao:sad|Okay. But it still pinches.'], next: 'end', hurt: 3, close: 'teacher:thinking|Let’s make that sling a bit looser, Bao. See you in two weeks!', tricky: 'The sling still pinched Bao when he went home.', tip: 'When something pinches, change it right away.' }] } }
     },
     '9-10': {
       start: [['teacher', 'This is your patient, Anya. She is tired every day. Tap Anya!'],
@@ -73,36 +73,36 @@
       q: {
         say: { ask: 'Everything you checked looks fine. But you don’t know yet why Anya is tired. What do you tell her?', options: [
           { say: '“I don’t know yet. I’ll find out.”', then: ['anya:smile|Okay. Then ask me something!'], next: 'ask', helped: 6, well: 'You told Anya honestly that you had no answer yet. She trusted you, because you didn’t pretend.' },
-          { say: '“You’re fine. You can go home.”', then: ['anya:sad|But I’m tired every day!', 'dad:confused|And what do we do now?'], next: 'stopped', hurt: 7, tricky: 'You stopped looking because the tools showed nothing. But Anya still had her problem.', tip: 'When a patient says that something is wrong, keep looking. Tools can’t show you everything.' },
-          { say: '“This looks good. But I’ll keep looking.”', then: ['anya:happy|Good! I really want to know why.'], next: 'ask', helped: 6, well: 'You told Anya the good news, and you didn’t stop there. So she knew that you took her problem seriously.' }] },
+          { say: '“You’re fine. You can go home.”', then: ['anya:sad|But I’m tired every day!', 'dad:confused|And what do we do now?'], next: 'stopped', hurt: 7, tricky: 'The tools showed nothing, but Anya was still so tired.', tip: 'When a patient says that something is wrong, keep looking.' },
+          { say: '“This looks good. But I’ll keep looking.”', then: ['anya:happy|Good! I really want to know why.'], next: 'ask', helped: 6, well: 'You told Anya that the tools looked good, and you kept looking. So she knew that you believed her.' }] },
         stopped: { ask: 'Anya is still tired, and you don’t know why. What do you do?', options: [
-          { say: 'Say that you stopped too early', then: ['anya:smile|That’s okay. Let’s find out together.'], next: 'ask', helped: 7, well: 'You said that you had made a mistake, and you went on. Good doctors do that too.' },
-          { say: 'Look at your notes again', then: ['anya:thinking|You wrote that my eyes look sleepy. That’s a clue, isn’t it?'], next: 'ask', helped: 7, well: 'You went back to your notes. There was a clue in them that you hadn’t used yet.' },
-          { say: 'Ask when she feels most tired', then: ['anya:sad|In the morning. I wake up, and I’m already tired.'], next: 'ask', helped: 7, well: 'You asked Anya about her problem. Her answer told you more than the tools did.' }] },
+          { say: 'Say that you stopped too early', then: ['anya:smile|That’s okay. Let’s find out together.'], next: 'ask', helped: 7, well: 'You told Anya that you stopped too early, and you went on looking. Good doctors do that too.' },
+          { say: 'Look at your notes again', then: ['anya:thinking|You wrote that my eyes look sleepy. That’s a clue, isn’t it?'], next: 'ask', helped: 7, well: 'You looked at your notes again. There was a clue about why Anya is so tired.' },
+          { say: 'Tell her to go to bed earlier', then: ['anya:sad|But I already go to bed at eight! And I’m still tired.'], next: 'ask', hurt: 3, tricky: 'Anya already goes to bed early, so that couldn’t help her.', tip: 'First find out why somebody is tired.' }] },
         ask: { ask: 'Dad thinks that games make Anya tired. You want to find out if that’s true. What do you ask her?', options: [
-          { say: '“What do you do before bed?”', then: ['anya:smile|I read a book. My tablet is in the kitchen at night.'], next: 'medicine', helped: 6, well: 'You asked an open question. Anya could tell you what really happens.' },
-          { say: '“How did you sleep last night?”', then: ['anya:bored|Not so well. I woke up a lot.'], next: 'medicine', helped: 7, well: 'You asked about the night and not about the games. That gave you a new clue.' },
-          { say: '“You play at night, right?”', then: ['anya:cross|No! You didn’t even ask me. You just think it’s true.'], next: 'blamed', hurt: 7, tricky: 'Your question already had an answer in it. Anya felt that you didn’t believe her.', tip: 'Ask questions that start with “what” or “how”. Then people can tell you what really happens.' }] },
+          { say: '“What do you do before bed?”', then: ['anya:smile|I read a book. My tablet is in the kitchen at night.'], next: 'medicine', helped: 6, well: 'You asked Anya what she does before bed. So she could tell you what really happens.' },
+          { say: '“How did you sleep last night?”', then: ['anya:bored|Not so well. I woke up a lot.'], next: 'medicine', helped: 7, well: 'You asked Anya about her night and not about her games. That gave you a new clue.' },
+          { say: '“You play at night, right?”', then: ['anya:cross|No! You didn’t even ask me. You just think it’s true.'], next: 'blamed', hurt: 7, tricky: 'Anya felt that you didn’t believe her about her games.', tip: 'Ask questions that start with “what” or “how.”' }] },
         blamed: { ask: 'Anya is cross, because you didn’t really ask her. You still need her answers. What do you do?', options: [
-          { say: 'Say sorry and ask it better', then: ['anya:smile|Okay. I read before bed, and my tablet is in the kitchen.'], next: 'medicine', helped: 7, well: 'You said sorry and tried a better question. Then Anya gave you a real answer.' },
-          { say: 'Let her tell you about a night', then: ['anya:thinking|I go to bed at eight. But then I wake up a lot.'], next: 'medicine', helped: 7, well: 'You stopped asking and let Anya talk. She gave you a clue that you didn’t have before.' },
-          { say: 'Write down what she says', then: ['anya:thinking|Then write this: No games at night. And I wake up a lot.'], next: 'medicine', helped: 6, well: 'You wrote down Anya’s own words. She saw that they were important to you.' }] },
+          { say: 'Say sorry and ask it better', then: ['anya:smile|Okay. I read before bed, and my tablet is in the kitchen.'], next: 'medicine', helped: 7, well: 'You said sorry to Anya and asked a better question. Then she gave you a real answer.' },
+          { say: 'Let her tell you about a night', then: ['anya:thinking|I go to bed at eight. But then I wake up a lot.'], next: 'medicine', helped: 7, well: 'You let Anya tell you about her night. So you found a new clue.' },
+          { say: 'Say that many kids do that', then: ['anya:sad|But I don’t! My tablet is in the kitchen.'], next: 'medicine', hurt: 3, tricky: 'Anya still felt that you didn’t believe her.', tip: 'When your guess was wrong, ask a new question.' }] },
         medicine: { ask: 'Now you know that noise wakes Anya up. Dad asks for medicine. What do you say to him?', options: [
-          { say: '“Okay, if you want it.”', then: ['anya:worried|But I’m not ill! Do I have to take it?'], next: 'gave', hurt: 9, tricky: 'You said yes because Dad asked, not because Anya needed it. That worried her.', tip: 'A doctor doesn’t say yes only to be nice. Say what you found out, even if someone wants something else.' },
-          { say: '“No. The noise is the problem.”', then: ['dad:thinking|You’re right. Medicine doesn’t make the baby quiet.'], next: 'plan', helped: 7, well: 'You said no to Dad, and you gave him the reason. So he could understand it.' },
-          { say: '“Let me show you my notes.”', then: ['dad:thinking|Her heart is fine, but she wakes up at night. I see. Then it’s not about medicine.'], next: 'plan', helped: 7, well: 'You showed Dad what you had found. He could follow your clues and see the answer himself.' }] },
+          { say: '“Okay, if you want it.”', then: ['anya:worried|But I’m not ill! Do I have to take it?'], next: 'gave', hurt: 9, tricky: 'Dad wanted the medicine, but Anya didn’t need any.', tip: 'Say what you found out, even if someone wants something else.' },
+          { say: '“No. The noise is the problem.”', then: ['dad:thinking|You’re right. Medicine doesn’t make the baby quiet.'], next: 'plan', helped: 7, well: 'You told Dad that the noise is the problem, and not an illness. So he could understand your no.' },
+          { say: '“Let me show you my notes.”', then: ['dad:thinking|Her heart is fine, but she wakes up at night. I see. Then it’s not about medicine.'], next: 'plan', helped: 7, well: 'You showed Dad your notes. So he could see for himself why Anya is tired.' }] },
         gave: { ask: 'You said yes to Dad, but Anya doesn’t need any medicine. What do you do?', options: [
-          { say: 'Say that your answer was wrong', then: ['dad:surprised|Oh! Good that you told us.', 'anya:smile|Phew!'], next: 'plan', helped: 8, well: 'You changed your answer when you saw that it was wrong. That’s hard, but it kept Anya safe.' },
-          { say: 'Go through the clues with Dad', then: ['dad:thinking|She isn’t ill. She just wakes up at night. Then she doesn’t need medicine.'], next: 'plan', helped: 8, well: 'You looked at every clue again, together with Dad. Then you both saw what Anya really needs.' },
-          { say: 'Ask another doctor to help', then: ['teacher:smile|Look at your notes. She needs quiet nights, not medicine.', 'dad:smile|Okay, that makes sense.'], next: 'plan', helped: 7, well: 'You weren’t sure, so you got advice. Doctors do that every day.' }] },
+          { say: 'Say that your answer was wrong', then: ['dad:surprised|Oh! Good that you told us.', 'anya:smile|Phew!'], next: 'plan', helped: 8, well: 'You told Dad that Anya doesn’t need medicine after all. That’s hard, but it kept Anya safe.' },
+          { say: 'Go through the clues with Dad', then: ['dad:thinking|She isn’t ill. She just wakes up at night. Then she doesn’t need medicine.'], next: 'plan', helped: 8, well: 'You looked at every clue again with Dad. Then you both saw what Anya really needs.' },
+          { say: 'Give her only a little bit of it', then: ['anya:confused|But I’m not ill. Why do I need medicine?'], next: 'plan', hurt: 3, tricky: 'Anya isn’t ill, so a little medicine doesn’t help her either.', tip: 'Only give medicine when somebody really needs it.' }] },
         plan: { ask: 'Anya needs quiet nights. Now you make a plan with her and Dad. How do you start?', options: [
-          { say: 'Ask them what they could change', then: ['anya:thinking|The baby could sleep in your room, Dad.', 'dad:smile|Yes, we can do that tonight.'], next: 'end', helped: 7, well: 'You asked the people who know their home best. So the plan was one that they can really do.' },
-          { say: 'Give them ten new rules', then: ['dad:confused|Ten rules? Where do we start?'], next: 'much', hurt: 4, tricky: 'You wanted to help with everything at once. It was too much, and Dad didn’t know where to start.', tip: 'Make a plan with one or two small steps. People can do that, and they don’t forget it.' },
-          { say: 'Pick one small thing to try', then: ['dad:smile|The baby can sleep in my room. We can try that.', 'anya:happy|Yes, please!'], next: 'end', helped: 6, well: 'You kept the plan small. In two weeks you can see if it worked.' }] },
+          { say: 'Ask them what they could change', then: ['anya:thinking|The baby could sleep in your room, Dad.', 'dad:smile|Yes, we can do that tonight.'], next: 'end', helped: 7, well: 'You asked Anya and Dad what they could change. So the plan was one that they can really do.' },
+          { say: 'Give them ten new rules', then: ['dad:confused|Ten rules? Where do we start?'], next: 'much', hurt: 4, tricky: 'Ten rules were too many, and Dad didn’t know where to start.', tip: 'Start with one or two small steps.' },
+          { say: 'Pick one small thing to try', then: ['dad:smile|The baby can sleep in my room. We can try that.', 'anya:happy|Yes, please!'], next: 'end', helped: 6, well: 'You picked one small thing for Anya’s plan. In two weeks, you can see if it worked.' }] },
         much: { ask: 'Your plan is too long, and Dad doesn’t know where to start. What do you do?', options: [
-          { say: 'Let Anya choose one rule', then: ['anya:happy|This one! The baby sleeps in Dad’s room.', 'dad:smile|We can do that tonight.'], next: 'end', helped: 6, well: 'You made the plan smaller, and your patient could decide. Now she knows what to do.' },
-          { say: 'Cross out all but one', then: ['dad:smile|“The baby sleeps in my room.” Okay, that’s easy.'], next: 'end', helped: 6, well: 'You looked at your own plan and made it shorter. One clear step helps more than ten.' },
-          { say: 'Ask what they can do tonight', then: ['dad:thinking|The baby can sleep in my room tonight.', 'anya:smile|Then I won’t hear him!'], next: 'end', helped: 6, well: 'You asked about one night, not about everything. That made it easy to begin.' }] } }
+          { say: 'Let Anya choose one rule', then: ['anya:happy|This one! The baby sleeps in Dad’s room.', 'dad:smile|We can do that tonight.'], next: 'end', helped: 6, well: 'You let Anya choose one rule from the long plan. Now she knows what to do.' },
+          { say: 'Cross out all but one', then: ['dad:smile|“The baby sleeps in my room.” Okay, that’s easy.'], next: 'end', helped: 6, well: 'You made your long plan shorter. One clear step helps Dad more than ten.' },
+          { say: 'Tell him to start with five', then: ['dad:thinking|Five? That’s still a lot for one evening.'], next: 'end', hurt: 3, close: 'teacher:smile|Start with one rule, Dad. Come back in two weeks, Anya, and tell us how you sleep.', tricky: 'Five rules were still too many for Dad.', tip: 'Pick one small step for the start.' }] } }
     },
     '11-12': {
       start: [['teacher', 'This is your patient. Everyone calls her Grandma. She walks slowly today. Tap Grandma!'],
@@ -117,37 +117,37 @@
         tell: { type: 'compare', title: 'Read the X-ray', job: 'First, tap the place where Grandma’s leg looks different. Then choose what it shows.', after: 'grandma:worried|Can I go home now?' } },
       q: {
         look: { ask: 'You want to examine Grandma’s leg. She holds it with one hand and looks worried. What do you do?', options: [
-          { say: 'Press on it to find the pain', then: ['grandma:cross|Ouch! Stop! You didn’t ask me!'], next: 'no', hurt: 8, tricky: 'You wanted to find the sore place fast. But you pressed on it without asking, and that hurt Grandma.', tip: 'Always ask before you touch a patient. First look, then touch very gently.' },
-          { say: 'Ask if you can look at it', then: ['grandma:smile|Yes, please.'], next: 'test', helped: 7, well: 'You asked first, so Grandma could say yes. Then she was calm while you looked at her leg.' },
-          { say: 'Tell her what you will do', then: ['grandma:thinking|Only look? Okay.'], next: 'test', helped: 6, well: 'You told Grandma what was coming. She knew what to expect, and she let you work.' }] },
+          { say: 'Press on it to find the pain', then: ['grandma:cross|Ouch! Stop! You didn’t ask me!'], next: 'no', hurt: 8, tricky: 'It hurt Grandma when you pressed on her leg.', tip: 'Look first. Then ask before you touch.' },
+          { say: 'Ask if you can look at it', then: ['grandma:smile|Yes, please.'], next: 'test', helped: 7, well: 'You asked Grandma if you can look at her leg. So she was calm while you worked.' },
+          { say: 'Tell her what you will do', then: ['grandma:thinking|Only look? Okay.'], next: 'test', helped: 6, well: 'You told Grandma what you’ll do next. So she let you look at her leg.' }] },
         no: { ask: 'You hurt Grandma, and now she covers her leg. You still have to examine it. What do you do?', options: [
-          { say: 'Say sorry and wait for her yes', then: ['grandma:thinking|Okay. You can look now.'], next: 'test', helped: 8, well: 'You stopped and waited for Grandma. After that you could look at her leg.' },
-          { say: 'Ask her to show you the place', then: ['grandma:worried|It hurts here.'], next: 'test', helped: 8, well: 'You let Grandma show you where it hurts. You got your answer without pressing on it.' },
-          { say: 'Start with the healthy leg', then: ['grandma:smile|That one is fine. Okay, now the other one.'], next: 'test', helped: 7, well: 'You began with the leg that doesn’t hurt. So Grandma could see how careful you are.' }] },
+          { say: 'Say sorry and wait for her yes', then: ['grandma:thinking|Okay. You can look now.'], next: 'test', helped: 8, well: 'You said sorry and waited until Grandma said yes. After that, you could look at her leg.' },
+          { say: 'Ask her to show you the place', then: ['grandma:worried|It hurts here.'], next: 'test', helped: 8, well: 'You asked Grandma to show you where her leg hurts. So you didn’t have to press on it.' },
+          { say: 'Tell her that you’ll be quick', then: ['grandma:worried|Quick can hurt too. But go on, if you have to.'], next: 'test', hurt: 3, tricky: 'Grandma still wasn’t ready, and she was scared of the pain.', tip: 'Wait until the patient says yes.' }] },
         test: { ask: 'Her ankle is thick and blue. That can happen with a broken bone, but also without one. What do you do next?', options: [
-          { say: 'Take an X-ray to find out', then: ['grandma:thinking|A photo? Okay.'], next: 'tell', helped: 7, well: 'You didn’t know, so you looked for proof. An X-ray shows what you can’t see from outside.' },
-          { say: 'Check if she can move her toes', then: ['grandma:smile|Yes, I can.', 'teacher:smile|Good, write that down. Now we need an X-ray too.'], next: 'tell', helped: 6, well: 'You checked one more thing and wrote it down. It didn’t answer everything, but it helps the next doctor too.' },
-          { say: 'Tell her that it’s broken', then: ['grandma:worried|Oh no! How do you know that?'], next: 'sure', hurt: 6, tricky: 'You said what you believed, but you had no proof yet. That scared Grandma.', tip: 'Say what you see, and then say what you don’t know yet. Look for proof before you decide.' }] },
+          { say: 'Take an X-ray to find out', then: ['grandma:thinking|A photo? Okay.'], next: 'tell', helped: 7, well: 'You took an X-ray to find out if the leg is broken. It shows what you can’t see from outside.' },
+          { say: 'Check if she can move her toes', then: ['grandma:smile|Yes, I can.', 'teacher:smile|Good, write that down. Now we need an X-ray too.'], next: 'tell', helped: 6, well: 'You checked if Grandma can move her toes, and you wrote it down. That helps the next doctor too.' },
+          { say: 'Tell her that it’s broken', then: ['grandma:worried|Oh no! How do you know that?'], next: 'sure', hurt: 6, tricky: 'Nobody knew yet if the leg was broken, so Grandma got scared.', tip: 'Say what you see, and what you don’t know yet.' }] },
         sure: { ask: 'You said that the leg is broken, but you can’t know that yet. What do you do?', options: [
-          { say: 'Say that you need proof first', then: ['grandma:thinking|Okay. Let’s look.'], next: 'tell', helped: 7, well: 'You took your words back and looked for proof. A doctor can change an answer.' },
-          { say: 'Tell her what you really saw', then: ['grandma:thinking|Blue and thick, yes. So maybe it isn’t broken? Can you find out?'], next: 'tell', helped: 7, well: 'You went back to what you had seen with your own eyes. That was true, and it didn’t scare anyone.' },
-          { say: 'Ask what another doctor thinks', then: ['teacher:thinking|I can’t see that from outside either. Let’s take an X-ray.'], next: 'tell', helped: 6, well: 'You got advice when you weren’t sure. Two people see more than one.' }] },
+          { say: 'Say that you need proof first', then: ['grandma:thinking|Okay. Let’s look.'], next: 'tell', helped: 7, well: 'You told Grandma that you need proof first. A doctor can change an answer.' },
+          { say: 'Tell her what you really saw', then: ['grandma:thinking|Blue and thick, yes. So maybe it isn’t broken? Can you find out?'], next: 'tell', helped: 7, well: 'You told Grandma only what you really saw. That was true, and it didn’t scare her.' },
+          { say: 'Tell her that it may be nothing', then: ['grandma:confused|First it’s broken, and now it’s nothing? What is it?'], next: 'tell', hurt: 3, tricky: 'You guessed a second time, and that confused Grandma.', tip: 'Say that you don’t know yet, and how you’ll find out.' }] },
         tell: { ask: 'The X-ray shows a small crack in the bone. Grandma wants to go home. What do you decide?', options: [
-          { say: 'Let her go home right now', then: ['grandma:happy|Good! Goodbye!', 'teacher:worried|Wait! She can’t stand on that leg.'], next: 'early', hurt: 9, tricky: 'You wanted to make Grandma happy. But her leg had no treatment yet, and walking on it could make it worse.', tip: 'First do what the patient needs, and then what the patient wants. Tell them why.' },
-          { say: 'Give her a boot, then send her home', then: ['grandma:smile|A boot? Good.'], next: 'medicine', helped: 7, well: 'You chose a treatment that fits what you found. The boot holds the bone still, and Grandma can sleep at home.' },
-          { say: 'Keep her here for a few hours', then: ['grandma:sad|Hmm. Okay.', 'teacher:smile|Then we have time to put on a boot and see how she walks.'], next: 'medicine', helped: 6, well: 'You chose the careful way and watched your patient. She didn’t like the waiting, but you saw how she walks with the boot.' }] },
+          { say: 'Let her go home right now', then: ['grandma:happy|Good! Goodbye!', 'teacher:worried|Wait! She can’t stand on that leg.'], next: 'early', hurt: 9, tricky: 'Grandma’s leg still needed help, and walking could make it worse.', tip: 'Do what the patient needs first, and tell them why.' },
+          { say: 'Give her a boot, then send her home', then: ['grandma:smile|A boot? Good.'], next: 'medicine', helped: 7, well: 'You gave Grandma a boot. It holds the bone still, and she can sleep at home.' },
+          { say: 'Keep her here for a few hours', then: ['grandma:sad|Hmm. Okay.', 'teacher:smile|Then we have time to put on a boot and see how she walks.'], next: 'medicine', helped: 6, well: 'You kept Grandma here for a few hours. So you could see how she walks with the boot.' }] },
         early: { ask: 'Grandma is on her way out, and her leg has no treatment yet. What do you do?', options: [
-          { say: 'Bring her a chair and a boot', then: ['grandma:smile|Oh, a boot! Thank you, doctor.'], next: 'medicine', helped: 9, well: 'You saw your mistake and helped Grandma right away. Now her bone can’t move.' },
-          { say: 'Show her the crack on the X-ray', then: ['grandma:surprised|Oh! That is my leg? Then I’ll wait.'], next: 'medicine', helped: 9, well: 'You showed Grandma the proof. When she saw the crack, she wanted the treatment.' },
-          { say: 'Tell her what could happen', then: ['grandma:worried|I don’t want that. Then I need the boot, please.'], next: 'medicine', helped: 8, well: 'You told Grandma the truth about walking on a cracked bone. Then she could make a good decision.' }] },
+          { say: 'Bring her a chair and a boot', then: ['grandma:smile|Oh, a boot! Thank you, doctor.'], next: 'medicine', helped: 9, well: 'You brought Grandma a chair and a boot. Now her bone can’t move.' },
+          { say: 'Show her the crack on the X-ray', then: ['grandma:surprised|Oh! That is my leg? Then I’ll wait.'], next: 'medicine', helped: 9, well: 'You showed Grandma the crack on the X-ray. When she saw it, she wanted the boot.' },
+          { say: 'Ask her to come back tomorrow', then: ['grandma:worried|Ow! I can’t even get to the door like this. I think I need that boot now.'], next: 'medicine', hurt: 3, tricky: 'Grandma’s leg hurt with every step, so tomorrow was too late.', tip: 'When a patient needs help now, help now.' }] },
         medicine: { ask: 'The boot is on, but her leg still hurts. You want to give her medicine for the pain. What do you do first?', options: [
-          { say: 'Look for allergies in her notes', then: ['teacher:thinking|There is one! She can’t have this medicine.', 'grandma:smile|Thank you, doctor.'], next: 'end', helped: 8, well: 'You read the notes before you gave her anything. You found something important, and you could choose another medicine.' },
-          { say: 'Ask what she already takes', then: ['grandma:thinking|One pill, every morning.', 'teacher:smile|Good question. I’ll choose one that fits with it.'], next: 'end', helped: 8, well: 'You asked about her other medicine first. Not every medicine goes well with every other one.' },
-          { say: 'Give her extra, so it works fast', then: ['grandma:worried|So many? No!'], next: 'dose', hurt: 10, tricky: 'You wanted the pain to stop quickly. But too much medicine can make a patient very ill.', tip: 'More medicine doesn’t help more. A doctor always checks how much is safe for this patient.' }] },
+          { say: 'Look for allergies in her notes', then: ['teacher:thinking|There is one! She can’t have this medicine.', 'grandma:smile|Thank you, doctor.'], next: 'end', helped: 8, well: 'You read about Grandma’s allergies before you gave her medicine. So you could choose a safe one.' },
+          { say: 'Ask what she already takes', then: ['grandma:thinking|One pill, every morning.', 'teacher:smile|Good question. I’ll choose one that fits with it.'], next: 'end', helped: 8, well: 'You asked Grandma what medicine she already takes. Not every medicine goes well with every other one.' },
+          { say: 'Give her extra, so it works fast', then: ['grandma:worried|So many? No!'], next: 'dose', hurt: 10, tricky: 'Too much medicine can make Grandma very ill.', tip: 'Check how much medicine is safe for this patient.' }] },
         dose: { ask: 'That’s too much medicine. Grandma hasn’t taken any of it yet. What do you do?', options: [
-          { say: 'Take it back and read her chart', then: ['grandma:smile|Better.', 'teacher:smile|Now it’s the right amount.'], next: 'end', helped: 10, well: 'You took the medicine back before anything happened. Then you looked up what is safe for her.' },
-          { say: 'Let another doctor check it', then: ['teacher:thinking|Good that you asked. She needs much less.', 'grandma:smile|Thank you.'], next: 'end', helped: 10, well: 'You asked a second doctor to check. In hospitals, two people often look at a medicine before a patient gets it.' },
-          { say: 'Start again with her notes', then: ['teacher:smile|It says how much she can have. That’s the right way.', 'grandma:smile|Good.'], next: 'end', helped: 9, well: 'You stopped and did it step by step. The notes told you what you needed to know.' }] } }
+          { say: 'Take it back and read her chart', then: ['grandma:smile|Better.', 'teacher:smile|Now it’s the right amount.'], next: 'end', helped: 10, well: 'You took the medicine back before Grandma took it. Then you looked up what is safe for her.' },
+          { say: 'Let another doctor check it', then: ['teacher:thinking|Good that you asked. She needs much less.', 'grandma:smile|Thank you.'], next: 'end', helped: 10, well: 'You asked another doctor to check Grandma’s medicine. In hospitals, two people often look at it.' },
+          { say: 'Give her half of it for now', then: ['teacher:thinking|Half could still be too much for her. Her chart says how much is safe.'], next: 'end', hurt: 3, close: 'teacher:smile|We’ll read the chart together first. Come back in a week, Grandma.', tricky: 'Nobody knew if half of the medicine was safe for Grandma.', tip: 'Read the chart before you give any medicine.' }] } }
     }
     },
     'treatment': {
@@ -163,29 +163,29 @@
       acts: { after: { type: 'jab', title: 'Give the injection', job: 'Now it’s Luna’s turn. Do the same three steps as on Teddy. Start with number 1.', after: 'luna:surprised|It’s over? That was quick!' } },
       q: {
         truth: { ask: 'Luna asks if the injection hurts. What do you tell her?', options: [
-          { say: '“No, you won’t feel it.”', then: ['luna:happy|Really? Nothing at all?'], next: 'lie', hurt: 8, tricky: 'You told Luna something that wasn’t true, because an injection pinches a little. Then it’s hard for her to believe you.', tip: 'Tell a patient the truth, even about things that hurt. Say it in a kind way.' },
-          { say: '“It pinches. I’ll be quick.”', then: ['luna:thinking|Only a little pinch? Okay.'], next: 'ready', helped: 7, well: 'You told Luna the truth in easy words. So she knew what was coming.' },
-          { say: '“A bit. You can hold Teddy.”', then: ['luna:smile|Teddy will help me!'], next: 'ready', helped: 7, well: 'You were honest, and you gave Luna something that helps her. That made her calm.' }] },
+          { say: '“No, you won’t feel it.”', then: ['luna:happy|Really? Nothing at all?'], next: 'lie', hurt: 8, tricky: 'An injection pinches a little, but you told Luna that she won’t feel it.', tip: 'Tell a patient the truth, in a kind way.' },
+          { say: '“It pinches. I’ll be quick.”', then: ['luna:thinking|Only a little pinch? Okay.'], next: 'ready', helped: 7, well: 'You told Luna that the injection pinches, and that you’ll be quick. So she knew what was coming.' },
+          { say: '“A bit. You can hold Teddy.”', then: ['luna:smile|Teddy will help me!'], next: 'ready', helped: 7, well: 'You told Luna that it hurts a bit, and you let her hold Teddy. That made her calm.' }] },
         lie: { ask: 'Luna thinks that she won’t feel anything. That isn’t true. What do you do?', options: [
-          { say: 'Tell her that it pinches', then: ['luna:thinking|Oh. A little pinch? I can do that.'], next: 'ready', helped: 8, well: 'You put it right before you started. Now Luna can believe what you say.' },
+          { say: 'Tell her that it pinches', then: ['luna:thinking|Oh. A little pinch? I can do that.'], next: 'ready', helped: 8, well: 'You told Luna that the injection pinches after all. Now she can believe what you say.' },
           { say: 'Count how long it takes', then: ['luna:surprised|One, two, three, and it’s over? That’s short!'], next: 'ready', helped: 7, well: 'You showed Luna how short the pinch is. That was true, and it helped her.' },
-          { say: 'Say sorry and explain it', then: ['luna:smile|Okay. Thank you for telling me.'], next: 'ready', helped: 8, well: 'You said that you were wrong, and you told her what will happen. A good doctor can do that.' }] },
+          { say: 'Tell her to think of ice cream', then: ['luna:worried|Ice cream? But will it pinch or not?'], next: 'ready', hurt: 3, tricky: 'Luna asked about the pinch, but she didn’t get an answer.', tip: 'Answer the question, even when it’s hard.' }] },
         ready: { ask: 'Everything is clean and ready. What do you do before you give the injection?', options: [
-          { say: 'Start while she looks away', then: ['luna:cross|Hey! You didn’t tell me!'], next: 'pull', hurt: 6, tricky: 'You wanted to get it over with, but Luna wasn’t ready. That scared her.', tip: 'Tell a patient when you start. Then they can keep still.' },
-          { say: 'Read the name on her card', then: ['teacher:smile|It says Luna. So this one is for her.', 'luna:happy|That’s me!'], next: 'after', helped: 8, well: 'You made sure that you had the right patient. Doctors do that every single time.' },
-          { say: 'Ask which arm she wants', then: ['luna:smile|This one, please!'], next: 'after', helped: 7, well: 'You let Luna choose. She could help, and that made it easier for her.' }] },
+          { say: 'Start while she looks away', then: ['luna:cross|Hey! You didn’t tell me!'], next: 'pull', hurt: 6, tricky: 'Luna didn’t know that you were starting, and that scared her.', tip: 'Tell a patient when you start.' },
+          { say: 'Read the name on her card', then: ['teacher:smile|It says Luna. So this one is for her.', 'luna:happy|That’s me!'], next: 'after', helped: 8, well: 'You read the name on Luna’s card first. Doctors do that every single time.' },
+          { say: 'Ask which arm she wants', then: ['luna:smile|This one, please!'], next: 'after', helped: 7, well: 'You let Luna choose the arm. That made the injection easier for her.' }] },
         pull: { ask: 'Luna has pulled her arm away. What do you do?', options: [
-          { say: 'Say sorry and wait for her', then: ['luna:thinking|Okay. Now I’m ready.'], next: 'after', helped: 7, well: 'You gave Luna the time that she needed. After that she held still.' },
+          { say: 'Say sorry and wait for her', then: ['luna:thinking|Okay. Now I’m ready.'], next: 'after', helped: 7, well: 'You said sorry to Luna and waited. After that, she held her arm still.' },
           { say: 'Breathe slowly with her', then: ['luna:smile|In… and out. That feels better.'], next: 'after', helped: 7, well: 'You helped Luna to calm down first. A calm arm hurts less.' },
-          { say: 'Tell her each step again', then: ['luna:thinking|First cotton, then the pinch, then a band-aid. Okay.'], next: 'after', helped: 6, well: 'You explained it one more time. When Luna knew the steps, she could do it.' }] },
+          { say: 'Tell her that big kids keep still', then: ['luna:sad|But I’m scared. Then I’m not big?'], next: 'after', hurt: 3, tricky: 'Luna was scared, and now she was sad too.', tip: 'It’s okay to be scared. Give the patient time.' }] },
         after: { ask: 'The injection is done. What do you do before Luna goes home?', options: [
           { say: 'Ask how her arm feels', then: ['luna:smile|It pinches a tiny bit. But I’m okay!'], next: 'end', helped: 7, well: 'You checked on Luna after the injection too. Your work isn’t over when the band-aid is on.' },
           { say: 'Let her rest for a while', then: ['luna:happy|I can lie here with Teddy!', 'teacher:smile|Good idea. We always wait a little.'], next: 'end', helped: 7, well: 'You kept Luna here until you knew that she was fine. That’s safe, and it’s nice for her.' },
-          { say: 'Call the next patient in', then: ['luna:confused|Wait! My arm feels funny.'], next: 'funny', hurt: 5, tricky: 'You were already thinking about the next patient. But Luna still needed you.', tip: 'After a treatment, look at your patient once more. Ask how they feel.' }] },
+          { say: 'Call the next patient in', then: ['luna:confused|Wait! My arm feels funny.'], next: 'funny', hurt: 5, tricky: 'Luna still needed you when you called the next patient.', tip: 'Look at your patient once more, and ask how they feel.' }] },
         funny: { ask: 'Luna says that her arm feels funny. What do you do?', options: [
-          { say: 'Look at her arm', then: ['teacher:smile|It looks fine. The band-aid is good too.', 'luna:smile|Phew!'], next: 'end', helped: 7, well: 'You took a second look, and everything was fine. Now Luna knows that too.' },
-          { say: 'Ask her what she feels', then: ['luna:thinking|It’s a bit warm. But it’s getting better.'], next: 'end', helped: 7, well: 'You listened to what Luna told you. A patient feels things that you can’t see.' },
-          { say: 'Stay with her for a while', then: ['luna:happy|It’s gone now! Can I go home?'], next: 'end', helped: 6, well: 'You waited until Luna felt good again. That was more important than being fast.' }] } }
+          { say: 'Look at her arm', then: ['teacher:smile|It looks fine. The band-aid is good too.', 'luna:smile|Phew!'], next: 'end', helped: 7, well: 'You looked at Luna’s arm again, and everything was fine. Now Luna knows that too.' },
+          { say: 'Ask her what she feels', then: ['luna:thinking|It’s a bit warm. But it’s getting better.'], next: 'end', helped: 7, well: 'You asked Luna what her arm feels like. A patient feels things that you can’t see.' },
+          { say: 'Tell her that it’s nothing', then: ['luna:worried|But I can feel it! You didn’t even look.'], next: 'end', hurt: 3, close: 'teacher:smile|I looked at your arm, Luna. It’s fine! You were very brave.', tricky: 'Luna felt something, but nobody looked at her arm.', tip: 'Look first, before you say that it’s nothing.' }] } }
     },
     '9-10': {
       start: [['teacher', 'This is your patient, Tama. He fell at swimming. Tap Tama!'],
@@ -200,37 +200,37 @@
         race: { type: 'bone', title: 'Four weeks later', job: 'Tama is back. Slide to week 6 and see how a strong bone looks. Then slide back to today.', after: 'tama:happy|It doesn’t hurt anymore! Can I swim in the race on Saturday?' } },
       q: {
         plan: { ask: 'You found out that the bone is broken. How do you want to treat Tama’s arm?', options: [
-          { say: 'Put on a cast right away', then: ['tama:thinking|A cast? Does that hurt?', 'teacher:smile|No. It only gets a bit warm.'], next: 'care', helped: 7, well: 'You found the problem, and then you chose a treatment that fits it. The bone can’t move now, so it can heal.' },
-          { say: 'Send him home to rest it', then: ['tama:worried|But it moves when I walk. Ow!'], next: 'still', hurt: 7, tricky: 'You wanted Tama to rest, and rest is good. But a broken bone still moves at home, and that hurts.', tip: 'First ask what the problem needs. A broken bone has to keep still.' },
-          { say: 'Show him the X-ray first', then: ['tama:surprised|That gap is in my arm? Can you close it?', 'teacher:smile|It closes by itself, but it has to keep still. A cast does that.'], next: 'care', helped: 7, well: 'You showed Tama what you found before you did anything. So he understood why he needs the treatment.' }] },
+          { say: 'Put on a cast right away', then: ['tama:thinking|A cast? Does that hurt?', 'teacher:smile|No. It only gets a bit warm.'], next: 'care', helped: 7, well: 'You put a cast on Tama’s broken arm. The bone can’t move now, so it can heal.' },
+          { say: 'Send him home to rest it', then: ['tama:worried|But it moves when I walk. Ow!'], next: 'still', hurt: 7, tricky: 'A broken bone still moves at home, and that hurt Tama.', tip: 'First ask what the problem needs. A broken bone has to keep still.' },
+          { say: 'Show him the X-ray first', then: ['tama:surprised|That gap is in my arm? Can you close it?', 'teacher:smile|It closes by itself, but it has to keep still. A cast does that.'], next: 'care', helped: 7, well: 'You showed Tama his X-ray first. So he understood why he needs a cast.' }] },
         still: { ask: 'Tama’s bone still moves, and that hurts. What do you do?', options: [
-          { say: 'Give him a cast after all', then: ['tama:smile|Okay. I just want it to stop.'], next: 'care', helped: 7, well: 'You saw that your first plan didn’t work, and you changed it. Now the bone gets what it needs.' },
-          { say: 'Ask him when it hurts most', then: ['tama:worried|When I turn my hand. Ow!', 'teacher:thinking|So it has to keep still. A cast can do that.'], next: 'care', helped: 7, well: 'You asked a good question, and the answer helped you. It showed you what the arm needs.' },
-          { say: 'Hold his arm still for him', then: ['tama:smile|Oh, that’s much better.', 'teacher:smile|You see? A cast does the same, all day long.'], next: 'care', helped: 7, well: 'You tried something and watched what happened. It helped, so you knew which treatment was right.' }] },
+          { say: 'Give him a cast after all', then: ['tama:smile|Okay. I just want it to stop.'], next: 'care', helped: 7, well: 'Resting at home didn’t help Tama, so you gave him a cast. Now the bone can heal.' },
+          { say: 'Ask him when it hurts most', then: ['tama:worried|When I turn my hand. Ow!', 'teacher:thinking|So it has to keep still. A cast can do that.'], next: 'care', helped: 7, well: 'You asked Tama when his arm hurts the most. That showed you what the arm needs.' },
+          { say: 'Put a soft bandage around it', then: ['tama:worried|It still moves, and it still hurts! Then I need the cast.'], next: 'care', hurt: 3, tricky: 'A soft bandage can’t hold a broken bone still.', tip: 'A broken bone needs something hard around it.' }] },
         care: { ask: 'Tama goes home with his cast. What do you tell him?', options: [
-          { say: '“See you in four weeks!”', then: ['tama:happy|Okay! Then I’ll go swimming now!'], next: 'swim', hurt: 6, tricky: 'You told Tama when to come back, but not how to look after his cast. So he nearly went swimming with it.', tip: 'Before a patient goes home, tell them what to do and what not to do. They can’t know it by themselves.' },
+          { say: '“See you in four weeks!”', then: ['tama:happy|Okay! Then I’ll go swimming now!'], next: 'swim', hurt: 6, tricky: 'Tama didn’t know how to look after his cast, so he nearly went swimming.', tip: 'Tell a patient what to do at home, and what not to do.' },
           { say: '“Keep it dry and rest your arm.”', then: ['tama:thinking|No swimming for four weeks? Okay.'], next: 'race', helped: 7, well: 'You gave Tama clear rules for his cast. He didn’t like all of them, but he knew what to do.' },
           { say: '“Call me if it hurts more.”', then: ['tama:thinking|Okay. And I keep it dry, right?', 'teacher:smile|Right, and no sport with that arm.'], next: 'race', helped: 6, well: 'You told Tama when he should ask for help. That way small problems don’t get big.' }] },
         swim: { ask: 'A cast must stay dry. What do you do?', options: [
-          { say: 'Stop him and explain why', then: ['tama:surprised|It gets soft in the water? I didn’t know that!'], next: 'race', helped: 7, well: 'You gave Tama the reason and not only a rule. Now he understands why he has to wait.' },
-          { say: 'Write the rules on a card', then: ['tama:smile|Dry, no sport, four weeks. I’ll put it on my door.'], next: 'race', helped: 7, well: 'You gave Tama something to take home. He can read it when he isn’t sure.' },
-          { say: 'Let him ask you questions', then: ['tama:thinking|Can I shower? Can I write?', 'teacher:smile|Yes, with a bag around it. And write with the other hand.'], next: 'race', helped: 6, well: 'You took time for the things that Tama wanted to know. He thought of things that you had forgotten.' }] },
+          { say: 'Stop him and explain why', then: ['tama:surprised|It gets soft in the water? I didn’t know that!'], next: 'race', helped: 7, well: 'You told Tama why a cast has to stay dry. Now he understands why he can’t swim.' },
+          { say: 'Write the rules on a card', then: ['tama:smile|Dry, no sport, four weeks. I’ll put it on my door.'], next: 'race', helped: 7, well: 'You wrote the rules for the cast on a card. Tama can read it when he isn’t sure.' },
+          { say: 'Let him swim just a little bit', then: ['tama:confused|But then it gets wet too. Won’t it get soft?'], next: 'race', hurt: 3, tricky: 'A cast gets soft, even when it’s only in the water for a little while.', tip: 'Tell a patient the reason for a rule.' }] },
         race: { ask: 'There’s still a thin line in the bone. Tama wants to race on Saturday. What do you decide?', options: [
-          { say: 'Say yes, because nothing hurts', then: ['tama:happy|Yes! I’m going to win!'], next: 'risk', hurt: 9, tricky: 'You looked at how Tama feels, but not at the X-ray. The bone wasn’t strong enough yet.', tip: 'Check what you can see and not only what you hear. No pain doesn’t always mean that it’s healed.' },
-          { say: 'Say no and show him the line', then: ['tama:sad|Oh. There’s really a line. That’s so unfair.'], next: 'off', helped: 8, well: 'You said no, and you had proof for it. Tama was sad, but he could see the reason.' },
-          { say: 'Say no and plan two more weeks', then: ['tama:sad|Two weeks? Then I’ll miss it. But I can do the next race.'], next: 'off', helped: 7, well: 'You gave Tama a clear answer and a new date. So he knew what he was waiting for.' }] },
+          { say: 'Say yes, because nothing hurts', then: ['tama:happy|Yes! I’m going to win!'], next: 'risk', hurt: 9, tricky: 'Tama’s arm didn’t hurt anymore, but the bone wasn’t strong enough yet.', tip: 'Look at the X-ray too, not only at how the arm feels.' },
+          { say: 'Say no and show him the line', then: ['tama:sad|Oh. There’s really a line. That’s so unfair.'], next: 'off', helped: 8, well: 'You said no to the race, and you showed Tama the line in the bone. So he could see the reason.' },
+          { say: 'Say no and plan two more weeks', then: ['tama:sad|Two weeks? Then I’ll miss it. But I can do the next race.'], next: 'off', helped: 7, well: 'You said no to the race, and you planned two more weeks. So Tama knew what he was waiting for.' }] },
         risk: { ask: 'You said yes, but the bone could break again. What do you do?', options: [
-          { say: 'Tell him that you were wrong', then: ['tama:sad|So I can’t race? Okay. I don’t want to break it again.'], next: 'off', helped: 9, well: 'You changed your decision when you saw that it wasn’t safe. That’s hard, but it protects your patient.' },
-          { say: 'Look at the X-ray with him', then: ['tama:surprised|Oh, there’s still a line. It isn’t closed.'], next: 'off', helped: 9, well: 'You went back to the X-ray, and this time you used it. Tama could see it himself.' },
-          { say: 'Ask another doctor to look', then: ['teacher:thinking|I see a line there. He has to wait.', 'tama:sad|Okay.'], next: 'off', helped: 8, well: 'You weren’t sure, so you got a second opinion. Two people see more than one.' }] },
+          { say: 'Tell him that you were wrong', then: ['tama:sad|So I can’t race? Okay. I don’t want to break it again.'], next: 'off', helped: 9, well: 'You told Tama that he can’t race after all. That’s hard, but it protects his arm.' },
+          { say: 'Look at the X-ray with him', then: ['tama:surprised|Oh, there’s still a line. It isn’t closed.'], next: 'off', helped: 9, well: 'You looked at the X-ray with Tama. So he could see the line in the bone himself.' },
+          { say: 'Tell him to race very carefully', then: ['tama:thinking|I can be careful. But what if somebody bumps into me?'], next: 'off', hurt: 3, tricky: 'Tama can be careful, but he can still fall in a race.', tip: 'Wait until the bone is strong enough.' }] },
         off: { ask: 'Two weeks later the line is gone, and the cast comes off. Tama’s arm is weak now. What do you do?', options: [
           { say: 'Show him easy exercises', then: ['tama:smile|Up and down, ten times. I can do that at home.'], next: 'end', helped: 7, well: 'You helped Tama to get strong step by step. Healing doesn’t stop when the cast is off.' },
-          { say: 'Tell him to train a lot', then: ['tama:worried|Ow! It’s shaking!'], next: 'weak', hurt: 5, tricky: 'You wanted Tama to get strong quickly. But his arm did nothing for six weeks, and that was too much.', tip: 'After a long break, start small. Then do a bit more every day.' },
+          { say: 'Tell him to train a lot', then: ['tama:worried|Ow! It’s shaking!'], next: 'weak', hurt: 5, tricky: 'Tama’s arm had rested for six weeks, so a lot of training was too much.', tip: 'After a long break, start small.' },
           { say: 'Check how far it can move', then: ['tama:thinking|Up to here. The other one goes higher.', 'teacher:smile|Good. Write that down, and check it again next week.'], next: 'end', helped: 7, well: 'You looked at what Tama’s arm can do today. Next time you can see if it got better.' }] },
         weak: { ask: 'Tama’s arm shakes, and he looks worried. What do you do?', options: [
-          { say: 'Stop and let it rest', then: ['tama:smile|It’s better now. I’ll go slower.'], next: 'end', helped: 7, well: 'You saw that it was too much, and you stopped. Then his arm could calm down.' },
-          { say: 'Make a plan with small steps', then: ['tama:happy|First with nothing, then with a book. Cool!'], next: 'end', helped: 7, well: 'You changed your plan, so it fits Tama. Now he can get a little stronger every day.' },
-          { say: 'Ask where it feels weak', then: ['tama:thinking|Here, near my hand. The rest is okay.'], next: 'end', helped: 6, well: 'You asked before you went on. Now you know which part needs more time.' }] } }
+          { say: 'Stop and let it rest', then: ['tama:smile|It’s better now. I’ll go slower.'], next: 'end', helped: 7, well: 'The training was too much, so you let Tama’s arm rest. Then it could calm down.' },
+          { say: 'Make a plan with small steps', then: ['tama:happy|First with nothing, then with a book. Cool!'], next: 'end', helped: 7, well: 'You made a plan with small steps for Tama. Now his arm can get a little stronger every day.' },
+          { say: 'Tell him to do only half of it', then: ['tama:worried|Half is still a lot. My arm won’t stop shaking.'], next: 'end', hurt: 3, close: 'teacher:smile|Rest your arm today, Tama. Your bone is strong again, and the rest takes time.', tricky: 'Half of the training was still too much for a tired arm.', tip: 'Let a tired arm rest first.' }] } }
     },
     '11-12': {
       start: [['teacher', 'This is your patient, Finn. He fell on a mountain, and his hand hurts. Tap Finn!'],
@@ -245,29 +245,29 @@
       acts: { tell: { type: 'names', title: 'Whose X-ray is it?', job: 'Ask each child where it hurts. Then tap the X-ray that fits.', after: 'finn:worried|So the broken bone is mine?' } },
       q: {
         home: { ask: 'The list says that nothing is broken. But Finn’s hand is swollen, and it still hurts. What do you do?', options: [
-          { say: 'Send him home with medicine', then: ['finn:happy|Great! Ow, the door is heavy.'], next: 'door', hurt: 8, tricky: 'You believed the list and not what you saw. Finn’s hand told you that something was wrong.', tip: 'When two things don’t fit together, check them again. A list can be wrong.' },
-          { say: 'Look at the X-ray yourself', then: ['finn:worried|Is something wrong?', 'teacher:thinking|We don’t know yet. That’s why we look.'], next: 'tell', helped: 8, well: 'You didn’t only trust the list. You wanted to see it with your own eyes.' },
-          { say: 'Ask him to move his fingers', then: ['finn:worried|Ow! These two hurt a lot.', 'teacher:thinking|Then we should look at the X-ray again.'], next: 'tell', helped: 7, well: 'You checked Finn’s hand once more. What you saw didn’t fit the list, and you noticed it.' }] },
+          { say: 'Send him home with medicine', then: ['finn:happy|Great! Ow, the door is heavy.'], next: 'door', hurt: 8, tricky: 'The list said one thing, but Finn’s hand showed something different.', tip: 'When two things don’t fit together, check them again.' },
+          { say: 'Look at the X-ray yourself', then: ['finn:worried|Is something wrong?', 'teacher:thinking|We don’t know yet. That’s why we look.'], next: 'tell', helped: 8, well: 'You looked at Finn’s X-ray yourself. So you didn’t only trust the list.' },
+          { say: 'Ask him to move his fingers', then: ['finn:worried|Ow! These two hurt a lot.', 'teacher:thinking|Then we should look at the X-ray again.'], next: 'tell', helped: 7, well: 'You asked Finn to move his fingers. So you noticed that his hand didn’t fit the list.' }] },
         door: { ask: 'Finn can’t open the door with his sore hand. What do you do?', options: [
-          { say: 'Call him back and look again', then: ['finn:thinking|You think there’s more? Okay.'], next: 'tell', helped: 8, well: 'You changed your mind when you saw a new clue. That was the right moment to stop him.' },
-          { say: 'Ask him how bad it is', then: ['finn:sad|Really bad. I didn’t want to say it.'], next: 'tell', helped: 7, well: 'You asked, and Finn told you something important. Some patients don’t say it by themselves.' },
-          { say: 'Check the list for mistakes', then: ['teacher:surprised|Look, three X-rays came at the same time.', 'finn:worried|Maybe they mixed them up?'], next: 'tell', helped: 8, well: 'You looked for the mistake and not for an excuse. That brought you to the real problem.' }] },
+          { say: 'Call him back and look again', then: ['finn:thinking|You think there’s more? Okay.'], next: 'tell', helped: 8, well: 'Finn couldn’t open the door, so you called him back. That was the right moment.' },
+          { say: 'Ask him how bad it is', then: ['finn:sad|Really bad. I didn’t want to say it.'], next: 'tell', helped: 7, well: 'You asked Finn how bad his hand is. Some patients don’t say it by themselves.' },
+          { say: 'Give him something for the pain', then: ['finn:sad|It hurts less. But I still can’t open the door.'], next: 'tell', hurt: 3, tricky: 'Medicine made the pain smaller, but it didn’t show what’s wrong.', tip: 'Find out why something hurts.' }] },
         tell: { ask: 'Two names were on the wrong X-rays. A bone in Finn’s hand is broken. What do you tell him?', options: [
-          { say: 'Say that it broke just now', then: ['finn:confused|Just now? But I only sat here.'], next: 'hide', hurt: 9, tricky: 'You tried to hide the mistake. Finn noticed that it didn’t make sense, and then he couldn’t trust you.', tip: 'When something went wrong, say it. People need the truth about their own body.' },
+          { say: 'Say that it broke just now', then: ['finn:confused|Just now? But I only sat here.'], next: 'hide', hurt: 9, tricky: 'You told Finn that his hand broke just now. That wasn’t true, and he noticed.', tip: 'When something went wrong, say it.' },
           { say: 'Say that we made a mistake', then: ['finn:thinking|Oh. Thanks for telling me. What happens now?'], next: 'yara', helped: 8, well: 'You told Finn about the mistake, even though it was hard. So he can still trust you.' },
-          { say: 'Show him his own X-ray', then: ['finn:surprised|Oh! So that’s why it hurts next to my thumb.'], next: 'yara', helped: 7, well: 'You let Finn see the proof. He understood what happened, and he could ask about it.' }] },
+          { say: 'Show him his own X-ray', then: ['finn:surprised|Oh! So that’s why it hurts next to my thumb.'], next: 'yara', helped: 7, well: 'You showed Finn his own X-ray. So he understood what happened to his hand.' }] },
         hide: { ask: 'What you said isn’t true, and Finn noticed it. What do you do?', options: [
-          { say: 'Tell him what really happened', then: ['finn:thinking|The names were wrong? Okay. Better now than tomorrow.'], next: 'yara', helped: 9, well: 'You told the truth after all. It was late, but it was still in time to help Finn.' },
-          { say: 'Say sorry and start again', then: ['finn:smile|It’s okay. Everybody makes mistakes.'], next: 'yara', helped: 9, well: 'You said sorry, and you meant it. After that Finn could listen to you again.' },
-          { say: 'Show him the wrong names', then: ['finn:surprised|That’s Yara’s name on my hand!'], next: 'yara', helped: 8, well: 'You showed Finn the mistake and didn’t hide it. Now he knows why it happened.' }] },
+          { say: 'Tell him what really happened', then: ['finn:thinking|The names were wrong? Okay. Better now than tomorrow.'], next: 'yara', helped: 9, well: 'You told Finn what really happened with the names. It was still in time to help him.' },
+          { say: 'Say sorry and start again', then: ['finn:smile|It’s okay. Everybody makes mistakes.'], next: 'yara', helped: 9, well: 'You said sorry to Finn. After that, he could listen to you again.' },
+          { say: 'Say that it’s not so important', then: ['finn:sad|It’s important to me! It’s my hand.'], next: 'yara', hurt: 3, tricky: 'Finn wanted to know what happened, and he didn’t get an answer.', tip: 'Tell a patient what happened, even if it was a mistake.' }] },
         yara: { ask: 'Yara got the wrong answer too. She thinks that her hand is broken. What do you do?', options: [
-          { say: 'Call Yara and tell her now', then: ['teacher:smile|Yara is so happy! She thought that she needed a cast.', 'finn:smile|Good for her!'], next: 'end', helped: 8, well: 'You thought about the other patient too. One mistake can touch more than one person.' },
-          { say: 'Correct both charts first', then: ['teacher:smile|Good. Now every doctor sees the right names. Then we call Yara.', 'finn:smile|And I get my cast.'], next: 'end', helped: 8, well: 'You fixed the mistake at the place where it started. So nobody can use the wrong chart again.' },
-          { say: 'Wait until she comes back', then: ['teacher:worried|She’s on her way to get a cast that she doesn’t need!'], next: 'late', hurt: 8, tricky: 'You had an important answer for Yara, but you waited. In that time she nearly got the wrong treatment.', tip: 'When you find a mistake, tell everybody who needs to know. Do it right away.' }] },
+          { say: 'Call Yara and tell her now', then: ['teacher:smile|Yara is so happy! She thought that she needed a cast.', 'finn:smile|Good for her!'], next: 'end', helped: 8, well: 'You called Yara right away. One mistake can touch more than one person.' },
+          { say: 'Correct both charts first', then: ['teacher:smile|Good. Now every doctor sees the right names. Then we call Yara.', 'finn:smile|And I get my cast.'], next: 'end', helped: 8, well: 'You corrected both charts. So nobody can use the wrong chart again.' },
+          { say: 'Wait until she comes back', then: ['teacher:worried|She’s on her way to get a cast that she doesn’t need!'], next: 'late', hurt: 8, tricky: 'Yara nearly got the wrong treatment while you waited.', tip: 'Tell everybody about a mistake right away.' }] },
         late: { ask: 'Yara will get a cast on a healthy hand. What do you do?', options: [
-          { say: 'Phone the cast room right now', then: ['teacher:smile|They stopped just in time.', 'finn:smile|Phew! That was close.'], next: 'end', helped: 8, well: 'You were quick when it mattered. Your call stopped the wrong treatment.' },
-          { say: 'Run there and stop them', then: ['teacher:smile|You made it! Yara is laughing already.'], next: 'end', helped: 8, well: 'You didn’t wait for somebody else. You found Yara and put it right.' },
-          { say: 'Send a nurse with her X-ray', then: ['teacher:smile|The nurse showed it to them. No cast for Yara!'], next: 'end', helped: 7, well: 'You used your team, and you sent the proof along. So nobody had to guess.' }] } }
+          { say: 'Phone the cast room right now', then: ['teacher:smile|They stopped just in time.', 'finn:smile|Phew! That was close.'], next: 'end', helped: 8, well: 'You phoned the cast room right away. Your call stopped Yara’s wrong treatment.' },
+          { say: 'Run there and stop them', then: ['teacher:smile|You made it! Yara is laughing already.'], next: 'end', helped: 8, well: 'You ran to the cast room and stopped them. So Yara didn’t get a cast on a healthy hand.' },
+          { say: 'Write a note for the cast room', then: ['teacher:worried|They’re so busy that nobody reads notes now. I’ll run there!'], next: 'end', hurt: 3, close: 'teacher:smile|Yara is okay. Next time, let’s call right away. Then everyone gets the right treatment.', tricky: 'A note was too slow, because Yara needed help right away.', tip: 'When it’s urgent, call or go there yourself.' }] } }
     }
     },
     'waiting': {
@@ -286,27 +286,27 @@
         malik: { ask: 'It’s hard for Malik to breathe. What do you do?', options: [
           { say: 'Take him in right now', then: ['malik:worried|Thank… you…', 'teacher:smile|Here’s his mask. Help him to put it on.'], next: 'calm', helped: 8, well: 'You saw that Malik couldn’t wait, and you helped him at once. That’s the most important thing in a waiting room.' },
           { say: 'Help him to sit up first', then: ['malik:thinking|That’s… a bit better.', 'teacher:smile|Good. Now he needs his mask.'], next: 'calm', helped: 7, well: 'You helped Malik before you did anything else. Sitting up made it easier for him.' },
-          { say: 'Ask him to wait a little', then: ['malik:worried|I… can’t…'], next: 'worse', hurt: 9, tricky: 'You asked Malik to wait, but breathing can’t wait. It got harder and harder for him.', tip: 'When someone can’t breathe well, help them first. Everything else can wait.' }] },
+          { say: 'Ask him to wait a little', then: ['malik:worried|I… can’t…'], next: 'worse', hurt: 9, tricky: 'Breathing can’t wait, and it got harder and harder for Malik.', tip: 'First help the patient who can’t breathe well.' }] },
         worse: { ask: 'Now Malik can’t even talk. What do you do?', options: [
-          { say: 'Call for help right away', then: ['teacher:worried|I’m here! I have his mask. Let’s put it on together.'], next: 'calm', helped: 9, well: 'You called for help when it got serious. Nobody has to do that alone.' },
-          { say: 'Give him the mask now', then: ['teacher:smile|Yes, that’s what he needs. Here it is!'], next: 'calm', helped: 9, well: 'You stopped waiting and helped Malik. He got better quickly.' },
-          { say: 'Sit with him and stay calm', then: ['malik:thinking|In… and out…', 'teacher:smile|Good. Now he needs his mask.'], next: 'calm', helped: 7, well: 'You were calm, and that helped Malik too. When a patient is scared, breathing is even harder.' }] },
+          { say: 'Call for help right away', then: ['teacher:worried|I’m here! I have his mask. Let’s put it on together.'], next: 'calm', helped: 9, well: 'You called for help when Malik couldn’t talk. Nobody has to do that alone.' },
+          { say: 'Give him the mask now', then: ['teacher:smile|Yes, that’s what he needs. Here it is!'], next: 'calm', helped: 9, well: 'You gave Malik his mask right away. So he got better quickly.' },
+          { say: 'Bring him a glass of water', then: ['teacher:worried|He can’t drink now, because he needs air. Here’s his mask!'], next: 'calm', hurt: 3, tricky: 'Malik needed air, so water couldn’t help him.', tip: 'When somebody can’t breathe, get help right away.' }] },
         calm: { ask: 'Malik can breathe again. Noor is waiting too. What do you do before you go to Noor?', options: [
           { say: 'Check how he breathes now', then: ['malik:smile|In and out. It’s easy now!', 'teacher:smile|Good. Then Noor is next.'], next: 'finn', helped: 7, well: 'You looked at Malik once more before you left. So you knew that he was really better.' },
-          { say: 'Take the mask off again', then: ['malik:worried|Oh… it’s hard… again.'], next: 'off', hurt: 8, tricky: 'You stopped helping Malik as soon as he felt better. But he wasn’t ready yet.', tip: 'When a patient feels better, don’t stop too early. Check first if they still need help.' },
+          { say: 'Take the mask off again', then: ['malik:worried|Oh… it’s hard… again.'], next: 'off', hurt: 8, tricky: 'Malik still needed the mask when you took it off.', tip: 'Check if a patient still needs help before you stop.' },
           { say: 'Ask a nurse to sit with him', then: ['malik:happy|We’re talking about football!', 'teacher:smile|Great. Then Noor is next.'], next: 'finn', helped: 7, well: 'You made sure that Malik wasn’t alone. Now you had time for Noor, and he was safe.' }] },
         off: { ask: 'Malik still needs his mask. What do you do?', options: [
-          { say: 'Put it back on right away', then: ['malik:smile|Ah… that’s better.', 'teacher:smile|He can keep it on. Noor is next.'], next: 'finn', helped: 8, well: 'You saw that something was wrong, and you fixed it fast. Malik could breathe well again.' },
-          { say: 'Say sorry and help him', then: ['malik:smile|It’s okay. I can breathe again.', 'teacher:smile|He can keep it on. Noor is next.'], next: 'finn', helped: 8, well: 'You told Malik that it was a mistake, and you put it right. That’s how patients can trust you.' },
-          { say: 'Call a nurse to help you', then: ['teacher:smile|The nurse put it on and stays with him. Noor is next.'], next: 'finn', helped: 8, well: 'You got help quickly when Malik needed it. Two people can do more than one.' }] },
+          { say: 'Put it back on right away', then: ['malik:smile|Ah… that’s better.', 'teacher:smile|He can keep it on. Noor is next.'], next: 'finn', helped: 8, well: 'You put Malik’s mask back on right away. So he could breathe well again.' },
+          { say: 'Say sorry and help him', then: ['malik:smile|It’s okay. I can breathe again.', 'teacher:smile|He can keep it on. Noor is next.'], next: 'finn', helped: 8, well: 'You said sorry to Malik, and you put his mask back on. So he can trust you.' },
+          { say: 'Open the window for him', then: ['malik:worried|The air is nice, but it’s still hard to breathe.', 'teacher:thinking|I’ll stay with him and his mask. Noor is next.'], next: 'finn', hurt: 3, tricky: 'Fresh air is nice, but it wasn’t enough for Malik.', tip: 'Give back what helped the patient before.' }] },
         finn: { ask: 'Now it’s Finn’s turn. He feels great. What do you do?', options: [
           { say: 'Do his check-up now', then: ['finn:happy|Look, I’m much taller than last year!'], next: 'end', helped: 7, well: 'You took Finn seriously, even though he isn’t ill. A check-up helps people to stay healthy.' },
-          { say: 'Send him home again', then: ['finn:confused|But what about my check-up?'], next: 'skip', hurt: 4, tricky: 'You sent Finn away because he feels fine. But he came for a check-up, and he waited for it.', tip: 'Healthy people need a doctor too. A check-up can find small things early.' },
-          { say: 'Ask if anything hurts', then: ['finn:thinking|No. But my tooth is loose!', 'teacher:smile|Good to know. Write that down.'], next: 'end', helped: 7, well: 'You asked, even though Finn looked fine. You found out something that you couldn’t see.' }] },
+          { say: 'Send him home again', then: ['finn:confused|But what about my check-up?'], next: 'skip', hurt: 4, tricky: 'Finn waited for his check-up, but he didn’t get one.', tip: 'Healthy people need a doctor too. A check-up finds small things early.' },
+          { say: 'Ask if anything hurts', then: ['finn:thinking|No. But my tooth is loose!', 'teacher:smile|Good to know. Write that down.'], next: 'end', helped: 7, well: 'You asked Finn if anything hurts, even though he looked fine. So you found out something new.' }] },
         skip: { ask: 'Finn waited a long time for his check-up. What do you do?', options: [
-          { say: 'Say sorry and call him in', then: ['finn:smile|Okay! Can I go on the scale first?'], next: 'end', helped: 7, well: 'You noticed your mistake and put it right. Finn got the check-up that he came for.' },
-          { say: 'Listen to his heart', then: ['finn:happy|Boom, boom! Is it strong?', 'teacher:smile|Very strong!'], next: 'end', helped: 7, well: 'You started the check-up after all. Now you know that Finn’s heart is fine.' },
-          { say: 'Measure how tall he is', then: ['finn:surprised|Wow, I grew so much!'], next: 'end', helped: 6, well: 'You checked how Finn grows. Doctors write that down every year.' }] } }
+          { say: 'Say sorry and call him in', then: ['finn:smile|Okay! Can I go on the scale first?'], next: 'end', helped: 7, well: 'You said sorry to Finn and called him in. So he got the check-up that he came for.' },
+          { say: 'Listen to his heart', then: ['finn:happy|Boom, boom! Is it strong?', 'teacher:smile|Very strong!'], next: 'end', helped: 7, well: 'You listened to Finn’s heart. Now you know that it’s fine.' },
+          { say: 'Give him a sticker for waiting', then: ['finn:sad|Thank you. But nobody has looked at me yet.'], next: 'end', hurt: 3, close: 'teacher:smile|Come with me, Finn. Let’s do your check-up now. Good work with the others, doctor!', tricky: 'Finn got a sticker, but he didn’t get his check-up.', tip: 'Ask yourself what a patient came for.' }] } }
     },
     '9-10': {
       start: [['teacher', 'You are the doctor today, and the waiting room is full. Tap the board!'],
@@ -320,29 +320,29 @@
       acts: { list: { type: 'recheck', title: 'Check Mika again', job: 'Check Mika with all three tools. Your notes fill in while you work.', after: 'mika:sad|I don’t feel good.' } },
       q: {
         watch: { ask: 'You’re helping Yara. But Mika is very quiet now, and her cheeks are red. What do you do?', options: [
-          { say: 'Finish the list as planned', then: ['mika:sad|I’m… so cold.', 'teacher:worried|Cold? But it’s warm in here!'], next: 'quiet', hurt: 8, tricky: 'You followed your list, but Mika had changed. Red cheeks and a quiet voice can mean that someone is getting worse.', tip: 'Look at the people who are waiting again and again. A patient can get worse in a short time.' },
-          { say: 'Go and look at Mika', then: ['mika:sad|My ear hurts a lot more now.'], next: 'list', helped: 8, well: 'You noticed that something was different, and you checked it. A quiet patient isn’t always a patient who is fine.' },
-          { say: 'Ask a nurse to look at Mika', then: ['teacher:worried|The nurse says that Mika feels hot. You should check that.'], next: 'list', helped: 7, well: 'You couldn’t be in two places, so you used your team. That way nobody was forgotten.' }] },
+          { say: 'Finish the list as planned', then: ['mika:sad|I’m… so cold.', 'teacher:worried|Cold? But it’s warm in here!'], next: 'quiet', hurt: 8, tricky: 'Mika had red cheeks and a quiet voice. Mika was getting worse.', tip: 'Look at the people who are waiting again and again.' },
+          { say: 'Go and look at Mika', then: ['mika:sad|My ear hurts a lot more now.'], next: 'list', helped: 8, well: 'You saw that Mika was too quiet, and you went to look. A quiet patient isn’t always fine.' },
+          { say: 'Ask a nurse to look at Mika', then: ['teacher:worried|The nurse says that Mika feels hot. You should check that.'], next: 'list', helped: 7, well: 'You asked a nurse to look at Mika. That way, nobody was forgotten.' }] },
         quiet: { ask: 'Mika feels cold in a warm room, and now she’s shaking. What do you do?', options: [
-          { say: 'Go to Mika right now', then: ['mika:sad|Can you help me?'], next: 'list', helped: 8, well: 'You stopped what you were doing and went to the patient who needed you most. That was the right moment to change your plan.' },
-          { say: 'Bring a blanket and sit down', then: ['mika:sad|Thank you. My ear is really bad.'], next: 'list', helped: 7, well: 'You helped Mika, and you listened too. So you heard that the ear got worse.' },
-          { say: 'Ask a nurse to help Yara', then: ['teacher:smile|The nurse is with Yara. Now you have time for Mika.'], next: 'list', helped: 7, well: 'You used your team when it was too much for one doctor. Now both patients have somebody.' }] },
+          { say: 'Go to Mika right now', then: ['mika:sad|Can you help me?'], next: 'list', helped: 8, well: 'You went to Mika right away, because Mika needed you the most.' },
+          { say: 'Bring a blanket and sit down', then: ['mika:sad|Thank you. My ear is really bad.'], next: 'list', helped: 7, well: 'You brought Mika a blanket, and you listened. So you heard that the ear got worse.' },
+          { say: 'Ask her from here if she’s okay', then: ['mika:sad|Mm.', 'teacher:worried|She’s too tired to answer you.'], next: 'list', hurt: 3, tricky: 'Mika was too ill to answer you from so far away.', tip: 'Go to a quiet patient, and look closely.' }] },
         list: { ask: 'Mika has a high temperature now. But Bao is next on the list. What do you do?', options: [
-          { say: 'Change the list. Mika is next.', then: ['bao:thinking|Okay. Mika looks really ill.', 'mika:smile|Thank you.'], next: 'over', helped: 8, well: 'You changed your order when you had new facts. A list is only good while it’s true.' },
-          { say: 'Take Mika and tell Bao why', then: ['bao:smile|I get it. A band-aid can wait.'], next: 'over', helped: 7, well: 'You decided quickly, and you explained it. So Bao knew why he had to wait.' },
-          { say: 'Take Bao first, he’s quick', then: ['mika:sad|How long… is it?'], next: 'same', hurt: 7, tricky: 'You thought that a few minutes don’t matter. But Mika was getting worse, and Bao’s band-aid could wait.', tip: 'Ask who needs help most, not who is the fastest. Then change the order if you have to.' }] },
+          { say: 'Change the list. Mika is next.', then: ['bao:thinking|Okay. Mika looks really ill.', 'mika:smile|Thank you.'], next: 'over', helped: 8, well: 'Mika got worse, so you changed your list. A list is only good while it’s true.' },
+          { say: 'Take Mika and tell Bao why', then: ['bao:smile|I get it. A band-aid can wait.'], next: 'over', helped: 7, well: 'You took Mika first, and you told Bao why. So Bao knew why he had to wait.' },
+          { say: 'Take Bao first, he’s quick', then: ['mika:sad|How long… is it?'], next: 'same', hurt: 7, tricky: 'Mika was getting worse, and Bao’s band-aid could wait.', tip: 'Ask who needs help the most, not who is the fastest.' }] },
         same: { ask: 'Mika can’t sit up anymore. What do you do?', options: [
-          { say: 'Take Mika in now', then: ['mika:smile|I can lie down? That’s better.', 'bao:smile|Go ahead. I’m fine.'], next: 'over', helped: 8, well: 'You changed your decision, and you did it fast. Mika got help before it got really bad.' },
-          { say: 'Let a nurse do the band-aid', then: ['bao:smile|Thanks! Now you can help Mika.', 'mika:smile|Phew.'], next: 'over', helped: 8, well: 'You gave the easy job to somebody else. So you had time for the patient who needed a doctor.' },
-          { say: 'Say sorry and help Mika', then: ['mika:sad|It’s okay. I’m so tired.'], next: 'over', helped: 7, well: 'You saw your mistake and turned around. Your patient was more important than your plan.' }] },
+          { say: 'Take Mika in now', then: ['mika:smile|I can lie down? That’s better.', 'bao:smile|Go ahead. I’m fine.'], next: 'over', helped: 8, well: 'You took Mika in right away after all. So Mika got help before it got really bad.' },
+          { say: 'Let a nurse do the band-aid', then: ['bao:smile|Thanks! Now you can help Mika.', 'mika:smile|Phew.'], next: 'over', helped: 8, well: 'You asked a nurse to do Bao’s band-aid. So you had time for Mika, who needed a doctor.' },
+          { say: 'Put her at number two now', then: ['mika:sad|Okay. But everything is spinning.'], next: 'over', hurt: 3, tricky: 'Mika couldn’t sit up anymore, so number two was still too late.', tip: 'The patient who needs help the most is first.' }] },
         over: { ask: 'Mika stays here tonight, and another doctor takes over. What do you tell that doctor?', options: [
-          { say: 'Say what changed, and when', then: ['teacher:smile|First a sore ear, and one hour later a high temperature. Thank you!'], next: 'end', helped: 8, well: 'You told the other doctor the whole story in a few words. Now nobody has to start from zero.' },
-          { say: 'Go through your notes together', then: ['teacher:smile|Heart fast, eyes tired, temperature high. That’s very clear.'], next: 'end', helped: 7, well: 'You wrote everything down, and now it helps the next doctor. Good notes work even when you’re at home.' },
-          { say: 'Tell them that Mika is ill', then: ['teacher:confused|How ill? And since when?'], next: 'more', hurt: 5, tricky: 'You knew a lot about Mika, but you didn’t say it. The other doctor couldn’t work with that.', tip: 'When someone takes over from you, tell them what you know. Say what happened, what you found and what comes next.' }] },
+          { say: 'Say what changed, and when', then: ['teacher:smile|First a sore ear, and one hour later a high temperature. Thank you!'], next: 'end', helped: 8, well: 'You told the other doctor what changed with Mika, and when. Now nobody has to start from zero.' },
+          { say: 'Go through your notes together', then: ['teacher:smile|Heart fast, eyes tired, temperature high. That’s very clear.'], next: 'end', helped: 7, well: 'You went through your notes with the other doctor. Good notes work even when you’re at home.' },
+          { say: 'Tell them that Mika is ill', then: ['teacher:confused|How ill? And since when?'], next: 'more', hurt: 5, tricky: 'The other doctor didn’t know enough about Mika to help.', tip: 'Say what happened, what you found, and what comes next.' }] },
         more: { ask: 'The other doctor needs to know more. What do you do?', options: [
-          { say: 'Read out what you wrote', then: ['teacher:smile|Ah, a high temperature. Good that you wrote it down.'], next: 'end', helped: 7, well: 'You used your notes, and they had the answer. That’s what notes are for.' },
-          { say: 'Tell it from the start', then: ['teacher:smile|First the ear, then Mika got quiet. Now I understand.'], next: 'end', helped: 7, well: 'You told it in the right order. So the other doctor could see how it got worse.' },
-          { say: 'Go to Mika together', then: ['mika:smile|Two doctors? Wow.', 'teacher:smile|Now I’ve seen it too.'], next: 'end', helped: 7, well: 'You showed the other doctor your patient. Mika also knows now who helps tonight.' }] } }
+          { say: 'Read out what you wrote', then: ['teacher:smile|Ah, a high temperature. Good that you wrote it down.'], next: 'end', helped: 7, well: 'You read your notes about Mika to the other doctor. That’s what notes are for.' },
+          { say: 'Tell it from the start', then: ['teacher:smile|First the ear, then Mika got quiet. Now I understand.'], next: 'end', helped: 7, well: 'You told the other doctor about Mika from the start. So the doctor could see what got worse.' },
+          { say: 'Say that it’s about her ear', then: ['teacher:thinking|Her ear, okay. But since when? And how high is her temperature?'], next: 'end', hurt: 3, close: 'teacher:smile|Let’s give the other doctor your notes. Then Mika gets the right help.', tricky: 'The other doctor still had to ask so much about Mika.', tip: 'Tell the next doctor everything that you wrote down.' }] } }
     },
     '11-12': {
       start: [['teacher', 'A storm turned off the power, and you are the doctor tonight. Tap Adam!'],
@@ -361,33 +361,33 @@
       acts: { hand: { type: 'ready', title: 'Get the room ready', job: 'Read your notes about the new patient. Then pick the three things that you need.', after: 'teacher:smile|Everything is ready. The ambulance is here in two minutes!' } },
       q: {
         cold: { ask: 'Luna got wet in the rain, and she’s still very cold. What do you do?', options: [
-          { say: 'Find her some dry clothes', then: ['luna:smile|These are way too big. But they’re dry!', 'teacher:smile|Good. And here’s a blanket on top.'], next: 'next', helped: 8, well: 'You found out what made Luna so cold, and you fixed that first. After that she could get warm.' },
-          { say: 'Get a normal blanket for her', then: ['luna:smile|That’s nice and warm. Thank you!', 'teacher:smile|I’ll find her something dry to wear too.'], next: 'next', helped: 8, well: 'You warmed Luna up without the battery. When one way doesn’t work, you can look for another one.' },
-          { say: 'Ask her to wait until morning', then: ['luna:sad|That’s so long. I can’t stop shaking.'], next: 'freeze', hurt: 7, tricky: 'You wanted Luna to wait, but she was wet and very cold. She only got colder.', tip: 'When somebody is shaking from the cold, warm them up soon. It doesn’t go away by itself.' }] },
+          { say: 'Find her some dry clothes', then: ['luna:smile|These are way too big. But they’re dry!', 'teacher:smile|Good. And here’s a blanket on top.'], next: 'next', helped: 8, well: 'Luna’s clothes were wet, so you found her dry ones. After that, she could get warm.' },
+          { say: 'Get a normal blanket for her', then: ['luna:smile|That’s nice and warm. Thank you!', 'teacher:smile|I’ll find her something dry to wear too.'], next: 'next', helped: 8, well: 'You gave Luna a normal blanket. So she got warm without using the battery.' },
+          { say: 'Ask her to wait until morning', then: ['luna:sad|That’s so long. I can’t stop shaking.'], next: 'freeze', hurt: 7, tricky: 'Luna was wet and very cold, and she only got colder.', tip: 'When somebody is shaking from the cold, warm them up soon.' }] },
         freeze: { ask: 'Luna can’t stop shaking now. What do you do?', options: [
-          { say: 'Say sorry and get a blanket', then: ['luna:smile|It’s okay. I’m getting warmer already.'], next: 'next', helped: 7, well: 'You told Luna that it was a mistake, and you fixed it. Now she knows that you listen to her.' },
-          { say: 'Ask everyone for warm things', then: ['kai:smile|I have a blanket in my bag. Take it!', 'luna:smile|Oh, that’s warm. Thanks, Adam!'], next: 'next', helped: 7, well: 'You didn’t have to solve it alone. Somebody in the waiting room had just what Luna needed.' },
-          { say: 'Give her dry clothes at once', then: ['luna:smile|That’s better. I’m not shaking so much now.', 'teacher:smile|And here’s a blanket for you.'], next: 'next', helped: 8, well: 'You looked at Luna again and changed your plan. Good doctors do that all the time.' }] },
+          { say: 'Say sorry and get a blanket', then: ['luna:smile|It’s okay. I’m getting warmer already.'], next: 'next', helped: 7, well: 'You said sorry to Luna and got her a blanket. Now she knows that you listen to her.' },
+          { say: 'Ask everyone for warm things', then: ['kai:smile|I have a blanket in my bag. Take it!', 'luna:smile|Oh, that’s warm. Thanks, Adam!'], next: 'next', helped: 7, well: 'You asked everyone for warm things for Luna. Somebody in the waiting room had a blanket.' },
+          { say: 'Rub her cold hands for a while', then: ['luna:worried|My hands are a bit warmer. But my clothes are all wet!'], next: 'next', hurt: 3, tricky: 'Luna’s clothes were still wet, so she couldn’t get warm.', tip: 'First take away what makes somebody cold.' }] },
         dark: { ask: 'Imani still can’t see the stairs, and it’s easy to fall there. What do you do?', options: [
           { say: 'Give her a flashlight', then: ['imani:smile|Now I can see where I’m going!'], next: 'next', helped: 8, well: 'You gave Imani light without using the battery. Now she can walk around safely.' },
           { say: 'Send a nurse with her', then: ['teacher:smile|The nurse has a flashlight for her, and walks next to her.', 'imani:smile|Good, then I won’t fall.'], next: 'next', helped: 8, well: 'You made sure that Imani wasn’t alone in the dark. Somebody was there to hold her arm.' },
-          { say: 'Tell her to be careful', then: ['imani:worried|I’ll try. Oh no, I nearly fell!'], next: 'stairs', hurt: 7, tricky: 'You warned Imani, but she still couldn’t see anything. So she nearly fell.', tip: 'When a place isn’t safe, change something there. In the dark, being careful isn’t enough.' }] },
+          { say: 'Tell her to be careful', then: ['imani:worried|I’ll try. Oh no, I nearly fell!'], next: 'stairs', hurt: 7, tricky: 'Imani still couldn’t see anything on the stairs, so she nearly fell.', tip: 'When a place isn’t safe, change something there.' }] },
         stairs: { ask: 'Imani nearly fell, and other people use the stairs too. What do you do?', options: [
-          { say: 'Close the stairs for now', then: ['imani:smile|Good. I’ll wait here where it’s safe.', 'teacher:smile|And here’s a flashlight for you.'], next: 'next', helped: 8, well: 'You thought about everybody, not only about Imani. Now nobody can fall there.' },
-          { say: 'Put a lamp next to them', then: ['imani:smile|Now I can see every step!', 'teacher:smile|And here’s a flashlight for you.'], next: 'next', helped: 8, well: 'You made the dark place itself safer. That helps everybody who walks there tonight.' },
-          { say: 'Say sorry and walk with her', then: ['imani:smile|Thanks. It’s easier with you.', 'teacher:smile|Here, she can have my flashlight.'], next: 'next', helped: 7, well: 'You said sorry and helped Imani yourself. She felt safe with you there.' }] },
+          { say: 'Close the stairs for now', then: ['imani:smile|Good. I’ll wait here where it’s safe.', 'teacher:smile|And here’s a flashlight for you.'], next: 'next', helped: 8, well: 'You closed the dark stairs, not only for Imani. Now nobody can fall there.' },
+          { say: 'Put a lamp next to them', then: ['imani:smile|Now I can see every step!', 'teacher:smile|And here’s a flashlight for you.'], next: 'next', helped: 8, well: 'You put a lamp next to the dark stairs. That helps everybody who walks there tonight.' },
+          { say: 'Tell everyone to walk slowly', then: ['imani:worried|I was slow! I just can’t see the steps.', 'teacher:thinking|Here, she can have my flashlight.'], next: 'next', hurt: 3, tricky: 'Imani was slow already, but it was still too dark.', tip: 'When it’s too dark, bring some light.' }] },
         radio: { ask: 'The ambulance is bringing somebody who fell in the storm. What do you do?', options: [
-          { say: 'Say “okay” and hang up', then: ['teacher:confused|And what do we need? A bed? A blanket?'], next: 'again', hurt: 6, tricky: 'You knew that somebody was coming, but not what they needed. So your team couldn’t get ready.', tip: 'When a patient is on the way, ask questions first. Then you can prepare the right things.' },
-          { say: 'Ask what happened', then: ['teacher:thinking|They say: a fall in the dark. The patient is awake, very cold, and can’t walk.'], next: 'hand', helped: 8, well: 'You asked for the facts before the patient was here. That gave your team time.' },
-          { say: 'Ask how the patient is', then: ['teacher:thinking|They say: awake, but very cold. And the patient can’t walk.'], next: 'hand', helped: 8, well: 'You found out what matters most. Now you know what to get ready.' }] },
+          { say: 'Say “okay” and hang up', then: ['teacher:confused|And what do we need? A bed? A blanket?'], next: 'again', hurt: 6, tricky: 'Your team didn’t know what the patient needed, so they couldn’t get ready.', tip: 'Ask questions first. Then you can get the right things ready.' },
+          { say: 'Ask what happened', then: ['teacher:thinking|They say: a fall in the dark. The patient is awake, very cold, and can’t walk.'], next: 'hand', helped: 8, well: 'You asked what happened before the patient was here. That gave your team time.' },
+          { say: 'Ask how the patient is', then: ['teacher:thinking|They say: awake, but very cold. And the patient can’t walk.'], next: 'hand', helped: 8, well: 'You asked how the patient is. Now you know what to get ready.' }] },
         again: { ask: 'You don’t know what the patient needs. What do you do?', options: [
-          { say: 'Call the ambulance back', then: ['teacher:smile|They say: awake, very cold, and can’t walk. Good that you asked.'], next: 'hand', helped: 8, well: 'You called again, even though it felt silly. Asking twice is better than not knowing.' },
-          { say: 'Ask for the three main facts', then: ['teacher:smile|Awake, very cold, can’t walk. That’s all we need.'], next: 'hand', helped: 8, well: 'You asked a short and clear question. In an emergency that saves time.' },
-          { say: 'Let your helper ask them', then: ['teacher:smile|I have them on the radio. Awake, very cold, can’t walk.'], next: 'hand', helped: 7, well: 'You got help from somebody with more practice. The facts came in time.' }] },
+          { say: 'Call the ambulance back', then: ['teacher:smile|They say: awake, very cold, and can’t walk. Good that you asked.'], next: 'hand', helped: 8, well: 'You called the ambulance back to ask your questions. Asking twice is better than not knowing.' },
+          { say: 'Ask for the three main facts', then: ['teacher:smile|Awake, very cold, can’t walk. That’s all we need.'], next: 'hand', helped: 8, well: 'You asked the ambulance for the three main facts. In an emergency, that saves time.' },
+          { say: 'Get out everything that you have', then: ['teacher:worried|Everything? They’re here in two minutes! Where do we start?'], next: 'hand', hurt: 3, tricky: 'Nobody can get everything ready in two minutes.', tip: 'Ask what the patient needs first.' }] },
         hand: { ask: 'A bone doctor has to take over for Mika now. What do you do first?', options: [
-          { say: 'Call the bone doctor', then: ['teacher:smile|She’s on her way. She’ll look after Mika tonight.'], next: 'end', helped: 8, well: 'You knew what you can do yourself, and what another doctor can do better. So Mika got the right help.' },
-          { say: 'Explain it to Mika', then: ['teacher:smile|Mika feels better now. She knows who will help her, and why.'], next: 'end', helped: 8, well: 'You told Mika what happens next before a new person came in. That way it was less scary for her.' },
-          { say: 'Write down the facts', then: ['teacher:smile|Good. Now the next doctor knows what happened, and where it hurts.'], next: 'end', helped: 8, well: 'You wrote everything down before you gave Mika to somebody else. So she doesn’t have to tell it all again.' }] } }
+          { say: 'Call the bone doctor', then: ['teacher:smile|She’s on her way. She’ll look after Mika tonight.'], next: 'end', helped: 8, well: 'You called the bone doctor for Mika. So Mika got the right help.' },
+          { say: 'Explain it to Mika', then: ['teacher:smile|Mika feels better now. She knows who will help her, and why.'], next: 'end', helped: 8, well: 'You told Mika what happens next. So the new doctor was less scary.' },
+          { say: 'Let Mika sleep, and go home', then: ['teacher:thinking|But the next doctor doesn’t know what happened to Mika.'], next: 'end', hurt: 5, close: 'teacher:smile|I’ll write it down for the next doctor. The lights are on again, and everyone is safe.', tricky: 'The next doctor didn’t know what Mika needs.', tip: 'Tell the next doctor everything before you go.' }] } }
     }
     }
   };
@@ -437,7 +437,11 @@
     var bad = -1, well = null;
     past.forEach(function (c, i) { if (c.tricky && (bad < 0 || c.hurt > past[bad].hurt)) bad = i; });
     past.slice(bad + 1).forEach(function (c) { if (c.well && (!well || (bad < 0 && c.helped >= well.helped))) well = c; });
-    return { well: well ? well.well : 'You looked closely before you did anything. And you gave the care that was needed.', tricky: bad < 0 ? '' : past[bad].tricky, tip: bad < 0 ? more : past[bad].tip };
+    // every mistake, in the order of the story. With more than three, only the three biggest
+    var hard = past.filter(function (c) { return c.tricky; }).sort(function (a, b) { return b.hurt - a.hurt; }).slice(0, 3).sort(function (a, b) { return past.indexOf(a) - past.indexOf(b); });
+    if (!well) past.forEach(function (c) { if (c.well && (!well || c.helped >= well.helped)) well = c; }); // nothing good came after it, so it talks about something good from before
+    return { well: well ? well.well : bad < 0 ? 'You looked closely before you did anything. And you gave the care that was needed.' : 'You kept going until the end, even when it got hard. Now you know what you can try next time.', tricky: bad < 0 ? '' : past[bad].tricky, tip: bad < 0 ? more : past[bad].tip,
+      hard: hard, tips: hard.length ? hard.map(function (c) { return c.tip; }).filter(function (t, i, l) { return l.indexOf(t) === i; }) : [more] };
   }
 
   function mix(list) { for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = list[i]; list[i] = list[j]; list[j] = x; } return list; }
@@ -769,7 +773,7 @@
     var safe = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }).replace(/X-rays?/g, '<span style="white-space:nowrap">$&</span>'); };
     function $(s) { return box.querySelector(s); }
     function hush() { if (root.speechSynthesis) root.speechSynthesis.cancel(); }
-    function closeScene() { hush(); quiet(); root.scrollTo({ top: 0, behavior: 'instant' }); if (scene) scene.stop(); scene = null; game = null; }
+    function closeScene() { hush(); quiet(); root.scrollTo({ top: 0, behavior: 'instant' }); if (game && game.waits) game.waits.scene.stop(); if (scene) scene.stop(); scene = null; game = null; }
     function frame(label, action, side, big) {
       box.innerHTML = '<div class="cq-screen">' + o.top(label, action) + '<div class="story-two"><div class="story-stage"></div><div class="story-side' + (big ? ' is-big' : '') + '" aria-live="polite">' + side + '</div></div></div>';
       o.onNav();
@@ -825,27 +829,70 @@
       return div.innerHTML;
     }
 
-    function room(id, again, made) {
-      closeScene();
-      var me = game = { place: id, phase: again ? 'act' : 'show', page: 0, job: '', did: {}, dress: Object.assign({}, (made || part(id, age)).stage.dress.start), made: made || null, now: null, past: [], log: [], known: [], offered: [], line: null, draft: '', busy: '', stuck: null, ahead: null, result: null, inside: false, problem: '' };
-      frame('Other rooms', 'rooms', '');
-      scene = T.play($('.story-stage'), id, {
-        age: age, names: NAMES, fresh: made ? made.scene : null,
+    // Everything about a story that has just started
+    function blank(id, made, phase) { return { place: id, phase: phase, page: 0, job: '', did: {}, dress: Object.assign({}, (made || part(id, age)).stage.dress.start), made: made || null, now: null, past: [], log: [], known: [], offered: [], line: null, draft: '', busy: '', stuck: null, ahead: null, result: null, inside: false, problem: '' }; }
+    // What the picture tells us
+    function hooks(me) {
+      return {
+        age: age, names: NAMES, fresh: me.made ? me.made.scene : null,
         onZoom: function (title) { me.inside = Boolean(title); },
-        onDone: function (result) { me.result = result; show(); },
+        onDone: function (result) { me.result = result; if (game === me) show(); },
         onSay: function (words, mood, who, more) {
+          if (game !== me) return; // this story waits, and the child looks around
           var list = [{ who: who, mood: mood, words: [words] }].concat((more || []).map(function (l) { return { who: l[0], mood: l[2], words: [l[1]] }; }));
           if (me.phase === 'watch') return; if (me.busy && !me.inside) return; // nothing to tap there
-          if (me.phase === 'act') { hush(); me.line = list; show(); return; }
+          if (me.phase === 'act') { hush(); me.first = !(me.line && me.line.length); me.line = list; show(); return; }
           if ($('[data-back]')) { $('.story-talk').outerHTML = talk(list); return; }
           hush();
           $('.story-side').innerHTML = talk(list) + '<button type="button" class="button button-yellow" data-back>Back to the room</button>';
           $('[data-back]').onclick = function () { scene.back(); show(); };
         }
-      });
+      };
+    }
+
+    function room(id, again, made) {
+      closeScene();
+      var me = game = blank(id, made, again ? 'act' : 'show');
+      frame('Other rooms', 'rooms', '');
+      scene = T.play($('.story-stage'), id, hooks(me));
+
       if (again) scene.act(P(me).stage.act, P(me).stage.task); else if (!made || made.title) show(); // while a story is being written, create() shows it
     
     }
+
+    // SKIP STORY. The child looks around in the room and picks what to try. The story and its picture wait exactly where they were
+    var SKIP = '<button type="button" class="button button-white button-small" data-skip>Skip story</button>';
+    var TRY = { 'check-up': { '6-8': 'Find out where it hurts', '9-10': 'Check Anya', '11-12': 'Ask Grandma questions' }, treatment: { '6-8': 'Practice on Teddy', '9-10': 'Look at the X-ray', '11-12': 'Measure the medicine' }, waiting: { '6-8': 'Listen to the patients', '9-10': 'Decide who goes first', '11-12': 'Use the battery well' } };
+    function skip(me) {
+      hush(); quiet(); var typing = $('.story-idea input'); if (typing) me.draft = typing.value;
+      var stage = $('.story-stage'), fun = blank(me.place, null, 'free');
+      fun.waits = { me: me, stage: stage, scene: scene }; fun.tried = me.tried = me.tried || {}; game = fun;
+      freshRoom(fun); root.scrollTo({ top: 0, behavior: 'instant' }); show();
+    }
+    // Every activity starts in a tidy room
+    function freshRoom(me) {
+      var old = $('.story-stage'), now = document.createElement('div'); now.className = 'story-stage'; if (scene !== me.waits.scene) scene.stop();
+      old.parentNode.replaceChild(now, old); me.inside = false; me.line = []; me.steps = me.chat = null; me.result = null; scene = T.play(now, me.place, hooks(me));
+    }
+    function unskip(me) {
+      var w = me.waits; hush(); quiet(); scene.stop(); scene = w.scene; game = w.me; $('.story-stage').parentNode.replaceChild(w.stage, $('.story-stage'));
+      root.scrollTo({ top: 0, behavior: 'instant' }); show();
+    }
+    function freeRoom(me, side) {
+      var p = P(me), jobs = [{ id: '', title: TRY[me.place][age] }].concat(Object.keys(p.words.acts).map(function (k) { return { id: k, title: p.words.acts[k].title }; })), any = jobs.some(function (j) { return me.tried[j.id]; });
+      var words = any ? 'A check mark means you’ve already done it. You can do it again, pick something else, tap something in the room, or go back to the story.' : 'Look around! Tap something in the room, or pick what you want to do.';
+      side.innerHTML = talk([{ who: 'teacher', mood: 'smile', words: [words] }]) + '<div class="story-choices">' + jobs.map(function (j, i) { return '<button type="button" class="story-choice" data-try="' + i + '">' + safe(j.title) + (me.tried[j.id] ? '<svg class="story-did" viewBox="0 0 24 24" role="img" aria-label="done"><path d="M5 12.5l5 5L19 7.5"/></svg>' : '') + '</button>'; }).join('') + '</div>' +
+        tools((root.speechSynthesis ? READ : '') + '<button type="button" class="button button-white button-small" data-unskip>Back to the story</button>');
+      side.querySelectorAll('[data-try]').forEach(function (b) { b.onclick = function () { tryJob(me, jobs[+b.getAttribute('data-try')].id); }; });
+      $('[data-unskip]').onclick = function () { unskip(me); };
+      if ($('[data-read]')) $('[data-read]').onclick = function () { say([words].concat(jobs.map(function (j) { return j.title; }))); };
+    }
+    function tryJob(me, id) {
+      hush(); me.phase = 'act'; freshRoom(me); root.scrollTo({ top: 0, behavior: 'instant' });
+      me.job = id; if (id) scene.act('task', P(me).words.acts[id].task || { type: P(me).words.acts[id].type }); else scene.act(P(me).stage.act, P(me).stage.task);
+    }
+    function endTry(me) { hush(); if (me.result) me.tried[me.job] = true; me.phase = 'free'; me.job = ''; freshRoom(me); root.scrollTo({ top: 0, behavior: 'instant' }); show(); }
+    box.addEventListener('click', function (e) { if (e.target.closest('[data-skip]') && game && !game.waits && !game.busy && !game.stuck) skip(game); });
 
     // Some patients are asked first, before the doctor treats them
     function askFirst(me) {
@@ -868,7 +915,7 @@
     }
     // One step: what somebody says, and then the next question
     // The other jobs that the child does with the hands come in the middle of the story
-    function startJob(me, id) { hush(); me.phase = 'act'; me.job = id; me.result = null; root.scrollTo({ top: 0, behavior: 'instant' }); scene.act('task', P(me).words.acts[id].task || { type: P(me).words.acts[id].type }); if (me.made) { me.handsOn = true; ahead(me); } }
+    function startJob(me, id) { hush(); me.phase = 'act'; me.job = id; me.result = null; me.line = []; root.scrollTo({ top: 0, behavior: 'instant' }); scene.act('task', P(me).words.acts[id].task || { type: P(me).words.acts[id].type }); if (me.made) { me.handsOn = true; ahead(me); } }
     function endJob(me) { var id = me.job; hush(); me.did[id] = true; me.phase = 'story'; scene.close('task'); enterStep(me, [P(me).words.acts[id].after], id, 'smile'); root.scrollTo({ top: 0, behavior: 'instant' }); }
     function enterStep(me, lines, next, owl) {
       var p = P(me), list = spoken(lines), q = p.words.q[next], job = !me.did[next] && p.words.acts[next], all = {};
@@ -886,13 +933,13 @@
       // The next question is about somebody else: first Next, and then that person speaks
       var lead = q && !job && (p.words.lead || {})[next], one = lead && spoken([lead])[0];
       if (one && (one.who === 'teacher' || !list.some(function (l) { return l.who === one.who; }))) { me.now.lead = one; me.now.view = (p.words.view || {})[next]; }
-      if (me.now.done) finish(me, spoken([p.words.close]));
+      if (me.now.done) finish(me, spoken([me.close || p.words.close]));
       scene.change(me.now.done && p.stage.last ? { people: all, things: p.stage.last } : { people: all }); // at the end the room can change too: the power is back
       show();
     }
     function finish(me, last) { var p = P(me); me.now.done = true; me.now.list = me.now.list.concat(last); me.now.back = lookBack(me.past, p.words.more); }
     function answer(c, typed) {
-      var me = game; hush(); quiet(); me.past.push(c);
+      var me = game; hush(); quiet(); me.past.push(c); me.close = c.close || '';
       me.log.push({ question: me.now.ask, choice: c.say, typed: Boolean(typed), ready: true, kind: c.tricky ? 'mistake' : 'helps', reply: spoken(c.then).map(function (l) { return (NAMES[l.who] || 'Dr. Samira') + ' said: ' + l.words.join(' '); }).join(' ') });
       if (root.CareerSounds && /mistake|unkind/.test(c.tricky ? 'mistake' : '')) root.CareerSounds.play('oops'); // this answer didn't help
       var next = c.next;
@@ -915,6 +962,7 @@
       side.classList.remove('can-hover');
       if (me.busy) { busy(me, side); return; }
       if (me.stuck) { stuck(me, side); return; }
+      if (me.phase === 'free') { if (!me.inside) freeRoom(me, side); return; }
       if (me.phase === 'act') { activity(me, side); return; }
       if (me.phase === 'show') { intro(me, side); return; }
       if (me.inside) return;
@@ -924,7 +972,7 @@
       if (s.next && me.writing && me.whole !== null) { onward(me); return; } // the question comes right with this line
       if (s.next) { nextPage(me, side, s.list, function () { onward(me); }); return; }
       if (s.job) {
-        side.innerHTML = talk(s.list) + '<button type="button" class="button button-yellow" data-job>' + safe(P(me).words.acts[s.job].title) + '</button>' + tools((root.speechSynthesis ? READ : '') + (mayStop(me) ? '<button type="button" class="button button-white button-small" data-end>End story</button>' : ''));
+        side.innerHTML = talk(s.list) + '<button type="button" class="button button-yellow" data-job>' + safe(P(me).words.acts[s.job].title) + '</button>' + tools((root.speechSynthesis ? READ : '') + (mayStop(me) ? '<button type="button" class="button button-white button-small" data-end>End story</button>' : SKIP));
         $('[data-job]').onclick = function () { startJob(me, s.job); };
         if ($('[data-end]')) $('[data-end]').onclick = endNow;
         if ($('[data-read]')) $('[data-read]').onclick = function () { say(read(s.list)); };
@@ -933,7 +981,7 @@
       side.innerHTML = talk(s.list) + '<h1>' + safe(s.ask) + '</h1>' +
         '<div class="story-choices">' + s.options.map(function (c, i) { return '<button type="button" class="story-choice" data-choice="' + i + '">' + safe(c.say) + '</button>'; }).join('') + '</div>' +
         ideaForm(me) +
-        tools((root.speechSynthesis ? READ : '') + (mayStop(me) ? '<button type="button" class="button button-white button-small" data-end>End story</button>' : ''));
+        tools((root.speechSynthesis ? READ : '') + (mayStop(me) ? '<button type="button" class="button button-white button-small" data-end>End story</button>' : SKIP));
       box.querySelectorAll('[data-choice]').forEach(function (b) { b.onclick = function () { var c = s.options[+b.getAttribute('data-choice')]; if (c.then) answer(c); else idea(me, c.say, false); }; });
       ideaWorks(me, function (text) { idea(me, text, true); });
       if ($('[data-end]')) $('[data-end]').onclick = endNow;
@@ -942,7 +990,7 @@
 
     // Only somebody talking, and a Next button
     function nextPage(me, side, list, run) {
-      side.innerHTML = talk(list) + '<button type="button" class="button button-yellow" data-on>Next</button>' + tools((root.speechSynthesis ? READ : '') + (mayStop(me) && me.phase === 'story' ? '<button type="button" class="button button-white button-small" data-end>End story</button>' : ''));
+      side.innerHTML = talk(list) + '<button type="button" class="button button-yellow" data-on>Next</button>' + tools((root.speechSynthesis ? READ : '') + (me.phase !== 'story' ? '' : mayStop(me) ? '<button type="button" class="button button-white button-small" data-end>End story</button>' : SKIP));
       $('[data-on]').onclick = function () { hush(); root.scrollTo({ top: 0, behavior: 'instant' }); run(); };
       if ($('[data-end]')) $('[data-end]').onclick = endNow;
       if ($('[data-read]')) $('[data-read]').onclick = function () { say(read(list)); };
@@ -971,11 +1019,11 @@
         hush(); me.shown = n; root.scrollTo({ top: 0, behavior: 'instant' });
         if (n < plan.beats.length) { show(); return; }
         if (me.made && me.made.askFirst) { askFirst(me); return; }
-        me.phase = 'act'; me.result = null; scene.act(plan.act, plan.task);
+        me.phase = 'act'; me.result = null; me.line = []; scene.act(plan.act, plan.task);
         if (me.made && !me.made.own && !me.ahead) ahead(me); // the first question is written while the child is working
       }
       side.innerHTML = talk(list) + (at ? '<button type="button" class="button button-yellow" data-next>' + (last ? 'I get it' : 'Next') + '</button>' : '') +
-        tools((root.speechSynthesis ? READ : '') + (at ? '<button type="button" class="button button-white button-small" data-before>Back</button>' : ''));
+        tools((root.speechSynthesis ? READ : '') + (at ? '<button type="button" class="button button-white button-small" data-before>Back</button>' : '') + SKIP);
       if (at) { $('[data-next]').onclick = function () { go(at + 1); }; $('[data-before]').onclick = function () { go(at - 1); }; }
       if (me.lit !== at) {
         me.lit = at;
@@ -988,14 +1036,17 @@
       if ($('[data-read]')) $('[data-read]').onclick = function () { say(read(list)); };
     }
 
-    // The activity: the picture is live, and the job stays next to it until the child is done
+    // The activity: the picture is live. The first bubble says what the job is
+    function withJob(line, job) { return line.length && line[0].who === 'teacher' ? [Object.assign({}, line[0], { words: [job].concat(line[0].words) })].concat(line.slice(1)) : [{ who: 'teacher', mood: 'smile', words: [job] }].concat(line); }
     function activity(me, side) {
-      var line = me.line, words = P(me).words, job = me.job ? words.acts[me.job].job : words.job;
-      side.innerHTML = talk(line) + '<div class="story-job doctor-job"><b>Your job</b><h1>' + job + '</h1></div><button type="button" class="button button-yellow" data-done="' + (me.result ? me.result.sad ? 'sad' : safe(me.result.key) : '') + '"' + (me.result ? '' : ' aria-disabled="true"') + '>I’m done</button>' +
-        tools((root.speechSynthesis ? READ : '') + (me.job ? '' : '<button type="button" class="button button-white button-small" data-again>Show me again</button>'));
-      $('[data-done]').onclick = function () { if (me.result) { if (me.job) endJob(me); else begin(me); } else scene.help(); }; // too early: say what is missing
+      var line = me.line || [], words = P(me).words, job = me.job ? words.acts[me.job].job : words.job;
+      if (!line.length || me.first) line = withJob(line, job);
+      side.innerHTML = talk(line) + '<button type="button" class="button button-yellow" data-done="' + (me.result ? me.result.sad ? 'sad' : safe(me.result.key) : '') + '"' + (me.result ? '' : ' aria-disabled="true"') + '>I’m done</button>' +
+        tools((root.speechSynthesis ? READ : '') + (me.waits ? '<button type="button" class="button button-white button-small" data-leave>Back to the room</button>' : (me.job ? '' : '<button type="button" class="button button-white button-small" data-again>Show me again</button>') + SKIP));
+      if ($('[data-leave]')) $('[data-leave]').onclick = function () { endTry(me); };
+      $('[data-done]').onclick = function () { if (!me.result) scene.help(); else if (me.waits) endTry(me); else if (me.job) endJob(me); else begin(me); }; // too early: say what is missing
       if ($('[data-again]')) $('[data-again]').onclick = function () { hush(); me.phase = 'show'; me.shown = 0; me.lit = -1; root.scrollTo({ top: 0, behavior: 'instant' }); show(); };
-      if ($('[data-read]')) $('[data-read]').onclick = function () { say(read(line).concat(job)); };
+      if ($('[data-read]')) $('[data-read]').onclick = function () { say(read(line)); };
     }
 
     // The main skill and the two mini skills that this room practises
@@ -1209,23 +1260,32 @@
     function level(me) { return me.now.level || (me.now.back.tricky ? 'partly' : 'yes'); }
 
 
+    // An arrow next to the dots: it pulls the next card in, or the one before
+    function arrow(way, off, data) { return '<button type="button" class="story-arrow ' + (way > 0 ? 'is-next' : 'is-back') + '" ' + data + ' aria-label="' + (way > 0 ? 'Next' : 'Back') + '"' + (off ? ' disabled' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (way > 0 ? 'M9 5L16 12L9 19' : 'M15 5L8 12L15 19') + '"/></svg></button>'; }
+    function pull(side) { // with a finger: to the left for the next card, to the right for the one before
+      var from = null;
+      side.ontouchstart = function (e) { from = e.touches.length === 1 ? e.touches[0] : null; };
+      side.ontouchend = function (e) { var to = e.changedTouches[0], x = from ? to.clientX - from.clientX : 0, y = from ? to.clientY - from.clientY : 0, b; from = null; if (Math.abs(x) < 50 || Math.abs(x) < 1.5 * Math.abs(y)) return; b = side.querySelector('.story-cards ' + (x < 0 ? '.is-next' : '.is-back')); if (b && !b.disabled) b.click(); };
+    }
     // The ending: one short thing at a time
     function ending(me, side) {
       var s = me.now, b = s.back, pages = [[]];
-      if (b.well) pages.push(['What went well', b.well, 'happy']);
-      if (b.tricky) pages.push(['What was tricky', b.tricky, 'thinking']);
-      pages.push(['Try this next time', b.tip, 'proud']);
+      // Three pages: what went well, every mistake in a short sentence, and what to try next time. A story by Gemini has one mistake at most, in tricky and tip
+      if (b.well) pages.push(['What went well', [b.well], 'happy']);
+      if (b.tricky) pages.push(['What was tricky', b.hard ? b.hard.map(function (c) { return c.tricky; }) : [b.tricky], 'thinking']);
+      pages.push(['Try this next time', b.tips || [b.tip], 'proud']);
       me.page = Math.min(me.page, pages.length - 1);
       var at = pages[me.page], end = me.page === pages.length - 1;
-      side.innerHTML = (!me.page ? talk(s.list) : '<div class="story-page">' + whole(at[2]) + '<h1>' + at[0] + '</h1><p>' + safe(at[1]) + '</p>' + (end ? skillsShown(me) : '') + '</div>') +
-        '<div class="story-pages" aria-label="Page ' + (me.page + 1) + ' of ' + pages.length + '" role="img">' + pages.map(function (x, i) { return '<i' + (i === me.page ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
+      side.innerHTML = (!me.page ? talk(s.list) : '<div class="story-page' + (me.slide ? ' is-from-' + me.slide : '') + '">' + whole(at[2]) + '<h1>' + at[0] + '</h1>' + at[1].map(function (t) { return '<p>' + safe(t) + '</p>'; }).join('') + (end ? skillsShown(me) : '') + '</div>') +
+        (me.page ? '<div class="story-cards">' + arrow(-1, false, 'data-turn="-1"') : '') + '<div class="story-pages" aria-label="Page ' + (me.page + 1) + ' of ' + pages.length + '" role="img">' + pages.map(function (x, i) { return '<i' + (i === me.page ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' + (me.page ? arrow(1, end, 'data-turn="1"') + '</div>' : '') +
         (me.problem ? '<p class="story-problem" role="alert">' + safe(me.problem) + '</p>' : '') +
-        '<div class="story-end">' + (end ?
+        (me.page && !end ? '' : '<div class="story-end">' + (end ?
           '<button type="button" class="button button-yellow" data-save' + (me.saved ? ' disabled' : '') + '>' + (me.saved === 'busy' ? 'Saving' : me.saved ? 'Saved' : 'Save my story') + '</button>' +
           '<button type="button" class="button button-white" data-again>' + (me.made ? 'Another new story' : 'Play again') + '</button>' :
-          '<button type="button" class="button button-yellow" data-turn="1">Next</button>' + (me.page ? '<button type="button" class="button button-white" data-turn="-1">Back</button>' : '')) + '</div>' + tools(root.speechSynthesis ? READ : '');
-      if ($('[data-read]')) $('[data-read]').onclick = function () { say(me.page ? [at[0], at[1]] : read(s.list)); };
-      box.querySelectorAll('[data-turn]').forEach(function (b) { b.onclick = function () { hush(); me.page += +b.getAttribute('data-turn'); show(); var to = $('[data-turn="1"]') || $('[data-save]'); if (to) to.focus({ preventScroll: true }); }; });
+          '<button type="button" class="button button-yellow" data-turn="1">Next</button>') + '</div>') + tools((root.speechSynthesis ? READ : '') + (end ? SKIP.replace('Skip story', 'Look around') : ''));
+      me.slide = ''; pull(side);
+      if ($('[data-read]')) $('[data-read]').onclick = function () { say(me.page ? [at[0]].concat(at[1]) : read(s.list)); };
+      box.querySelectorAll('[data-turn]').forEach(function (b) { b.onclick = function () { hush(); var way = +b.getAttribute('data-turn'); me.page += way; me.slide = way > 0 ? 'right' : 'left'; show(); var to = $('[data-turn="1"]:not([disabled])') || $('[data-save]'); if (to) to.focus({ preventScroll: true }); }; });
 
       if ($('[data-again]')) $('[data-again]').onclick = function () { if (me.made) create(anyRoom()); else room(me.place, true); };
       if ($('[data-save]')) $('[data-save]').onclick = function () { if (o.save) save(me); else { me.problem = 'Saving works on the website, not in this preview.'; show(); } };
@@ -1238,7 +1298,7 @@
 
     function say(list) { hush(); list.forEach(function (t) { var u = new root.SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = age === '6-8' ? 0.9 : 1; root.speechSynthesis.speak(u); }); }
 
-    running = { end: function () { alive = false; hush(); quiet(); if (scene) scene.stop(); scene = null; game = null; } };
+    running = { end: function () { alive = false; hush(); quiet(); if (game && game.waits) game.waits.scene.stop(); if (scene) scene.stop(); scene = null; game = null; } };
     if (o.at === 'rooms') pick(); else door();
   }
 
