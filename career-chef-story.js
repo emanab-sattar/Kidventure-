@@ -905,9 +905,8 @@
     // The second click of a double click must not press the next button too
     function twice(e) { if (e.detail > 1 && e.target.closest('.story-side button')) { e.preventDefault(); e.stopPropagation(); } }
     box.addEventListener('click', twice, true);
-    // SKIP STORY. The child can look around in the room and pick any activity. The story waits where it was
+    // SKIP STORY. The child looks around and plays with the extras in the room, and with no part of the story. The story waits exactly where it was
     var SKIP = '<button type="button" class="button button-white button-small" data-skip>Skip story</button>';
-    var MAIN = { soup: 'Cook the soup', pizza: 'Bake a pizza', modelPlate: 'Make the dessert', jobs: 'Give out the jobs', lastCheck: 'Check the plates', keepIt: 'Check the food', newCone: 'Build a new cone', roadMap: 'Find another way', askLine: 'Ask the line' };
     function skip(me) {
       var old = $('.story-stage'), now, f = me.free = { phase: me.phase, job: me.job, shown: me.shown }; hush(); quiet();
       if (me.phase === 'act') { // an activity waits exactly where it was
@@ -924,16 +923,14 @@
       show();
     }
     function freeRoom(me, side) {
-      var p = part(me.place, age), jobs = [{ title: MAIN[p.stage.act], type: p.stage.act, task: p.stage.task }].concat(Object.keys(p.words.acts).map(function (k) { return Object.assign({ id: k }, p.words.acts[k]); })), ready = me.finished || {}, list = [{ who: 'teacher', mood: 'smile', words: [jobs.some(function (j) { return ready[j.type]; }) ? 'A check mark means you’ve already done it. Pick something else, tap something in the room, or go back to the story.' : 'Look around! Tap something in the room, or pick what you want to do.'] }];
-      side.innerHTML = talk(list) + '<div class="story-choices">' + jobs.map(function (j, i) { return '<button type="button" class="story-choice" data-try="' + i + '">' + safe(j.title) + (ready[j.type] ? '<svg class="story-did" viewBox="0 0 24 24" role="img" aria-label="done"><path d="M5 12.5l5 5L19 7.5"/></svg>' : '') + '</button>'; }).join('') + '</div>' + tools((root.speechSynthesis ? READ : '') + '<button type="button" class="button button-white button-small" data-unskip>Back to the story</button>');
-      side.querySelectorAll('[data-try]').forEach(function (b) { b.onclick = function () { var j = jobs[+b.getAttribute('data-try')]; startFun(me, j.type, j); }; });
+      side.innerHTML = talk([{ who: 'teacher', mood: 'smile', words: ['Look around! Tap something in the room to play with it.'] }]) + tools((root.speechSynthesis ? READ : '') + '<button type="button" class="button button-white button-small" data-unskip>Back to the story</button>');
       $('[data-unskip]').onclick = function () { unskip(me); };
-      if ($('[data-read]')) $('[data-read]').onclick = function () { say(read(list).concat(jobs.map(function (j) { return j.title; }))); };
+      if ($('[data-read]')) $('[data-read]').onclick = function () { say(['Look around! Tap something in the room to play with it.']); };
     }
     box.addEventListener('click', function (e) { if (e.target.closest('[data-skip]') && game && !game.free && !game.busy) skip(game); });
     // Two things in every room are just for fun. The story waits until the child comes back
-    function startFun(me, name, job) { hush(); quiet(); me.before = me.phase; me.phase = 'fun'; me.panel = null; me.result = null; me.trying = job || null; root.scrollTo({ top: 0, behavior: 'instant' }); if (job) scene.act('task', job); else scene.open(name); }
-    function endFun(me) { hush(); if (me.trying && me.panel && me.panel.end) (me.finished = me.finished || {})[me.trying.type] = true; me.trying = null; me.phase = me.before; me.panel = null; root.scrollTo({ top: 0, behavior: 'instant' }); scene.back(); show(); }
+    function startFun(me, name) { hush(); quiet(); me.before = me.phase; me.phase = 'fun'; me.panel = null; me.result = null; root.scrollTo({ top: 0, behavior: 'instant' }); scene.open(name); }
+    function endFun(me) { hush(); me.phase = me.before; me.panel = null; root.scrollTo({ top: 0, behavior: 'instant' }); scene.back(); show(); }
     // The words, the things to do and the buttons of an activity
     function panel(me, side, end) {
       var p = me.panel, low = ''; if (!p) return;

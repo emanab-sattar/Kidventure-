@@ -1872,7 +1872,7 @@
       explain: explain,
       act: function (name, task) { if (shutFun) shutFun(); paper(false); leave(); host.querySelectorAll('.scene-light').forEach(function (g) { g.remove(); }); tour = false; var t = Object.assign({}, task), kind = t.type || name; act = {}; host.classList.toggle('is-flying', /^(level|land|steer)$/.test(kind)); ACTS[kind](t); bar(); barClock = setInterval(bar, 150); },
       close: leave, back: function () {},
-      free: function () { allow([]); }, // the child looks around: everything to play with is open
+      free: function () { allow([]); host.querySelectorAll('.hg-paper, .ck-tag[data-tap=paper]').forEach(function (e) { e.remove(); }); host.querySelectorAll('[data-tap=paper]').forEach(function (e) { e.removeAttribute('data-tap'); e.removeAttribute('tabindex'); e.style.cursor = 'default'; }); }, // the child looks around: everything to play with is open, and the list of the story isn't
       // the phone opens over the picture: who it is, and if it still rings
       phone: function (who, state, mood) {
         var pic = one('svg'), g = one('.ph'); if (!who) { if (g) g.remove(); return; } if (shutFun) shutFun();

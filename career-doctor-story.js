@@ -873,39 +873,29 @@
     
     }
 
-    // SKIP STORY. The child looks around in the room and picks what to try. The story and its picture wait exactly where they were
+    // SKIP STORY. The child looks around and plays with the extras in the room, and with no part of the story. The story and its picture wait exactly where they were
     var SKIP = '<button type="button" class="button button-white button-small" data-skip>Skip story</button>';
-    var TRY = { 'check-up': { '6-8': 'Find out where it hurts', '9-10': 'Check Anya', '11-12': 'Ask Grandma questions' }, treatment: { '6-8': 'Practice on Teddy', '9-10': 'Look at the X-ray', '11-12': 'Measure the medicine' }, waiting: { '6-8': 'Listen to the patients', '9-10': 'Decide who goes first', '11-12': 'Use the battery well' } };
     function skip(me) {
       hush(); quiet(); var typing = $('.story-idea input'); if (typing) me.draft = typing.value;
       var stage = $('.story-stage'), fun = blank(me.place, null, 'free');
-      fun.waits = { me: me, stage: stage, scene: scene }; fun.tried = me.tried = me.tried || {}; game = fun;
+      fun.waits = { me: me, stage: stage, scene: scene }; game = fun;
       freshRoom(fun); root.scrollTo({ top: 0, behavior: 'instant' }); show();
     }
-    // Every activity starts in a tidy room
+    // The room without the story
     function freshRoom(me) {
       var old = $('.story-stage'), now = document.createElement('div'); now.className = 'story-stage'; if (scene !== me.waits.scene) scene.stop();
       old.parentNode.replaceChild(now, old); me.inside = false; me.line = []; me.steps = me.chat = null; me.result = null; scene = T.play(now, me.place, hooks(me));
-      if (me.phase === 'free') { scene.close(P(me).stage.act); scene.change({}); } // the activity of the story is only on the list, and not in the picture
+      if (me.phase === 'free') { scene.close(P(me).stage.act); scene.change({}); } // the activity of the story is not in the picture then
     }
     function unskip(me) {
       var w = me.waits; hush(); quiet(); scene.stop(); scene = w.scene; game = w.me; $('.story-stage').parentNode.replaceChild(w.stage, $('.story-stage'));
       root.scrollTo({ top: 0, behavior: 'instant' }); show();
     }
     function freeRoom(me, side) {
-      var p = P(me), jobs = [{ id: '', title: TRY[me.place][age] }].concat(Object.keys(p.words.acts).map(function (k) { return { id: k, title: p.words.acts[k].title }; })), any = jobs.some(function (j) { return me.tried[j.id]; });
-      var words = any ? 'A check mark means you’ve already done it. You can do it again, pick something else, tap something in the room, or go back to the story.' : 'Look around! Tap something in the room, or pick what you want to do.';
-      side.innerHTML = talk([{ who: 'teacher', mood: 'smile', words: [words] }]) + '<div class="story-choices">' + jobs.map(function (j, i) { return '<button type="button" class="story-choice" data-try="' + i + '">' + safe(j.title) + (me.tried[j.id] ? '<svg class="story-did" viewBox="0 0 24 24" role="img" aria-label="done"><path d="M5 12.5l5 5L19 7.5"/></svg>' : '') + '</button>'; }).join('') + '</div>' +
-        tools((root.speechSynthesis ? READ : '') + '<button type="button" class="button button-white button-small" data-unskip>Back to the story</button>');
-      side.querySelectorAll('[data-try]').forEach(function (b) { b.onclick = function () { tryJob(me, jobs[+b.getAttribute('data-try')].id); }; });
+      side.innerHTML = talk([{ who: 'teacher', mood: 'smile', words: ['Look around! Tap something in the room to play with it.'] }]) + tools((root.speechSynthesis ? READ : '') + '<button type="button" class="button button-white button-small" data-unskip>Back to the story</button>');
       $('[data-unskip]').onclick = function () { unskip(me); };
-      if ($('[data-read]')) $('[data-read]').onclick = function () { say([words].concat(jobs.map(function (j) { return j.title; }))); };
+      if ($('[data-read]')) $('[data-read]').onclick = function () { say(['Look around! Tap something in the room to play with it.']); };
     }
-    function tryJob(me, id) {
-      hush(); me.phase = 'act'; freshRoom(me); root.scrollTo({ top: 0, behavior: 'instant' });
-      me.job = id; if (id) scene.act('task', P(me).words.acts[id].task || { type: P(me).words.acts[id].type }); else scene.act(P(me).stage.act, P(me).stage.task);
-    }
-    function endTry(me) { hush(); if (me.result) me.tried[me.job] = true; me.phase = 'free'; me.job = ''; freshRoom(me); root.scrollTo({ top: 0, behavior: 'instant' }); show(); }
     box.addEventListener('click', function (e) { if (e.target.closest('[data-skip]') && game && !game.waits && !game.busy && !game.stuck) skip(game); });
 
     // Some patients are asked first, before the doctor treats them
@@ -1071,9 +1061,8 @@
       var line = me.line || [], words = P(me).words, job = me.job ? words.acts[me.job].job : words.job;
       if (!line.length || me.first) line = withJob(line, job);
       side.innerHTML = talk(line) + todo(me.steps) + '<button type="button" class="button button-yellow" data-done="' + (me.result ? me.result.sad ? 'sad' : safe(me.result.key) : '') + '"' + (me.result ? '' : ' aria-disabled="true"') + '>I’m done</button>' +
-        tools((root.speechSynthesis ? READ : '') + (me.waits ? '<button type="button" class="button button-white button-small" data-leave>Back to the room</button>' : (me.job ? '' : '<button type="button" class="button button-white button-small" data-again>Show me again</button>') + SKIP));
-      if ($('[data-leave]')) $('[data-leave]').onclick = function () { endTry(me); };
-      $('[data-done]').onclick = function () { if (!me.result) scene.help(); else if (me.waits) endTry(me); else if (me.job) endJob(me); else begin(me); }; // too early: say what is missing
+        tools((root.speechSynthesis ? READ : '') + (me.job ? '' : '<button type="button" class="button button-white button-small" data-again>Show me again</button>') + SKIP);
+      $('[data-done]').onclick = function () { if (!me.result) scene.help(); else if (me.job) endJob(me); else begin(me); }; // too early: say what is missing
       if ($('[data-again]')) $('[data-again]').onclick = function () { hush(); me.phase = 'show'; me.shown = 0; me.lit = -1; root.scrollTo({ top: 0, behavior: 'instant' }); show(); };
       if ($('[data-read]')) $('[data-read]').onclick = function () { say(read(line).concat([].map.call(side.querySelectorAll('.story-todo li'), function (x) { return x.textContent; }))); };
     }
