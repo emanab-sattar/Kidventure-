@@ -72,6 +72,24 @@
     var cut = t.slice(0, most), stop = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! '));
     return stop > most / 3 ? cut.slice(0, stop + 1) : cut.slice(0, cut.lastIndexOf(' ')) + '…';
   }
+  // The AI sometimes glues two answers together, like: Say: 'Soon.','Ask Finn'. Here they become separate answers again
+  function answerList(raw) {
+    var list = [];
+    (Array.isArray(raw) ? raw : [raw]).forEach(function (c) {
+      if (typeof c !== 'string') return;
+      c.replace(/(["'’])\s*[,;]["'‘]\s*(?=[A-Z])/g, '$1\n').replace(/([.!?]["'’])\s*[,;]\s+["'‘](?=[A-Z])/g, '$1\n').replace(/"\s*[,;]\s*"(?=[A-Z])/g, '"\n').split('\n').forEach(function (t, i, all) {
+        t = t.trim();
+        if (all.length > 1 || !Array.isArray(raw)) {
+          t = t.replace(/^\[?\s*["'‘]?/, '').replace(/\s*\]$/, '');
+          var opened = (t.match(/(^|[\s:(])["'‘](?=\S)/g) || []).length, closed = (t.match(/[.!?,\w]["'’](?=$|[\s.,!?])/g) || []).length;
+          if (closed > opened) t = t.replace(/["'’]$/, '');
+          else if (opened > closed) t += (t.match(/["'‘](?=\S)/g) || ["'"]).pop() === '"' ? '"' : "'";
+        }
+        if (t) list.push(t);
+      });
+    });
+    return list;
+  }
   function has(box, key) { return Object.prototype.hasOwnProperty.call(box, key); }
 
   // THE FACE MUST FIT THE WORDS. Gemini picks a face, but the words decide: if they clearly say how someone feels,
@@ -262,7 +280,7 @@
       s.good = clean(d.good, 230); s.missed = /^(mistake|unkind)$/.test(kind) || g.log.some(function (l) { return /^(mistake|unkind)$/.test(l.kind); }) ? clean(d.missed, 230) : ''; s.next = clean(d.next, 230); if (!s.good || !s.next) return null;
       s.level = { yes: 'yes', partly: 'partly', 'not yet': 'not yet' }[String(d.understood).toLowerCase()] || 'partly'; return s;
     }
-    s.ask = clean(d.question, 260).replace(new RegExp('^(' + J.owl.replace(/\./g, '\\.?') + '|' + J.who + ')[,:] *(\\w)', 'i'), function (all, name, first) { return first.toUpperCase(); }).replace(/^([^?]*[^?.!…\s])[.!…]?$/, '$1. What do you do?'); var seen = {}; s.choices = (Array.isArray(d.choices) ? d.choices : []).map(function (c) { return clean(c, 110).replace(/^([A-C1-3][).:]\s*)/, ''); }).filter(function (c) { var k = c.toLowerCase(); if (!c || seen[k] || J.stranger(c, cast)) return false; seen[k] = true; return true; }).slice(0, 3);
+    s.ask = clean(d.question, 260).replace(new RegExp('^(' + J.owl.replace(/\./g, '\\.?') + '|' + J.who + ')[,:] *(\\w)', 'i'), function (all, name, first) { return first.toUpperCase(); }).replace(/^([^?]*[^?.!…\s])[.!…]?$/, '$1. What do you do?'); var seen = {}; s.choices = answerList(d.choices).map(function (c) { return clean(c, 110).replace(/^([A-C1-3][).:]\s*)/, ''); }).filter(function (c) { var k = c.toLowerCase(); if (!c || seen[k] || J.stranger(c, cast)) return false; seen[k] = true; return true; }).slice(0, 3);
     if (!s.ask || s.choices.length < 2 || J.stranger(s.ask, cast)) return null;
     s.stands = clean(d.stands, 300); s.fact = clean(d['new'], 140); if (J.notPlayer && J.notPlayer.test(s.ask)) return null; s.solved = d.whole ? d.solved === true : (d.solved === true && !/^(unkind|mistake)$/.test(kind)) || g.log.filter(function (l) { return !l.off; }).length >= LAND;
     return s;
@@ -489,7 +507,7 @@
     // Our own check comes first, and Gemini is not asked. '' means that Gemini may read it.
     function ownCheck(text) { return notSure(text) ? 'unsure' : needsHelp(text) ? 'help' : isPrivate(text) ? 'private' : hurts(text) ? 'unsafe' : ''; }
     return { seenFirst: seenFirst, leaks: leaks, plain: plain, newWords: newWords, told: function (d, cast) { return Boolean(leaks(d)) || told(d, cast) || strays(d, cast); }, strays: strays, EXAMPLE: EXAMPLE, restPrompt: restPrompt, checkWhole: checkWhole, writeWhole: writeWhole, wholeStep: wholeStep, wholeHint: wholeHint, wholeTyped: wholeTyped, LEFT: LEFT, WHOLE: WHOLE, MOST_TURNS: MOST_TURNS, LAND: LAND, LANGUAGE: LANGUAGE, CLEAR: CLEAR, FACES: FACES, OWN_LIFE: OWN_LIFE, NEED_HELP: NEED_HELP, NOT_SURE: NOT_SURE, NOT_ABOUT: NOT_ABOUT, NOT_HERE: NOT_HERE, KEEP_PRIVATE: KEEP_PRIVATE,
-      needsHelp: needsHelp, notSure: notSure, isPrivate: isPrivate, hurts: hurts, ownCheck: ownCheck, sameWords: sameWords, clean: clean, has: has, faceFor: faceFor, ask: ask,
+      needsHelp: needsHelp, notSure: notSure, isPrivate: isPrivate, hurts: hurts, ownCheck: ownCheck, sameWords: sameWords, clean: clean, answerList: answerList, has: has, faceFor: faceFor, ask: ask,
       partOfStory: partOfStory, dull: dull, storyPrompt: storyPrompt, writePrompt: writePrompt, checkStep: checkStep };
   }
   root.CareerStoryBase = { create: create };
